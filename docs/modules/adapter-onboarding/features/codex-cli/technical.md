@@ -52,6 +52,8 @@ Generated outputs (when applicable):
 - Environment variables read.
 - Config keys in `.paqad/project-profile.yaml` or `.paqad/onboarding-manifest.json`.
 - Default values and override precedence.
+- The npm route writes `.codex/hooks.json`, which now wires SubagentStart (`stage-agent-start.mjs codex-cli`) and the Bash write guard (`stage-agent-write-guard.mjs codex-cli`), and `.codex/agents/paqad-*.toml` for all 13 paqad agents.
+- The plugin route (the OpenAI plugin, Codex 0.147.0 or later) reads `hooks/hooks.json` under the plugin root, and its SessionStart writes `.codex/agents/paqad-*.toml` and `.agents/skills/paqad-*-recipe/`, git-ignored. SubagentStart and the Bash guard are wired there too. See [Claude Plugin](../../../claude-plugin/index/summary.md#the-openai-plugin-for-codex).
 
 ## Testing Entry Points
 

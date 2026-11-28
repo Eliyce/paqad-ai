@@ -213,6 +213,66 @@ review. See `docs/instructions/design-system/hud.md`, Review bands.
 - Cloud sessions never draw mods (Claude Code docs), so the HUD stays off there by design. One shared plain line explains it and is used by the prompt gate, doctor and the mod's remote stand-down.
 - An `installed_plugins.json` of an unknown shape is reported as an unknown format, not as missing.
 
+## The OpenAI plugin for Codex
+
+The same repo also builds paqad for OpenAI Codex, for Codex CLI and the Codex desktop app (not
+ChatGPT web). `node scripts/assemble-plugin.mjs <out> --host openai` builds it, and the release
+job pushes it to `Eliyce/paqad-openai-plugin`. Nobody edits that repo by hand.
+
+### Install it
+
+1. Use Codex 0.147.0 or later. On an older Codex the plugin's hooks never load, so paqad cannot
+   warn you; it simply does nothing.
+2. Run `codex plugin marketplace add Eliyce/paqad-openai-plugin`, then install **paqad** from the
+   Plugins list.
+3. Trust paqad's hooks: `/hooks` in Codex CLI, or Settings > Hooks in the Codex app. Until you do,
+   Codex skips every paqad hook, SessionStart included, so paqad is installed but not enforcing
+   anything. In the app, the plugin is turned on per project with
+   `[plugins."paqad@eliyce"] enabled = true` in `.codex/config.toml`.
+4. Trust the project too. Codex reads `.codex/agents` only in a trusted project; in an untrusted
+   project the paqad stage agents are not found.
+
+The trust covers the plugin's content, so every paqad release asks each developer to trust the
+hooks again, whether the upgrade came from `codex plugin marketplace upgrade` or from the
+auto-upgrade at Codex startup. The plugin README and the routing skill say so, because untrusted
+hooks cannot speak: when the session has no `paqad <version> hooks are active in this Codex
+session.` line, the agent stops feature work and asks you to trust the hooks.
+
+### What differs from the Claude plugin
+
+- No HUD: `runtime/claude-plugin/mod/` is left out, and there is no `.claude-plugin/`.
+- The manifest is a root `plugin.json` with the Agent Plugins `$schema`; skills sit at root
+  `skills/` (a copy of `runtime/claude-plugin/skills`); the marketplace is
+  `.agents/plugins/marketplace.json` (marketplace `eliyce`, plugin `paqad`, authentication
+  `ON_USE`).
+- `hooks/hooks.json` is generated at assembly from the codex-cli hook chain with
+  `${PLUGIN_ROOT}`, and each hook also carries a `commandWindows` with `%PLUGIN_ROOT%`. The Windows
+  commands ship but are not tested by hand.
+- Codex plugins cannot carry agents, so the plugin's SessionStart writes the 13 paqad agents
+  into `.codex/agents/paqad-*.toml` and their recipes into `.agents/skills/paqad-*-recipe/`,
+  both git-ignored, in any project set up for paqad (onboarded by any route, or with an
+  onboarding journey in progress). It says once to restart Codex when it first writes them. In a
+  project not set up, it writes nothing and adds one line pointing at `paqad-ai onboard`.
+- Codex does not put the plugin's launcher on PATH. When `paqad-ai` does not resolve,
+  SessionStart says once per session how to run it from the plugin, and each agent file carries
+  the same command.
+- When a project also has the npm route's `.codex/hooks.json`, the plugin takes over: it removes
+  paqad's entries from that file, keeps every other entry, and claims the session.
+- A same-version `~/.paqad-ai/current` link that still points at a live runtime is left alone.
+
+### Codex facts paqad relies on (read 2026-11-27)
+
+The root `plugin.json` must carry the exact `$schema`
+`https://agent-plugins.org/schemas/1.0.0/plugin.schema.json`, must not be a symlink, and unknown
+root keys are dropped silently; skills always come from root `skills/`; hooks default to
+`hooks/hooks.json`; Codex sets `PLUGIN_ROOT` and `CLAUDE_PLUGIN_ROOT` and leaves `${PLUGIN_ROOT}`
+to the shell (`cmd /C` on Windows, hence `commandWindows`); hooks run only once trusted, and the
+trust hash covers the plugin content; agents load from `.codex/agents` in a trusted project;
+SubagentStart passes the agent's TOML `name` as `agent_type`, and shell tools reach hooks as
+`Bash`. The hands-on results live in the
+[Codex harness](../openai-plugin-codex-harness.md); until its rows pass, Codex stage-agent proof is
+not yet confirmed by hand.
+
 ## Plugin options
 
 The manifest declares two `userConfig` options, `openai_api_key` and `cohere_api_key`, each a
@@ -229,9 +289,23 @@ through Bash get no plugin options, which is why the environment and file source
 Release assembles the plugin and pushes it to `Eliyce/paqad-claude-plugin` with the
 `PAQAD_PLUGIN_PUSH_TOKEN` secret. See [RELEASE-WORKFLOW.md](../../../RELEASE-WORKFLOW.md).
 
+The `publish-openai-plugin` job (Publish the OpenAI plugin) assembles the tree with
+`--host openai`, checks it, and pushes it and the `v<version>` tag to
+`Eliyce/paqad-openai-plugin` with the same token. It depends only on the release job, so a failure
+there never blocks the other plugins, and a re-run at an existing tag is safe. `plugin-in-sync`
+and the daily Plugin sync check run `release-sync.mjs openai-check`. A bad release is fixed
+forward with a new release; tags are never moved or deleted.
+
+Owner steps before the first release that carries the OpenAI plugin: create
+`Eliyce/paqad-openai-plugin`, give `PAQAD_PLUGIN_PUSH_TOKEN` contents write on it, and protect
+`main` and the tags so only the release job pushes, because git marketplaces auto-upgrade every
+developer who trusted paqad. Until the repo and the token exist, the job fails with the token
+message only.
+
 ## Sources
 
 - `src/plugin`, `runtime/claude-plugin`, `plugins/discovery`
 - `scripts/assemble-plugin.mjs`, `scripts/check-plugin-tree.mjs`, `scripts/build-plugin-manifest.mjs`,
   `scripts/validate-plugin.mjs`, `scripts/test-plugin.mjs`
-- `scripts/build-discovery.mjs`, `scripts/check-plugin-skills.mjs`
+- `scripts/build-discovery.mjs`, `scripts/check-plugin-skills.mjs`, `scripts/release-sync.mjs`
+- `runtime/hooks/plugin-session-start.mjs`, `src/stage-isolation/project-refresh.ts`
