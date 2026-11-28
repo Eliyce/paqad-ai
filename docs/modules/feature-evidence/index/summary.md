@@ -960,9 +960,9 @@ obvious from its code, grouped by file.
   stages (the last stage ended with its artifact, the next has not started) judges nothing and
   turns nothing red; the turn is held once with a plain nudge naming the next stage, unless a
   decision of the change waits on the person. A stage that ended without its artifact, or one
-  left open with no agent, is still judged. Codex has no SubagentStart hook, so it writes no
-  `started` row and FR-5's ledger check cannot see a stage agent there; this is safe only while
-  Codex runs stage agents in the foreground. An agent killed inside a live session with no stop
+  left open with no agent, is still judged. On Codex the SubagentStart hook writes the same
+  `started` row, so FR-5's ledger check sees a Codex stage agent too; Codex stage agents also run
+  in the foreground, so the turn does not end while one runs. An agent killed inside a live session with no stop
   keeps the hold until one of the releases above (TD-01M5VMXRMKTVPN1735B09YYQPZ).
 - **`effective-lane.ts`.** The pre-mutation gate and the live writer derive the lane from this one
   leaf, so they agree; it is a leaf because capability to narration to live-writer back to
