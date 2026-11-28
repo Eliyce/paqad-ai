@@ -234,10 +234,10 @@ job pushes it to `Eliyce/paqad-openai-plugin`. Nobody edits that repo by hand.
 
 The trust covers the plugin's content, so every paqad release asks each developer to trust the
 hooks again, whether the upgrade came from `codex plugin marketplace upgrade` or from the
-auto-upgrade at Codex startup. The plugin README and the routing skill say so, because untrusted
+auto-upgrade at Codex startup. The plugin README and the router say so, because untrusted
 hooks cannot speak: when the session has no `paqad <version> hooks are active in this Codex
 session.` line, the agent stops feature work and asks you to trust the hooks.
-The router (`AGENT-ROUTER.md`) carries the same rule for Codex: with no such line, the agent never
+The router (`AGENT-ROUTER.md`, loaded through the `AGENTS.md` entry chain) carries the rule for Codex: with no such line, the agent never
 claims a stage was enforced, asks you to approve paqad's hooks in `/hooks` (CLI) or Settings >
 Hooks (app), and asks you to start a new session.
 
