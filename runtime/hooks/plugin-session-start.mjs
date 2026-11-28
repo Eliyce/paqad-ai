@@ -355,18 +355,20 @@ function shouldRefreshVersion(pluginVersion, frameworkVersion) {
 
 /* v8 ignore start -- spawns the real detached `update --silent`; the decision around it is unit
    tested through the injected runUpdate seam and the real run is covered by manual sign-off. */
-function spawnSilentUpdate(pluginRoot, projectRoot) {
+function spawnSilentUpdate(pluginRoot, projectRoot, extraArgs = []) {
   const cli = join(pluginRoot, 'dist', 'cli', 'index.js');
   const child = spawn(
     process.execPath,
-    [cli, 'update', '--silent', '--project-root', projectRoot],
+    [cli, 'update', '--silent', '--project-root', projectRoot, ...extraArgs],
     { detached: true, stdio: 'ignore', windowsHide: true },
   );
   child.unref();
 }
 /* v8 ignore stop */
 
-function maybeRefreshVersion(pluginRoot, projectRoot, deps = {}) {
+export const CODEX_UPDATE_ARGS = Object.freeze(['--codex-plugin']);
+
+function maybeRefreshVersion(pluginRoot, projectRoot, deps = {}, updateArgs = []) {
   const now = deps.now ?? Date.now;
   const runUpdate = deps.runUpdate ?? spawnSilentUpdate;
   const pluginVersion = readPackageVersion(pluginRoot);
@@ -381,7 +383,7 @@ function maybeRefreshVersion(pluginRoot, projectRoot, deps = {}) {
   } catch {
     return 'throttled';
   }
-  runUpdate(pluginRoot, projectRoot);
+  runUpdate(pluginRoot, projectRoot, [...updateArgs]);
   return 'started';
 }
 
@@ -593,7 +595,7 @@ export async function runCodexPluginSessionStart(
     print(notice);
   }
   if (onboarded) {
-    maybeRefreshVersion(pluginRoot, projectRoot, deps);
+    maybeRefreshVersion(pluginRoot, projectRoot, deps, CODEX_UPDATE_ARGS);
     reportVersionMismatch(pluginRoot, projectRoot, env, deps);
   }
 }

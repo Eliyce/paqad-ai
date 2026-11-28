@@ -21,6 +21,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   CODEX_NOT_SET_UP_LINE,
   CODEX_RESTART_LINE,
+  CODEX_UPDATE_ARGS,
   __test,
   codexActiveLine,
   runCodexPluginSessionStart,
@@ -509,6 +510,14 @@ describe('version refresh', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  it('FR-24: the Claude refresh passes no extra update arguments', () => {
+    const run = vi.fn();
+    const proj = projectWithVersion('1.0.0');
+    const pr = pluginRoot('2.0.0');
+    maybeRefreshVersion(pr, proj, { runUpdate: run, now: () => 0 });
+    expect(run).toHaveBeenCalledWith(pr, proj, []);
+  });
+
   it('throttles a second refresh while the lock is fresh', () => {
     const run = vi.fn();
     const proj = projectWithVersion('1.0.0');
@@ -919,6 +928,18 @@ describe('the plugin SessionStart on codex-cli', () => {
       env: { PAQAD_HOOK_ROUTE: '', CLAUDE_PLUGIN_ROOT: '', PLUGIN_ROOT: '' },
     });
     expect(npmHook.exitCode).toBe(0);
+  });
+
+  it('AC-15 FR-24: the Codex background update leaves .codex/hooks.json to the plugin', async () => {
+    const { project, plugin } = codexProject();
+    const runUpdate = vi.fn();
+    await runCodexPluginSessionStart(
+      codexEnv(project, plugin),
+      { session_id: 's-update', cwd: project, source: 'startup' },
+      { loadRefresh, onPath: () => true, print: () => {}, runUpdate },
+    );
+    expect(runUpdate).toHaveBeenCalledWith(plugin, project, ['--codex-plugin']);
+    expect(CODEX_UPDATE_ARGS).toEqual(['--codex-plugin']);
   });
 
   it('FR-24: never takes the passive stand-down on Codex, even with live npm Claude hook lines', async () => {
