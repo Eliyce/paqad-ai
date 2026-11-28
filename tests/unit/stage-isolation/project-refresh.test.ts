@@ -18,8 +18,10 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { tomlMultilineSafe } from '@/stage-isolation/agent-writer.js';
 import { RECIPE_NAMES } from '@/stage-isolation/recipes.js';
 import {
+  codexCliCommand,
   codexPaqadAiNotice,
   isCodexAgentFile,
   refreshCodexPluginProjectFiles,
@@ -126,34 +128,37 @@ describe('refreshCodexPluginProjectFiles', () => {
     },
   );
 
-  it('AC-11 NFR-3: replaces an agent file by rename, so an open reader keeps the complete old file', () => {
-    const root = project();
-    refreshCodexPluginProjectFiles(root, { onPath });
-    const path = join(agentsDir(root), 'paqad-planning.toml');
-    const old = 'name = "paqad-planning"\nold = true\n';
-    writeFileSync(path, old);
-    const before = statSync(path).ino;
-    const fd = openSync(path, 'r');
-    try {
+  it.skipIf(process.platform === 'win32')(
+    'AC-11 NFR-3 AC-35: replaces an agent file by rename, so an open reader keeps the complete old file',
+    () => {
+      const root = project();
       refreshCodexPluginProjectFiles(root, { onPath });
-      const buffer = Buffer.alloc(old.length + 16);
-      const read = readSync(fd, buffer, 0, buffer.length, 0);
-      expect(buffer.subarray(0, read).toString('utf8')).toBe(old);
-    } finally {
-      closeSync(fd);
-    }
-    expect(statSync(path).ino).not.toBe(before);
-    expect(readFileSync(path, 'utf8')).toContain('developer_instructions = """');
-    expect(readdirSync(agentsDir(root)).filter((name) => name.endsWith('.tmp'))).toEqual([]);
-  });
+      const path = join(agentsDir(root), 'paqad-planning.toml');
+      const old = 'name = "paqad-planning"\nold = true\n';
+      writeFileSync(path, old);
+      const before = statSync(path).ino;
+      const fd = openSync(path, 'r');
+      try {
+        refreshCodexPluginProjectFiles(root, { onPath });
+        const buffer = Buffer.alloc(old.length + 16);
+        const read = readSync(fd, buffer, 0, buffer.length, 0);
+        expect(buffer.subarray(0, read).toString('utf8')).toBe(old);
+      } finally {
+        closeSync(fd);
+      }
+      expect(statSync(path).ino).not.toBe(before);
+      expect(readFileSync(path, 'utf8')).toContain('developer_instructions = """');
+      expect(readdirSync(agentsDir(root)).filter((name) => name.endsWith('.tmp'))).toEqual([]);
+    },
+  );
 
-  it('FR-17: renders the plugin CLI command into every agent when paqad-ai is not on PATH', () => {
+  it('FR-17 AC-35: renders the plugin CLI command into every agent when paqad-ai is not on PATH', () => {
     const root = project();
     const pluginRoot = join(root, 'plugin root');
     refreshCodexPluginProjectFiles(root, { pluginRoot, onPath: () => false });
     for (const name of agents(root)) {
       expect(readFileSync(join(agentsDir(root), name), 'utf8')).toContain(
-        `run every \`paqad-ai\` command as \`node "${join(pluginRoot, 'dist', 'cli', 'index.js')}"\``,
+        `run every \`paqad-ai\` command as \`${tomlMultilineSafe(codexCliCommand(pluginRoot))}\``,
       );
     }
   });
