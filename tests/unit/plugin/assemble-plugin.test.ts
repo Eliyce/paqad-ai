@@ -23,6 +23,7 @@ import {
   assemblePlugin,
   escapeControlBytes,
   OPENAI_PLUGIN_MARKETPLACE,
+  OPENAI_PLUGIN_README_NOTE,
   OPENAI_PLUGIN_REPO,
   parseAssembleArgs,
   NEVER_SHIPPED,
@@ -894,4 +895,32 @@ describe('#924 the generated Codex plugin hooks file', () => {
       expect(manifest.extensions['com.openai'].hooks).toBe('./hooks/hooks.json');
     },
   );
+});
+
+describe('#924 the trust step outside the hooks', () => {
+  it('FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
+    const repoRoot = openaiRepo();
+    writeFileSync(join(repoRoot, 'README.md'), '# paqad\n');
+    const outDir = join(tempDir('paqad-assemble-openai-readme-'), 'plugin');
+    await assembleOpenAIPlugin({ repoRoot, outDir });
+    const readme = readFileSync(join(outDir, 'README.md'), 'utf8');
+    expect(readme.startsWith(OPENAI_PLUGIN_README_NOTE)).toBe(true);
+    expect(readme.endsWith('# paqad\n')).toBe(true);
+    expect(readme).toContain('`/hooks`');
+    expect(readme).toContain('Settings > Hooks');
+    expect(readme).toContain('after every');
+    expect(readme).toContain('installed but not enforcing');
+    expect(readme).toContain('0.147.0');
+    const claudeOut = join(tempDir('paqad-assemble-claude-readme-'), 'plugin');
+    assemblePlugin({ repoRoot, outDir: claudeOut });
+    expect(readFileSync(join(claudeOut, 'README.md'), 'utf8')).toBe('# paqad\n');
+  });
+
+  it('FR-30 INV-7: the routing skill tells the agent to stop and ask for hook trust when the active line is missing', () => {
+    const skill = readFileSync(resolve('runtime/base/skills/workflow-router/SKILL.md'), 'utf8');
+    expect(skill).toContain('`paqad <version> hooks are active in this Codex session.`');
+    expect(skill).toContain('stop feature work');
+    expect(skill).toContain('never say a stage was enforced');
+    expect(skill).toContain('`/hooks` (Codex CLI) or Settings > Hooks (Codex app)');
+  });
 });
