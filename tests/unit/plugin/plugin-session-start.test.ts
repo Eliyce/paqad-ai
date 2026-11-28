@@ -930,6 +930,43 @@ describe('the plugin SessionStart on codex-cli', () => {
     expect(npmHook.exitCode).toBe(0);
   });
 
+  it('AC-15 FR-24: keeps a user hook whose script name contains paqad, and removes only paqad runtime hooks', async () => {
+    const { project, plugin } = codexProject();
+    mkdirSync(join(project, '.codex'), { recursive: true });
+    const userTool = `node "${join(root, 'tools', 'paqad-notify.mjs')}"`;
+    const userHooksDir = `node "${join(root, 'my-paqad', 'hooks', 'paqad-notify.mjs')}"`;
+    const npmGate = `node "${join(root, '.paqad-ai/current/hooks', 'capability-gate.mjs')}" completion codex-cli`;
+    writeFileSync(
+      join(project, '.codex/hooks.json'),
+      JSON.stringify({
+        hooks: {
+          Stop: [
+            {
+              hooks: [
+                { type: 'command', command: userTool },
+                { type: 'command', command: npmGate },
+                { type: 'command', command: userHooksDir },
+              ],
+            },
+          ],
+        },
+      }),
+    );
+    await start(project, plugin, { session: 's-user-paqad' });
+    const after = JSON.parse(readFileSync(join(project, '.codex/hooks.json'), 'utf8'));
+    expect(after.hooks.Stop[0].hooks.map((hk: { command: string }) => hk.command)).toEqual([
+      userTool,
+      userHooksDir,
+    ]);
+    const { isPaqadRuntimeHookCommand } = __test;
+    expect(isPaqadRuntimeHookCommand(npmGate)).toBe(true);
+    expect(
+      isPaqadRuntimeHookCommand('node "C:\\Users\\a\\.paqad-ai\\current\\hooks\\stage-writer.mjs"'),
+    ).toBe(true);
+    expect(isPaqadRuntimeHookCommand(userTool)).toBe(false);
+    expect(isPaqadRuntimeHookCommand(userHooksDir)).toBe(false);
+  });
+
   it('AC-15 FR-24: the Codex background update leaves .codex/hooks.json to the plugin', async () => {
     const { project, plugin } = codexProject();
     const runUpdate = vi.fn();

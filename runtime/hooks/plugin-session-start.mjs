@@ -7,6 +7,7 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
   renameSync,
@@ -16,7 +17,8 @@ import {
 } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   anyLiveNpmHookLines,
@@ -473,6 +475,29 @@ function writeJsonBySwap(path, value) {
   }
 }
 
+const RETIRED_CODEX_HOOK_FILES = ['verification-record.mjs', 'rule-script-enforce.mjs'];
+
+let paqadHookFileNames = null;
+
+function paqadHookFiles() {
+  if (paqadHookFileNames) return paqadHookFileNames;
+  const names = new Set(RETIRED_CODEX_HOOK_FILES);
+  try {
+    for (const name of readdirSync(dirname(fileURLToPath(import.meta.url)))) {
+      if (name.endsWith('.mjs')) names.add(name);
+    }
+  } catch {}
+  paqadHookFileNames = names;
+  return names;
+}
+
+function isPaqadRuntimeHookCommand(command) {
+  const script = paqadHookScriptPath(command);
+  if (script === null) return false;
+  const path = script.replaceAll('\\', '/');
+  return basename(dirname(path)) === 'hooks' && paqadHookFiles().has(basename(path));
+}
+
 function removeNpmCodexHookEntries(projectRoot) {
   const path = join(projectRoot, '.codex', 'hooks.json');
   const dir = lstatSafe(join(projectRoot, '.codex'));
@@ -495,7 +520,7 @@ function removeNpmCodexHookEntries(projectRoot) {
         kept.push(entry);
         continue;
       }
-      const inner = entry.hooks.filter((hk) => paqadHookScriptPath(hk && hk.command) === null);
+      const inner = entry.hooks.filter((hk) => !isPaqadRuntimeHookCommand(hk && hk.command));
       if (inner.length !== entry.hooks.length) changed = true;
       if (inner.length > 0) kept.push({ ...entry, hooks: inner });
     }
@@ -602,6 +627,7 @@ export async function runCodexPluginSessionStart(
 
 export const __test = {
   removeNpmCodexHookEntries,
+  isPaqadRuntimeHookCommand,
   codexPluginRoot,
   liveLinkVersion,
   compareVersions,
