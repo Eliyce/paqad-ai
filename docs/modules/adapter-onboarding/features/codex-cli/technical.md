@@ -54,6 +54,8 @@ Generated outputs (when applicable):
 - Default values and override precedence.
 - The npm route writes `.codex/hooks.json`, which now wires SubagentStart (`stage-agent-start.mjs codex-cli`) and the Bash write guard (`stage-agent-write-guard.mjs codex-cli`), and `.codex/agents/paqad-*.toml` for all 13 paqad agents.
 - The plugin route (the OpenAI plugin, Codex 0.147.0 or later) reads `hooks/hooks.json` under the plugin root, and its SessionStart writes `.codex/agents/paqad-*.toml` and `.agents/skills/paqad-*-recipe/`, git-ignored. SubagentStart and the Bash guard are wired there too. See [Claude Plugin](../../../claude-plugin/index/summary.md#the-openai-plugin-for-codex).
+- When both routes are present, the plugin removes only paqad's own entries from `.codex/hooks.json`: an entry that runs a known paqad hook file inside a `hooks/` folder. Other entries, including a user script such as `paqad-notify.mjs`, stay. The plugin's background update runs `update --silent --codex-plugin`, which skips writing `.codex/hooks.json`, so the file does not flip back and forth.
+- The router tells the Codex agent that when no `paqad <version> hooks are active in this Codex session.` line appeared, it stops feature work, never claims a stage was enforced, and asks the developer to approve paqad's hooks in `/hooks` (CLI) or Settings > Hooks (app) and start a new session.
 
 ## Testing Entry Points
 

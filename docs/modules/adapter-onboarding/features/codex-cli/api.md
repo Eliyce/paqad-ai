@@ -13,7 +13,7 @@ export class CodexCliAdapter extends BaseAdapter {
 }
 ```
 
-`generateConfig` returns the base entry file (`AGENTS.md`) plus `.codex/hooks.json`, the file Codex runs hooks from. That file wires the full paqad hook chain, including SubagentStart (which hands each stage agent its stage brief) and the guard that stops a stage agent writing files through Bash. Older paqad hook files in `.codex/` are removed.
+`generateConfig` returns the base entry file (`AGENTS.md`) plus `.codex/hooks.json`, the file Codex runs hooks from. That file wires the full paqad hook chain, including SubagentStart (which hands each stage agent its stage brief) and the guard that stops a stage agent writing files through Bash. Older paqad hook files in `.codex/` are removed. An update run with the hidden `--codex-plugin` option (the OpenAI plugin's background update) does not write `.codex/hooks.json`.
 
 The rest of the surface comes from `BaseAdapter` (`src/adapters/adapter.interface.ts`):
 

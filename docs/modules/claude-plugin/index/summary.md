@@ -237,6 +237,9 @@ hooks again, whether the upgrade came from `codex plugin marketplace upgrade` or
 auto-upgrade at Codex startup. The plugin README and the routing skill say so, because untrusted
 hooks cannot speak: when the session has no `paqad <version> hooks are active in this Codex
 session.` line, the agent stops feature work and asks you to trust the hooks.
+The router (`AGENT-ROUTER.md`) carries the same rule for Codex: with no such line, the agent never
+claims a stage was enforced, asks you to approve paqad's hooks in `/hooks` (CLI) or Settings >
+Hooks (app), and asks you to start a new session.
 
 ### What differs from the Claude plugin
 
@@ -257,7 +260,12 @@ session.` line, the agent stops feature work and asks you to trust the hooks.
   SessionStart says once per session how to run it from the plugin, and each agent file carries
   the same command.
 - When a project also has the npm route's `.codex/hooks.json`, the plugin takes over: it removes
-  paqad's entries from that file, keeps every other entry, and claims the session.
+  paqad's entries from that file, keeps every other entry, and claims the session. An entry counts
+  as paqad's only when it runs a known paqad hook file inside a `hooks/` folder, so a script of your
+  own, such as `paqad-notify.mjs`, stays.
+- The plugin's background update runs `paqad-ai update --silent --codex-plugin`. The hidden
+  `--codex-plugin` option stops the update writing `.codex/hooks.json`, so the update and the
+  plugin's clean-up do not undo each other on every session.
 - A same-version `~/.paqad-ai/current` link that still points at a live runtime is left alone.
 
 ### Codex facts paqad relies on (read 2026-11-27)
