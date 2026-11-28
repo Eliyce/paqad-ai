@@ -19,7 +19,11 @@ import { renderStageAgentFiles } from '@/stage-isolation/agent-writer.js';
 import { RECIPE_NAMES } from '@/stage-isolation/recipes.js';
 import type { SessionLedgerRow } from '@/session-ledger/ledger.js';
 import { CODEX_RECIPE_LINE, stageTurnsLine } from '@/stage-isolation/recipe-receipt.js';
-import { isGeneratedRecipeFolder, writeCodexRecipes } from '@/stage-isolation/recipe-install.js';
+import {
+  isGeneratedRecipeFolder,
+  syncCodexRecipes,
+  writeCodexRecipes,
+} from '@/stage-isolation/recipe-install.js';
 
 const roots: string[] = [];
 
@@ -242,5 +246,20 @@ describe('the recipe refresh writes only what differs (FR-12)', () => {
     const before = stamp();
     expect(writeCodexRecipes(root)).toEqual([]);
     expect(stamp()).toEqual(before);
+  });
+});
+
+describe('#924 the recipes the Codex plugin writes', () => {
+  it('FR-13: the always option writes the recipes in a project that never enabled codex-cli; the default stays gated', () => {
+    const root = project(['claude-code']);
+    expect(syncCodexRecipes(root).written).toEqual([]);
+    expect(existsSync(join(root, '.agents/skills'))).toBe(false);
+    const result = syncCodexRecipes(root, undefined, { always: true });
+    expect(result.written).toHaveLength(6);
+    for (const name of RECIPE_NAMES) {
+      expect(existsSync(join(root, '.agents/skills', name, 'SKILL.md'))).toBe(true);
+    }
+    expect(readFileSync(join(root, '.agents/skills/.gitignore'), 'utf8')).toContain('paqad-*/');
+    expect(syncCodexRecipes(root, undefined, { always: true }).written).toEqual([]);
   });
 });

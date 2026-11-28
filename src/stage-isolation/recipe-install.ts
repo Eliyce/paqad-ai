@@ -87,12 +87,19 @@ export interface RecipeSync {
   symlinks: string[];
 }
 
+export interface SyncCodexRecipesOptions {
+  always?: boolean;
+}
+
 export function syncCodexRecipes(
   projectRoot: string,
   source: string | null = recipeRoot(),
+  options: SyncCodexRecipesOptions = {},
 ): RecipeSync {
   const result: RecipeSync = { written: [], symlinks: [] };
-  if (!enabledAdapters(projectRoot).includes(CODEX_ADAPTER)) return result;
+  if (options.always !== true && !enabledAdapters(projectRoot).includes(CODEX_ADAPTER)) {
+    return result;
+  }
   if (source === null) return result;
   const skillsRoot = join(projectRoot, OPEN_STANDARD_SKILLS_ROOT);
   mkdirSync(skillsRoot, { recursive: true });

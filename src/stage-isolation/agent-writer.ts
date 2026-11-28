@@ -87,22 +87,44 @@ function onboardingAgentContext(def: OnboardingAgentDef): Record<string, unknown
   };
 }
 
+const CODEX_ADAPTER = 'codex-cli';
+
+const ONBOARDING_AGENT_ADAPTERS: ReadonlySet<string> = new Set([
+  CLAUDE_CODE_ADAPTER,
+  CODEX_ADAPTER,
+]);
+
+export interface RenderStageAgentOptions {
+  paqadCommand?: string;
+}
+
+export function tomlMultilineSafe(value: string): string {
+  return value.replaceAll('\\', '\\\\').replaceAll('"""', '""\\"');
+}
+
 function allAgentContexts(
   adapter: string,
   settings: Record<string, StageAgentSetting> = resolveStageAgentSettings(),
+  options: RenderStageAgentOptions = {},
 ): { agentName: string; context: Record<string, unknown> }[] {
+  const paqadCommand =
+    adapter === CODEX_ADAPTER && options.paqadCommand !== undefined
+      ? tomlMultilineSafe(options.paqadCommand)
+      : undefined;
+  const withCommand = (context: Record<string, unknown>): Record<string, unknown> =>
+    paqadCommand === undefined ? context : { ...context, paqadCommand };
   return [
     ...MANDATORY_STAGE_AGENTS.map((def) => ({
       agentName: def.agentName,
-      context: agentContext(def, settings[def.ledgerStage]!, adapter),
+      context: withCommand(agentContext(def, settings[def.ledgerStage]!, adapter)),
     })),
     ...HIGH_TABLE_AGENTS.map((def) => ({
       agentName: def.agentName,
-      context: highTableAgentContext(def),
+      context: withCommand(highTableAgentContext(def)),
     })),
-    ...(adapter === CLAUDE_CODE_ADAPTER ? ONBOARDING_AGENTS : []).map((def) => ({
+    ...(ONBOARDING_AGENT_ADAPTERS.has(adapter) ? ONBOARDING_AGENTS : []).map((def) => ({
       agentName: def.agentName,
-      context: onboardingAgentContext(def),
+      context: withCommand(onboardingAgentContext(def)),
     })),
   ];
 }
@@ -110,8 +132,9 @@ function allAgentContexts(
 function renderHostAgents(
   host: HostTarget,
   settings?: Record<string, StageAgentSetting>,
+  options: RenderStageAgentOptions = {},
 ): { name: string; content: string }[] {
-  return allAgentContexts(host.adapter, settings).map(({ agentName, context }) => ({
+  return allAgentContexts(host.adapter, settings, options).map(({ agentName, context }) => ({
     name: `${agentName}.${host.extension}`,
     content: renderAgentTemplate(host, context),
   }));
@@ -120,12 +143,13 @@ function renderHostAgents(
 export function renderStageAgentFiles(
   adapter: string,
   settings?: Record<string, StageAgentSetting>,
+  options: RenderStageAgentOptions = {},
 ): { name: string; content: string }[] {
   const host = STAGE_AGENT_HOSTS.find((candidate) => candidate.adapter === adapter);
   if (!host) {
     throw new Error(`no stage-agent host configured for "${adapter}"`);
   }
-  return renderHostAgents(host, settings);
+  return renderHostAgents(host, settings, options);
 }
 
 export function writeStageAgents(options: WriteStageAgentsOptions = {}): string[] {

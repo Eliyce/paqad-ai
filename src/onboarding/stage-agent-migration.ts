@@ -142,7 +142,7 @@ export function isPaqadOwnedAgent(
   return true;
 }
 
-function writeBySwap(target: string, wanted: string): void {
+export function writeBySwap(target: string, wanted: string): void {
   const temp = join(dirname(target), `.${basename(target)}.${process.pid}.tmp`);
   rmSync(temp, { force: true });
   const fd = openSync(

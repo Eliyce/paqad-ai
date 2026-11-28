@@ -1260,7 +1260,7 @@ describe('FrameworkUpdater', () => {
       expect(ignored('.agents/skills/our-skill/SKILL.md')).toBe(false);
     });
 
-    it('writes six Claude and six Codex stage agents, the two High Table agents and the five Claude onboarding agents, under the user home', async () => {
+    it('writes six Claude and six Codex stage agents, the two High Table agents and the five onboarding agents per host (#924 FR-12), under the user home', async () => {
       await new FrameworkUpdater().run(projectRoot);
 
       const claudeAgents = join(userHome, '.claude/agents');
@@ -1285,7 +1285,7 @@ describe('FrameworkUpdater', () => {
         'paqad-review.md',
         'paqad-specification.md',
       ]);
-      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(8);
+      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(13);
     });
 
     it('writes the Claude stage agents into the project only while team setup is on', async () => {
@@ -1332,7 +1332,7 @@ describe('FrameworkUpdater', () => {
       await new FrameworkUpdater({ generateCandidates: async () => [] }).run(projectRoot);
 
       expect(existsSync(join(userHome, '.claude/agents'))).toBe(false);
-      expect(readdirSync(join(userHome, '.codex/agents'))).toHaveLength(8);
+      expect(readdirSync(join(userHome, '.codex/agents'))).toHaveLength(13);
     });
 
     describe('project Claude settings when the plugin is installed', () => {

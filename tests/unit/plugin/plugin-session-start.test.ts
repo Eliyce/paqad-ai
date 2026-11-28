@@ -3,6 +3,7 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
   rmSync,
@@ -17,7 +18,14 @@ import { join } from 'node:path';
 import { execa } from 'execa';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { __test, runPluginSessionStart } from '../../../runtime/hooks/plugin-session-start.mjs';
+import {
+  CODEX_NOT_SET_UP_LINE,
+  CODEX_RESTART_LINE,
+  __test,
+  codexActiveLine,
+  runCodexPluginSessionStart,
+  runPluginSessionStart,
+} from '../../../runtime/hooks/plugin-session-start.mjs';
 
 const { compareVersions, readPackageVersion, repointFrameworkLink, ensureBinOnPath } = __test;
 const { ensureStablePluginRuntime, stableRuntimeHome, isNpmRuntime, isPluginCacheRuntime } = __test;
@@ -755,4 +763,285 @@ describe('the plugin and runtime version line', () => {
     const unread = onboarded(null);
     expect(start(unread.project, unread.plugin)).toEqual([]);
   });
+});
+
+describe('#924 the plugin SessionStart on codex-cli', () => {
+  const GUARD = join(process.cwd(), 'runtime/hooks/stage-agent-write-guard.mjs');
+  const loadRefresh = () => import('@/stage-isolation/project-refresh.js');
+
+  function codexProject(state: 'onboarded' | 'journey' | 'none' = 'onboarded'): {
+    project: string;
+    plugin: string;
+  } {
+    const project = join(root, 'project');
+    mkdirSync(project, { recursive: true });
+    if (state === 'onboarded') {
+      mkdirSync(join(project, '.paqad'), { recursive: true });
+      writeFileSync(join(project, '.paqad/framework-path.txt'), '~/.paqad-ai/current\n');
+    }
+    if (state === 'journey') {
+      mkdirSync(join(project, '.paqad/onboarding'), { recursive: true });
+      writeFileSync(join(project, '.paqad/onboarding/journey.json'), '{}');
+    }
+    const plugin = join(root, 'plugin');
+    makeRuntime(plugin, '2.0.0');
+    return { project, plugin };
+  }
+
+  function codexEnv(project: string, plugin: string, extra: Record<string, string> = {}) {
+    return {
+      PLUGIN_ROOT: plugin,
+      CLAUDE_PLUGIN_ROOT: plugin,
+      PAQAD_PROJECT_ROOT: project,
+      PAQAD_FRAMEWORK_HOME: join(root, 'current'),
+      CLAUDE_CONFIG_DIR: join(root, 'claude'),
+      HOME: root,
+      ...extra,
+    } as NodeJS.ProcessEnv;
+  }
+
+  async function start(
+    project: string,
+    plugin: string,
+    options: { session?: string; onPath?: boolean; env?: Record<string, string> } = {},
+  ): Promise<string[]> {
+    const printed: string[] = [];
+    await runCodexPluginSessionStart(
+      codexEnv(project, plugin, options.env),
+      { session_id: options.session ?? 's-codex', cwd: project, source: 'startup' },
+      {
+        loadRefresh,
+        onPath: () => options.onPath ?? true,
+        print: (line: string) => printed.push(line),
+        runUpdate: () => {},
+      },
+    );
+    return printed;
+  }
+
+  const tomls = (project: string) =>
+    existsSync(join(project, '.codex/agents'))
+      ? readdirSync(join(project, '.codex/agents')).filter((name) => name.endsWith('.toml'))
+      : [];
+
+  it('AC-10 AC-14 FR-21 FR-22: writes 13 agents and the recipes, says the active line, and says restart only when it creates agents', async () => {
+    const { project, plugin } = codexProject();
+    expect(await start(project, plugin)).toEqual([codexActiveLine('2.0.0'), CODEX_RESTART_LINE]);
+    expect(tomls(project)).toHaveLength(13);
+    expect(existsSync(join(project, '.agents/skills/paqad-planning-recipe/SKILL.md'))).toBe(true);
+    expect(codexActiveLine('2.0.0')).toBe('paqad 2.0.0 hooks are active in this Codex session.');
+    expect(await start(project, plugin)).toEqual([codexActiveLine('2.0.0')]);
+    writeFileSync(join(project, '.codex/agents/paqad-review.toml'), 'name = "stale"\n');
+    expect(await start(project, plugin)).toEqual([codexActiveLine('2.0.0')]);
+    expect(readFileSync(join(project, '.codex/agents/paqad-review.toml'), 'utf8')).toContain(
+      'name = "paqad-review"',
+    );
+  });
+
+  it('FR-20: a project with an onboarding journey in progress gets the agents too', async () => {
+    const { project, plugin } = codexProject('journey');
+    await start(project, plugin);
+    expect(tomls(project)).toHaveLength(13);
+  });
+
+  it('AC-13 FR-19: a project not set up gets only the hint and nothing written; a disabled project gets nothing', async () => {
+    const { project, plugin } = codexProject('none');
+    expect(await start(project, plugin)).toEqual([CODEX_NOT_SET_UP_LINE]);
+    expect(CODEX_NOT_SET_UP_LINE).toBe(
+      "paqad is installed but this project isn't set up for paqad yet. Run paqad-ai onboard to set it up.",
+    );
+    expect(readdirSync(project)).toEqual([]);
+    rmSync(project, { recursive: true, force: true });
+    const disabled = codexProject();
+    const printed = await start(disabled.project, disabled.plugin, {
+      env: { PAQAD_DISABLED: '1' },
+    });
+    expect(printed).toEqual([]);
+    expect(readdirSync(disabled.project)).toEqual(['.paqad']);
+    expect(readdirSync(join(disabled.project, '.paqad'))).toEqual(['framework-path.txt']);
+  });
+
+  it('AC-12 FR-35: the PATH line appears once per session with the real plugin root quoted, and never when paqad-ai resolves', async () => {
+    const { project, plugin } = codexProject();
+    const line = `paqad-ai isn't on PATH in this Codex session. Run it as node "${join(plugin, 'dist', 'cli', 'index.js')}".`;
+    expect(await start(project, plugin, { onPath: false })).toContain(line);
+    expect(await start(project, plugin, { onPath: false })).not.toContain(line);
+    expect(await start(project, plugin, { onPath: false, session: 's-other' })).toContain(line);
+    const onPathRun = await start(project, plugin, { onPath: true, session: 's-third' });
+    expect(onPathRun.some((printed) => printed.includes('PATH'))).toBe(false);
+  });
+
+  it('AC-15 FR-24 FR-25: removes the npm route paqad entries from .codex/hooks.json, keeps the user entry, claims the session, and an npm hook steps aside', async () => {
+    const { project, plugin } = codexProject();
+    mkdirSync(join(project, '.codex'), { recursive: true });
+    const npm = (file: string) => `node "${join(root, '.paqad-ai/current/hooks', file)}"`;
+    writeFileSync(
+      join(project, '.codex/hooks.json'),
+      JSON.stringify({
+        hooks: {
+          PreToolUse: [
+            {
+              matcher: '^apply_patch$',
+              hooks: [{ type: 'command', command: npm('agent-entry-gate.mjs') }],
+            },
+            { matcher: 'Bash', hooks: [{ type: 'command', command: 'echo user-hook' }] },
+          ],
+          Stop: [
+            {
+              hooks: [
+                { type: 'command', command: npm('verification-completion.mjs') + ' codex-cli' },
+              ],
+            },
+          ],
+        },
+        other: true,
+      }),
+    );
+    await start(project, plugin, { session: 's-both' });
+    const after = JSON.parse(readFileSync(join(project, '.codex/hooks.json'), 'utf8'));
+    expect(after).toEqual({
+      hooks: {
+        PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'echo user-hook' }] }],
+      },
+      other: true,
+    });
+    expect(existsSync(join(project, '.paqad/session/plugin-active.d/s-both'))).toBe(true);
+    const npmHook = await execa('node', [GUARD, 'codex-cli'], {
+      reject: false,
+      input: JSON.stringify({
+        session_id: 's-both',
+        cwd: project,
+        agent_type: 'paqad-review',
+        agent_id: 'a1',
+        tool_name: 'Bash',
+        tool_input: { command: 'echo x >> README.md' },
+      }),
+      env: { PAQAD_HOOK_ROUTE: '', CLAUDE_PLUGIN_ROOT: '', PLUGIN_ROOT: '' },
+    });
+    expect(npmHook.exitCode).toBe(0);
+  });
+
+  it('FR-24: never takes the passive stand-down on Codex, even with live npm Claude hook lines', async () => {
+    const { project, plugin } = codexProject();
+    const script = join(root, 'npm', '.paqad-ai', 'hooks', 'agent-entry-gate.mjs');
+    mkdirSync(join(script, '..'), { recursive: true });
+    writeFileSync(script, '');
+    mkdirSync(join(root, 'claude'), { recursive: true });
+    writeFileSync(
+      join(root, 'claude', 'settings.json'),
+      JSON.stringify({ hooks: { PreToolUse: [{ hooks: [{ command: `node "${script}"` }] }] } }),
+    );
+    await start(project, plugin, { session: 's-passive' });
+    expect(existsSync(join(project, '.paqad/session/plugin-active.d/s-passive'))).toBe(true);
+    expect(tomls(project)).toHaveLength(13);
+  });
+
+  it('FR-18: skips the Claude-only steps (PATH env line, Claude settings cleanup, home agents)', async () => {
+    const { project, plugin } = codexProject();
+    const envFile = join(root, 'env-file');
+    writeFileSync(envFile, '');
+    const homeAgent = join(root, 'claude', 'agents', 'paqad-planning.md');
+    mkdirSync(join(homeAgent, '..'), { recursive: true });
+    writeFileSync(homeAgent, 'mine');
+    await start(project, plugin, { env: { CLAUDE_ENV_FILE: envFile } });
+    expect(readFileSync(envFile, 'utf8')).toBe('');
+    expect(readFileSync(homeAgent, 'utf8')).toBe('mine');
+  });
+
+  it('AC-16 FR-23: keeps a live same-version link and repoints a different version or a dead target', async () => {
+    const { project, plugin } = codexProject();
+    const home = join(root, 'current');
+    const cached = (version: string) =>
+      makeRuntime(join(root, 'claude', 'plugins', 'cache', 'paqad', version), version);
+    const same = cached('2.0.0');
+    symlinkSync(same, home);
+    await start(project, plugin);
+    expect(readlinkSync(home)).toBe(same);
+    repointFrameworkLink(join(plugin, 'runtime'), {
+      PAQAD_FRAMEWORK_HOME: home,
+    } as NodeJS.ProcessEnv);
+    expect(readlinkSync(home)).toBe(join(plugin, 'runtime'));
+    rmSync(home);
+    symlinkSync(cached('1.0.0'), home);
+    await start(project, plugin);
+    expect(readlinkSync(home)).toBe(join(plugin, 'runtime'));
+    rmSync(home);
+    symlinkSync(join(root, 'gone', 'runtime'), home);
+    await start(project, plugin);
+    expect(readlinkSync(home)).toBe(join(plugin, 'runtime'));
+  });
+
+  it('FR-18: takes the plugin root from PLUGIN_ROOT when CLAUDE_PLUGIN_ROOT is absent, and does nothing with neither', async () => {
+    const { project, plugin } = codexProject();
+    const printed: string[] = [];
+    const deps = {
+      loadRefresh,
+      onPath: () => true,
+      print: (line: string) => printed.push(line),
+      runUpdate: () => {},
+    };
+    await runCodexPluginSessionStart(
+      { ...codexEnv(project, plugin), CLAUDE_PLUGIN_ROOT: '' },
+      { session_id: 's-root', cwd: project },
+      deps,
+    );
+    expect(printed[0]).toBe(codexActiveLine('2.0.0'));
+    printed.length = 0;
+    await runCodexPluginSessionStart(
+      { ...codexEnv(project, plugin), CLAUDE_PLUGIN_ROOT: '', PLUGIN_ROOT: '' },
+      { session_id: 's-none', cwd: project },
+      deps,
+    );
+    expect(printed).toEqual([]);
+  });
+});
+
+describe('#924 plugin-session-start.mjs run by Codex', () => {
+  const built = existsSync(join(process.cwd(), 'dist/stage-isolation/project-refresh.js'));
+
+  it.skipIf(!built)(
+    'FR-18 AC-10: with argv codex-cli and only PLUGIN_ROOT set, writes the agents and prints plain context lines',
+    async () => {
+      const dir = mkdtempSync(join(tmpdir(), 'paqad-codex-entry-'));
+      try {
+        const plugin = join(dir, 'plugin');
+        mkdirSync(plugin, { recursive: true });
+        writeFileSync(join(plugin, 'package.json'), JSON.stringify({ version: '3.0.0' }));
+        const project = join(dir, 'project');
+        mkdirSync(join(project, '.paqad'), { recursive: true });
+        writeFileSync(join(project, '.paqad', 'framework-path.txt'), '~/.paqad-ai/current');
+        const result = await execa(
+          process.execPath,
+          [join(process.cwd(), 'runtime/hooks/plugin-session-start.mjs'), 'codex-cli'],
+          {
+            reject: false,
+            input: JSON.stringify({
+              session_id: 'sCodex',
+              cwd: project,
+              hook_event_name: 'SessionStart',
+              source: 'startup',
+            }),
+            env: {
+              PATH: process.env.PATH ?? '',
+              HOME: join(dir, 'home'),
+              PLUGIN_ROOT: plugin,
+              PAQAD_FRAMEWORK_HOME: join(dir, 'current'),
+              PAQAD_PROJECT_ROOT: project,
+            },
+            extendEnv: false,
+          },
+        );
+        expect(result.exitCode).toBe(0);
+        expect(result.stdout.split('\n')[0]).toBe(
+          'paqad 3.0.0 hooks are active in this Codex session.',
+        );
+        expect(result.stdout).toContain(CODEX_RESTART_LINE);
+        expect(
+          readdirSync(join(project, '.codex/agents')).filter((n) => n.endsWith('.toml')),
+        ).toHaveLength(13);
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    },
+  );
 });
