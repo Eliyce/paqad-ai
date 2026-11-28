@@ -1,4 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
   cpSync,
   existsSync,
@@ -18,8 +19,12 @@ import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
+  assembleOpenAIPlugin,
   assemblePlugin,
   escapeControlBytes,
+  OPENAI_PLUGIN_MARKETPLACE,
+  OPENAI_PLUGIN_REPO,
+  parseAssembleArgs,
   NEVER_SHIPPED,
   PLUGIN_ENGINES,
   PLUGIN_MARKETPLACE,
@@ -693,4 +698,160 @@ describe('scripts/assemble-plugin.mjs — what the directory reads', () => {
       });
     },
   );
+});
+
+function treeHashes(dir: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const walk = (current: string): void => {
+    for (const entry of readdirSync(current, { withFileTypes: true }).sort((a, b) =>
+      a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+    )) {
+      const full = join(current, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else
+        out[
+          full
+            .slice(dir.length + 1)
+            .split('\\')
+            .join('/')
+        ] = createHash('sha256').update(readFileSync(full)).digest('hex').slice(0, 16);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+describe('#924 the Claude plugin tree stays byte-identical', () => {
+  it('AC-1 INV-1: assembling with no --host gives the stored path and hash manifest', () => {
+    const repoRoot = builtRepo();
+    const outDir = join(tempDir('paqad-assemble-claude-identity-'), 'plugin');
+    assemblePlugin({ repoRoot, outDir });
+    expect(treeHashes(outDir)).toMatchInlineSnapshot(`
+      {
+        ".claude-plugin/marketplace.json": "401376e49b86254d",
+        ".claude-plugin/plugin.json": "2df6c70e8110fe9a",
+        "LICENSE": "2d711642b726b044",
+        "README.md": "2d711642b726b044",
+        "SECURITY.md": "2d711642b726b044",
+        "assets/icon.png": "2d711642b726b044",
+        "dist/cli/index.js": "2d711642b726b044",
+        "dist/index.js": "d2ed4358b2b26d8a",
+        "dist/rule-scripts/index.js": "321b09b8f521072b",
+        "package.json": "afb1c06ee1c96bd5",
+        "runtime/base/skills/fixture/scripts/run.mjs": "e3b0c44298fc1c14",
+        "runtime/claude-plugin/hooks.json": "44136fa355b3678a",
+        "runtime/claude-plugin/mod/register.tsx": "2d711642b726b044",
+        "runtime/claude-plugin/mod/types/index.d.ts": "2d711642b726b044",
+        "runtime/hooks/agent-entry-gate.mjs": "2d711642b726b044",
+        "runtime/scripts/install-engine.mjs": "e3b0c44298fc1c14",
+      }
+    `);
+  });
+});
+
+const FIXTURE_MANIFEST_BUILD = `
+export function serializeOpenAIPluginManifest(version) {
+  return JSON.stringify({ $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', name: 'paqad', version }, null, 2) + '\\n';
+}
+`;
+
+function openaiRepo(version = '1.99.4'): string {
+  const root = builtRepo(version);
+  write(root, 'dist/plugin/manifest-build.js', FIXTURE_MANIFEST_BUILD);
+  write(root, 'runtime/claude-plugin/skills/onboard/SKILL.md', '---\nname: onboard\n---\n');
+  write(root, 'runtime/claude-plugin/skills/onboard/.DS_Store');
+  return root;
+}
+
+describe('#924 the OpenAI plugin tree', () => {
+  it('AC-2: assembles exactly the OpenAI tree, with no HUD mod and no .claude-plugin', async () => {
+    const repoRoot = openaiRepo();
+    const outDir = join(tempDir('paqad-assemble-openai-'), 'plugin');
+    expect(await assembleOpenAIPlugin({ repoRoot, outDir })).toEqual({ version: '1.99.4', outDir });
+    expect(readdirSync(outDir).sort()).toEqual(
+      [
+        '.agents',
+        'LICENSE',
+        'README.md',
+        'SECURITY.md',
+        'assets',
+        'dist',
+        'package.json',
+        'plugin.json',
+        'runtime',
+        'skills',
+      ].sort(),
+    );
+    expect(existsSync(join(outDir, '.claude-plugin'))).toBe(false);
+    expect(existsSync(join(outDir, 'runtime/claude-plugin/mod'))).toBe(false);
+    expect(existsSync(join(outDir, 'runtime/hooks/agent-entry-gate.mjs'))).toBe(true);
+    expect(existsSync(join(outDir, 'dist/plugin'))).toBe(false);
+    expect(readFileSync(join(outDir, 'skills/onboard/SKILL.md'), 'utf8')).toContain('onboard');
+    expect(existsSync(join(outDir, 'skills/onboard/.DS_Store'))).toBe(false);
+    expect(
+      JSON.parse(readFileSync(join(outDir, '.agents/plugins/marketplace.json'), 'utf8')),
+    ).toEqual({
+      name: 'eliyce',
+      plugins: [
+        {
+          name: 'paqad',
+          source: './',
+          policy: { installation: 'AVAILABLE', authentication: 'ON_USE' },
+          category: 'governance',
+        },
+      ],
+    });
+    expect(OPENAI_PLUGIN_MARKETPLACE.plugins[0]!.policy.authentication).toBe('ON_USE');
+    expect(OPENAI_PLUGIN_REPO).toBe('Eliyce/paqad-openai-plugin');
+  });
+
+  it('AC-3 INV-3: writes plugin.json at the package.json version and keeps .git', async () => {
+    const repoRoot = openaiRepo('2.3.4');
+    const outDir = join(tempDir('paqad-assemble-openai-'), 'plugin');
+    write(outDir, '.git/HEAD', 'ref');
+    write(outDir, 'stale.txt');
+    await assembleOpenAIPlugin({ repoRoot, outDir });
+    const manifest = JSON.parse(readFileSync(join(outDir, 'plugin.json'), 'utf8'));
+    const pkg = JSON.parse(readFileSync(join(outDir, 'package.json'), 'utf8'));
+    expect(manifest.version).toBe('2.3.4');
+    expect(pkg.version).toBe(manifest.version);
+    expect(existsSync(join(outDir, '.git/HEAD'))).toBe(true);
+    expect(existsSync(join(outDir, 'stale.txt'))).toBe(false);
+  });
+
+  it('AC-2: refuses a repository that was not built or an output folder holding it', async () => {
+    const repoRoot = openaiRepo();
+    rmSync(join(repoRoot, 'dist/plugin'), { recursive: true });
+    await expect(
+      assembleOpenAIPlugin({ repoRoot, outDir: tempDir('paqad-assemble-openai-') }),
+    ).rejects.toThrow('dist/plugin/manifest-build.js is missing. Run pnpm build first.');
+    const noSkills = openaiRepo();
+    rmSync(join(noSkills, 'runtime/claude-plugin/skills'), { recursive: true });
+    await expect(
+      assembleOpenAIPlugin({ repoRoot: noSkills, outDir: tempDir('paqad-assemble-openai-') }),
+    ).rejects.toThrow('runtime/claude-plugin/skills is missing. Run pnpm build first.');
+    await expect(assembleOpenAIPlugin({ repoRoot, outDir: repoRoot })).rejects.toThrow(
+      'The output folder must not hold the repository.',
+    );
+    const unversioned = openaiRepo();
+    write(unversioned, 'package.json', '{}');
+    await expect(
+      assembleOpenAIPlugin({ repoRoot: unversioned, outDir: tempDir('paqad-assemble-openai-') }),
+    ).rejects.toThrow('package.json has no version. Run pnpm build first.');
+  });
+
+  it('AC-2: reads --host, defaulting to claude', () => {
+    expect(parseAssembleArgs(['out'])).toEqual({ target: 'out', host: 'claude' });
+    expect(parseAssembleArgs(['out', '--host', 'openai'])).toEqual({
+      target: 'out',
+      host: 'openai',
+    });
+    expect(parseAssembleArgs(['--host', 'openai', 'out'])).toEqual({
+      target: 'out',
+      host: 'openai',
+    });
+    expect(() => parseAssembleArgs(['out', '--host', 'gemini'])).toThrow(
+      '--host must be one of claude, openai.',
+    );
+  });
 });

@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildOpenAIPluginManifest,
   buildPluginManifest,
+  OPENAI_PLUGIN_SCHEMA,
+  serializeOpenAIPluginManifest,
   PLUGIN_ICON,
   renderClaudePluginStageAgents,
   serializePluginHooksJson,
@@ -184,5 +187,28 @@ describe('plugin manifest and marketplace', () => {
     expect(files).toContain('.claude-plugin/plugin.json');
     expect(files).not.toContain('.claude-plugin');
     expect(files).not.toContain('.claude-plugin/marketplace.json');
+  });
+});
+
+describe('#924 the OpenAI plugin manifest', () => {
+  it('AC-2 AC-3: carries the exact schema, the name, the package version and the Codex interface', () => {
+    const manifest = buildOpenAIPluginManifest('1.2.3');
+    expect(manifest).toMatchObject({
+      $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+      name: 'paqad',
+      version: '1.2.3',
+      description: buildPluginManifest('1.2.3').description,
+      extensions: {
+        'com.openai': {
+          interface: {
+            displayName: 'paqad',
+            shortDescription: 'paqad for OpenAI Codex',
+            websiteURL: 'https://paqad.ai',
+          },
+        },
+      },
+    });
+    expect(OPENAI_PLUGIN_SCHEMA).toBe('https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
+    expect(serializeOpenAIPluginManifest('1.2.3')).toBe(`${JSON.stringify(manifest, null, 2)}\n`);
   });
 });
