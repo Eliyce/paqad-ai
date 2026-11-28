@@ -920,8 +920,8 @@ describe('the trust step outside the hooks', () => {
     expect(readFileSync(join(claudeOut, 'README.md'), 'utf8')).toBe('# paqad\n');
   });
 
-  it('FR-30 INV-7: the routing skill tells the agent to stop and ask for hook trust when the active line is missing', () => {
-    const skill = readFileSync(resolve('runtime/base/skills/workflow-router/SKILL.md'), 'utf8');
+  it('FR-30 INV-7: the router tells the agent to stop and ask for hook trust when the active line is missing', () => {
+    const skill = readFileSync(resolve('runtime/AGENT-ROUTER.md'), 'utf8');
     expect(skill).toContain('`paqad <version> hooks are active in this Codex session.`');
     expect(skill).toContain('stop feature work');
     expect(skill).toContain('never say a stage was enforced');

@@ -37,7 +37,6 @@ First for every incoming request. If no routing rule matches, stop and return no
 
 - Do not invent a workflow when no rule matches.
 - Warn when a custom workflow target is missing from the project.
-- On OpenAI Codex, paqad's hooks run only after the developer trusts them, and again after every paqad release. When the session context has no line `paqad <version> hooks are active in this Codex session.`, paqad is installed but not enforcing: stop feature work, never say a stage was enforced, and ask the developer to trust paqad's hooks in `/hooks` (Codex CLI) or Settings > Hooks (Codex app), then start a new session.
 
 ## Resources
 
