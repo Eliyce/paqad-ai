@@ -177,17 +177,18 @@ describe('the kernel blocks Edit and Write from a read-only paqad agent before t
 });
 
 describe('the write guard is wired on Bash beside the existing hooks', () => {
-  it('runs once per Bash call in the plugin and the settings chains', () => {
+  it('FR-26: runs once per Bash call in the plugin and the settings chains, Codex included', () => {
     for (const chain of [buildPluginHookChain(), buildHostHookChain('claude-code')]) {
       const guards = chain.filter((hook) => hook.command.includes('stage-agent-write-guard.mjs'));
       expect(guards).toHaveLength(1);
       expect(guards[0]).toMatchObject({ nativeEvent: 'PreToolUse', matcher: 'Bash' });
     }
-    expect(
-      buildHostHookChain('codex-cli').some((hook) =>
-        hook.command.includes('stage-agent-write-guard.mjs'),
-      ),
-    ).toBe(false);
+    const codexGuards = buildHostHookChain('codex-cli').filter((hook) =>
+      hook.command.includes('stage-agent-write-guard.mjs'),
+    );
+    expect(codexGuards).toHaveLength(1);
+    expect(codexGuards[0]).toMatchObject({ nativeEvent: 'PreToolUse', matcher: 'Bash' });
+    expect(codexGuards[0]!.command).toMatch(/stage-agent-write-guard\.mjs" codex-cli$/);
   });
 });
 
@@ -293,5 +294,35 @@ describe('onboarding agents may silence output into the null devices', () => {
         blocked: true,
       });
     }
+  });
+});
+
+describe('the write guard on a Codex PreToolUse payload', () => {
+  it('AC-19: blocks a shell write from a read-only paqad agent with exit 2 and the reason on stderr', async () => {
+    const run = (agentType: string) =>
+      execa('node', [GUARD, 'codex-cli'], {
+        reject: false,
+        input: JSON.stringify({
+          session_id: '019a0000-0000-7000-8000-000000000002',
+          turn_id: 'turn-1',
+          agent_id: 'agent_codex_review',
+          agent_type: agentType,
+          transcript_path: null,
+          cwd: root,
+          hook_event_name: 'PreToolUse',
+          model: 'gpt-5-codex',
+          permission_mode: 'default',
+          tool_name: 'Bash',
+          tool_input: { command: 'echo x >> README.md' },
+          tool_use_id: 'call_1',
+        }),
+        env: { PAQAD_HOOK_ROUTE: '', CLAUDE_PLUGIN_ROOT: '' },
+      });
+    const blocked = await run('paqad-review');
+    expect(blocked.exitCode).toBe(2);
+    expect(blocked.stdout).toBe('');
+    expect(blocked.stderr).toContain('write blocked: `paqad-review` is read-only');
+    const developer = await run('paqad-development');
+    expect(developer.exitCode).toBe(0);
   });
 });

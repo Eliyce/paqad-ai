@@ -43,6 +43,10 @@ export const PAQAD_RUNTIME_PREFIX = '~/.paqad-ai/current';
 
 export const PLUGIN_RUNTIME_ROOT = '${CLAUDE_PLUGIN_ROOT}/runtime';
 
+export const OPENAI_PLUGIN_RUNTIME_ROOT = '${PLUGIN_ROOT}/runtime';
+
+export const OPENAI_PLUGIN_HOST = 'codex-cli';
+
 export const PLUGIN_SESSION_START_HOOK = 'plugin-session-start.mjs';
 
 const PLUGIN_EXCLUDED_HOOK_FILES: ReadonlySet<string> = new Set(['silent-update.mjs']);
@@ -114,10 +118,14 @@ export const NATIVE_HOOK_EVENTS: Readonly<Record<string, HostHookEventMap>> = {
       'prompt-submit': 'UserPromptSubmit',
       'pre-tool-mutation': 'PreToolUse',
       completion: 'Stop',
+      'subagent-start': 'SubagentStart',
       'subagent-completion': 'SubagentStop',
+      'pre-tool-bash': 'PreToolUse',
     },
     mutatingMatcher: '^apply_patch$',
     subagentMatcher: PAQAD_STAGE_AGENT_MATCHER,
+    subagentStartMatcher: PAQAD_SUBAGENT_START_MATCHER,
+    bashMatcher: PAQAD_BASH_TOOL_MATCHER,
   },
 };
 
@@ -242,6 +250,7 @@ export const PAQAD_LIVE_HOOKS: readonly PaqadLiveHookSpec[] = [
     id: 'stage-agent-start',
     event: 'subagent-start',
     hookFile: 'stage-agent-start.mjs',
+    hostArgv: true,
     timeoutSec: 10,
     description: 'Seed a stage agent with its stage brief on SubagentStart.',
   },
@@ -275,6 +284,7 @@ export const PAQAD_LIVE_HOOKS: readonly PaqadLiveHookSpec[] = [
     id: 'stage-agent-write-guard',
     event: 'pre-tool-bash',
     hookFile: 'stage-agent-write-guard.mjs',
+    hostArgv: true,
     description:
       'Block shell file writes from the read-only paqad agents; High Table seats write only under .paqad/tmp/high-table/.',
   },
@@ -292,6 +302,7 @@ export interface RenderedHook {
   nativeEvent: string;
   matcher?: string;
   command: string;
+  commandWindows?: string;
   onFailure?: 'block';
   timeout?: number;
 }
@@ -396,6 +407,43 @@ export function buildPluginHookChain(env: NodeJS.ProcessEnv = process.env): Rend
         command: renderHookCommand(spec, DEFAULT_HOOK_ADAPTER, env, PLUGIN_RUNTIME_ROOT),
         ...(spec.failClosed === true ? { onFailure: 'block' as const } : {}),
         ...(spec.timeoutSec !== undefined ? { timeout: spec.timeoutSec } : {}),
+      });
+    }
+  }
+  return chain;
+}
+
+export function windowsPluginCommand(command: string): string {
+  return command.replaceAll('${PLUGIN_ROOT}', '%PLUGIN_ROOT%');
+}
+
+export function buildCodexPluginHookChain(env: NodeJS.ProcessEnv = process.env): RenderedHook[] {
+  const host = NATIVE_HOOK_EVENTS[OPENAI_PLUGIN_HOST]!;
+  const chain: RenderedHook[] = [];
+  const push = (hook: RenderedHook): void => {
+    chain.push({ ...hook, commandWindows: windowsPluginCommand(hook.command) });
+  };
+  for (const event of PAQAD_HOOK_EVENT_ORDER) {
+    const nativeEvent = host.nativeEvent[event];
+    if (nativeEvent === undefined) {
+      continue;
+    }
+    if (event === 'session-start') {
+      push({
+        nativeEvent,
+        command: `${hookCommand(PLUGIN_SESSION_START_HOOK, env, OPENAI_PLUGIN_RUNTIME_ROOT)} ${OPENAI_PLUGIN_HOST}`,
+      });
+    }
+    for (const spec of PAQAD_LIVE_HOOKS) {
+      if (spec.event !== event || PLUGIN_EXCLUDED_HOOK_FILES.has(spec.hookFile)) {
+        continue;
+      }
+      const timed = spec.failClosed !== true;
+      push({
+        nativeEvent,
+        matcher: matcherForEvent(event, host),
+        command: renderHookCommand(spec, OPENAI_PLUGIN_HOST, env, OPENAI_PLUGIN_RUNTIME_ROOT),
+        ...(timed && spec.timeoutSec !== undefined ? { timeout: spec.timeoutSec } : {}),
       });
     }
   }

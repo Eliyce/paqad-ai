@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { mockRun } = vi.hoisted(() => ({ mockRun: vi.fn() }));
+const { mockRun, mockOptions } = vi.hoisted(() => ({ mockRun: vi.fn(), mockOptions: vi.fn() }));
 
 vi.mock('@/update/index.js', () => ({
   FrameworkUpdater: class {
     run = mockRun;
+    constructor(options: unknown) {
+      mockOptions(options);
+    }
   },
 }));
 
@@ -73,6 +76,14 @@ describe('paqad-ai update output', () => {
     expect(output).not.toContain(FILE_TEXT);
     expect(output).not.toContain('docs/rules/a.md');
     expect(() => JSON.parse(output)).toThrow();
+  });
+
+  it('AC-15 FR-24: --codex-plugin tells the updater the OpenAI plugin owns the Codex hooks, and is off by default', async () => {
+    await run();
+    expect(mockOptions).toHaveBeenLastCalledWith({ silent: false, codexPluginOwnsHooks: false });
+    await run('--codex-plugin');
+    expect(mockOptions).toHaveBeenLastCalledWith({ silent: false, codexPluginOwnsHooks: true });
+    expect(createUpdateCommand().helpInformation()).not.toContain('--codex-plugin');
   });
 
   it('prints only the full report with --json (AC-8)', async () => {

@@ -6,8 +6,14 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { PLUGIN_MARKETPLACE, PLUGIN_REPO } from './assemble-plugin.mjs';
+import {
+  assembleOpenAIPlugin,
+  OPENAI_PLUGIN_REPO,
+  PLUGIN_MARKETPLACE,
+  PLUGIN_REPO,
+} from './assemble-plugin.mjs';
 import { reportPluginSkills } from './check-plugin-skills.mjs';
+import { checkOpenAIPluginTree } from './check-plugin-tree.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,6 +38,25 @@ if (!reportPluginSkills({ pluginRoot: repoRoot })) {
   console.error('[paqad] plugin skill check failed; fix the findings above.');
   process.exit(1);
 }
+
+async function validateOpenAITree() {
+  const sandbox = mkdtempSync(join(tmpdir(), 'paqad-openai-validate-'));
+  try {
+    const out = join(sandbox, 'plugin');
+    await assembleOpenAIPlugin({ repoRoot, outDir: out });
+    const problems = checkOpenAIPluginTree(out);
+    for (const problem of problems) console.error(`[paqad] ${problem}`);
+    if (problems.length > 0) {
+      console.error(`[paqad] the ${OPENAI_PLUGIN_REPO} tree check failed.`);
+      process.exit(1);
+    }
+    console.log(`[paqad] the ${OPENAI_PLUGIN_REPO} tree passed its check.`);
+  } finally {
+    rmSync(sandbox, { recursive: true, force: true });
+  }
+}
+
+await validateOpenAITree();
 
 if (!claudeAvailable()) {
   console.log('[paqad] claude CLI not found — skipping `claude plugin validate` (Part 1.3).');

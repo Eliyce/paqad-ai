@@ -33,7 +33,8 @@ and filling in real tokens unlocks generation. `# Template Engine
 Handlebars templates for spec documents, user flows, registry pages,
 sequence plans, phase handoffs, adversarial review reports, and
 design-system docs. The Codex stage agent template tells an agent with a recipe to read
-`.agents/skills/<recipe>/SKILL.md` first, because Codex gets no injected recipe.
+`.agents/skills/<recipe>/SKILL.md` first, because Codex gets no injected recipe. When the plugin finds `paqad-ai` is not on PATH, the
+template also tells the agent the full command to run in its place. Codex has no turn limit field, so when an agent body states no turn limit the render adds "Finish in at most N turns.", with N taken from the agent `maxTurns`.
 
 ## Source Footprint
 

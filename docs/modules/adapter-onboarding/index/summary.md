@@ -71,8 +71,9 @@ The reasons below are not obvious from the code in `src/adapters/`.
   `paqad-<stage>` agent runs. The matcher accepts `paqad-<stage>` (npm) and
   `paqad:paqad-<stage>` (plugin) and never a user's own or built-in subagents. It never blocks,
   since blocking on SubagentStop is undocumented.
-- **SubagentStart (Claude Code only).** Codex has no such event, so a host with no native name for
-  an event simply gets no entry for it, and Codex output is unchanged. The matcher
+- **SubagentStart (Claude Code and Codex).** Codex's `.codex/hooks.json` now wires SubagentStart
+  too, along with the guard that stops a stage agent writing files through Bash. A host with no
+  native name for an event still gets no entry for it. The matcher
   (`PAQAD_STAGE_HELPER_MATCHER`) accepts only the six stage helpers, with or without the
   `paqad:` plugin prefix, and never `paqad-expert`, `paqad-chief-architect` or a user's own
   agents. The entry carries a 10 second timeout and no `onFailure`, so it can never block; the

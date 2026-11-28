@@ -1,0 +1,141 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`the npm route Codex hooks file > AC-17 FR-26: gains SubagentStart and the Bash guard, carries no commandWindows, and matches the snapshot 1`] = `
+"{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/agent-entry-gate.mjs\\""
+          }
+        ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/stage-writer.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/decision-pause-gate.mjs\\""
+          }
+        ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/capability-gate.mjs\\" pre-mutation codex-cli"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/stage-agent-write-guard.mjs\\" codex-cli"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/agent-entry-prompt-gate.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/ticket-intake-prompt.mjs\\" codex-cli"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/agent-entry-session-start.mjs\\""
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/silent-update.mjs\\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/stage-marker-parse.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/verification-completion.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/capability-gate.mjs\\" completion codex-cli"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|onboarding-(docs|modules|rules|analyze|scripts))$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/stage-agent-start.mjs\\" codex-cli",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^(paqad:)?paqad-",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/stage-agent-completion.mjs\\" codex-cli"
+          }
+        ]
+      }
+    ]
+  }
+}
+"
+`;

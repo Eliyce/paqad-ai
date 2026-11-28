@@ -73,6 +73,25 @@ describe('agent router document', () => {
     await expect(buildAgentRouterDocument()).toMatchFileSnapshot(COMMITTED_ROUTER);
   });
 
+  it('AC-29 FR-28: no router says Codex has no SubagentStart hook', () => {
+    for (const doc of [buildAgentRouterDocument(), readFileSync(COMMITTED_ROUTER, 'utf8')]) {
+      expect(doc).not.toContain('Codex has no SubagentStart hook');
+      expect(doc).not.toContain('On Codex the stage agent loads them itself');
+      expect(doc).toContain('On Codex the SubagentStart hook writes the same `started` row');
+    }
+    expect(buildAgentRouterDocument()).toBe(readFileSync(COMMITTED_ROUTER, 'utf8'));
+  });
+
+  it('AC-27 FR-30: the router tells the Codex agent to ask for hook approval when no hook fired', () => {
+    for (const doc of [buildAgentRouterDocument(), readFileSync(COMMITTED_ROUTER, 'utf8')]) {
+      expect(doc).toContain('`paqad <version> hooks are active in this Codex session.`');
+      expect(doc).toContain('stop feature work, never say a stage was enforced');
+      expect(doc).toContain(
+        "ask the developer to approve paqad's hooks in `/hooks` (Codex CLI) or Settings > Hooks (Codex app)",
+      );
+    }
+  });
+
   it('AC-19: the committed router carries the one-round wording and not the old sentence', () => {
     const committed = readFileSync(COMMITTED_ROUTER, 'utf8');
     expect(committed).toContain('Ask every pending packet for this change in one round');

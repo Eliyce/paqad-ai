@@ -39,6 +39,42 @@ const EXACT_VERSION = /^\d+\.\d+\.\d+$/;
 
 export const PLUGIN_REPO = 'Eliyce/paqad-claude-plugin';
 
+export const OPENAI_PLUGIN_REPO = 'Eliyce/paqad-openai-plugin';
+
+export const PLUGIN_HOSTS = ['claude', 'openai'];
+
+export const OPENAI_PLUGIN_TREE = [
+  'package.json',
+  'dist',
+  'runtime',
+  'README.md',
+  'LICENSE',
+  'SECURITY.md',
+  'assets/icon.png',
+];
+
+export const OPENAI_PLUGIN_SKILLS_SOURCE = 'runtime/claude-plugin/skills';
+
+export const OPENAI_PLUGIN_README_NOTE = [
+  '> **paqad for OpenAI Codex: trust its hooks.** After you install paqad, and again after every',
+  "> paqad release, open `/hooks` in Codex CLI (or Settings > Hooks in the Codex app) and trust paqad's",
+  '> hooks. Until you do, paqad is installed but not enforcing anything. paqad needs Codex 0.147.0 or later.',
+  '',
+  '',
+].join('\n');
+
+export const OPENAI_PLUGIN_MARKETPLACE = {
+  name: 'eliyce',
+  plugins: [
+    {
+      name: 'paqad',
+      source: './',
+      policy: { installation: 'AVAILABLE', authentication: 'ON_USE' },
+      category: 'governance',
+    },
+  ],
+};
+
 export const PLUGIN_MARKETPLACE = {
   name: 'eliyce',
   owner: { name: 'Eliyce' },
@@ -222,6 +258,92 @@ export function assemblePlugin({ repoRoot, outDir }) {
   return { version: packageVersion, outDir: out };
 }
 
+function isOpenAIShippedFile(runtimeRoot, distRoot, path) {
+  const rel = relative(runtimeRoot, path).split(sep).join('/');
+  if (rel === 'claude-plugin/mod' || rel.startsWith('claude-plugin/mod/')) return false;
+  return isShippedFile(runtimeRoot, distRoot, path);
+}
+
+function clearOutput(out) {
+  mkdirSync(out, { recursive: true });
+  for (const name of readdirSync(out)) {
+    if (!KEEP_IN_OUTPUT.has(name)) rmSync(join(out, name), { recursive: true, force: true });
+  }
+}
+
+async function loadManifestBuild(root) {
+  const path = join(root, 'dist', 'plugin', 'manifest-build.js');
+  if (!existsSync(path))
+    throw new Error('dist/plugin/manifest-build.js is missing. Run pnpm build first.');
+  return import(pathToFileURL(path).href);
+}
+
+export async function assembleOpenAIPlugin({ repoRoot, outDir }) {
+  const root = resolve(repoRoot);
+  const out = resolve(outDir);
+  if (out === root || root.startsWith(`${out}${sep}`)) {
+    throw new Error('The output folder must not hold the repository.');
+  }
+  for (const name of [...OPENAI_PLUGIN_TREE, OPENAI_PLUGIN_SKILLS_SOURCE]) {
+    if (!existsSync(join(root, name))) {
+      throw new Error(`${name} is missing. Run pnpm build first.`);
+    }
+  }
+  const packageVersion = readVersion(join(root, 'package.json'));
+  if (packageVersion === null) {
+    throw new Error('package.json has no version. Run pnpm build first.');
+  }
+  const runtimeRoot = join(root, 'runtime');
+  const distRoot = join(root, 'dist');
+  const generatedPackage = pluginPackage(root, runtimeRoot, distRoot);
+  const manifestBuild = await loadManifestBuild(root);
+  clearOutput(out);
+  for (const name of OPENAI_PLUGIN_TREE) {
+    if (name === 'package.json') continue;
+    mkdirSync(dirname(join(out, name)), { recursive: true });
+    cpSync(join(root, name), join(out, name), {
+      recursive: true,
+      filter: (path) => isOpenAIShippedFile(runtimeRoot, distRoot, path),
+    });
+  }
+  cpSync(join(root, OPENAI_PLUGIN_SKILLS_SOURCE), join(out, 'skills'), {
+    recursive: true,
+    filter: (path) => !NEVER_SHIPPED.has(basename(path)),
+  });
+  escapeTreeControlBytes(out);
+  writeFileSync(
+    join(out, 'README.md'),
+    `${OPENAI_PLUGIN_README_NOTE}${readFileSync(join(root, 'README.md'), 'utf8')}`,
+  );
+  writeFileSync(join(out, 'package.json'), `${JSON.stringify(generatedPackage, null, 2)}\n`);
+  writeFileSync(
+    join(out, 'plugin.json'),
+    manifestBuild.serializeOpenAIPluginManifest(packageVersion),
+  );
+  mkdirSync(join(out, 'hooks'), { recursive: true });
+  writeFileSync(join(out, 'hooks', 'hooks.json'), manifestBuild.serializeOpenAIPluginHooksJson());
+  mkdirSync(join(out, '.agents', 'plugins'), { recursive: true });
+  writeFileSync(
+    join(out, '.agents', 'plugins', 'marketplace.json'),
+    `${JSON.stringify(OPENAI_PLUGIN_MARKETPLACE, null, 2)}\n`,
+  );
+  return { version: packageVersion, outDir: out };
+}
+
+export function parseAssembleArgs(argv) {
+  const args = [...argv];
+  let host = 'claude';
+  const at = args.indexOf('--host');
+  if (at !== -1) {
+    host = args[at + 1];
+    args.splice(at, 2);
+  }
+  if (!PLUGIN_HOSTS.includes(host)) {
+    throw new Error(`--host must be one of ${PLUGIN_HOSTS.join(', ')}.`);
+  }
+  return { target: args[0], host };
+}
+
 function isDirectRun() {
   return (
     process.argv[1] !== undefined &&
@@ -230,8 +352,14 @@ function isDirectRun() {
 }
 
 if (isDirectRun()) {
-  const target = process.argv[2];
-  if (!target) {
+  let parsed;
+  try {
+    parsed = parseAssembleArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+  if (!parsed.target) {
     console.error(
       `Usage: node scripts/assemble-plugin.mjs <output folder, a clone of ${PLUGIN_REPO}>`,
     );
@@ -239,8 +367,13 @@ if (isDirectRun()) {
   }
   try {
     const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
-    const result = assemblePlugin({ repoRoot, outDir: target });
-    console.log(`Assembled paqad plugin v${result.version} in ${result.outDir}`);
+    if (parsed.host === 'openai') {
+      const result = await assembleOpenAIPlugin({ repoRoot, outDir: parsed.target });
+      console.log(`Assembled paqad OpenAI plugin v${result.version} in ${result.outDir}`);
+    } else {
+      const result = assemblePlugin({ repoRoot, outDir: parsed.target });
+      console.log(`Assembled paqad plugin v${result.version} in ${result.outDir}`);
+    }
   } catch (error) {
     console.error(error instanceof Error ? error.message : String(error));
     process.exit(1);

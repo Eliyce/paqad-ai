@@ -60,6 +60,8 @@ The reasons below are not obvious from the code of these commands and the shared
 - **Update and recipes.** On Codex, `update` writes the stage recipes to `.agents/skills/` from the running
   install, and a failure there does not stop the update. It cannot restore a recipe missing from the install
   itself: recipes come from that install, so the repair is to update the install first.
+- **Update from the OpenAI plugin.** The plugin's background update runs `update --silent --codex-plugin`. That hidden
+  option skips writing `.codex/hooks.json`, so the plugin's clean-up of that file stays done.
 - **Team files stay put.** `update` and `onboard` rewrite an existing team file only for a migration, a
   retired value, a removed setting or a stale workflow entry. Explicit writes such as `config set` still
   re-render the file. `schema_version`, `catalog_version` and

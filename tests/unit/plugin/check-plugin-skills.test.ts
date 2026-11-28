@@ -231,6 +231,7 @@ describe('scripts/validate-plugin.mjs', () => {
       'validate-plugin.mjs',
       'check-plugin-skills.mjs',
       'assemble-plugin.mjs',
+      'check-plugin-tree.mjs',
     ]) {
       mkdirSync(join(root, 'scripts'), { recursive: true });
       copyFileSync(join(repoRoot, 'scripts', script), join(root, 'scripts', script));

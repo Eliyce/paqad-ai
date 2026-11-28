@@ -112,6 +112,7 @@ export interface UpdateReport {
 
 export interface FrameworkUpdaterOptions {
   silent?: boolean;
+  codexPluginOwnsHooks?: boolean;
   generateCandidates?: (projectRoot: string) => Promise<UpdateCandidate[]>;
 }
 
@@ -198,6 +199,8 @@ function readExistingText(path: string): string | null {
   }
 }
 
+const CODEX_HOOKS_FILE = '.codex/hooks.json';
+
 export class FrameworkUpdater {
   constructor(private readonly options: FrameworkUpdaterOptions = {}) {}
 
@@ -238,6 +241,9 @@ export class FrameworkUpdater {
       const reportedPath = toPosixPath(candidate.path);
       const target = join(projectRoot, candidate.path);
       if (pluginOwnsClaudeHooks && pluginSkips.has(reportedPath)) {
+        continue;
+      }
+      if (this.options.codexPluginOwnsHooks === true && reportedPath === CODEX_HOOKS_FILE) {
         continue;
       }
       const existing = readExistingText(target);

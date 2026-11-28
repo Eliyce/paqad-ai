@@ -1,0 +1,59 @@
+{
+  "id": "D-01M8GNRD9P6JRMYEHR6PR7P2HW",
+  "category": "architecture-path",
+  "title": "Codex plugin and the shared paqad install link when both plugins are installed",
+  "context": "With both the Claude Code and Codex plugins installed, each points paqad's shared install link (~/.paqad-ai/current) at its own folder at session start, so the link can flip. Both hold the same paqad at the same version.",
+  "options": [
+    {
+      "option_key": "skip-if-live",
+      "label": "On Codex, leave the link alone when it already points at a working paqad of the same version",
+      "one_line_preview": "On Codex, leave the link alone when it already points at a working paqad of the same version",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "never",
+      "label": "On Codex, never touch the link",
+      "one_line_preview": "On Codex, never touch the link",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "keep",
+      "label": "Keep today's behaviour and let it flip",
+      "one_line_preview": "Keep today's behaviour and let it flip",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "skip-if-live",
+  "created_at": "2026-11-28T08:53:40.790Z",
+  "status": "resolved",
+  "change": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers the shared install link when two host plugins are installed side by side."
+  },
+  "chosen": "skip-if-live",
+  "rationale": "Owner chose the recommendation.",
+  "resolved_at": "2026-11-28T09:09:29.458Z",
+  "decision_id": "D-01M8GNRD9P6JRMYEHR6PR7P2HW",
+  "fingerprint": "sha256:a49a6b76f029324f2c2f01f610c7101b39adfe42caac47bf02bb4d21211e86be",
+  "question": "Codex plugin and the shared paqad install link when both plugins are installed",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "ttl_until": "2027-02-26T08:53:40.790Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "skip-if-live",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-11-28T09:09:29.458Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose the recommendation."
+  }
+}

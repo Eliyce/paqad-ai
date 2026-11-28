@@ -348,6 +348,71 @@ describe('stage-agent-start.mjs', () => {
     ).toBe(true);
   });
 
+  function codexPayload(root: string, agentType: string, agentId: string) {
+    return {
+      session_id: '019a0000-0000-7000-8000-000000000001',
+      turn_id: 'turn-1',
+      transcript_path: null,
+      cwd: root,
+      hook_event_name: 'SubagentStart',
+      model: 'gpt-5-codex',
+      permission_mode: 'default',
+      agent_id: agentId,
+      agent_type: agentType,
+    };
+  }
+
+  async function runCodexHook(root: string, payload: unknown) {
+    return execa('node', [HOOK, 'codex-cli'], {
+      input: JSON.stringify(payload),
+      env: hookEnv(root),
+      extendEnv: false,
+      reject: false,
+    });
+  }
+
+  it('AC-18: a Codex SubagentStart payload writes the started row and returns JSON additionalContext', async () => {
+    const root = onboard(tempRoot());
+    await openFeature(root, '019a0000-0000-7000-8000-000000000001');
+    const result = await runCodexHook(root, codexPayload(root, 'paqad-planning', 'agent_codex_1'));
+    expect(result.exitCode).toBe(0);
+    const output = JSON.parse(result.stdout);
+    expect(output.hookSpecificOutput.hookEventName).toBe('SubagentStart');
+    expect(typeof output.hookSpecificOutput.additionalContext).toBe('string');
+    const base = join(root, '.paqad/ledger/feature-evidence');
+    const bundle = readdirSync(base).find((name) => name !== '_session')!;
+    const rows = readFileSync(join(base, bundle, 'stage-evidence.jsonl'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line));
+    expect(rows.filter((row) => row.kind === 'stage-agent')).toEqual([
+      expect.objectContaining({
+        stage: 'planning',
+        agent: 'paqad-planning',
+        agent_id: 'agent_codex_1',
+        event_status: 'started',
+      }),
+    ]);
+  });
+
+  it('AC-18: a Codex SubagentStart for paqad-onboarding-docs is recorded and prints no plain text', async () => {
+    const root = onboard(tempRoot());
+    seedRun(root);
+    const result = await runCodexHook(
+      root,
+      codexPayload(root, 'paqad-onboarding-docs', 'agent_codex_docs'),
+    );
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toBe('');
+    expect(markers(root)).toEqual(['agent_codex_docs']);
+    const events = readFileSync(join(root, '.paqad', 'onboarding', 'events.jsonl'), 'utf8');
+    expect(JSON.parse(events.trim().split('\n').at(-1)!)).toMatchObject({
+      kind: 'agent_bind',
+      agent: 'paqad-onboarding-docs',
+      agent_id: 'agent_codex_docs',
+    });
+  });
+
   it('is executable and shipped as a tsup-built entry', () => {
     const tsup = readFileSync(join(process.cwd(), 'tsup.config.ts'), 'utf8');
     expect(tsup).toContain("'stage-isolation/stage-brief': 'src/stage-isolation/stage-brief.ts'");

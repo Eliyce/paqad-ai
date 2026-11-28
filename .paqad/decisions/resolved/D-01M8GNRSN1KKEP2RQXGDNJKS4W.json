@@ -1,0 +1,59 @@
+{
+  "id": "D-01M8GNRSN1KKEP2RQXGDNJKS4W",
+  "category": "intake.requirement",
+  "title": "What happens while paqad's checks in Codex are not yet approved",
+  "context": "After installing paqad in Codex, and again after every paqad release, each developer has to approve paqad's checks in /hooks before any stage runs. Codex updates paqad on its own, so a team can lose its checks after any release without noticing.",
+  "options": [
+    {
+      "option_key": "docs",
+      "label": "Explain it in the install docs and every release note only",
+      "one_line_preview": "Explain it in the install docs and every release note only",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "agent-stops",
+      "label": "Also have paqad's instructions tell the agent to stop feature work and ask the developer to approve the checks",
+      "one_line_preview": "Also have paqad's instructions tell the agent to stop feature work and ask the developer to approve the checks",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "both-checked",
+      "label": "Both, plus a hands-on check that the reminder shows up",
+      "one_line_preview": "Both, plus a hands-on check that the reminder shows up",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "both-checked",
+  "created_at": "2026-11-28T08:53:53.441Z",
+  "status": "resolved",
+  "change": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers Codex hook trust; the Claude plugin needs no per-release approval."
+  },
+  "chosen": "both-checked",
+  "rationale": "Owner chose the recommendation.",
+  "resolved_at": "2026-11-28T09:09:30.217Z",
+  "decision_id": "D-01M8GNRSN1KKEP2RQXGDNJKS4W",
+  "fingerprint": "sha256:047691c508cf33610ca67e583ada2e80e3cf6533908fdd9308733f4db0a979ba",
+  "question": "What happens while paqad's checks in Codex are not yet approved",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "ttl_until": "2026-12-12T08:53:53.441Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "both-checked",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-11-28T09:09:30.217Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose the recommendation."
+  }
+}

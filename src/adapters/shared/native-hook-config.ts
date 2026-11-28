@@ -7,6 +7,7 @@ import { buildHostHookChain, completionRecordCommand, type RenderedHook } from '
 interface HookEntry {
   type: string;
   command: string;
+  commandWindows?: string;
   onFailure?: string;
   timeout?: number;
 }
@@ -87,6 +88,7 @@ export function mergeNativeHooks(
           {
             type: 'command',
             command: entry.command,
+            ...(entry.commandWindows !== undefined ? { commandWindows: entry.commandWindows } : {}),
             ...(entry.onFailure !== undefined ? { onFailure: entry.onFailure } : {}),
             ...(entry.timeout !== undefined ? { timeout: entry.timeout } : {}),
           },

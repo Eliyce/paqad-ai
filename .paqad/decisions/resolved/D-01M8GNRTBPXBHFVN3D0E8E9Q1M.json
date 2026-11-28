@@ -1,0 +1,59 @@
+{
+  "id": "D-01M8GNRTBPXBHFVN3D0E8E9Q1M",
+  "category": "intake.requirement",
+  "title": "Windows support in the first Codex plugin release",
+  "context": "Codex runs hook commands through cmd on Windows, so every hook ships a second Windows form. Without a hands-on check on Windows we would ship Windows commands nobody has seen work.",
+  "options": [
+    {
+      "option_key": "yes-checked",
+      "label": "Yes, and check it by hand on a Windows machine too",
+      "one_line_preview": "Yes, and check it by hand on a Windows machine too",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "ship-untested",
+      "label": "Ship the Windows commands but only check by hand on Mac; docs say Windows is untested",
+      "one_line_preview": "Ship the Windows commands but only check by hand on Mac; docs say Windows is untested",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "mac-linux",
+      "label": "Mac and Linux only for now, said in the docs",
+      "one_line_preview": "Mac and Linux only for now, said in the docs",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "ship-untested",
+  "created_at": "2026-11-28T08:53:54.166Z",
+  "status": "resolved",
+  "change": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers Windows support for a plugin."
+  },
+  "chosen": "ship-untested",
+  "rationale": "Owner chose the recommendation.",
+  "resolved_at": "2026-11-28T09:09:30.977Z",
+  "decision_id": "D-01M8GNRTBPXBHFVN3D0E8E9Q1M",
+  "fingerprint": "sha256:5b4d2ef2872af49aa02de173befb986705a4b68b05ab2c2208cb5d67a6fce27a",
+  "question": "Windows support in the first Codex plugin release",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "ttl_until": "2026-12-12T08:53:54.166Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "ship-untested",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-11-28T09:09:30.977Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose the recommendation."
+  }
+}

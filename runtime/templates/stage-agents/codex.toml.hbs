@@ -2,9 +2,17 @@
 name = "{{agentName}}"
 description = "{{description}}"
 developer_instructions = """
+{{#if paqadCommand}}
+`paqad-ai` is not on PATH in this Codex session: run every `paqad-ai` command as `{{{paqadCommand}}}`.
+
+{{/if}}
 {{#if recipe}}
 Read `.agents/skills/{{recipe}}/SKILL.md` first and follow it.
 
 {{/if}}
 {{{body}}}
+{{#if turnLimit}}
+
+Finish in at most {{turnLimit}} turns.
+{{/if}}
 """

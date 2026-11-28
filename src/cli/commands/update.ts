@@ -1,4 +1,4 @@
-import { Command } from 'commander';
+import { Command, Option } from 'commander';
 
 import { maybeMigrateToPlugin, runClaudeInstallWith } from '@/install/plugin-migration.js';
 import { appendAuditLog, appendAuditLogFailure } from '@/update/audit.js';
@@ -16,6 +16,7 @@ interface UpdateOptions {
   silent?: boolean;
   json?: boolean;
   last?: boolean;
+  codexPlugin?: boolean;
 }
 
 function countOf(count: number, noun: string): string {
@@ -107,15 +108,19 @@ export function createUpdateCommand(): Command {
     .option('--silent', 'Suppress output; write results to audit log only')
     .option('--json', 'Print the full report as JSON instead of the summary')
     .option('--last', 'Show what the last background update did, without updating')
+    .addOption(
+      new Option('--codex-plugin', 'Leave .codex/hooks.json to the OpenAI plugin').hideHelp(),
+    )
     .action(async (options: UpdateOptions) => {
       if (options.last) {
         printLastUpdate(options.projectRoot, options.json === true);
         return;
       }
       try {
-        const report = await new FrameworkUpdater({ silent: options.silent === true }).run(
-          options.projectRoot,
-        );
+        const report = await new FrameworkUpdater({
+          silent: options.silent === true,
+          codexPluginOwnsHooks: options.codexPlugin === true,
+        }).run(options.projectRoot);
         if (!options.silent) {
           if (options.json) {
             console.log(JSON.stringify(report, null, 2));

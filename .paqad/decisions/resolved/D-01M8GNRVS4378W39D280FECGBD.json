@@ -1,0 +1,59 @@
+{
+  "id": "D-01M8GNRVS4378W39D280FECGBD",
+  "category": "intake.requirement",
+  "title": "Codex plugin installed in a project not yet set up with paqad: what the developer sees",
+  "context": "paqad stands down in a project that is not set up, so a developer installs the plugin and sees nothing happen and may think it is broken.",
+  "options": [
+    {
+      "option_key": "nothing",
+      "label": "Nothing until the project is set up",
+      "one_line_preview": "Nothing until the project is set up",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "hint",
+      "label": "A one-line hint telling them how to set the project up",
+      "one_line_preview": "A one-line hint telling them how to set the project up",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "auto-setup",
+      "label": "paqad sets the project up on its own on first run",
+      "one_line_preview": "paqad sets the project up on its own on first run",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "hint",
+  "created_at": "2026-11-28T08:53:55.620Z",
+  "status": "resolved",
+  "change": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers what a plugin shows in a project that is not set up."
+  },
+  "chosen": "hint",
+  "rationale": "Owner chose the recommendation.",
+  "resolved_at": "2026-11-28T09:09:32.551Z",
+  "decision_id": "D-01M8GNRVS4378W39D280FECGBD",
+  "fingerprint": "sha256:5c0af909d689c4b8d799a69332afe8d9086fdaa682a7fd34aeb2073c93f6a9bb",
+  "question": "Codex plugin installed in a project not yet set up with paqad: what the developer sees",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "ttl_until": "2026-12-12T08:53:55.620Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "hint",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-11-28T09:09:32.551Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose the recommendation."
+  }
+}

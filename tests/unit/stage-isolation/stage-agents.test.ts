@@ -254,7 +254,11 @@ describe('stage-agent turn limits and Report sections', () => {
   });
 
   it('AC-33: the Codex render keeps the must-not rules and states the turn limit in the Report', () => {
-    for (const agent of renderStageAgentFiles('codex-cli')) {
+    const rendered = renderStageAgentFiles('codex-cli');
+    expect(
+      rendered.filter((agent) => agent.name.replace(/\.toml$/u, '') in ONBOARDING_TURNS),
+    ).toHaveLength(5);
+    for (const agent of rendered.filter((item) => item.name.replace(/\.toml$/u, '') in TURNS)) {
       const name = agent.name.replace(/\.toml$/u, '');
       expect(agent.content).toMatch(/(Do not|Never) ask the human/u);
       expect(agent.content).toMatch(/(Do not|Never) write into a feature bundle directory/u);

@@ -143,6 +143,22 @@ const PINNED = JSON.parse(
   ),
 ) as PinnedRenderings;
 
+function isCodexAddition(line: RenderedHook): boolean {
+  return (
+    line.nativeEvent === SEED_EVENT ||
+    (line.nativeEvent === 'PreToolUse' && line.matcher === 'Bash')
+  );
+}
+
+function withoutCodexAdditions(content: string): string {
+  const parsed = JSON.parse(content) as { hooks: HookGroups };
+  delete parsed.hooks[SEED_EVENT];
+  parsed.hooks.PreToolUse = (parsed.hooks.PreToolUse ?? []).filter(
+    (group) => group.matcher !== 'Bash',
+  );
+  return `${JSON.stringify(parsed, null, 2)}\n`;
+}
+
 function notSeed(line: RenderedHook): boolean {
   return line.nativeEvent !== SEED_EVENT && !isActivationLine(line);
 }
@@ -500,7 +516,25 @@ describe('the stage enforcement guardrails', () => {
 
   it('AC-67: every host and plugin hook rendering matches the main branch capture apart from the Claude Code seed block and the skill activation and agent delegation entries', async () => {
     const env = { PAQAD_FRAMEWORK_HOME: PINNED.frameworkHome };
-    expect(buildHostHookChain('codex-cli', env)).toEqual(PINNED.chains['codex-cli']);
+    expect(buildHostHookChain('codex-cli', env).filter((line) => !isCodexAddition(line))).toEqual(
+      PINNED.chains['codex-cli'],
+    );
+    expect(
+      buildHostHookChain('codex-cli', env)
+        .filter(isCodexAddition)
+        .map((line) => ({
+          event: line.nativeEvent,
+          matcher: line.matcher,
+          hook: hookOf(line.command),
+        })),
+    ).toEqual([
+      { event: 'PreToolUse', matcher: 'Bash', hook: 'stage-agent-write-guard.mjs codex-cli' },
+      {
+        event: SEED_EVENT,
+        matcher: PAQAD_SUBAGENT_START_MATCHER,
+        hook: 'stage-agent-start.mjs codex-cli',
+      },
+    ]);
     expect(buildHostHookChain('claude-code', env).filter(notSeed)).toEqual(
       PINNED.chains['claude-code'],
     );
@@ -527,6 +561,10 @@ describe('the stage enforcement guardrails', () => {
       expect(Object.keys(rendered[adapter]!)).toEqual(Object.keys(files));
       for (const [path, content] of Object.entries(files)) {
         const now = rendered[adapter]![path]!;
+        if (adapter === 'codex-cli') {
+          expect(withoutCodexAdditions(now)).toBe(content);
+          continue;
+        }
         if (adapter !== 'claude-code') {
           expect(now).toBe(content);
           continue;
@@ -567,7 +605,9 @@ describe('the stage enforcement guardrails', () => {
       { hook: 'stage-agent-handback.mjs', timeout: 10, onFailure: undefined },
       { hook: 'stage-agent-start.mjs', timeout: 10, onFailure: undefined },
     ]);
-    expect(guarded(buildHostHookChain('codex-cli', env))).toEqual([]);
+    expect(guarded(buildHostHookChain('codex-cli', env))).toEqual([
+      { hook: 'stage-agent-start.mjs codex-cli', timeout: 10, onFailure: undefined },
+    ]);
     expect(guarded(buildPluginHookChain(env))).toEqual([
       { hook: 'agent-entry-gate.mjs', timeout: 10, onFailure: 'block' },
       { hook: 'decision-pause-gate.mjs', timeout: 10, onFailure: 'block' },

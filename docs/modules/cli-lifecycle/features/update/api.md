@@ -18,7 +18,7 @@ With `--json` it prints only the report below as JSON, and the notes are inside 
 [<ISO time>] WARN silent-update-failed previous=unknown target=<version> error="<message>"
 ```
 
-A silent run that fails exits 1 after the `WARN` line. A silent run that succeeds also gives the Claude Code plugin move a chance to run (`maybeMigrateToPlugin`); that step never fails the update. Without `--silent` an error is not caught, so the CLI prints it and exits non-zero.
+A silent run that fails exits 1 after the `WARN` line. A silent run that succeeds also gives the Claude Code plugin move a chance to run (`maybeMigrateToPlugin`); that step never fails the update. The hidden `--codex-plugin` option, used only by the OpenAI plugin's background update (`update --silent --codex-plugin`), skips writing `.codex/hooks.json`; help does not list it. Without `--silent` an error is not caught, so the CLI prints it and exits non-zero.
 
 ## `paqad-ai update --last`
 

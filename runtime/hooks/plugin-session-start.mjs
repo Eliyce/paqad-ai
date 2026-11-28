@@ -7,6 +7,7 @@ import {
   existsSync,
   lstatSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   readlinkSync,
   renameSync,
@@ -16,7 +17,8 @@ import {
 } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
-import { delimiter, dirname, join } from 'node:path';
+import { basename, delimiter, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import {
   anyLiveNpmHookLines,
@@ -24,7 +26,9 @@ import {
   claudeDir,
   claudeSettingsPath,
   hasLiveNpmHookLines,
+  isPaqadDisabled,
   isProjectOnboarded,
+  onboardingJourneyExists,
   paqadHookScriptPath,
   parseHookPayload,
   pluginRootStandsDown,
@@ -192,12 +196,25 @@ function ensureStablePluginRuntime(pluginRuntime, env = process.env) {
   }
 }
 
-function repointFrameworkLink(pluginRuntime, env = process.env) {
+function liveLinkVersion(home) {
+  const target = linkTarget(home);
+  if (!target || !existsSync(target)) return null;
+  return readPackageVersion(dirname(target)) ?? readPackageVersion(target);
+}
+
+function repointFrameworkLink(pluginRuntime, env = process.env, options = {}) {
   const home = frameworkHome(env);
   const stat = lstatSafe(home);
 
   if (stat && stat.isDirectory() && !stat.isSymbolicLink()) {
     return;
+  }
+
+  if (options.keepLiveSameVersion === true && stat && stat.isSymbolicLink()) {
+    const version = readPackageVersion(dirname(pluginRuntime));
+    if (version !== null && liveLinkVersion(home) === version) {
+      return;
+    }
   }
 
   const stable = ensureStablePluginRuntime(pluginRuntime, env);
@@ -340,18 +357,20 @@ function shouldRefreshVersion(pluginVersion, frameworkVersion) {
 
 /* v8 ignore start -- spawns the real detached `update --silent`; the decision around it is unit
    tested through the injected runUpdate seam and the real run is covered by manual sign-off. */
-function spawnSilentUpdate(pluginRoot, projectRoot) {
+function spawnSilentUpdate(pluginRoot, projectRoot, extraArgs = []) {
   const cli = join(pluginRoot, 'dist', 'cli', 'index.js');
   const child = spawn(
     process.execPath,
-    [cli, 'update', '--silent', '--project-root', projectRoot],
+    [cli, 'update', '--silent', '--project-root', projectRoot, ...extraArgs],
     { detached: true, stdio: 'ignore', windowsHide: true },
   );
   child.unref();
 }
 /* v8 ignore stop */
 
-function maybeRefreshVersion(pluginRoot, projectRoot, deps = {}) {
+export const CODEX_UPDATE_ARGS = Object.freeze(['--codex-plugin']);
+
+function maybeRefreshVersion(pluginRoot, projectRoot, deps = {}, updateArgs = []) {
   const now = deps.now ?? Date.now;
   const runUpdate = deps.runUpdate ?? spawnSilentUpdate;
   const pluginVersion = readPackageVersion(pluginRoot);
@@ -366,7 +385,7 @@ function maybeRefreshVersion(pluginRoot, projectRoot, deps = {}) {
   } catch {
     return 'throttled';
   }
-  runUpdate(pluginRoot, projectRoot);
+  runUpdate(pluginRoot, projectRoot, [...updateArgs]);
   return 'started';
 }
 
@@ -426,7 +445,191 @@ export function runPluginSessionStart(env = process.env, payload = undefined, de
   reportVersionMismatch(pluginRoot, projectRoot, env, deps);
 }
 
+export const CODEX_HOST = 'codex-cli';
+
+export const CODEX_NOT_SET_UP_LINE =
+  "paqad is installed but this project isn't set up for paqad yet. Run paqad-ai onboard to set it up.";
+
+export const CODEX_RESTART_LINE =
+  'paqad just wrote its Codex agents into .codex/agents. Tell the developer to restart Codex before the first change, so Codex loads them.';
+
+export function codexActiveLine(version) {
+  return `paqad ${version ?? 'unknown'} hooks are active in this Codex session.`;
+}
+
+function codexPluginRoot(env = process.env) {
+  for (const value of [env.PLUGIN_ROOT, env.CLAUDE_PLUGIN_ROOT]) {
+    if (typeof value === 'string' && value.trim() !== '') return value;
+  }
+  return null;
+}
+
+function writeJsonBySwap(path, value) {
+  const temp = `${path}.${process.pid}.tmp`;
+  writeFileSync(temp, `${JSON.stringify(value, null, 2)}\n`, { flag: 'wx' });
+  try {
+    renameSync(temp, path);
+  } catch (error) {
+    rmSync(temp, { force: true });
+    throw error;
+  }
+}
+
+const RETIRED_CODEX_HOOK_FILES = ['verification-record.mjs', 'rule-script-enforce.mjs'];
+
+let paqadHookFileNames = null;
+
+function paqadHookFiles() {
+  if (paqadHookFileNames) return paqadHookFileNames;
+  const names = new Set(RETIRED_CODEX_HOOK_FILES);
+  try {
+    for (const name of readdirSync(dirname(fileURLToPath(import.meta.url)))) {
+      if (name.endsWith('.mjs')) names.add(name);
+    }
+  } catch {}
+  paqadHookFileNames = names;
+  return names;
+}
+
+function isPaqadRuntimeHookCommand(command) {
+  const script = paqadHookScriptPath(command);
+  if (script === null) return false;
+  const path = script.replaceAll('\\', '/');
+  return basename(dirname(path)) === 'hooks' && paqadHookFiles().has(basename(path));
+}
+
+function removeNpmCodexHookEntries(projectRoot) {
+  const path = join(projectRoot, '.codex', 'hooks.json');
+  const dir = lstatSafe(join(projectRoot, '.codex'));
+  const file = lstatSafe(path);
+  if (!dir || dir.isSymbolicLink() || !file || !file.isFile()) return false;
+  let settings;
+  try {
+    settings = JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return false;
+  }
+  const hooks = settings && typeof settings === 'object' ? settings.hooks : undefined;
+  if (!hooks || typeof hooks !== 'object' || Array.isArray(hooks)) return false;
+  let changed = false;
+  for (const [event, entries] of Object.entries(hooks)) {
+    if (!Array.isArray(entries)) continue;
+    const kept = [];
+    for (const entry of entries) {
+      if (!entry || !Array.isArray(entry.hooks)) {
+        kept.push(entry);
+        continue;
+      }
+      const inner = entry.hooks.filter((hk) => !isPaqadRuntimeHookCommand(hk && hk.command));
+      if (inner.length !== entry.hooks.length) changed = true;
+      if (inner.length > 0) kept.push({ ...entry, hooks: inner });
+    }
+    if (kept.length > 0) hooks[event] = kept;
+    else delete hooks[event];
+  }
+  if (!changed) return false;
+  try {
+    writeJsonBySwap(path, settings);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function sayOncePerSession(projectRoot, payload, env, name) {
+  const sid = sessionIdFrom(payload, env);
+  if (!sid || /[\\/]|^\.\.?$/.test(sid)) return true;
+  try {
+    const dir = join(projectRoot, '.paqad', 'session', name);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, sid), new Date().toISOString(), { flag: 'wx' });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function importProjectRefresh() {
+  return import(new URL('../../dist/stage-isolation/project-refresh.js', import.meta.url).href);
+}
+
+export async function runCodexPluginSessionStart(
+  env = process.env,
+  payload = undefined,
+  deps = {},
+) {
+  const print = deps.print ?? ((text) => process.stdout.write(`${text}\n`));
+  const pluginRoot = codexPluginRoot(env);
+  if (!pluginRoot) {
+    return;
+  }
+  const pluginRuntime = join(pluginRoot, 'runtime');
+  writePluginSeen(pluginRoot, env);
+  repointFrameworkLink(pluginRuntime, env, { keepLiveSameVersion: true });
+
+  const projectRoot = resolveProjectRoot(env, payload);
+  if (isPaqadDisabled(projectRoot, env)) {
+    return;
+  }
+  const onboarded = isProjectOnboarded(projectRoot);
+  if (!onboarded && !onboardingJourneyExists(projectRoot)) {
+    print(CODEX_NOT_SET_UP_LINE);
+    return;
+  }
+  writePluginActiveMarker(payload, env);
+  if (pluginRootStandsDown(payload, env)) {
+    return;
+  }
+  removeNpmCodexHookEntries(projectRoot);
+  let refresh = null;
+  try {
+    refresh = await (deps.loadRefresh ?? importProjectRefresh)();
+  } catch (error) {
+    appendHooksLog(
+      projectRoot,
+      `plugin-session-start: codex refresh not loaded: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+  let created = 0;
+  if (refresh) {
+    try {
+      const result = refresh.refreshCodexPluginProjectFiles(projectRoot, {
+        pluginRoot,
+        onPath: deps.onPath,
+      });
+      created = result.created.length;
+      if (result.symlinks.length > 0 || result.failed.length > 0) {
+        appendHooksLog(
+          projectRoot,
+          `plugin-session-start: codex refresh skipped ${[...result.symlinks, ...result.failed].join(', ')}`,
+        );
+      }
+    } catch (error) {
+      appendHooksLog(
+        projectRoot,
+        `plugin-session-start: codex refresh failed: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+  print(codexActiveLine(readPackageVersion(pluginRoot)));
+  if (created > 0) {
+    print(CODEX_RESTART_LINE);
+  }
+  const notice = refresh ? refresh.codexPaqadAiNotice(pluginRoot, deps.onPath) : null;
+  if (notice && sayOncePerSession(projectRoot, payload, env, 'codex-path-notice.d')) {
+    print(notice);
+  }
+  if (onboarded) {
+    maybeRefreshVersion(pluginRoot, projectRoot, deps, CODEX_UPDATE_ARGS);
+    reportVersionMismatch(pluginRoot, projectRoot, env, deps);
+  }
+}
+
 export const __test = {
+  removeNpmCodexHookEntries,
+  isPaqadRuntimeHookCommand,
+  codexPluginRoot,
+  liveLinkVersion,
   compareVersions,
   readPackageVersion,
   repointFrameworkLink,
@@ -459,6 +662,10 @@ if (isDirectEntry(import.meta.url)) {
     } catch {
       payload = undefined;
     }
-    runPluginSessionStart(process.env, payload);
+    if (process.argv[2] === CODEX_HOST) {
+      await runCodexPluginSessionStart(process.env, payload);
+    } else {
+      runPluginSessionStart(process.env, payload);
+    }
   } catch {}
 }

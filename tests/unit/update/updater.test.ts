@@ -1260,7 +1260,7 @@ describe('FrameworkUpdater', () => {
       expect(ignored('.agents/skills/our-skill/SKILL.md')).toBe(false);
     });
 
-    it('writes six Claude and six Codex stage agents, the two High Table agents and the five Claude onboarding agents, under the user home', async () => {
+    it('writes six Claude and six Codex stage agents, the two High Table agents and the five onboarding agents per host (FR-12), under the user home', async () => {
       await new FrameworkUpdater().run(projectRoot);
 
       const claudeAgents = join(userHome, '.claude/agents');
@@ -1285,7 +1285,7 @@ describe('FrameworkUpdater', () => {
         'paqad-review.md',
         'paqad-specification.md',
       ]);
-      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(8);
+      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(13);
     });
 
     it('writes the Claude stage agents into the project only while team setup is on', async () => {
@@ -1332,7 +1332,7 @@ describe('FrameworkUpdater', () => {
       await new FrameworkUpdater({ generateCandidates: async () => [] }).run(projectRoot);
 
       expect(existsSync(join(userHome, '.claude/agents'))).toBe(false);
-      expect(readdirSync(join(userHome, '.codex/agents'))).toHaveLength(8);
+      expect(readdirSync(join(userHome, '.codex/agents'))).toHaveLength(13);
     });
 
     describe('project Claude settings when the plugin is installed', () => {
@@ -1415,6 +1415,43 @@ describe('FrameworkUpdater', () => {
         expect(report.regenerated).not.toContain('.claude/settings.json');
         expect(readFileSync(settingsPath(), 'utf8')).toBe(before);
       });
+    });
+  });
+
+  describe('the Codex hooks file when the OpenAI plugin owns it', () => {
+    const codexHooks = () => join(projectRoot, '.codex/hooks.json');
+    const npmChain = `${JSON.stringify({ hooks: { Stop: [{ hooks: [{ type: 'command', command: 'node "~/.paqad-ai/current/hooks/verification-completion.mjs" codex-cli' }] }] } }, null, 2)}\n`;
+    const userOnly = JSON.stringify({
+      hooks: { Stop: [{ hooks: [{ type: 'command', command: 'echo mine' }] }] },
+    });
+    const candidates = async () => [
+      { path: '.codex/hooks.json', content: npmChain, autoUpdate: true },
+      { path: 'AGENTS.md', content: 'agents\n', autoUpdate: true },
+    ];
+
+    beforeEach(() => {
+      mkdirSync(join(projectRoot, '.codex'), { recursive: true });
+      writeFileSync(codexHooks(), userOnly);
+    });
+
+    it('AC-15 FR-24: leaves .codex/hooks.json alone when the plugin update says it owns the Codex hooks', async () => {
+      const report = await new FrameworkUpdater({
+        codexPluginOwnsHooks: true,
+        generateCandidates: candidates,
+      }).run(projectRoot);
+
+      expect(report.regenerated).not.toContain('.codex/hooks.json');
+      expect(report.regenerated).toContain('AGENTS.md');
+      expect(readFileSync(codexHooks(), 'utf8')).toBe(userOnly);
+    });
+
+    it('AC-15 FR-24: writes the npm chain into .codex/hooks.json on the npm route', async () => {
+      const report = await new FrameworkUpdater({ generateCandidates: candidates }).run(
+        projectRoot,
+      );
+
+      expect(report.regenerated).toContain('.codex/hooks.json');
+      expect(readFileSync(codexHooks(), 'utf8')).toBe(npmChain);
     });
   });
 
