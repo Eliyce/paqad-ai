@@ -1,0 +1,155 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`#924 the Codex plugin hooks file > AC-5 NFR-1: matches the golden snapshot 1`] = `
+"{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/agent-entry-gate.mjs\\"",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/agent-entry-gate.mjs\\""
+          }
+        ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/stage-writer.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/stage-writer.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/decision-pause-gate.mjs\\"",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/decision-pause-gate.mjs\\""
+          }
+        ]
+      },
+      {
+        "matcher": "^apply_patch$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/capability-gate.mjs\\" pre-mutation codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/capability-gate.mjs\\" pre-mutation codex-cli"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/stage-agent-write-guard.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/stage-agent-write-guard.mjs\\" codex-cli"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/agent-entry-prompt-gate.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/agent-entry-prompt-gate.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/ticket-intake-prompt.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/ticket-intake-prompt.mjs\\" codex-cli"
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/plugin-session-start.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/plugin-session-start.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/agent-entry-session-start.mjs\\"",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/agent-entry-session-start.mjs\\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/stage-marker-parse.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/stage-marker-parse.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/verification-completion.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/verification-completion.mjs\\" codex-cli"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/capability-gate.mjs\\" completion codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/capability-gate.mjs\\" completion codex-cli"
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "matcher": "^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|onboarding-(docs|modules|rules|analyze|scripts))$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/stage-agent-start.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/stage-agent-start.mjs\\" codex-cli",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^(paqad:)?paqad-",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"\${PLUGIN_ROOT}/runtime/hooks/stage-agent-completion.mjs\\" codex-cli",
+            "commandWindows": "node \\"%PLUGIN_ROOT%/runtime/hooks/stage-agent-completion.mjs\\" codex-cli"
+          }
+        ]
+      }
+    ]
+  }
+}
+"
+`;

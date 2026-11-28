@@ -1,5 +1,5 @@
 import { mergeNativeHooks } from '@/adapters/shared/native-hook-config.js';
-import { buildPluginHookChain } from '@/adapters/shared/paqad-hooks.js';
+import { buildCodexPluginHookChain, buildPluginHookChain } from '@/adapters/shared/paqad-hooks.js';
 import { renderClaudePluginStageAgents } from '@/stage-isolation/agent-writer.js';
 
 export const PLUGIN_MOD_MODULES = ['./mod/register.tsx'] as const;
@@ -70,6 +70,16 @@ export function serializePluginManifest(packageVersion: string): string {
   return `${JSON.stringify(buildPluginManifest(packageVersion), null, 2)}\n`;
 }
 
+export const OPENAI_PLUGIN_HOOKS = './hooks/hooks.json';
+
+export function buildOpenAIPluginHooksConfig(): Record<string, unknown> {
+  return mergeNativeHooks({}, buildCodexPluginHookChain());
+}
+
+export function serializeOpenAIPluginHooksJson(): string {
+  return `${JSON.stringify(buildOpenAIPluginHooksConfig(), null, 2)}\n`;
+}
+
 export const OPENAI_PLUGIN_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json';
 
 export function buildOpenAIPluginManifest(packageVersion: string): Record<string, unknown> {
@@ -80,6 +90,7 @@ export function buildOpenAIPluginManifest(packageVersion: string): Record<string
     description: PLUGIN_DESCRIPTION,
     extensions: {
       'com.openai': {
+        hooks: OPENAI_PLUGIN_HOOKS,
         interface: {
           displayName: 'paqad',
           shortDescription: 'paqad for OpenAI Codex',

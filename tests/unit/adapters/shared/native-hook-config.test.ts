@@ -117,12 +117,15 @@ describe('paqad-hooks command builders', () => {
     expect(events.indexOf('SubagentStart')).toBe(events.indexOf('SubagentStop') - 1);
   });
 
-  it('the Codex chain has no SubagentStart because Codex has no such event', () => {
+  it('FR-26 AC-17: the Codex chain wires SubagentStart with the stage-agent matcher and codex-cli argv', () => {
     const chain = buildHostHookChain('codex-cli', ENV);
-    expect(chain.some((hook) => hook.nativeEvent === 'SubagentStart')).toBe(false);
-    expect(chain.some((hook) => hook.command.includes('stage-agent-start.mjs'))).toBe(false);
+    const start = chain.filter((hook) => hook.nativeEvent === 'SubagentStart');
+    expect(start).toHaveLength(1);
+    expect(start[0]!.matcher).toBe(PAQAD_SUBAGENT_START_MATCHER);
+    expect(start[0]!.command).toMatch(/stage-agent-start\.mjs" codex-cli$/);
+    expect(start[0]!.timeout).toBe(10);
     expect(distinctEvents(chain).at(-1)).toBe('SubagentStop');
-    expect(NATIVE_HOOK_EVENTS['codex-cli'].nativeEvent['subagent-start']).toBeUndefined();
+    expect(NATIVE_HOOK_EVENTS['codex-cli'].nativeEvent['subagent-start']).toBe('SubagentStart');
   });
 
   it('the plugin chain carries the same SubagentStart entry and keeps SubagentStop last before the skill PostToolUse entry', () => {
@@ -328,11 +331,12 @@ describe('fail-closed edit gates', () => {
     expect(completion?.onFailure).toBeUndefined();
   });
 
-  it('Codex renders no fail-closed policy (byte-identical to before)', () => {
+  it('Codex renders no fail-closed policy, and only the SubagentStart seed carries a timeout', () => {
     const chain = buildHostHookChain('codex-cli', ENV);
-    expect(chain.every((hook) => hook.onFailure === undefined && hook.timeout === undefined)).toBe(
-      true,
-    );
+    expect(chain.every((hook) => hook.onFailure === undefined)).toBe(true);
+    expect(
+      chain.filter((hook) => hook.timeout !== undefined).map((hook) => hook.nativeEvent),
+    ).toEqual(['SubagentStart']);
   });
 
   it('mergeNativeHooks emits onFailure/timeout onto the rendered gate entry', () => {

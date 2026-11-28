@@ -73,6 +73,15 @@ describe('agent router document', () => {
     await expect(buildAgentRouterDocument()).toMatchFileSnapshot(COMMITTED_ROUTER);
   });
 
+  it('#924 AC-29 FR-28: no router says Codex has no SubagentStart hook', () => {
+    for (const doc of [buildAgentRouterDocument(), readFileSync(COMMITTED_ROUTER, 'utf8')]) {
+      expect(doc).not.toContain('Codex has no SubagentStart hook');
+      expect(doc).not.toContain('On Codex the stage agent loads them itself');
+      expect(doc).toContain('On Codex the SubagentStart hook writes the same `started` row');
+    }
+    expect(buildAgentRouterDocument()).toBe(readFileSync(COMMITTED_ROUTER, 'utf8'));
+  });
+
   it('AC-19: the committed router carries the one-round wording and not the old sentence', () => {
     const committed = readFileSync(COMMITTED_ROUTER, 'utf8');
     expect(committed).toContain('Ask every pending packet for this change in one round');

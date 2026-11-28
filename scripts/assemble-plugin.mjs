@@ -308,6 +308,8 @@ export async function assembleOpenAIPlugin({ repoRoot, outDir }) {
     join(out, 'plugin.json'),
     manifestBuild.serializeOpenAIPluginManifest(packageVersion),
   );
+  mkdirSync(join(out, 'hooks'), { recursive: true });
+  writeFileSync(join(out, 'hooks', 'hooks.json'), manifestBuild.serializeOpenAIPluginHooksJson());
   mkdirSync(join(out, '.agents', 'plugins'), { recursive: true });
   writeFileSync(
     join(out, '.agents', 'plugins', 'marketplace.json'),

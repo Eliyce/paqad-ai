@@ -750,6 +750,9 @@ describe('#924 the Claude plugin tree stays byte-identical', () => {
 });
 
 const FIXTURE_MANIFEST_BUILD = `
+export function serializeOpenAIPluginHooksJson() {
+  return JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ type: 'command', command: 'node "\${PLUGIN_ROOT}/runtime/hooks/agent-entry-gate.mjs" codex-cli', commandWindows: 'node "%PLUGIN_ROOT%/runtime/hooks/agent-entry-gate.mjs" codex-cli' }] }] } }, null, 2) + '\\n';
+}
 export function serializeOpenAIPluginManifest(version) {
   return JSON.stringify({ $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json', name: 'paqad', version }, null, 2) + '\\n';
 }
@@ -776,6 +779,7 @@ describe('#924 the OpenAI plugin tree', () => {
         'SECURITY.md',
         'assets',
         'dist',
+        'hooks',
         'package.json',
         'plugin.json',
         'runtime',
@@ -854,4 +858,40 @@ describe('#924 the OpenAI plugin tree', () => {
       '--host must be one of claude, openai.',
     );
   });
+});
+
+const builtForOpenAI =
+  existsSync(resolve('dist/plugin/manifest-build.js')) && existsSync(resolve('dist/cli/index.js'));
+
+describe('#924 the generated Codex plugin hooks file', () => {
+  it.skipIf(!builtForOpenAI)(
+    'AC-5: every script a hook command or commandWindows names exists in the assembled tree',
+    async () => {
+      const outDir = join(tempDir('paqad-assemble-openai-real-'), 'plugin');
+      await assembleOpenAIPlugin({ repoRoot: resolve('.'), outDir });
+      const hooksFile = JSON.parse(readFileSync(join(outDir, 'hooks/hooks.json'), 'utf8')) as {
+        hooks: Record<
+          string,
+          Array<{ hooks: Array<{ command: string; commandWindows?: string }> }>
+        >;
+      };
+      const scripts = new Set<string>();
+      for (const groups of Object.values(hooksFile.hooks)) {
+        for (const group of groups) {
+          for (const hook of group.hooks) {
+            expect(hook.commandWindows).toBeDefined();
+            for (const command of [hook.command, hook.commandWindows!]) {
+              const match = /^node "(?:\$\{PLUGIN_ROOT\}|%PLUGIN_ROOT%)\/([^"]+)"/.exec(command);
+              expect(match, command).not.toBeNull();
+              scripts.add(match![1]!);
+            }
+          }
+        }
+      }
+      expect(scripts.size).toBeGreaterThan(10);
+      for (const script of scripts) expect(existsSync(join(outDir, script)), script).toBe(true);
+      const manifest = JSON.parse(readFileSync(join(outDir, 'plugin.json'), 'utf8'));
+      expect(manifest.extensions['com.openai'].hooks).toBe('./hooks/hooks.json');
+    },
+  );
 });

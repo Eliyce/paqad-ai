@@ -83,12 +83,18 @@ describe('CodexCliAdapter — full hook chain', () => {
   const cmds = (groups: HookGroup[]): string[] =>
     groups.flatMap((g) => g.hooks.map((h) => h.command));
 
-  it('writes all four events with paqad commands in order, codex argv where host-aware (AC-1)', async () => {
+  it('writes every event with paqad commands in order, codex argv where host-aware (AC-1, #924 AC-17)', async () => {
     const root = mkdtempSync(join(tmpdir(), 'paqad-codex-hooks-'));
     const json = JSON.parse(await render(root)) as Hooks;
 
-    const pre = json.hooks.PreToolUse;
+    const pre = json.hooks.PreToolUse.filter((g) => g.matcher !== 'Bash');
     expect(pre.every((g) => g.matcher === '^apply_patch$')).toBe(true);
+    expect(cmds(json.hooks.PreToolUse.filter((g) => g.matcher === 'Bash'))).toEqual([
+      'node "' + FIXED_HOME + '/hooks/stage-agent-write-guard.mjs" codex-cli',
+    ]);
+    expect(cmds(json.hooks.SubagentStart)).toEqual([
+      'node "' + FIXED_HOME + '/hooks/stage-agent-start.mjs" codex-cli',
+    ]);
     expect(cmds(pre)).toEqual([
       'node "' + FIXED_HOME + '/hooks/agent-entry-gate.mjs"',
       'node "' + FIXED_HOME + '/hooks/stage-writer.mjs" codex-cli',

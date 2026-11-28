@@ -200,6 +200,7 @@ describe('#924 the OpenAI plugin manifest', () => {
       description: buildPluginManifest('1.2.3').description,
       extensions: {
         'com.openai': {
+          hooks: './hooks/hooks.json',
           interface: {
             displayName: 'paqad',
             shortDescription: 'paqad for OpenAI Codex',
