@@ -21,8 +21,8 @@ custom:
 testing:
   runner_id: vitest
   detected_by: script
-  recorded_at: 2026-11-16T11:19:17.335Z
-  lockfile_hash: sha256:e19beaa4631b3eae4ec67a52f1d8f6e5422c83f72495fe0132644f4c44843503
+  recorded_at: 2026-11-28T10:43:07.898Z
+  lockfile_hash: sha256:4106fa881428332c792e9f2916e1b73c015a2201d19ffbc9b684d73c136c5caf
   parallel: native
 active_capabilities:
   - content
