@@ -20,7 +20,7 @@ async function renderCodexHooks(): Promise<string> {
   return file.content;
 }
 
-describe('#924 the npm route Codex hooks file', () => {
+describe('the npm route Codex hooks file', () => {
   beforeEach(() => {
     vi.stubEnv('PAQAD_FRAMEWORK_HOME', FIXED_HOME);
     vi.stubEnv('PAQAD_TEAM_BOOTSTRAP_ENABLED', 'false');

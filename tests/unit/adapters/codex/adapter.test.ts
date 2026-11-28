@@ -83,7 +83,7 @@ describe('CodexCliAdapter — full hook chain', () => {
   const cmds = (groups: HookGroup[]): string[] =>
     groups.flatMap((g) => g.hooks.map((h) => h.command));
 
-  it('writes every event with paqad commands in order, codex argv where host-aware (AC-1, #924 AC-17)', async () => {
+  it('writes every event with paqad commands in order, codex argv where host-aware (AC-1, AC-17)', async () => {
     const root = mkdtempSync(join(tmpdir(), 'paqad-codex-hooks-'));
     const json = JSON.parse(await render(root)) as Hooks;
 

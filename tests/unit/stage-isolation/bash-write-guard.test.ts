@@ -297,7 +297,7 @@ describe('onboarding agents may silence output into the null devices', () => {
   });
 });
 
-describe('#924 the write guard on a Codex PreToolUse payload', () => {
+describe('the write guard on a Codex PreToolUse payload', () => {
   it('AC-19: blocks a shell write from a read-only paqad agent with exit 2 and the reason on stderr', async () => {
     const run = (agentType: string) =>
       execa('node', [GUARD, 'codex-cli'], {

@@ -1260,7 +1260,7 @@ describe('FrameworkUpdater', () => {
       expect(ignored('.agents/skills/our-skill/SKILL.md')).toBe(false);
     });
 
-    it('writes six Claude and six Codex stage agents, the two High Table agents and the five onboarding agents per host (#924 FR-12), under the user home', async () => {
+    it('writes six Claude and six Codex stage agents, the two High Table agents and the five onboarding agents per host (FR-12), under the user home', async () => {
       await new FrameworkUpdater().run(projectRoot);
 
       const claudeAgents = join(userHome, '.claude/agents');

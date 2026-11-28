@@ -256,7 +256,7 @@ describe('bootstrapFramework', () => {
       restore('USERPROFILE', savedUserProfile);
     });
 
-    it('writes the six stage agents and the two High Table agents (AC-46) for Claude and Codex, plus the five onboarding agents per host (#924 FR-12), under the user home', () => {
+    it('writes the six stage agents and the two High Table agents (AC-46) for Claude and Codex, plus the five onboarding agents per host (FR-12), under the user home', () => {
       bootstrapFramework(projectRoot);
       const claudeAgents = join(userHome, '.claude/agents');
       const codexAgents = join(userHome, '.codex/agents');

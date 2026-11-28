@@ -765,7 +765,7 @@ describe('the plugin and runtime version line', () => {
   });
 });
 
-describe('#924 the plugin SessionStart on codex-cli', () => {
+describe('the plugin SessionStart on codex-cli', () => {
   const GUARD = join(process.cwd(), 'runtime/hooks/stage-agent-write-guard.mjs');
   const loadRefresh = () => import('@/stage-isolation/project-refresh.js');
 
@@ -996,7 +996,7 @@ describe('#924 the plugin SessionStart on codex-cli', () => {
   });
 });
 
-describe('#924 plugin-session-start.mjs run by Codex', () => {
+describe('plugin-session-start.mjs run by Codex', () => {
   const built = existsSync(join(process.cwd(), 'dist/stage-isolation/project-refresh.js'));
 
   it.skipIf(!built)(

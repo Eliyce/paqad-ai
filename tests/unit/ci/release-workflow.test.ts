@@ -559,7 +559,7 @@ function runOpenAIPush(workspace: string, remote: string, treeVersion: string, t
   });
 }
 
-describe('#924 the release workflow publishes the OpenAI plugin', () => {
+describe('the release workflow publishes the OpenAI plugin', () => {
   it('AC-8 FR-37 INV-2: needs only release, keeps least privilege and checks push access with the issue message', () => {
     expect(openai.needs).toBe('release');
     expect(openai.if).toBe("needs.release.outputs.published == 'true'");

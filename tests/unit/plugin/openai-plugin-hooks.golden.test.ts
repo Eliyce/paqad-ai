@@ -14,7 +14,7 @@ type Hooks = Record<
   Array<{ matcher?: string; hooks: Array<{ command: string; commandWindows?: string }> }>
 >;
 
-describe('#924 the Codex plugin hooks file', () => {
+describe('the Codex plugin hooks file', () => {
   const hooks = (buildOpenAIPluginHooksConfig() as { hooks: Hooks }).hooks;
   const entries = Object.values(hooks).flatMap((groups) => groups.flatMap((group) => group.hooks));
 

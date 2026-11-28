@@ -73,7 +73,7 @@ describe('agent router document', () => {
     await expect(buildAgentRouterDocument()).toMatchFileSnapshot(COMMITTED_ROUTER);
   });
 
-  it('#924 AC-29 FR-28: no router says Codex has no SubagentStart hook', () => {
+  it('AC-29 FR-28: no router says Codex has no SubagentStart hook', () => {
     for (const doc of [buildAgentRouterDocument(), readFileSync(COMMITTED_ROUTER, 'utf8')]) {
       expect(doc).not.toContain('Codex has no SubagentStart hook');
       expect(doc).not.toContain('On Codex the stage agent loads them itself');

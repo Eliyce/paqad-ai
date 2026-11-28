@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`#924 the npm route Codex hooks file > AC-17 FR-26: gains SubagentStart and the Bash guard, carries no commandWindows, and matches the snapshot 1`] = `
+exports[`the npm route Codex hooks file > AC-17 FR-26: gains SubagentStart and the Bash guard, carries no commandWindows, and matches the snapshot 1`] = `
 "{
   "hooks": {
     "PreToolUse": [

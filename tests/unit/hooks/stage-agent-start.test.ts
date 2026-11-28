@@ -371,7 +371,7 @@ describe('stage-agent-start.mjs', () => {
     });
   }
 
-  it('#924 AC-18: a Codex SubagentStart payload writes the started row and returns JSON additionalContext', async () => {
+  it('AC-18: a Codex SubagentStart payload writes the started row and returns JSON additionalContext', async () => {
     const root = onboard(tempRoot());
     await openFeature(root, '019a0000-0000-7000-8000-000000000001');
     const result = await runCodexHook(root, codexPayload(root, 'paqad-planning', 'agent_codex_1'));
@@ -395,7 +395,7 @@ describe('stage-agent-start.mjs', () => {
     ]);
   });
 
-  it('#924 AC-18: a Codex SubagentStart for paqad-onboarding-docs is recorded and prints no plain text', async () => {
+  it('AC-18: a Codex SubagentStart for paqad-onboarding-docs is recorded and prints no plain text', async () => {
     const root = onboard(tempRoot());
     seedRun(root);
     const result = await runCodexHook(

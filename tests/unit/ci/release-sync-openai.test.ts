@@ -16,7 +16,7 @@ function openaiCheck(f: Fixture, latest: string, remotePath = f.plugin) {
   });
 }
 
-describe.skipIf(process.platform === 'win32')('#924 release-sync openai-check', () => {
+describe.skipIf(process.platform === 'win32')('release-sync openai-check', () => {
   it('AC-7 FR-39: fails naming both versions and the OpenAI plugin repo when its tag is behind npm', () => {
     const f = fixture(['1.0.0']);
     tagPlugin(f, '1.0.0');

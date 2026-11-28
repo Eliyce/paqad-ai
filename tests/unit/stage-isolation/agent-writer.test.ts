@@ -33,7 +33,7 @@ afterEach(() => {
 });
 
 describe('writeStageAgents', () => {
-  it('AC-16 #924 FR-11 FR-12: writes six stage agents, two High Table agents and the five onboarding agents per host (no config knob, AC-46)', () => {
+  it('AC-16 FR-11 FR-12: writes six stage agents, two High Table agents and the five onboarding agents per host (no config knob, AC-46)', () => {
     const home = tempDir('paqad-sa-home-');
     const written = writeStageAgents({ homeDir: home });
 
@@ -218,7 +218,7 @@ describe('onboarding agent effort', () => {
   });
 });
 
-describe('#924 the Codex agents', () => {
+describe('the Codex agents', () => {
   it('FR-14: an agent with no recipe renders no recipe line, and every stage agent names its recipe', () => {
     const rendered = renderStageAgentFiles('codex-cli');
     expect(rendered).toHaveLength(13);
@@ -252,11 +252,11 @@ describe('#924 the Codex agents', () => {
   });
 
   it('FR-17: the fallback command is rendered into every Codex agent, TOML-escaped', () => {
-    const command = 'node "C:\\Users\\dev\\plugin\\dist\\cli\\index.js"';
+    const command = 'node "D:\\a\\plugin\\dist\\cli\\index.js"';
     const rendered = renderStageAgentFiles('codex-cli', undefined, { paqadCommand: command });
     for (const agent of rendered) {
       expect(agent.content).toContain(
-        '`paqad-ai` is not on PATH in this Codex session: run every `paqad-ai` command as `node "C:\\\\Users\\\\dev',
+        '`paqad-ai` is not on PATH in this Codex session: run every `paqad-ai` command as `node "D:\\\\a\\\\plugin',
       );
     }
     expect(tomlMultilineSafe('a\\b """c')).toBe('a\\\\b ""\\"c');

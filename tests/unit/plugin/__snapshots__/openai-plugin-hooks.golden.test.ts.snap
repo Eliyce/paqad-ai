@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`#924 the Codex plugin hooks file > AC-5 NFR-1: matches the golden snapshot 1`] = `
+exports[`the Codex plugin hooks file > AC-5 NFR-1: matches the golden snapshot 1`] = `
 "{
   "hooks": {
     "PreToolUse": [

@@ -249,7 +249,7 @@ describe('the recipe refresh writes only what differs (FR-12)', () => {
   });
 });
 
-describe('#924 the recipes the Codex plugin writes', () => {
+describe('the recipes the Codex plugin writes', () => {
   it('FR-13: the always option writes the recipes in a project that never enabled codex-cli; the default stays gated', () => {
     const root = project(['claude-code']);
     expect(syncCodexRecipes(root).written).toEqual([]);

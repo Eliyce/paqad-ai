@@ -51,7 +51,7 @@ const agents = (root: string) =>
     .filter((name) => name.endsWith('.toml'))
     .sort();
 
-describe('#924 refreshCodexPluginProjectFiles', () => {
+describe('refreshCodexPluginProjectFiles', () => {
   it('AC-10 FR-16: a fresh project gets 13 agents, the ignore block and the recipes; a rerun rewrites only changed files', () => {
     const root = project();
     const first = refreshCodexPluginProjectFiles(root, { onPath });
@@ -159,7 +159,7 @@ describe('#924 refreshCodexPluginProjectFiles', () => {
   });
 });
 
-describe('#924 codexPaqadAiNotice', () => {
+describe('codexPaqadAiNotice', () => {
   it('AC-12 FR-35 FR-36: says nothing when paqad-ai resolves, else one line with the quoted plugin root', () => {
     expect(codexPaqadAiNotice('/opt/plugin', () => true)).toBeNull();
     expect(codexPaqadAiNotice('/opt/plugin', () => false)).toBe(

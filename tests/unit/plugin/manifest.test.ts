@@ -190,7 +190,7 @@ describe('plugin manifest and marketplace', () => {
   });
 });
 
-describe('#924 the OpenAI plugin manifest', () => {
+describe('the OpenAI plugin manifest', () => {
   it('AC-2 AC-3: carries the exact schema, the name, the package version and the Codex interface', () => {
     const manifest = buildOpenAIPluginManifest('1.2.3');
     expect(manifest).toMatchObject({

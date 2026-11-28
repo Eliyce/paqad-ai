@@ -726,7 +726,7 @@ function treeHashes(dir: string): Record<string, string> {
   return out;
 }
 
-describe('#924 the Claude plugin tree stays byte-identical', () => {
+describe('the Claude plugin tree stays byte-identical', () => {
   it('AC-1 INV-1: assembling with no --host gives the stored path and hash manifest', () => {
     const repoRoot = builtRepo();
     const outDir = join(tempDir('paqad-assemble-claude-identity-'), 'plugin');
@@ -771,7 +771,7 @@ function openaiRepo(version = '1.99.4'): string {
   return root;
 }
 
-describe('#924 the OpenAI plugin tree', () => {
+describe('the OpenAI plugin tree', () => {
   it('AC-2: assembles exactly the OpenAI tree, with no HUD mod and no .claude-plugin', async () => {
     const repoRoot = openaiRepo();
     const outDir = join(tempDir('paqad-assemble-openai-'), 'plugin');
@@ -868,7 +868,7 @@ describe('#924 the OpenAI plugin tree', () => {
 const builtForOpenAI =
   existsSync(resolve('dist/plugin/manifest-build.js')) && existsSync(resolve('dist/cli/index.js'));
 
-describe('#924 the generated Codex plugin hooks file', () => {
+describe('the generated Codex plugin hooks file', () => {
   it.skipIf(!builtForOpenAI)(
     'AC-5: every script a hook command or commandWindows names exists in the assembled tree',
     async () => {
@@ -901,7 +901,7 @@ describe('#924 the generated Codex plugin hooks file', () => {
   );
 });
 
-describe('#924 the trust step outside the hooks', () => {
+describe('the trust step outside the hooks', () => {
   it('FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
     const repoRoot = openaiRepo();
     writeFileSync(join(repoRoot, 'README.md'), '# paqad\n');
@@ -929,7 +929,7 @@ describe('#924 the trust step outside the hooks', () => {
   });
 });
 
-describe('#924 check-plugin-tree --host openai', () => {
+describe('check-plugin-tree --host openai', () => {
   async function goodTree(): Promise<string> {
     const outDir = join(tempDir('paqad-check-openai-'), 'plugin');
     await assembleOpenAIPlugin({ repoRoot: openaiRepo(), outDir });

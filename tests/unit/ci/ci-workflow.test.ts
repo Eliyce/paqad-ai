@@ -167,7 +167,7 @@ describe('.github/workflows/ci.yml', () => {
       );
     });
 
-    it('#924 AC-6: the same step assembles the OpenAI tree into its own folder and checks it', () => {
+    it('AC-6: the same step assembles the OpenAI tree into its own folder and checks it', () => {
       const assemble = job.steps.find(
         (step) => step.name === 'Assemble the real plugin tree and check it',
       )!;
