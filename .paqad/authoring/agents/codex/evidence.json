@@ -1,8 +1,8 @@
 {
   "schema_version": "1",
   "agent": "codex",
-  "version": "1.0.0",
-  "file_hash": "sha256:418631da11f991b9b05c27fc7302482204a1e6325000dd48f6de028943eb0b65",
+  "version": "1.1.0",
+  "file_hash": "sha256:174f2617ad491e5fc478c4afeedfea0e53f4ea309a99e9a4ea586c443ad1a764",
   "released_path": "runtime/templates/stage-agents/codex.toml.hbs",
   "files": [
     "runtime/templates/stage-agents/codex.toml.hbs"
