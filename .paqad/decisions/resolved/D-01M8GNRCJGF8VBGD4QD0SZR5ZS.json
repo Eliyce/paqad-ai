@@ -1,0 +1,52 @@
+{
+  "id": "D-01M8GNRCJGF8VBGD4QD0SZR5ZS",
+  "category": "architecture-path",
+  "title": "Which paqad helpers Codex gets: the 8 that run a change, or all 13",
+  "context": "The ticket says Codex gets all 13 paqad helpers, but 5 of them only set a project up and only work in Claude Code. The 8 that run a change are the 6 stage helpers, the expert and the chief architect.",
+  "options": [
+    {
+      "option_key": "eight",
+      "label": "The 8 that run a change",
+      "one_line_preview": "The 8 that run a change",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "thirteen",
+      "label": "All 13, even though 5 do not work in Codex",
+      "one_line_preview": "All 13, even though 5 do not work in Codex",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "eight",
+  "created_at": "2026-11-28T08:53:40.048Z",
+  "status": "resolved",
+  "change": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "Issue 841 D5 settled how Codex reads recipes, not which agents Codex gets; no earlier answer covers the 8 versus 13 set."
+  },
+  "chosen": "thirteen",
+  "rationale": "Owner: all 13 in this PR; wire SubagentStart and a shell-write guard for codex-cli so the onboarding agents are bound and guarded.",
+  "resolved_at": "2026-11-28T09:09:28.680Z",
+  "decision_id": "D-01M8GNRCJGF8VBGD4QD0SZR5ZS",
+  "fingerprint": "sha256:c1ed7cb0468d9bb850392301a7b6eac78065082f187c4d3806f9b36e6aa1afae",
+  "question": "Which paqad helpers Codex gets: the 8 that run a change, or all 13",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "ttl_until": "2027-02-26T08:53:40.048Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "thirteen",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-11-28T09:09:28.680Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner: all 13 in this PR; wire SubagentStart and a shell-write guard for codex-cli so the onboarding agents are bound and guarded."
+  }
+}

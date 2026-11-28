@@ -1,0 +1,59 @@
+{
+  "id": "D-01M8GNRV2CZCRBC7XYPW4HXZNV",
+  "category": "intake.requirement",
+  "title": "Project set up the npm way for Codex that also installs the Codex plugin: which runs the checks",
+  "context": "Both routes would register the same stage hooks, so every edit would be checked twice and could block twice.",
+  "options": [
+    {
+      "option_key": "plugin-wins",
+      "label": "The plugin takes over and removes the old project hook lines, like the Claude plugin does",
+      "one_line_preview": "The plugin takes over and removes the old project hook lines, like the Claude plugin does",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "npm-wins",
+      "label": "The npm setup wins and the plugin stays quiet in that project",
+      "one_line_preview": "The npm setup wins and the plugin stays quiet in that project",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "both",
+      "label": "Both run and the docs tell people to pick one",
+      "one_line_preview": "Both run and the docs tell people to pick one",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "plugin-wins",
+  "created_at": "2026-11-28T08:53:54.893Z",
+  "status": "resolved",
+  "change": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "The 819 answer is about Claude plugin scope in a committed repo, not an npm Codex route next to a Codex plugin."
+  },
+  "chosen": "plugin-wins",
+  "rationale": "Owner chose the recommendation.",
+  "resolved_at": "2026-11-28T09:09:31.736Z",
+  "decision_id": "D-01M8GNRV2CZCRBC7XYPW4HXZNV",
+  "fingerprint": "sha256:7d39bcce0a96c04f6ed1deae4bab76eb16d301dc736d665d977123d5d1131b2d",
+  "question": "Project set up the npm way for Codex that also installs the Codex plugin: which runs the checks",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "ttl_until": "2026-12-12T08:53:54.893Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "plugin-wins",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-11-28T09:09:31.736Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose the recommendation."
+  }
+}

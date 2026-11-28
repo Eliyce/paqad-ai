@@ -32,7 +32,11 @@ import {
   PLUGIN_PACKAGE_KEYS,
   PLUGIN_REPO,
 } from '../../../scripts/assemble-plugin.mjs';
-import { checkPluginTree, runSelfImports } from '../../../scripts/check-plugin-tree.mjs';
+import {
+  checkOpenAIPluginTree,
+  checkPluginTree,
+  runSelfImports,
+} from '../../../scripts/check-plugin-tree.mjs';
 import { maybeStartOptionalEngineInstall, OPTIONAL_ENGINES } from '@/core/optional-package.js';
 import { __test as bootstrap } from '@/install/bootstrap.js';
 
@@ -922,5 +926,95 @@ describe('#924 the trust step outside the hooks', () => {
     expect(skill).toContain('stop feature work');
     expect(skill).toContain('never say a stage was enforced');
     expect(skill).toContain('`/hooks` (Codex CLI) or Settings > Hooks (Codex app)');
+  });
+});
+
+describe('#924 check-plugin-tree --host openai', () => {
+  async function goodTree(): Promise<string> {
+    const outDir = join(tempDir('paqad-check-openai-'), 'plugin');
+    await assembleOpenAIPlugin({ repoRoot: openaiRepo(), outDir });
+    return outDir;
+  }
+  const noShared = () => [] as string[];
+
+  it('AC-4: passes a good tree, shared checks included', async () => {
+    expect(checkOpenAIPluginTree(await goodTree())).toEqual([]);
+  });
+
+  it('AC-3 INV-3: fails when plugin.json version differs from package.json', async () => {
+    const tree = await goodTree();
+    const manifest = JSON.parse(readFileSync(join(tree, 'plugin.json'), 'utf8'));
+    writeFileSync(join(tree, 'plugin.json'), JSON.stringify({ ...manifest, version: '0.0.1' }));
+    expect(checkOpenAIPluginTree(tree, noShared)).toEqual([
+      'plugin.json version is 0.0.1 but package.json is at 1.99.4.',
+    ]);
+  });
+
+  it('AC-4 FR-43: fails naming each fault, one at a time', async () => {
+    const cases: Array<[string, (tree: string) => void, string]> = [
+      [
+        'wrong $schema',
+        (tree) => {
+          const manifest = JSON.parse(readFileSync(join(tree, 'plugin.json'), 'utf8'));
+          writeFileSync(join(tree, 'plugin.json'), JSON.stringify({ ...manifest, $schema: 'x' }));
+        },
+        'plugin.json $schema is x, not https://agent-plugins.org/schemas/1.0.0/plugin.schema.json.',
+      ],
+      [
+        'symlinked plugin.json',
+        (tree) => {
+          const real = join(tree, 'real-plugin.json');
+          cpSync(join(tree, 'plugin.json'), real);
+          rmSync(join(tree, 'plugin.json'));
+          symlinkSync(real, join(tree, 'plugin.json'));
+        },
+        'plugin.json is a symlink; Codex rejects a symlinked root plugin.json.',
+      ],
+      [
+        'no root skills',
+        (tree) => rmSync(join(tree, 'skills'), { recursive: true }),
+        'skills/ is missing at the plugin root.',
+      ],
+      [
+        'unparsable marketplace',
+        (tree) => writeFileSync(join(tree, '.agents/plugins/marketplace.json'), '{'),
+        '.agents/plugins/marketplace.json does not parse',
+      ],
+      [
+        'a command naming a missing script',
+        (tree) => rmSync(join(tree, 'runtime/hooks/agent-entry-gate.mjs')),
+        'hooks/hooks.json has a command naming runtime/hooks/agent-entry-gate.mjs, which is missing.',
+      ],
+      [
+        'a commandWindows naming a missing script',
+        (tree) => {
+          const file = JSON.parse(readFileSync(join(tree, 'hooks/hooks.json'), 'utf8'));
+          file.hooks.SessionStart[0].hooks[0].commandWindows =
+            'node "%PLUGIN_ROOT%/runtime/hooks/gone.mjs" codex-cli';
+          writeFileSync(join(tree, 'hooks/hooks.json'), JSON.stringify(file));
+        },
+        'hooks/hooks.json has a commandWindows naming runtime/hooks/gone.mjs, which is missing.',
+      ],
+    ];
+    for (const [label, breakTree, message] of cases) {
+      const tree = await goodTree();
+      breakTree(tree);
+      const problems = checkOpenAIPluginTree(tree, noShared);
+      expect(problems.length, label).toBeGreaterThan(0);
+      expect(problems[0], label).toContain(message);
+      expect(checkOpenAIPluginTree(await goodTree(), noShared), label).toEqual([]);
+    }
+  });
+
+  it('AC-4: the command line takes --host openai', async () => {
+    const tree = await goodTree();
+    rmSync(join(tree, 'skills'), { recursive: true });
+    const result = spawnSync(
+      process.execPath,
+      [resolve('scripts/check-plugin-tree.mjs'), tree, '--host', 'openai'],
+      { encoding: 'utf8' },
+    );
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('skills/ is missing at the plugin root.');
   });
 });

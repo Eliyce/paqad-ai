@@ -167,6 +167,18 @@ describe('.github/workflows/ci.yml', () => {
       );
     });
 
+    it('#924 AC-6: the same step assembles the OpenAI tree into its own folder and checks it', () => {
+      const assemble = job.steps.find(
+        (step) => step.name === 'Assemble the real plugin tree and check it',
+      )!;
+      expect(assemble.run).toContain(
+        'node scripts/assemble-plugin.mjs "$RUNNER_TEMP/openai-plugin-tree" --host openai',
+      );
+      expect(assemble.run).toContain(
+        'node scripts/check-plugin-tree.mjs "$RUNNER_TEMP/openai-plugin-tree" --host openai',
+      );
+    });
+
     it('installs the pinned Claude Code so the plugin checks really run', () => {
       expect(runs(job)).toContain('npm install -g @anthropic-ai/claude-code@2.1.302');
     });

@@ -266,9 +266,110 @@ jobs:
             git push --quiet origin "refs/tags/v${VERSION}" || fail
           fi
 
+  publish-openai-plugin:
+    name: Publish the OpenAI plugin
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check the OpenAI plugin push token
+        id: token
+        env:
+          PAQAD_PLUGIN_PUSH_TOKEN: ${{ secrets.PAQAD_PLUGIN_PUSH_TOKEN }}
+        run: |
+          MESSAGE="PAQAD_PLUGIN_PUSH_TOKEN is not set or cannot push to Eliyce/paqad-openai-plugin. Give it write access, then re-run this job."
+          if [ -z "$PAQAD_PLUGIN_PUSH_TOKEN" ]; then
+            echo "::error::${MESSAGE}"
+            exit 1
+          fi
+          CAN_PUSH="$(curl -fsS -H "Authorization: Bearer ${PAQAD_PLUGIN_PUSH_TOKEN}" -H "Accept: application/vnd.github+json" https://api.github.com/repos/Eliyce/paqad-openai-plugin | jq -r '.permissions.push // false' || echo false)"
+          if [ "$CAN_PUSH" != "true" ]; then
+            echo "::error::${MESSAGE}"
+            exit 1
+          fi
+
+      - name: Checkout the released commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+
+      - name: Check the checkout is the released version
+        env:
+          RELEASED_VERSION: ${{ needs.release.outputs.version }}
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$VERSION" != "$RELEASED_VERSION" ]; then
+            echo "::error::package.json at the released commit is ${VERSION}, but npm published ${RELEASED_VERSION}."
+            exit 1
+          fi
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install graph-ui dependencies
+        run: pnpm --dir graph-ui install --frozen-lockfile
+
+      - name: Build
+        run: pnpm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+
+      - name: Push the OpenAI plugin to Eliyce/paqad-openai-plugin
+        env:
+          PAQAD_PLUGIN_PUSH_TOKEN: ${{ secrets.PAQAD_PLUGIN_PUSH_TOKEN }}
+        run: |
+          set -eu
+          MESSAGE="PAQAD_PLUGIN_PUSH_TOKEN is not set or cannot push to Eliyce/paqad-openai-plugin. Give it write access, then re-run this job."
+          fail() {
+            echo "::error::${MESSAGE}"
+            exit 1
+          }
+          VERSION="$(node -p "require('./package.json').version")"
+          AUTH="$(printf 'x-access-token:%s' "$PAQAD_PLUGIN_PUSH_TOKEN" | base64 -w0)"
+          echo "::add-mask::${AUTH}"
+          N="${GIT_CONFIG_COUNT:-0}"
+          export "GIT_CONFIG_KEY_${N}=http.https://github.com/.extraheader"
+          export "GIT_CONFIG_VALUE_${N}=AUTHORIZATION: basic ${AUTH}"
+          export GIT_CONFIG_COUNT="$((N + 1))"
+          git -c init.defaultBranch=main clone --quiet https://github.com/Eliyce/paqad-openai-plugin.git plugin-repo || fail
+          if git -C plugin-repo ls-remote --exit-code --heads origin main > /dev/null; then
+            git -C plugin-repo checkout --quiet -B main origin/main
+          else
+            git -C plugin-repo symbolic-ref HEAD refs/heads/main
+          fi
+          node scripts/assemble-plugin.mjs plugin-repo --host openai
+          node scripts/check-plugin-tree.mjs plugin-repo --host openai
+          cd plugin-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The OpenAI plugin tree is unchanged at v${VERSION}; nothing to commit."
+          else
+            git commit --quiet -m "paqad v${VERSION}"
+            git push --quiet origin "HEAD:refs/heads/main" || fail
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" > /dev/null; then
+            echo "Tag v${VERSION} already exists on Eliyce/paqad-openai-plugin."
+          else
+            git tag "v${VERSION}"
+            git push --quiet origin "refs/tags/v${VERSION}" || fail
+          fi
+
   plugin-in-sync:
     name: Plugin matches npm
-    needs: [release, publish-plugin, publish-discovery-plugin, tags]
+    needs: [release, publish-plugin, publish-discovery-plugin, publish-openai-plugin, tags]
     if: always() && needs.release.result == 'success'
     runs-on: ubuntu-latest
     permissions:
@@ -288,3 +389,7 @@ jobs:
       - name: Fail when the discovery plugin is behind npm
         if: needs.publish-discovery-plugin.result != 'skipped'
         run: node scripts/release-sync.mjs discovery-check
+
+      - name: Fail when the OpenAI plugin is behind npm
+        if: needs.publish-openai-plugin.result != 'skipped'
+        run: node scripts/release-sync.mjs openai-check

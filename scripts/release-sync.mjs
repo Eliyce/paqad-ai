@@ -8,6 +8,8 @@ import { isDeepStrictEqual } from 'node:util';
 
 export const PACKAGE_NAME = 'paqad-ai';
 export const PLUGIN_REMOTE = 'https://github.com/Eliyce/paqad-claude-plugin.git';
+export const OPENAI_PLUGIN_REMOTE = 'https://github.com/Eliyce/paqad-openai-plugin.git';
+export const OPENAI_PLUGIN_REPO = 'Eliyce/paqad-openai-plugin';
 export const DISCOVERY_REMOTE = 'https://github.com/Eliyce/paqad-product-discovery-plugin.git';
 export const DISCOVERY_REPO = 'Eliyce/paqad-product-discovery-plugin';
 export const DISCOVERY_MARKETPLACES = [
@@ -489,9 +491,9 @@ export function syncTags({ remote = 'origin' } = {}) {
   return actions;
 }
 
-export function pluginLag() {
+export function pluginLag(remote = PLUGIN_REMOTE) {
   const latest = npmLatest();
-  const newest = [...tagNames(PLUGIN_REMOTE)]
+  const newest = [...tagNames(remote)]
     .map((tag) => tag.slice(1))
     .filter((version) => RELEASE_VERSION.test(version))
     .sort(compareVersions)
@@ -591,6 +593,19 @@ function main(command) {
     console.log(`The plugin is at ${lag.newest}, matching npm latest ${lag.latest}.`);
     return 0;
   }
+  if (command === 'openai-check') {
+    const lag = pluginLag(OPENAI_PLUGIN_REMOTE);
+    if (lag.behind) {
+      console.log(
+        `::error::The OpenAI plugin is behind npm: npm latest is ${lag.latest}, ` +
+          `the newest tag in ${OPENAI_PLUGIN_REPO} is ${lag.newest ?? 'none'}. ` +
+          'Run the Release workflow on main to publish it.',
+      );
+      return 1;
+    }
+    console.log(`The OpenAI plugin is at ${lag.newest}, matching npm latest ${lag.latest}.`);
+    return 0;
+  }
   if (command === 'discovery-check') {
     const latest = npmLatest();
     const problems = discoveryInSync(latest);
@@ -600,7 +615,7 @@ function main(command) {
     return 0;
   }
   console.error(
-    'Usage: node scripts/release-sync.mjs <state|tags|check|discovery-check|ci-green|prepublish|scope>',
+    'Usage: node scripts/release-sync.mjs <state|tags|check|openai-check|discovery-check|ci-green|prepublish|scope>',
   );
   return 1;
 }

@@ -1,0 +1,59 @@
+{
+  "id": "D-01M8GNRWFQGXKJBW6MFRBAN0CZ",
+  "category": "intake.requirement",
+  "title": "Stage helpers not available in the very first Codex session after install",
+  "context": "Codex may load project agents before the plugin's session start writes them, so the first change a developer tries could fail halfway.",
+  "options": [
+    {
+      "option_key": "tell-restart",
+      "label": "Tell the developer once to restart Codex before the first change",
+      "one_line_preview": "Tell the developer once to restart Codex before the first change",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "block",
+      "label": "Block the first change until Codex is restarted",
+      "one_line_preview": "Block the first change until Codex is restarted",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "decide-after-check",
+      "label": "Decide after the hands-on install check shows whether it happens",
+      "one_line_preview": "Decide after the hands-on install check shows whether it happens",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "tell-restart",
+  "created_at": "2026-11-28T08:53:56.344Z",
+  "status": "resolved",
+  "change": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "D1 chose a reload line for the Claude HUD after a background install; the Codex first-session agent gap is a different situation and host, so the reason does not clearly carry over."
+  },
+  "chosen": "tell-restart",
+  "rationale": "Owner chose the recommendation.",
+  "resolved_at": "2026-11-28T09:09:33.310Z",
+  "decision_id": "D-01M8GNRWFQGXKJBW6MFRBAN0CZ",
+  "fingerprint": "sha256:e6444ff541c2e546dea034ef3a244190b2530e525d775157d0ae3b93906252db",
+  "question": "Stage helpers not available in the very first Codex session after install",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8GN3RJK86VESDBZ8WPJQFBX",
+  "ttl_until": "2026-12-12T08:53:56.344Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "tell-restart",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-11-28T09:09:33.310Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose the recommendation."
+  }
+}

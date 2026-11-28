@@ -196,16 +196,27 @@ describe('the release workflow publishes the plugin', () => {
   });
 
   it('fails red, never skips, when the plugin is behind npm', () => {
-    expect(inSync.needs).toEqual(['release', 'publish-plugin', 'publish-discovery-plugin', 'tags']);
+    expect(inSync.needs).toEqual([
+      'release',
+      'publish-plugin',
+      'publish-discovery-plugin',
+      'publish-openai-plugin',
+      'tags',
+    ]);
     expect(inSync.if).toBe("always() && needs.release.result == 'success'");
     expect(inSync.steps.map((step) => step.run)).toContain('node scripts/release-sync.mjs check');
-    expect(inSync.steps.at(-1)?.run).toBe('node scripts/release-sync.mjs discovery-check');
+    expect(inSync.steps.at(-2)?.run).toBe('node scripts/release-sync.mjs discovery-check');
+    expect(inSync.steps.at(-1)?.run).toBe('node scripts/release-sync.mjs openai-check');
     const daily = parse(readFileSync('.github/workflows/plugin-sync-check.yml', 'utf8')) as {
       on: { schedule: { cron: string }[] };
       jobs: Record<string, Job>;
     };
     expect(daily.on.schedule).toEqual([{ cron: '0 6 * * *' }]);
-    expect(daily.jobs.check!.steps.at(-1)?.run).toBe('node scripts/release-sync.mjs check');
+    expect(daily.jobs.check!.steps.at(-2)?.run).toBe('node scripts/release-sync.mjs check');
+    expect(daily.jobs.check!.steps.at(-1)).toEqual({
+      name: 'Fail when the OpenAI plugin is behind npm',
+      run: 'node scripts/release-sync.mjs openai-check',
+    });
   });
 
   describe('AC-3: the discovery check runs only when the discovery job ran', () => {
@@ -213,6 +224,7 @@ describe('the release workflow publishes the plugin', () => {
       release: 'success',
       'publish-plugin': discovery,
       'publish-discovery-plugin': discovery,
+      'publish-openai-plugin': discovery,
       tags: discovery,
     });
     const evaluate = (expression: string, needs: Record<string, string>): boolean =>
@@ -498,6 +510,109 @@ describe('the release workflow publishes the discovery plugin', () => {
       const result = runDiscoveryPush(discoveryWorkspace('1.2.3'), missing);
       expect(result.status).toBe(1);
       expect(result.stdout).toContain(`::error::${DISCOVERY_MESSAGE}`);
+    },
+  );
+});
+
+const OPENAI_URL = 'https://github.com/Eliyce/paqad-openai-plugin.git';
+const OPENAI_MESSAGE =
+  'PAQAD_PLUGIN_PUSH_TOKEN is not set or cannot push to Eliyce/paqad-openai-plugin. Give it write access, then re-run this job.';
+const openai = workflow.jobs['publish-openai-plugin']!;
+const openaiToken = openai.steps.find((step) => step.id === 'token')!;
+const openaiPush = openai.steps.at(-1)!;
+
+function openaiWorkspace(version: string): string {
+  const root = tempDir('paqad-openai-ws-');
+  write(root, 'package.json', JSON.stringify({ name: 'paqad-ai', version }));
+  write(
+    root,
+    'scripts/assemble-plugin.mjs',
+    [
+      "import { writeFileSync } from 'node:fs';",
+      "import { join } from 'node:path';",
+      "if (process.argv[3] !== '--host' || process.argv[4] !== 'openai') process.exit(3);",
+      "writeFileSync(join(process.argv[2], 'plugin.json'), JSON.stringify({ version: process.env.TREE_VERSION }));",
+    ].join('\n'),
+  );
+  write(
+    root,
+    'scripts/check-plugin-tree.mjs',
+    "if (process.argv[3] !== '--host' || process.argv[4] !== 'openai') process.exit(3);\n",
+  );
+  return root;
+}
+
+function runOpenAIPush(workspace: string, remote: string, treeVersion: string, token = 'a-token') {
+  return spawnSync('bash', ['-c', openaiPush.run!], {
+    cwd: workspace,
+    encoding: 'utf8',
+    env: {
+      PATH: process.env.PATH,
+      HOME: workspace,
+      TREE_VERSION: treeVersion,
+      PAQAD_PLUGIN_PUSH_TOKEN: token,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: `url.file://${remote}.insteadOf`,
+      GIT_CONFIG_VALUE_0: OPENAI_URL,
+    },
+  });
+}
+
+describe('#924 the release workflow publishes the OpenAI plugin', () => {
+  it('AC-8 FR-37 INV-2: needs only release, keeps least privilege and checks push access with the issue message', () => {
+    expect(openai.needs).toBe('release');
+    expect(openai.if).toBe("needs.release.outputs.published == 'true'");
+    expect(openai.permissions).toEqual({ contents: 'read' });
+    expect(openai.steps.indexOf(openaiToken)).toBe(0);
+    expect(openaiToken.run).toContain(OPENAI_MESSAGE);
+    expect(openaiToken.run).toContain('.permissions.push');
+    expect(openaiToken.run).toContain('https://api.github.com/repos/Eliyce/paqad-openai-plugin');
+    const checkout = openai.steps.find((step) => step.uses?.startsWith('actions/checkout'));
+    expect(checkout?.with).toEqual({ ref: '${{ needs.release.outputs.sha }}' });
+    expect(openai.steps[openai.steps.indexOf(checkout!) + 1]!.run).toBe(versionStep.run);
+    expect(openai.steps.map((step) => step.name)).toContain('Build');
+    expect(openaiPush.run).toContain('node scripts/assemble-plugin.mjs plugin-repo --host openai');
+    expect(openaiPush.run).toContain(
+      'The OpenAI plugin tree is unchanged at v${VERSION}; nothing to commit.',
+    );
+    for (const job of ['publish-plugin', 'publish-discovery-plugin']) {
+      expect(workflow.jobs[job]!.needs).toBe('release');
+    }
+    for (const step of openai.steps) {
+      expect(step.run ?? '').not.toContain('secrets.');
+    }
+  });
+
+  it('AC-8 FR-40: plugin-in-sync runs the OpenAI check only when the OpenAI job was not skipped', () => {
+    const step = inSync.steps.find(
+      (item) => item.name === 'Fail when the OpenAI plugin is behind npm',
+    )!;
+    expect(step.run).toBe('node scripts/release-sync.mjs openai-check');
+    expect(step.if).toBe("needs.publish-openai-plugin.result != 'skipped'");
+  });
+
+  it.skipIf(process.platform === 'win32')(
+    'AC-8 FR-38 INV-6: pushes the tree and tag, says unchanged on a re-run, keeps an existing tag, and keeps the token out of .git/config',
+    () => {
+      const remote = join(tempDir('paqad-openai-remote-'), 'plugin.git');
+      execFileSync('git', ['init', '--quiet', '--bare', remote]);
+      const first = runOpenAIPush(openaiWorkspace('1.2.0'), remote, '1.2.0');
+      expect(first.status, first.stdout + first.stderr).toBe(0);
+      expect(execFileSync('git', ['-C', remote, 'tag'], { encoding: 'utf8' }).trim()).toBe(
+        'v1.2.0',
+      );
+      const workspace = openaiWorkspace('1.2.0');
+      const again = runOpenAIPush(workspace, remote, '1.2.0');
+      expect(again.status, again.stdout + again.stderr).toBe(0);
+      expect(again.stdout).toContain(
+        'The OpenAI plugin tree is unchanged at v1.2.0; nothing to commit.',
+      );
+      expect(again.stdout).toContain('Tag v1.2.0 already exists on Eliyce/paqad-openai-plugin.');
+      const config = readFileSync(join(workspace, 'plugin-repo', '.git', 'config'), 'utf8');
+      expect(config).not.toContain('a-token');
+      expect(config).not.toContain('extraheader');
+      expect(again.stdout + again.stderr).not.toContain('a-token');
     },
   );
 });

@@ -24,3 +24,6 @@ jobs:
 
       - name: Fail when the plugin is behind npm
         run: node scripts/release-sync.mjs check
+
+      - name: Fail when the OpenAI plugin is behind npm
+        run: node scripts/release-sync.mjs openai-check
