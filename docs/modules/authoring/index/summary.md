@@ -111,6 +111,8 @@ The test command is narrowed to the skill's own test folder when the runner take
 script; npm gets its `--` separator), so S4 runs the skill's tests and not the whole suite. Any
 other runner keeps the full command. The command that ran is recorded in `script-tests.json`.
 
+AG-007 and the Codex agent writer share one pattern, `STATED_TURN_LIMIT` in `src/authoring/lint/fields.ts`, to spot a body that already states its turn limit.
+
 A draft handed to `skill draft` from a paqad runtime skill folder, or an improve-mode runtime
 source, is linted with the paqad runtime loader fields (`model_tier`, `triggers` and the rest) and
 released back into that folder. Draft keeps each copied file's mode, so an executable script stays

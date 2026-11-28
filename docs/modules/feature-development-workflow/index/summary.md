@@ -97,6 +97,7 @@ backfill is used in the same way. `next_action` then says one of these:
 - **Turns.** Budgets are 50 percent above the measured baselines, rounded up to the next ten: planning
   100 (baseline 64), specification 60 (35), development 170 (109), review 70 (44), checks 20 (10) and
   documentation sync 30 (17). The completed row carries `api_turns`, and the receipt states turns per stage against the budget and the baseline.
+  Codex agents have no `maxTurns` field, so a Codex agent whose body states no turn limit gets "Finish in at most N turns." with the budget as N.
   `scripts/stage-benchmark.mjs` measures a sample of runs, and `scripts/skill-consumer-scan.mjs` lists
   each base skill with its consumers.
 
