@@ -961,7 +961,7 @@ describe('the plugin SessionStart on codex-cli', () => {
     const { isPaqadRuntimeHookCommand } = __test;
     expect(isPaqadRuntimeHookCommand(npmGate)).toBe(true);
     expect(
-      isPaqadRuntimeHookCommand('node "C:\\Users\\a\\.paqad-ai\\current\\hooks\\stage-writer.mjs"'),
+      isPaqadRuntimeHookCommand('node "D:\\tools\\.paqad-ai\\current\\hooks\\stage-writer.mjs"'),
     ).toBe(true);
     expect(isPaqadRuntimeHookCommand(userTool)).toBe(false);
     expect(isPaqadRuntimeHookCommand(userHooksDir)).toBe(false);
