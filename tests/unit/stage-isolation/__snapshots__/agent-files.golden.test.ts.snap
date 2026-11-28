@@ -792,6 +792,8 @@ Options: <what the driver can do next>
 ## Example
 
 Brief: module \`billing\`; \`docs/modules/billing/index/summary.md\` and \`features/invoicing/business.md\` exist. Write \`features/invoicing/technical.md\`, \`features/payments/business.md\` and \`features/payments/technical.md\`, run \`paqad-ai onboarding unit module_docs billing --outputs docs/modules/billing/features/invoicing/technical.md,docs/modules/billing/features/payments/business.md,docs/modules/billing/features/payments/technical.md\`, and report the two kept pages under Kept.
+
+Finish in at most 40 turns.
 """
 "
 `;
@@ -895,6 +897,8 @@ Options: <two or three ways on, recommended first>
 ## Example
 
 Brief: scripts in /opt/paqad/runtime/base/skills/rule-script-generator/scripts, no rules recorded. The map holds RL-f0ee "no console.log in src/" and RL-afb9 "kebab-case file names", both in coding/typescript.md. You stage \`.paqad/tmp/onboarding/scripts/coding/typescript/001-no-console-log.mjs\` with its fixtures and install it for RL-f0ee. The RL-afb9 check fails, fails again after one rewrite, and you mark it "onboarding: fixtures failed" and record it. You run \`paqad-ai rules compile\`, report both rules, then \`Status: DONE\`.
+
+Finish in at most 80 turns.
 """
 "
 `;

@@ -28,7 +28,12 @@ import {
   isValidAgentName,
   validateAgentName,
 } from '../workspace.js';
-import { CLAUDE_CODE_AGENT_FIELDS, isClaudeModel, isObjectRoleName } from './fields.js';
+import {
+  CLAUDE_CODE_AGENT_FIELDS,
+  isClaudeModel,
+  isObjectRoleName,
+  STATED_TURN_LIMIT,
+} from './fields.js';
 import {
   compileNeverWritePattern,
   loadNeverWriteList,
@@ -83,8 +88,6 @@ const BODY_HEADINGS = ['Objective', 'Procedure', 'Report', 'Stop when', 'Do not'
 export type AgentInvocation = 'auto' | 'dispatched';
 
 export type AgentLintHost = 'claude-code' | 'codex';
-
-const STATED_TURN_LIMIT = /\b(?:at most|no more than|up to)\s+\d+\s+turns\b/iu;
 
 export interface AgentLintOptions {
   projectRoot: string;

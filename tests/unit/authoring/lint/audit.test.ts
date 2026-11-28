@@ -240,6 +240,20 @@ describe('the stage-agent templates', () => {
     const codex = templates.filter((item) => item.path.includes('codex.toml.hbs#'));
     expect(codex.flatMap((item) => item.findings).some((f) => f.rule === 'AG-022')).toBe(false);
   });
+
+  it('AC-30 FR-61: no Codex render is flagged AG-007, the onboarding modules and scripts agents included', () => {
+    const root = fixture();
+    write(root, 'runtime/templates/stage-agents/codex.toml.hbs', 'x');
+    const report = lintAllAgents(root, { agentSources: STAGE_AGENT_AUDIT_SOURCES });
+    const codex = report.items.filter((item) => item.path.includes('codex.toml.hbs#'));
+    for (const name of ['paqad-onboarding-modules', 'paqad-onboarding-scripts']) {
+      expect(
+        codex.some((item) => item.path.endsWith(`#${name}`)),
+        name,
+      ).toBe(true);
+    }
+    expect(codex.flatMap((item) => item.findings).filter((f) => f.rule === 'AG-007')).toEqual([]);
+  });
 });
 
 describe('runAudit', () => {

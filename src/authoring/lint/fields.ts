@@ -38,6 +38,8 @@ export const FIELDS_MAX_AGE_DAYS = 60;
 
 export const DESCRIPTION_MAX_CHARS = 1024;
 
+export const STATED_TURN_LIMIT = /\b(?:at most|no more than|up to)\s+\d+\s+turns\b/iu;
+
 export function descriptionLength(description: string): number {
   return [...description].length;
 }

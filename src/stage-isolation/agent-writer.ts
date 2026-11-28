@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
+import { STATED_TURN_LIMIT } from '@/authoring/lint/fields.js';
 import {
   AGENT_HOST_TARGETS,
   renderAgentTemplate,
@@ -129,6 +130,17 @@ function allAgentContexts(
   ];
 }
 
+function withTurnLimit(
+  host: HostTarget,
+  context: Record<string, unknown>,
+): Record<string, unknown> {
+  if (host.extension !== 'toml') return context;
+  const { maxTurns, body } = context;
+  if (typeof maxTurns !== 'number') return context;
+  if (typeof body === 'string' && STATED_TURN_LIMIT.test(body)) return context;
+  return { ...context, turnLimit: maxTurns };
+}
+
 function renderHostAgents(
   host: HostTarget,
   settings?: Record<string, StageAgentSetting>,
@@ -136,7 +148,7 @@ function renderHostAgents(
 ): { name: string; content: string }[] {
   return allAgentContexts(host.adapter, settings, options).map(({ agentName, context }) => ({
     name: `${agentName}.${host.extension}`,
-    content: renderAgentTemplate(host, context),
+    content: renderAgentTemplate(host, withTurnLimit(host, context)),
   }));
 }
 

@@ -11,6 +11,7 @@ import {
   isClaudeModel,
   isObjectRoleName,
   OPEN_SPEC_SKILL_FIELDS,
+  STATED_TURN_LIMIT,
 } from '@/authoring/lint/fields.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -75,5 +76,12 @@ describe('the agent field lists', () => {
     expect(isObjectRoleName('db-reader')).toBe(true);
     expect(isObjectRoleName('security-analyst')).toBe(true);
     expect(isObjectRoleName('migrations')).toBe(false);
+  });
+});
+
+describe('the stated turn-limit pattern', () => {
+  it('AC-34 FR-60: matches a stated limit and not a bare turn count', () => {
+    expect(STATED_TURN_LIMIT.test('Finish in at most 60 turns.')).toBe(true);
+    expect(STATED_TURN_LIMIT.test('You near 40 turns')).toBe(false);
   });
 });

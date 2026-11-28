@@ -12,6 +12,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { STATED_TURN_LIMIT } from '@/authoring/lint/fields';
 import { resolveStageAgentSettings } from '@/core/framework-config';
 import { ONBOARDING_AGENTS } from '@/onboarding/journey/agents';
 import {
@@ -263,5 +264,54 @@ describe('the Codex agents', () => {
     expect(renderStageAgentFiles('claude-code', undefined, { paqadCommand: command })).toEqual(
       renderStageAgentFiles('claude-code'),
     );
+  });
+});
+
+describe('the Codex turn-limit line (AG-007)', () => {
+  const TURN_LINE = /Finish in at most \d+ turns\./u;
+
+  function developerInstructions(content: string): string {
+    const open = 'developer_instructions = """\n';
+    const start = content.indexOf(open);
+    const end = content.lastIndexOf('"""');
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    return content.slice(start + open.length, end);
+  }
+
+  it('AC-31 FR-61: the onboarding modules and scripts agents end with their maxTurns limit, inside one valid TOML string', () => {
+    const rendered = renderStageAgentFiles('codex-cli');
+    for (const name of ['paqad-onboarding-modules', 'paqad-onboarding-scripts']) {
+      const def = ONBOARDING_AGENTS.find((agent) => agent.agentName === name)!;
+      const content = rendered.find((agent) => agent.name === `${name}.toml`)!.content;
+      expect(content.endsWith(`\n\nFinish in at most ${def.maxTurns} turns.\n"""\n`), name).toBe(
+        true,
+      );
+      expect(content.split('"""'), name).toHaveLength(3);
+      expect(STATED_TURN_LIMIT.test(developerInstructions(content)), name).toBe(true);
+    }
+  });
+
+  it('AC-32 FR-61: a Codex agent whose body already states a limit gets no extra line', () => {
+    const rendered = renderStageAgentFiles('codex-cli');
+    const stated = rendered.filter(
+      (agent) =>
+        !['paqad-onboarding-modules.toml', 'paqad-onboarding-scripts.toml'].includes(agent.name),
+    );
+    expect(stated).toHaveLength(11);
+    for (const agent of stated) {
+      const instructions = developerInstructions(agent.content);
+      expect(STATED_TURN_LIMIT.test(instructions), agent.name).toBe(true);
+      expect(instructions, agent.name).not.toMatch(TURN_LINE);
+    }
+  });
+
+  it('AC-33 FR-62: no claude-code agent carries the added turn-limit line', () => {
+    for (const agent of renderStageAgentFiles('claude-code')) {
+      expect(agent.content, agent.name).not.toMatch(TURN_LINE);
+    }
+    for (const agent of renderClaudePluginStageAgents()) {
+      expect(agent.content, agent.name).not.toMatch(TURN_LINE);
+    }
   });
 });
