@@ -680,8 +680,9 @@ export async function runCodexPluginSessionStart(
     print(notice);
   }
   if (onboarded) {
+    bundleAfterOnboarded(pluginRoot, projectRoot, env, payload, { ...deps, print }, mode);
     if (mode !== 'bundled') maybeRefreshVersion(pluginRoot, projectRoot, deps, CODEX_UPDATE_ARGS);
-    reportVersionMismatch(pluginRoot, projectRoot, env, deps);
+    reportVersionMismatch(pluginRoot, projectRoot, env, { ...deps, print }, mode === 'bundled');
   }
 }
 
