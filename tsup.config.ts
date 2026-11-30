@@ -1,10 +1,17 @@
 import { readFileSync } from 'node:fs';
 
-import { defineConfig } from 'tsup';
+import { defineConfig, type Options } from 'tsup';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string };
 
-export default defineConfig({
+const undeclaredEntries = new Set([
+  'stage-evidence/usage-stop',
+  'feature-evidence/read-surface',
+  'health/heartbeat-files',
+  'feature-evidence/housekeeping',
+]);
+
+const options = {
   entry: {
     index: 'src/index.ts',
     'cli/index': 'src/cli/index.ts',
@@ -47,7 +54,6 @@ export default defineConfig({
     'feature-evidence/housekeeping': 'src/feature-evidence/housekeeping.ts',
   },
   format: ['esm'],
-  dts: true,
   sourcemap: false,
   clean: true,
   target: 'node22',
@@ -75,5 +81,14 @@ export default defineConfig({
   define: {
     __PKG_VERSION__: JSON.stringify(pkg.version),
     __PKG_RELEASE_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
+} satisfies Options;
+
+export default defineConfig({
+  ...options,
+  dts: {
+    entry: Object.fromEntries(
+      Object.entries(options.entry).filter(([name]) => !undeclaredEntries.has(name)),
+    ),
   },
 });
