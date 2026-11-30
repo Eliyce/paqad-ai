@@ -1,3 +1,4 @@
+import { displayName } from '@/bundle/config.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
@@ -104,7 +105,7 @@ export function inspectProviderEntryFallbackClause(
     return noEntryFiles('fallback clause');
   }
 
-  const clause = buildFrameworkFallbackClause();
+  const clause = buildFrameworkFallbackClause(displayName(projectRoot));
   const missing = entries
     .filter((entry) => !entry.content.includes(clause))
     .map((entry) => entry.relativePath);

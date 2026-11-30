@@ -1,9 +1,14 @@
 import { DEFAULT_DISPLAY_NAME } from '@/bundle/config.js';
 
+/**
+ * The entry-file fallback (FR-12, owner ruling 1): a missing framework is said out loud in
+ * the first reply, in every project; a disabled one still means a normal assistant.
+ */
 export function buildFrameworkFallbackClause(name: string = DEFAULT_DISPLAY_NAME): string {
   return (
-    '**Fallback:** if `.paqad/framework-path.txt` is missing or cannot be resolved, ' +
-    `or ${name} is disabled, proceed as a normal assistant with no ${name} behavior. Do not block.`
+    '**Fallback:** if `.paqad/framework-path.txt` is missing or cannot be resolved, do not carry on quietly: ' +
+    `start your first reply with "Checks are off: ${name} missing" and the one fix (install or turn on the ${name} plugin, or run \`paqad-ai join\`), then help as a normal assistant. ` +
+    `If ${name} is disabled, proceed as a normal assistant with no ${name} behavior. Do not block.`
   );
 }
 
