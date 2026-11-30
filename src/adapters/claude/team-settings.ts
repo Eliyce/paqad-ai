@@ -161,10 +161,12 @@ function addTeamKeys(settings: Json, autoUpdate: boolean, identity: PluginIdenti
   if (PLUGIN_ID !== DEFAULT_PLUGIN_IDENTITY.pluginId)
     delete enabled[DEFAULT_PLUGIN_IDENTITY.pluginId];
   const current = marketplaces[PLUGIN_MARKETPLACE_KEY];
+  // A team's own marketplace entry stays as it is; only a bundle's identity replaces a
+  // different repo (FR-9), after announceIdentityChanges has shown it.
+  const bundled = PLUGIN_ID !== DEFAULT_PLUGIN_IDENTITY.pluginId;
   const sameRepo =
     isRecord(current) &&
-    isRecord(current.source) &&
-    current.source.repo === identity.marketplaceRepo;
+    (!bundled || (isRecord(current.source) && current.source.repo === identity.marketplaceRepo));
   return {
     ...settings,
     extraKnownMarketplaces: {
@@ -264,6 +266,8 @@ export function announceIdentityChanges(
   identity: PluginIdentity,
   say: (line: string) => void = (line) => console.warn(line),
 ): string[] {
+  // paqad's own identity never replaces a team's entry, so there is nothing to show.
+  if (identity.pluginId === DEFAULT_PLUGIN_IDENTITY.pluginId) return [];
   const lines = pluginIdentityChanges(existing, identity).map((change) =>
     paqadFrameLead(
       `.claude/settings.json: ${describeIdentityChange(change)}, applying the new value`,
