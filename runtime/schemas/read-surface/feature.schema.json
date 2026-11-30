@@ -1,0 +1,418 @@
+{
+  "$id": "paqad://schemas/feature.json",
+  "title": "Change record (feature.json in a change bundle)",
+  "description": "Generated from src/feature-evidence/schema.ts FEATURE_SCHEMA by scripts/build-read-surface-schemas.mjs. Do not edit by hand. Reader rules: READER-RULES.md beside this file.",
+  "if": {
+    "type": "object",
+    "required": [
+      "schema_version"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": 1
+      }
+    }
+  },
+  "then": {
+    "type": "object",
+    "required": [
+      "schema_version",
+      "doc_type",
+      "issue",
+      "title",
+      "slug",
+      "ulid",
+      "created_at",
+      "updated_at",
+      "lane",
+      "status",
+      "spec_id",
+      "session_first_seen",
+      "adapter",
+      "content_hash"
+    ],
+    "properties": {
+      "schema_version": {
+        "type": "integer",
+        "const": 1
+      },
+      "doc_type": {
+        "const": "paqad.feature"
+      },
+      "issue": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "title": {
+        "type": "string",
+        "minLength": 1
+      },
+      "slug": {
+        "type": "string",
+        "minLength": 1
+      },
+      "ulid": {
+        "type": "string",
+        "minLength": 1
+      },
+      "created_at": {
+        "type": "string",
+        "minLength": 1
+      },
+      "updated_at": {
+        "type": "string",
+        "minLength": 1
+      },
+      "lane": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "enum": [
+          "fast",
+          "graduated",
+          "full",
+          null
+        ]
+      },
+      "status": {
+        "enum": [
+          "active",
+          "paused",
+          "done",
+          "spec-only",
+          "abandoned"
+        ]
+      },
+      "spec_id": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "session_first_seen": {
+        "type": "string",
+        "minLength": 1
+      },
+      "adapter": {
+        "type": "string",
+        "minLength": 1
+      },
+      "branch": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "base_branch": {
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "content_hash": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "else": {
+    "allOf": [
+      {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "doc_type",
+          "change",
+          "session_id",
+          "recorded_at",
+          "content_hash"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "doc_type": {
+            "type": "string",
+            "pattern": "^paqad\\.[a-z0-9-]+$"
+          },
+          "change": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recorded_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "doc_type",
+          "change",
+          "session_id",
+          "recorded_at",
+          "content_hash",
+          "issue",
+          "title",
+          "slug",
+          "lane",
+          "status",
+          "spec_id",
+          "adapter",
+          "branch",
+          "base_branch",
+          "updated_at"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "const": 2
+          },
+          "doc_type": {
+            "const": "paqad.feature"
+          },
+          "change": {
+            "type": "string",
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "session_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recorded_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "content_hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "issue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lane": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "fast",
+              "graduated",
+              "full",
+              null
+            ]
+          },
+          "status": {
+            "enum": [
+              "active",
+              "paused",
+              "done",
+              "spec-only",
+              "abandoned"
+            ]
+          },
+          "spec_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "adapter": {
+            "type": "string",
+            "minLength": 1
+          },
+          "branch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "base_branch": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "fix",
+              "other"
+            ]
+          },
+          "lane_source": {
+            "enum": [
+              "classifier",
+              "manual",
+              "plan"
+            ]
+          },
+          "lane_resized": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "reason",
+              "files",
+              "at"
+            ],
+            "properties": {
+              "from": {
+                "enum": [
+                  "fast",
+                  "graduated",
+                  "full"
+                ]
+              },
+              "to": {
+                "enum": [
+                  "fast",
+                  "graduated",
+                  "full"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "files": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "lane_raised": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "reason",
+              "files",
+              "at"
+            ],
+            "properties": {
+              "from": {
+                "enum": [
+                  "fast",
+                  "graduated",
+                  "full"
+                ]
+              },
+              "to": {
+                "enum": [
+                  "fast",
+                  "graduated",
+                  "full"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "files": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "lane_raised_for_authoring": {
+            "type": "object",
+            "required": [
+              "from",
+              "to",
+              "reason",
+              "path",
+              "at"
+            ],
+            "properties": {
+              "from": {
+                "enum": [
+                  "fast",
+                  "graduated",
+                  "full"
+                ]
+              },
+              "to": {
+                "enum": [
+                  "fast",
+                  "graduated",
+                  "full"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "paths": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "kind",
+                    "path"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "enum": [
+                        "skill",
+                        "agent"
+                      ]
+                    },
+                    "path": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              "at": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

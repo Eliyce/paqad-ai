@@ -1,0 +1,3186 @@
+{
+  "$id": "paqad://schemas/hud-snapshot.json",
+  "title": "HUD snapshot (.paqad/session/hud/<session>.json)",
+  "description": "Generated from src/hud/snapshot-schema.ts HUD_SNAPSHOT_JSON_SCHEMA by scripts/build-read-surface-schemas.mjs. Do not edit by hand. Reader rules: READER-RULES.md beside this file.",
+  "type": "object",
+  "required": [
+    "schema",
+    "session_id",
+    "generated_at",
+    "scope",
+    "workflow",
+    "active",
+    "route",
+    "lane",
+    "lane_reason",
+    "headline",
+    "change",
+    "paused",
+    "stages",
+    "timeline",
+    "table",
+    "claims",
+    "gates",
+    "gates_expected",
+    "flags",
+    "rules",
+    "findings",
+    "decisions",
+    "questions",
+    "last_block",
+    "delivery_plan",
+    "plan",
+    "ship",
+    "signoff",
+    "verdict",
+    "receipt",
+    "evidence_expected",
+    "isolation",
+    "cost",
+    "tech_debt",
+    "rule_overrides"
+  ],
+  "properties": {
+    "onboarding": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "run_id",
+        "status",
+        "headline",
+        "status_line",
+        "alt",
+        "stages"
+      ],
+      "properties": {
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "headline": {
+          "type": "string"
+        },
+        "status_line": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alt": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "state",
+              "mark"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "mark": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "review": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "kind",
+        "route",
+        "word",
+        "run_id",
+        "status",
+        "headline",
+        "status_line",
+        "alt",
+        "stages",
+        "findings",
+        "leads",
+        "leads_note",
+        "gaps",
+        "resume_prompt",
+        "updated_at",
+        "finished_at"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "security",
+            "design"
+          ]
+        },
+        "route": {
+          "type": "string"
+        },
+        "word": {
+          "type": "string"
+        },
+        "run_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not_started",
+            "running",
+            "between",
+            "stopped",
+            "abandoned",
+            "finished"
+          ]
+        },
+        "headline": {
+          "type": "object",
+          "required": [
+            "row",
+            "text",
+            "signal"
+          ],
+          "properties": {
+            "row": {
+              "type": "string",
+              "enum": [
+                "R0",
+                "R1",
+                "R2",
+                "R3",
+                "F1",
+                "F2",
+                "F3",
+                "F4"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "signal": {
+              "type": "string",
+              "enum": [
+                "muted",
+                "accent",
+                "caution",
+                "fail"
+              ]
+            }
+          }
+        },
+        "status_line": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "alt": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "state",
+              "mark"
+            ],
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "mark": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "findings": {
+          "type": "object",
+          "required": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "info",
+            "confirmed",
+            "serious"
+          ],
+          "properties": {
+            "critical": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "medium": {
+              "type": "number"
+            },
+            "low": {
+              "type": "number"
+            },
+            "info": {
+              "type": "number"
+            },
+            "confirmed": {
+              "type": "number"
+            },
+            "serious": {
+              "type": "number"
+            }
+          }
+        },
+        "leads": {
+          "type": "number"
+        },
+        "leads_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "code",
+              "stage",
+              "say"
+            ],
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "stage": {
+                "type": "string"
+              },
+              "say": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "resume_prompt": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "finished_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "schema": {
+      "type": "string",
+      "const": "paqad.hud/3"
+    },
+    "session_id": {
+      "type": "string"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "qualified",
+        "reason"
+      ],
+      "properties": {
+        "qualified": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "qualified",
+            "finished",
+            "no-active-change",
+            "no-change-yet",
+            "closed",
+            "other-branch",
+            "not-feature-route",
+            "no-row-this-episode"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "workflow": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "name",
+        "started_at",
+        "tokens",
+        "usd",
+        "unpriced"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tokens": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unpriced": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "active": {
+      "type": "boolean"
+    },
+    "route": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "lane": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "lane_stages": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "lane_reason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "headline": {
+      "type": "object",
+      "required": [
+        "text",
+        "tone"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "tone": {
+          "type": "string",
+          "enum": [
+            "neutral",
+            "working",
+            "needs-you",
+            "good",
+            "warn",
+            "bad"
+          ]
+        },
+        "row": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "word": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rung": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "done",
+            "committed",
+            "pr-open",
+            null
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gap": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "clock_from": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "change": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "dir",
+        "id",
+        "issue",
+        "title",
+        "branch",
+        "status"
+      ],
+      "properties": {
+        "dir": {
+          "type": "string"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "issue": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "status": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "paused": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "workflow",
+          "lane"
+        ],
+        "properties": {
+          "workflow": {
+            "type": "string"
+          },
+          "lane": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stage",
+          "state",
+          "mandatory",
+          "started_at",
+          "ended_at",
+          "first_started_at",
+          "last_ended_at",
+          "runs",
+          "duration_ms",
+          "duration_unreliable",
+          "agent",
+          "proof_file"
+        ],
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "mandatory": {
+            "type": "boolean"
+          },
+          "started_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_started_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_ended_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runs": {
+            "type": "number"
+          },
+          "duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "duration_unreliable": {
+            "type": "boolean"
+          },
+          "agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "proof_file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "record_gap": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "enum": [
+              true,
+              null
+            ]
+          },
+          "no_report": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "enum": [
+              true,
+              null
+            ]
+          }
+        }
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "at",
+          "kind",
+          "stage",
+          "note"
+        ],
+        "properties": {
+          "at": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "stage": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "agent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "own_agent": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "duration_ms": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "count": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "picked": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "standing": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "findings": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "verdict": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "issue": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "decision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lane": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sha": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "number": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "requirements": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "criteria": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "table": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "skipped",
+        "met_after_freeze",
+        "seats",
+        "chief",
+        "rulings",
+        "gaps",
+        "questions",
+        "credits"
+      ],
+      "properties": {
+        "skipped": {
+          "type": "boolean"
+        },
+        "met_after_freeze": {
+          "type": "boolean"
+        },
+        "seats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "role",
+              "reason",
+              "origin",
+              "state",
+              "seated_at",
+              "started_at",
+              "done_at",
+              "budget_tokens",
+              "clamped",
+              "tokens_estimate",
+              "tokens",
+              "tokens_exact",
+              "findings",
+              "late",
+              "track_record"
+            ],
+            "properties": {
+              "role": {
+                "type": "string"
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "origin": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "seated",
+                  "writing",
+                  "done"
+                ]
+              },
+              "seated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "started_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "done_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "budget_tokens": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "clamped": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "tokens_estimate": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tokens": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "input",
+                  "output",
+                  "cache_read",
+                  "cache_write",
+                  "total"
+                ],
+                "properties": {
+                  "input": {
+                    "type": "number"
+                  },
+                  "output": {
+                    "type": "number"
+                  },
+                  "cache_read": {
+                    "type": "number"
+                  },
+                  "cache_write": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                }
+              },
+              "tokens_exact": {
+                "type": "boolean"
+              },
+              "findings": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "late": {
+                "type": "boolean"
+              },
+              "track_record": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "changes",
+                  "changed_spec",
+                  "empty",
+                  "avg_tokens"
+                ],
+                "properties": {
+                  "changes": {
+                    "type": "number"
+                  },
+                  "changed_spec": {
+                    "type": "number"
+                  },
+                  "empty": {
+                    "type": "number"
+                  },
+                  "avg_tokens": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "chief": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "role",
+            "reason",
+            "origin",
+            "state",
+            "seated_at",
+            "started_at",
+            "done_at",
+            "budget_tokens",
+            "clamped",
+            "tokens_estimate",
+            "tokens",
+            "tokens_exact",
+            "findings",
+            "late",
+            "track_record",
+            "verdict"
+          ],
+          "properties": {
+            "role": {
+              "type": "string"
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "origin": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "seated",
+                "writing",
+                "done"
+              ]
+            },
+            "seated_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "started_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "done_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "budget_tokens": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "clamped": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "tokens_estimate": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "tokens": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "input",
+                "output",
+                "cache_read",
+                "cache_write",
+                "total"
+              ],
+              "properties": {
+                "input": {
+                  "type": "number"
+                },
+                "output": {
+                  "type": "number"
+                },
+                "cache_read": {
+                  "type": "number"
+                },
+                "cache_write": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              }
+            },
+            "tokens_exact": {
+              "type": "boolean"
+            },
+            "findings": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "late": {
+              "type": "boolean"
+            },
+            "track_record": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [
+                "changes",
+                "changed_spec",
+                "empty",
+                "avg_tokens"
+              ],
+              "properties": {
+                "changes": {
+                  "type": "number"
+                },
+                "changed_spec": {
+                  "type": "number"
+                },
+                "empty": {
+                  "type": "number"
+                },
+                "avg_tokens": {
+                  "type": "number"
+                }
+              }
+            },
+            "verdict": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "rulings": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "accepted",
+            "declined",
+            "conflicts",
+            "merged",
+            "renames",
+            "settled"
+          ],
+          "properties": {
+            "accepted": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "declined": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "reason"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "reason": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "conflicts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "target",
+                  "recommendation",
+                  "rationale"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string"
+                  },
+                  "recommendation": {
+                    "type": "string"
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "merged": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "target",
+                  "merged_claim",
+                  "rationale"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string"
+                  },
+                  "merged_claim": {
+                    "type": "string"
+                  },
+                  "rationale": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "renames": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "target"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string"
+                  },
+                  "target": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "settled": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "target",
+                  "chosen",
+                  "source"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string"
+                  },
+                  "chosen": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "area",
+              "why_it_matters",
+              "question"
+            ],
+            "properties": {
+              "area": {
+                "type": "string"
+              },
+              "why_it_matters": {
+                "type": "string"
+              },
+              "question": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "questions": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "asked",
+            "auto_answered"
+          ],
+          "properties": {
+            "asked": {
+              "type": "number"
+            },
+            "auto_answered": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "question",
+                  "source"
+                ],
+                "properties": {
+                  "question": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "credits": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "line",
+              "roles"
+            ],
+            "properties": {
+              "line": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "proof",
+              "label",
+              "verdict",
+              "test_id"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "fix-proof"
+              },
+              "proof": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "red",
+                  "red-green",
+                  "green-only",
+                  "not-reproduced",
+                  "held"
+                ]
+              },
+              "label": {
+                "type": "string"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "inconclusive"
+                ]
+              },
+              "test_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "kind",
+              "id",
+              "label",
+              "test_id",
+              "verdict"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "const": "acceptance"
+              },
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "test_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "mapped",
+                  "missing"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "required",
+          "strength",
+          "verdict"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "strength": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "deterministic",
+              "llm-judged",
+              null
+            ]
+          },
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "fail",
+              "inconclusive",
+              "not-required",
+              "did-not-run",
+              "pending",
+              "not-judged"
+            ]
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "work",
+              "paqad-record",
+              null
+            ]
+          }
+        }
+      }
+    },
+    "gates_expected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "required": [
+        "recorded",
+        "applicable",
+        "loaded_at"
+      ],
+      "properties": {
+        "recorded": {
+          "type": "boolean"
+        },
+        "applicable": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "loaded_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "findings": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "rules",
+        "near_copies"
+      ],
+      "properties": {
+        "rules": {
+          "type": "object",
+          "required": [
+            "status",
+            "total",
+            "counts",
+            "blocking",
+            "from_cache",
+            "items",
+            "overflow",
+            "recorded_at"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "clean",
+                "did not run"
+              ]
+            },
+            "total": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "counts": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [],
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "blocking": {
+              "type": "boolean"
+            },
+            "from_cache": {
+              "type": "boolean"
+            },
+            "items": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "required": [
+                  "rule_id",
+                  "file",
+                  "line",
+                  "message",
+                  "severity"
+                ],
+                "properties": {
+                  "rule_id": {
+                    "type": "string"
+                  },
+                  "file": {
+                    "type": "string"
+                  },
+                  "line": {
+                    "type": [
+                      "number",
+                      "null"
+                    ]
+                  },
+                  "message": {
+                    "type": "string"
+                  },
+                  "severity": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "overflow": {
+              "type": "number"
+            },
+            "recorded_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "near_copies": {
+          "type": "object",
+          "required": [
+            "status",
+            "total",
+            "counts",
+            "blocking",
+            "from_cache",
+            "items",
+            "overflow",
+            "recorded_at"
+          ],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "open",
+                "clean",
+                "did not run"
+              ]
+            },
+            "total": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "counts": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "required": [],
+              "additionalProperties": {
+                "type": "number"
+              }
+            },
+            "blocking": {
+              "type": "boolean"
+            },
+            "from_cache": {
+              "type": "boolean"
+            },
+            "items": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "required": [
+                  "file",
+                  "line_range",
+                  "matched_file",
+                  "matched_symbol",
+                  "matched_line_range",
+                  "similarity",
+                  "matched_callers",
+                  "kind"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string"
+                  },
+                  "line_range": {
+                    "type": "object",
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "number"
+                      },
+                      "end": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "matched_file": {
+                    "type": "string"
+                  },
+                  "matched_symbol": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "matched_line_range": {
+                    "type": "object",
+                    "required": [
+                      "start",
+                      "end"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "number"
+                      },
+                      "end": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "similarity": {
+                    "type": "number"
+                  },
+                  "matched_callers": {
+                    "type": "number"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "deterministic",
+                      "heuristic"
+                    ]
+                  }
+                }
+              }
+            },
+            "overflow": {
+              "type": "number"
+            },
+            "recorded_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "decisions": {
+      "type": "object",
+      "required": [
+        "pending",
+        "resolved"
+      ],
+      "properties": {
+        "pending": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "category",
+              "question"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "resolved": {
+          "type": "number"
+        }
+      }
+    },
+    "questions": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "asked",
+        "answered",
+        "auto_answered",
+        "deferred"
+      ],
+      "properties": {
+        "asked": {
+          "type": "number"
+        },
+        "answered": {
+          "type": "number"
+        },
+        "auto_answered": {
+          "type": "number"
+        },
+        "deferred": {
+          "type": "number"
+        }
+      }
+    },
+    "last_block": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "rule",
+        "title",
+        "file",
+        "tool_use_id",
+        "managed",
+        "sole",
+        "at",
+        "diff",
+        "token",
+        "used",
+        "allowed_once",
+        "session"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "file": {
+          "type": "string"
+        },
+        "tool_use_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "managed": {
+          "type": "boolean"
+        },
+        "sole": {
+          "type": "boolean"
+        },
+        "at": {
+          "type": "string"
+        },
+        "diff": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "used": {
+          "type": "boolean"
+        },
+        "allowed_once": {
+          "type": "boolean"
+        },
+        "session": {
+          "type": "string"
+        }
+      }
+    },
+    "delivery_plan": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "commit",
+        "push",
+        "pr",
+        "ci",
+        "merge",
+        "reason"
+      ],
+      "properties": {
+        "commit": {
+          "type": "boolean"
+        },
+        "push": {
+          "type": "boolean"
+        },
+        "pr": {
+          "type": "boolean"
+        },
+        "ci": {
+          "type": "boolean"
+        },
+        "merge": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "plan": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "steps",
+        "done"
+      ],
+      "properties": {
+        "steps": {
+          "type": "number"
+        },
+        "done": {
+          "type": "number"
+        }
+      }
+    },
+    "ship": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "commits",
+        "commit_list",
+        "commit_decision",
+        "merge_commit",
+        "push",
+        "push_current",
+        "pr",
+        "pr_state",
+        "pr_title",
+        "pr_files",
+        "pr_additions",
+        "pr_deletions",
+        "ci",
+        "ci_read_at",
+        "all_green",
+        "merged",
+        "own",
+        "inherited",
+        "inherited_count",
+        "files_changed",
+        "diff"
+      ],
+      "properties": {
+        "commits": {
+          "type": "number"
+        },
+        "commit_list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "sha",
+              "subject",
+              "own"
+            ],
+            "properties": {
+              "sha": {
+                "type": "string"
+              },
+              "subject": {
+                "type": "string"
+              },
+              "own": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "commit_decision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "merge_commit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "push": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "state",
+            "branch",
+            "sha",
+            "at"
+          ],
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "pushed",
+                "failed"
+              ]
+            },
+            "branch": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "sha": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "at": {
+              "type": "string"
+            }
+          }
+        },
+        "push_current": {
+          "type": "boolean"
+        },
+        "pr": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "number",
+            "url",
+            "draft",
+            "at"
+          ],
+          "properties": {
+            "number": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "draft": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "state": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "open",
+                "merged",
+                "closed",
+                null
+              ]
+            },
+            "head_sha": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "title": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "changed_files": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "additions": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "deletions": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "first_at": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "at": {
+              "type": "string"
+            }
+          }
+        },
+        "pr_state": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "open",
+            "merged",
+            "closed",
+            null
+          ]
+        },
+        "pr_title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "pr_files": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pr_additions": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "pr_deletions": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "ci": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "sha",
+            "state",
+            "done",
+            "total",
+            "reason",
+            "source",
+            "at"
+          ],
+          "properties": {
+            "sha": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "state": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "pending",
+                "unknown"
+              ]
+            },
+            "done": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "total": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "reason": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "deliver",
+                "ci-gate",
+                "stop-check"
+              ]
+            },
+            "jobs": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "required": [
+                  "status",
+                  "conclusion",
+                  "started_at",
+                  "completed_at"
+                ],
+                "properties": {
+                  "status": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "conclusion": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "started_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "completed_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                }
+              }
+            },
+            "at": {
+              "type": "string"
+            }
+          }
+        },
+        "ci_read_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "all_green": {
+          "type": "boolean"
+        },
+        "merged": {
+          "type": "boolean"
+        },
+        "own": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "count",
+            "tickets",
+            "merges",
+            "untagged"
+          ],
+          "properties": {
+            "count": {
+              "type": "number"
+            },
+            "tickets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "merges": {
+              "type": "number"
+            },
+            "untagged": {
+              "type": "number"
+            }
+          }
+        },
+        "inherited": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "count",
+            "tickets",
+            "merges",
+            "untagged"
+          ],
+          "properties": {
+            "count": {
+              "type": "number"
+            },
+            "tickets": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "merges": {
+              "type": "number"
+            },
+            "untagged": {
+              "type": "number"
+            }
+          }
+        },
+        "inherited_count": {
+          "type": "number"
+        },
+        "files_changed": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "diff": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "additions",
+            "deletions",
+            "partial"
+          ],
+          "properties": {
+            "additions": {
+              "type": "number"
+            },
+            "deletions": {
+              "type": "number"
+            },
+            "partial": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "signoff": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "state",
+        "ref",
+        "posted_at",
+        "checked_at",
+        "link"
+      ],
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "writing",
+            "awaiting_sign_off",
+            "approved",
+            "changes_requested",
+            "skipped",
+            "not_posted"
+          ]
+        },
+        "ref": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "posted_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "checked_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "link": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "verdict": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "schema",
+        "session_id",
+        "change",
+        "word",
+        "kind",
+        "passed",
+        "reasons",
+        "written_at"
+      ],
+      "properties": {
+        "schema": {
+          "type": "string",
+          "const": "paqad.hud-verdict/1"
+        },
+        "session_id": {
+          "type": "string"
+        },
+        "change": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "word": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive"
+          ]
+        },
+        "passed": {
+          "type": "boolean"
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "work_kind": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pass",
+            "fail",
+            "inconclusive",
+            null
+          ]
+        },
+        "work_reasons": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "record_gaps": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        },
+        "written_at": {
+          "type": "string"
+        }
+      }
+    },
+    "receipt": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "evidence_expected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "expectation",
+          "present"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "expectation": {
+            "type": "string",
+            "enum": [
+              "always",
+              "on here",
+              "if present",
+              "off here"
+            ]
+          },
+          "present": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "isolation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "status",
+        "stages",
+        "tokens_not_recarried"
+      ],
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "stages": {
+          "type": "number"
+        },
+        "tokens_not_recarried": {
+          "type": "number"
+        }
+      }
+    },
+    "cost": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "computed_at",
+        "window",
+        "scope",
+        "price_table_date",
+        "price_source",
+        "basis",
+        "label",
+        "plan_note",
+        "tokens",
+        "usd",
+        "unpriced_models",
+        "by_stage",
+        "by_expert",
+        "chief",
+        "not_counted",
+        "live"
+      ],
+      "properties": {
+        "computed_at": {
+          "type": "string"
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "sealed",
+            "sealed_by"
+          ],
+          "properties": {
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "sealed": {
+              "type": "boolean"
+            },
+            "sealed_by": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "receipt",
+                "close",
+                null
+              ]
+            }
+          }
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "change",
+            "whole-session"
+          ]
+        },
+        "price_table_date": {
+          "type": "string"
+        },
+        "price_source": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "plan_note": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "object",
+          "required": [
+            "input",
+            "output",
+            "cache_read",
+            "cache_write",
+            "total"
+          ],
+          "properties": {
+            "input": {
+              "type": "number"
+            },
+            "output": {
+              "type": "number"
+            },
+            "cache_read": {
+              "type": "number"
+            },
+            "cache_write": {
+              "type": "number"
+            },
+            "total": {
+              "type": "number"
+            }
+          }
+        },
+        "usd": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "unpriced_models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "by_stage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tokens",
+              "usd",
+              "stage"
+            ],
+            "properties": {
+              "tokens": {
+                "type": "object",
+                "required": [
+                  "input",
+                  "output",
+                  "cache_read",
+                  "cache_write",
+                  "total"
+                ],
+                "properties": {
+                  "input": {
+                    "type": "number"
+                  },
+                  "output": {
+                    "type": "number"
+                  },
+                  "cache_read": {
+                    "type": "number"
+                  },
+                  "cache_write": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                }
+              },
+              "usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "stage": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "by_expert": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tokens",
+              "usd",
+              "role",
+              "exact"
+            ],
+            "properties": {
+              "tokens": {
+                "type": "object",
+                "required": [
+                  "input",
+                  "output",
+                  "cache_read",
+                  "cache_write",
+                  "total"
+                ],
+                "properties": {
+                  "input": {
+                    "type": "number"
+                  },
+                  "output": {
+                    "type": "number"
+                  },
+                  "cache_read": {
+                    "type": "number"
+                  },
+                  "cache_write": {
+                    "type": "number"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                }
+              },
+              "usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "role": {
+                "type": "string"
+              },
+              "exact": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "chief": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "tokens",
+            "usd",
+            "exact"
+          ],
+          "properties": {
+            "tokens": {
+              "type": "object",
+              "required": [
+                "input",
+                "output",
+                "cache_read",
+                "cache_write",
+                "total"
+              ],
+              "properties": {
+                "input": {
+                  "type": "number"
+                },
+                "output": {
+                  "type": "number"
+                },
+                "cache_read": {
+                  "type": "number"
+                },
+                "cache_write": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                }
+              }
+            },
+            "usd": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "exact": {
+              "type": "boolean"
+            }
+          }
+        },
+        "not_counted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "live": {
+          "type": "boolean"
+        }
+      }
+    },
+    "tech_debt": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "raised"
+      ],
+      "properties": {
+        "raised": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "kind",
+              "severity"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "rule_overrides": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "rule",
+          "file",
+          "by",
+          "at"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "by": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "record_gaps": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string"
+      }
+    },
+    "repairs": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "at"
+        ],
+        "properties": {
+          "what": {
+            "type": "string"
+          },
+          "at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "rung": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "done",
+        "committed",
+        "pr-open",
+        null
+      ]
+    },
+    "verdict_stale": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "enum": [
+        true,
+        null
+      ]
+    },
+    "start_point": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "source",
+        "base",
+        "files_known"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "start_commit",
+            "fork-point",
+            "fallback-base"
+          ]
+        },
+        "base": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files_known": {
+          "type": "boolean"
+        }
+      }
+    },
+    "proof": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "required": [
+          "stage",
+          "words",
+          "state",
+          "steps",
+          "gates"
+        ],
+        "properties": {
+          "stage": {
+            "type": "string"
+          },
+          "words": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "words",
+                "detail",
+                "state"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "words": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "done",
+                    "failed",
+                    "not-yet"
+                  ]
+                }
+              }
+            }
+          },
+          "gates": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "words",
+                "state"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "words": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "inconclusive",
+                    "did-not-run",
+                    "not-required",
+                    "not-judged"
+                  ]
+                }
+              }
+            }
+          },
+          "run": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "required": [
+              "agent",
+              "recipe",
+              "report",
+              "tone",
+              "turns",
+              "tokens_used",
+              "counting",
+              "runs",
+              "needs_look",
+              "footnote",
+              "line",
+              "short_line"
+            ],
+            "properties": {
+              "agent": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recipe": {
+                "type": "string"
+              },
+              "report": {
+                "type": "string"
+              },
+              "tone": {
+                "type": "string",
+                "enum": [
+                  "fail",
+                  "cau",
+                  "dim"
+                ]
+              },
+              "turns": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "tokens_used": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "counting": {
+                "type": "boolean"
+              },
+              "runs": {
+                "type": "number"
+              },
+              "needs_look": {
+                "type": "boolean"
+              },
+              "footnote": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "line": {
+                "type": "string"
+              },
+              "short_line": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "ledger_note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "closed_change": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "closed_at",
+        "word",
+        "new_commits"
+      ],
+      "properties": {
+        "closed_at": {
+          "type": "string"
+        },
+        "word": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "new_commits": {
+          "type": "number"
+        }
+      }
+    }
+  }
+}

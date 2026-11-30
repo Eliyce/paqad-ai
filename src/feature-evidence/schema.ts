@@ -12,6 +12,9 @@ import {
 
 import { ENVELOPE_HEADER_KEYS } from './envelope.js';
 import {
+  COST_DOC_TYPE,
+  COST_SCHEMA,
+  COST_SCHEMA_VERSION,
   FEATURE_DOC_SCHEMA_VERSION,
   FEATURE_DOC_TYPE,
   PLAN_DOC_TYPE,
@@ -187,6 +190,109 @@ export const FEATURE_SCHEMA = versionedSchema(
     },
   ),
 );
+
+const tokenCount = { type: 'integer', minimum: 0 } as const;
+const nullableUsd = { type: ['number', 'null'], minimum: 0 } as const;
+const costTokens = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['input', 'output', 'cache_read', 'cache_write', 'total'],
+  properties: {
+    input: tokenCount,
+    output: tokenCount,
+    cache_read: tokenCount,
+    cache_write: tokenCount,
+    total: tokenCount,
+  },
+} as const;
+
+function costLine<K extends string>(key: K, value: object) {
+  return {
+    type: 'object',
+    additionalProperties: false,
+    required: ['tokens', 'usd', key],
+    properties: { tokens: costTokens, usd: nullableUsd, [key]: value },
+  } as const;
+}
+
+const COST_BODY_KEYS = [
+  'schema',
+  'computed_at',
+  'window',
+  'price_table_date',
+  'price_source',
+  'basis',
+  'label',
+  'plan_note',
+  'tokens',
+  'usd',
+  'unpriced_models',
+  'by_model',
+  'by_stage',
+  'by_expert',
+  'chief',
+  'not_counted',
+  'sources',
+] as const;
+
+const COST_BODY_PROPERTIES = {
+  schema: { const: COST_SCHEMA },
+  computed_at: { type: 'string', minLength: 1 },
+  window: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['from', 'to', 'sealed', 'sealed_by'],
+    properties: {
+      from: { type: 'string', minLength: 1 },
+      to: { type: 'string', minLength: 1 },
+      sealed: { type: 'boolean' },
+      sealed_by: { enum: ['receipt', 'close', null] },
+    },
+  },
+  scope: { enum: ['change', 'whole-session'] },
+  price_table_date: { type: 'string' },
+  price_source: { type: 'string' },
+  basis: { type: 'string' },
+  label: { type: 'string' },
+  plan_note: { type: 'string' },
+  tokens: costTokens,
+  usd: nullableUsd,
+  unpriced_models: { type: 'array', items: { type: 'string' } },
+  by_model: { type: 'array', items: costLine('model', { type: 'string', minLength: 1 }) },
+  by_stage: { type: 'array', items: costLine('stage', { type: 'string', minLength: 1 }) },
+  by_expert: {
+    type: 'array',
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['tokens', 'usd', 'role', 'exact'],
+      properties: {
+        tokens: costTokens,
+        usd: nullableUsd,
+        role: { type: 'string', minLength: 1 },
+        exact: { type: 'boolean' },
+      },
+    },
+  },
+  chief: {
+    type: ['object', 'null'],
+    additionalProperties: false,
+    required: ['tokens', 'usd', 'exact'],
+    properties: { tokens: costTokens, usd: nullableUsd, exact: { type: 'boolean' } },
+  },
+  not_counted: { type: 'array', items: { type: 'string' } },
+  sources: tokenCount,
+} as const;
+
+export const COST_RECORD_SCHEMA = {
+  $id: 'paqad://schemas/cost.json',
+  ...envelopedDocumentSchema(
+    COST_DOC_TYPE,
+    COST_SCHEMA_VERSION,
+    [...ENVELOPE_HEADER_KEYS, ...COST_BODY_KEYS],
+    COST_BODY_PROPERTIES,
+  ),
+} as const;
 
 const PLAN_BODY_PROPERTIES = {
   summary: { type: 'string' },
@@ -546,6 +652,7 @@ let compiledPlan: ValidateFunction | undefined;
 let compiledReview: ValidateFunction | undefined;
 let compiledVisualEvidence: ValidateFunction | undefined;
 let compiledEnvelope: ValidateFunction | undefined;
+let compiledCost: ValidateFunction | undefined;
 
 export function formatValidationError(error: { instancePath?: string; message?: string }): string {
   return `${error.instancePath || '(root)'} ${error.message ?? 'invalid'}`;
@@ -592,4 +699,11 @@ export function validateVisualEvidenceRecord(row: unknown): string[] {
     compiledVisualEvidence = ajv.compile(VISUAL_EVIDENCE_SCHEMA);
   }
   return runValidator(compiledVisualEvidence, row);
+}
+
+export function validateCostRecord(row: unknown): string[] {
+  if (!compiledCost) {
+    compiledCost = ajv.compile(COST_RECORD_SCHEMA);
+  }
+  return runValidator(compiledCost, row);
 }

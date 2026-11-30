@@ -547,26 +547,48 @@ backlog queue listed below are the standalone exports.
 | desktop (planned) | src/rag/crs-backlog.ts | `CrsBacklogPersist` | `type CrsBacklogPersist = (collectionId, chunks) => Promise<void>` | beta | 1.10.0 | planned consumer; in-tree at CrsBacklogQueue |
 | desktop (planned) | src/rag/crs-backlog.ts | `DEFAULT_CRS_BACKLOG_CAP` | `const DEFAULT_CRS_BACKLOG_CAP: number` | beta | 1.10.0 | planned consumer; in-tree at CrsBacklogQueue |
 
-## Local file read-surface consumers (planned)
+## Local file read-surface consumers
 
 Files paqad writes on the developer's machine that any local tool may read:
 status lines, editor panels, other plugins. They are read-only for everyone but
 paqad. All stay git-ignored except the committed team settings. The contract is a
 JSON Schema plus conformance samples kept in this repository and shipped in the
-npm package; there is no reader library and no hosted copy. A breaking change
-bumps the file's major and adds a changelog line; an added optional field does
-not. Readers ignore unknown fields and treat an unknown major as "status
+npm package under `runtime/schemas/read-surface/`; there is no reader library and
+no hosted copy. Each schema's `$id` is `paqad://schemas/<name>.json`, an
+identifier and never a web address. The schemas are generated, never hand-written:
+`pnpm run schemas:build` writes them from the writer schemas in
+`src/feature-evidence/schema.ts`, `src/stage-evidence/schema.ts` and
+`src/hud/snapshot-schema.ts` (which is type-checked against `HudSnapshot`), and
+`pnpm run schemas:check` fails CI when a committed file is stale. Each schema has a
+passing and a failing sample in `samples/`, and the reader rules sit beside them in
+`READER-RULES.md`. A breaking change (a field removed, renamed, retyped or given a
+new meaning) bumps the file's major and adds a changelog line naming the file and
+what a reader must change; an added optional field does not. Readers ignore
+unknown fields and treat an unknown major or an unknown enum value as "status
 unknown". Requirements, status and order:
 [`local-status-and-resume/REQUIREMENTS.md`](local-status-and-resume/REQUIREMENTS.md)
 (RS, HB, CFG) and [`local-status-and-resume/PROGRESS.md`](local-status-and-resume/PROGRESS.md).
-Every row is planned until slice S1 (S2 for the heartbeat fields) is done.
+`<bundle>` is a change folder named `<issue>-<slug>-<ULID>` or `change-<ULID>`.
+A row whose Since is `planned` joins the surface in the slice named in its
+Requirement column.
 
-| File | Path | Format id | Stability | Since | Requirement |
-| --- | --- | --- | --- | --- | --- |
-| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`) | beta | planned | RS-1 to RS-7 |
-| Heartbeat | `.paqad/session/hud/<session>.live` | `paqad.heartbeat/1` (field `schema`, added with `pid`, `boot_id` and `host_id`) | beta | planned | HB-1, HB-2 |
-| Change record | `.paqad/ledger/feature-evidence/<issue>-<slug>-<ULID>/feature.json` | `doc_type` + `schema_version` envelope | beta | planned | RS-1 to RS-7 |
-| Stage ledger | `.paqad/ledger/feature-evidence/<issue>-<slug>-<ULID>/stage-evidence.jsonl` | `doc_type` + `schema_version` envelope | beta | planned | RS-1 to RS-7 |
-| Change cost | `.paqad/ledger/feature-evidence/<issue>-<slug>-<ULID>/cost.json` | `doc_type` + `schema_version` envelope | beta | planned | RS-1 to RS-7 |
-| Team git settings (committed) | `.paqad/configs/git-workflow/branches.yaml`, `tickets.yaml`, `commits.yaml`, `pull-requests.yaml` | `schema_version: 1` | beta | planned | CFG-1 |
-| Band setting (committed) | `.paqad/configs/paqad.yaml` key `hud.band` | boolean, default `true`; `false` hides only the band | beta | planned | CFG-1, CFG-2 |
+| File | Path | Format id | Schema | Stability | Since | Requirement |
+| --- | --- | --- | --- | --- | --- | --- |
+| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`) | `hud-snapshot.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
+| Heartbeat | `.paqad/session/hud/<session>.live` | `paqad.heartbeat/1` (field `schema`, added with `pid`, `boot_id` and `host_id`) | `heartbeat.schema.json` | beta | planned | HB-1, HB-2 (S2) |
+| Change record | `.paqad/ledger/feature-evidence/<bundle>/feature.json` | `doc_type` `paqad.feature` + `schema_version` envelope | `feature.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
+| Stage ledger | `.paqad/ledger/feature-evidence/<bundle>/stage-evidence.jsonl` (one row per line) | `doc_type` `paqad.stage-evidence` + `schema_version` envelope | `stage-evidence.schema.json` (one row) | beta | 1.134.0 | RS-1 to RS-7 |
+| Change cost | `.paqad/ledger/feature-evidence/<bundle>/cost.json` | `doc_type` `paqad.cost` + `schema_version` envelope; `schema` `paqad.cost/1` | `cost.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
+| Change estimate | `.paqad/ledger/feature-evidence/<bundle>/estimate.json` | `doc_type` + `schema_version` envelope | `estimate.schema.json` | beta | planned | EST-4 (S6) |
+| Team git settings (committed) | `.paqad/configs/git-workflow/branches.yaml`, `tickets.yaml`, `commits.yaml`, `pull-requests.yaml` | `schema_version: 1` in each file | none; the files' own `schema_version` | beta | 1.134.0 | CFG-1 |
+| Band setting (committed) | `.paqad/configs/paqad.yaml` key `hud.band` | boolean, default `true`; `false` hides only the band | none | beta | 1.134.0 | CFG-1, CFG-2 |
+
+The committed team settings are readable by other tools, read-only, under their
+existing `schema_version`; a breaking change to one bumps it. `enforcement.yaml`,
+`design-sign-off.yaml` and every other setting are not part of this surface.
+
+**Hiding the band (CFG-2).** `hud.band: false` in `.paqad/configs/paqad.yaml` is the
+supported way for a project to hide paqad's band; committed, it applies to the whole
+team. It hides only the band: paqad keeps writing the snapshot and the change
+evidence for other tools. A person can still override it for themselves with
+`hud_view` in `.paqad/.config` or the `PAQAD_HUD_VIEW` env var.

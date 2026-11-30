@@ -333,7 +333,7 @@ const BASE_CONFIG_SPECS: readonly BaseConfigSpec[] = [
     group: 'app',
     section: 'Feature flags',
     comment:
-      'Shows the paqad status band above the prompt in the Claude Code plugin, along with the /paqad command.',
+      'Shows the paqad status band above the prompt in the Claude Code plugin, along with the /paqad command; false is the supported way to hide it and hides only the band, so paqad still writes its status files and evidence for other tools.',
   },
   {
     key: 'hud_chime',

@@ -41,6 +41,7 @@ export default defineConfig({
     'background/refresh-context-lock': 'src/background/refresh-context-lock.ts',
     'cost/hook-cost': 'src/cost/hook-cost.ts',
     'plugin/manifest-build': 'src/plugin/manifest-build.ts',
+    'feature-evidence/read-surface': 'src/feature-evidence/read-surface.ts',
   },
   format: ['esm'],
   dts: true,

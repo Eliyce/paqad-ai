@@ -107,6 +107,8 @@
     "typecheck": "tsc --noEmit && tsc -p tsconfig.mod.json",
     "check:surface-orphans": "node scripts/check-surface-orphans.mjs",
     "check:surface-drift": "node scripts/check-surface-drift.mjs",
+    "schemas:build": "node scripts/build-read-surface-schemas.mjs",
+    "schemas:check": "node scripts/build-read-surface-schemas.mjs --check",
     "plugin:validate": "node scripts/validate-plugin.mjs",
     "plugin:test": "node scripts/test-plugin.mjs",
     "ci": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run graph-ui:test && pnpm run build && pnpm run plugin:validate && pnpm run plugin:test",

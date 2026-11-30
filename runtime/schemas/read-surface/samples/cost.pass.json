@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "doc_type": "paqad.cost",
+  "change": "01M8NP158A78MTTWFG2TAD45CW",
+  "session_id": "ses-sample",
+  "recorded_at": "2026-11-30T09:00:00.000Z",
+  "content_hash": "5f2c1d3a9b8e7f6a5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+  "schema": "paqad.cost/1",
+  "computed_at": "2026-11-30T09:00:00.000Z",
+  "window": {
+    "from": "2026-11-30T08:00:00.000Z",
+    "to": "2026-11-30T09:00:00.000Z",
+    "sealed": true,
+    "sealed_by": "receipt"
+  },
+  "scope": "change",
+  "price_table_date": "2026-10-01",
+  "price_source": "published list prices",
+  "basis": "API list prices",
+  "label": "Worked out at list prices",
+  "plan_note": "A subscription plan is billed differently.",
+  "tokens": {
+    "input": 30,
+    "output": 1300,
+    "cache_read": 17000,
+    "cache_write": 1100,
+    "total": 19430
+  },
+  "usd": 0.42,
+  "unpriced_models": [],
+  "by_model": [
+    {
+      "model": "model-a",
+      "tokens": {
+        "input": 30,
+        "output": 1300,
+        "cache_read": 17000,
+        "cache_write": 1100,
+        "total": 19430
+      },
+      "usd": 0.42
+    }
+  ],
+  "by_stage": [
+    {
+      "stage": "planning",
+      "tokens": {
+        "input": 10,
+        "output": 500,
+        "cache_read": 7000,
+        "cache_write": 400,
+        "total": 7910
+      },
+      "usd": 0.15
+    },
+    {
+      "stage": "development",
+      "tokens": {
+        "input": 20,
+        "output": 800,
+        "cache_read": 10000,
+        "cache_write": 700,
+        "total": 11520
+      },
+      "usd": 0.27
+    }
+  ],
+  "by_expert": [
+    {
+      "role": "security-auditor",
+      "tokens": {
+        "input": 3,
+        "output": 400,
+        "cache_read": 6000,
+        "cache_write": 700,
+        "total": 7103
+      },
+      "usd": 0.08,
+      "exact": true
+    }
+  ],
+  "chief": {
+    "tokens": {
+      "input": 2,
+      "output": 250,
+      "cache_read": 4000,
+      "cache_write": 0,
+      "total": 4252
+    },
+    "usd": 0.04,
+    "exact": false
+  },
+  "not_counted": ["tokens spent outside this change"],
+  "sources": 3,
+  "later_optional_field": "a reader ignores fields it does not know"
+}
