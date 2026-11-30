@@ -60,6 +60,8 @@ Generated outputs (when applicable):
   per-bundle link `~/.paqad-ai/bundles/<slug>/current`, which session start repoints at the
   bundling plugin's data copy. Agent files use the bundle's agent prefix, self-update is off and
   managed_version pins the version. See the Claude Code technical view, "Bundled by another plugin".
+- In bundled mode Codex session start also shows the checks-off warning, resets the managed
+  version and names the bundling plugin in its version-mismatch line, the same as Claude.
 - The AGENTS.md fallback warns "Checks are off: <display name> missing" with the fix instead of
   carrying on quietly. Disabled still means act as a normal assistant.
 

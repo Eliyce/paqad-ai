@@ -245,6 +245,11 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   paqad prints one hint line and its own hooks stand down. Explicit CLI calls still run.
 - Every entry file's fallback now warns "Checks are off: <display name> missing" with the fix,
   also when paqad runs alone. When paqad is disabled the agent still acts as a normal assistant.
+- With a non-default agent prefix or namespace, entry files gain a "Stage agents" line telling
+  the agent to dispatch `<namespace>:<prefix><stage>` wherever the router names `paqad:paqad-<stage>`.
+- When bundle.yaml changes the plugin id or marketplace repo, the Claude settings write prints
+  "plugin id / marketplace repo changes from X to Y, applying the new value" before applying it.
+- display_name refuses `$` and control characters.
 - Full details: `docs/bundling/REQUIREMENTS.md`.
 
 ## The plugin runtime copy
