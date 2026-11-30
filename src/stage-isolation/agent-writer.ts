@@ -149,10 +149,13 @@ const DEFAULT_PREFIX_REF = new RegExp(
 /** Rewrites generated agent text for a project's names. Paths, the command name and PAQAD_ stay. */
 export function brandAgentText(text: string, branding: AgentBranding | undefined): string {
   if (branding === undefined || isDefaultBranding(branding)) return text;
-  return text
-    .replace(DEFAULT_NAMESPACE_REF, `${branding.namespace}:`)
-    .replace(DEFAULT_PREFIX_REF, branding.agentPrefix)
-    .replace(DEFAULT_NAME_WORD, branding.displayName);
+  return (
+    text
+      // Function replacers keep a dollar sign in a name literal.
+      .replace(DEFAULT_NAMESPACE_REF, () => `${branding.namespace}:`)
+      .replace(DEFAULT_PREFIX_REF, () => branding.agentPrefix)
+      .replace(DEFAULT_NAME_WORD, () => branding.displayName)
+  );
 }
 
 export function brandAgentFileName(name: string, branding: AgentBranding | undefined): string {

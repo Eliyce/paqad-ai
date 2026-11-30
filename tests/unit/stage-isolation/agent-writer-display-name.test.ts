@@ -47,3 +47,10 @@ describe('generated agents carry the project names (AC-6, AC-7, AC-13)', () => {
     expect(brandAgentText('the paqad orchestrator', branding)).toBe('the Acme orchestrator');
   });
 });
+
+describe('a $ in a name stays literal in generated agents', () => {
+  it('AC-6 never expands $& or $ quote patterns', () => {
+    const branding = { displayName: 'A$&B', agentPrefix: 'acme-', namespace: 'acme' };
+    expect(brandAgentText('the paqad orchestrator', branding)).toBe('the A$&B orchestrator');
+  });
+});
