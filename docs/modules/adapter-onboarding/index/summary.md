@@ -407,6 +407,10 @@ page via `create module documentation`.
 2. Run `create module documentation` in your AI agent (Claude Code, Codex, Cursor, …).
 3. Review the regenerated business + technical pages per feature.
 
+## Usage-limit hooks (local status and resume, S5)
+
+`src/adapters/shared/paqad-hooks.ts` registers `usage-limit-stop.mjs` twice for Claude Code: on `StopFailure` (a turn that ended on an API error such as `rate_limit`) and on `Notification` (the host's `quota_auto_resume_*` events). Why: no hook payload carries the reset time, and paqad never spawns an unattended agent, so it records the stop and lets the host's own auto-resume continue the lane (RES-6). Other hosts have no documented usage-limit hook, so they get the one-step `paqad-ai resume --continue` only. The committed hook list in `tests/fixtures/team-bootstrap/committed-hook-scripts.json` and the native hook golden snapshot carry the new entries. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.
+
 ## Related
 
 - Module registry: [`docs/instructions/registries/modules.md`](../../../instructions/registries/modules.md)

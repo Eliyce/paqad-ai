@@ -251,6 +251,10 @@ page via `create module documentation`.
 2. Run `create module documentation` in your AI agent (Claude Code, Codex, Cursor, …).
 3. Review the regenerated business + technical pages per feature.
 
+## Housekeeping settings
+
+Four settings in `paqad.yaml` (registered in `src/core/team-config-values.ts`, read in `src/core/framework-config.ts`, shown by `paqad-ai config`): `housekeeping.enabled` (default on), `housekeeping.session_keep_days` (14), `housekeeping.ledger_keep_days` (90), `housekeeping.ledger_keep_changes` (50). Only these four were added: the High Table chief ruled that no other knob (for example an automatic-continue switch) is worth its upkeep. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.
+
 ## Related
 
 - Module registry: [`docs/instructions/registries/modules.md`](../../../instructions/registries/modules.md)
