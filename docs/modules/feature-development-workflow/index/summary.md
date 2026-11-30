@@ -209,7 +209,7 @@ The running-change rule covers every non-feature route except slash commands; a 
 
 - Before a full lane starts, paqad shows an estimate (`src/cost/estimate.ts`, defaults in `estimate-defaults.ts`) from at least 5 past changes; size weighting exists but no size is passed yet.
 - Every stage end writes a checkpoint of the work tree to a local ref under `refs/paqad/checkpoints` (`src/stage-evidence/checkpoint.ts`) using a temporary index, so the user's index, stash and ignored files are untouched. Why: a stopped lane can resume from known state without touching the user's git state.
-- A usage-limit stop is recorded (`src/stage-evidence/usage-stop.ts`) and the lane continues in one step with `paqad-ai resume --continue`, or automatically through the host's own auto-resume. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.
+- A usage-limit stop is recorded (`src/stage-evidence/usage-stop.ts`) and the lane continues in one step with `paqad-ai resume --continue`, or automatically through the host's own auto-resume. A stop event for a run a continue already cleared is dropped (judged by the stage's run count, not the clock), and continue is single-flight per change: a second continue from another session is refused. The session-start sweep skips a heartbeat modified within 120 s, or one with no `written_at` whose pid runs on this machine and boot. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.
 
 ## Related
 
