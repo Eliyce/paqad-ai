@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
@@ -73,7 +74,7 @@ describe('hook stop messages use the display name (AC-6, AC-7, AC-8)', () => {
       [
         '--input-type=module',
         '-e',
-        `const m = await import(${JSON.stringify(HEARTBEAT)}); process.stdout.write(m.HUD_NOT_ATTACHED_NOTE);`,
+        `const m = await import(${JSON.stringify(pathToFileURL(HEARTBEAT).href)}); process.stdout.write(m.HUD_NOT_ATTACHED_NOTE);`,
       ],
       { cwd: root, env, encoding: 'utf8' },
     );
