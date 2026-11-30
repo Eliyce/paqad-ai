@@ -1,7 +1,6 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-
+import { join, normalize } from 'pathe';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import {
@@ -82,8 +81,7 @@ function project(bundles: Bundle[]) {
     if (bundle.feature !== undefined) files.set(join(dir, 'feature.json'), text(bundle.feature));
     if (bundle.cost !== undefined) files.set(join(dir, 'cost.json'), text(bundle.cost));
   });
-  const readText = (path: string) =>
-    files.get(path.replaceAll('\\', '/')) ?? files.get(path) ?? null;
+  const readText = (path: string) => files.get(normalize(path)) ?? null;
   return { root, readText };
 }
 
