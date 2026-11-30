@@ -15,9 +15,22 @@ resolve_script() {
   node -e "process.stdout.write(require('path').join(require('path').dirname(require.resolve('paqad-ai/package.json')),'runtime','scripts','verify-backstop.mjs'))" 2>/dev/null || true
 }
 
+display_name() {
+  local name=""
+  if [ -f .paqad/configs/bundle.yaml ]; then
+    name="$(sed -n "s/^display_name:[[:space:]]*//p" .paqad/configs/bundle.yaml | head -n 1 | sed -e "s/[[:space:]]#.*\$//" -e "s/^[\"']//" -e "s/[\"']\$//")"
+  fi
+  case "${name}" in
+    "" | *[\`*_\<\>#\|\\]* ) name="paqad" ;;
+  esac
+  [ "${#name}" -le 40 ] || name="paqad"
+  printf "%s" "${name}"
+}
+
 SCRIPT="$(resolve_script)"
 if [ -z "${SCRIPT}" ] || [ ! -f "${SCRIPT}" ]; then
-  echo "[paqad] verification backstop skipped: paqad runtime not found." 1>&2
+  NAME="$(display_name)"
+  echo "[${NAME}] verification backstop skipped: ${NAME} runtime not found." 1>&2
   exit 0
 fi
 

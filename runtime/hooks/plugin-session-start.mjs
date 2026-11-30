@@ -40,6 +40,9 @@ import {
 } from './lib/paqad-disabled.mjs';
 import { isDirectEntry } from './lib/direct-entry.mjs';
 import { maybeSpawnMigrationTick } from './lib/plugin-migration-tick.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 function frameworkHome(env = process.env) {
   return env.PAQAD_FRAMEWORK_HOME || join(homedir(), '.paqad-ai', 'current');
@@ -447,14 +450,12 @@ export function runPluginSessionStart(env = process.env, payload = undefined, de
 
 export const CODEX_HOST = 'codex-cli';
 
-export const CODEX_NOT_SET_UP_LINE =
-  "paqad is installed but this project isn't set up for paqad yet. Run paqad-ai onboard to set it up.";
+export const CODEX_NOT_SET_UP_LINE = `${DISPLAY_NAME} is installed but this project isn't set up for ${DISPLAY_NAME} yet. Run paqad-ai onboard to set it up.`;
 
-export const CODEX_RESTART_LINE =
-  'paqad just wrote its Codex agents into .codex/agents. Tell the developer to restart Codex before the first change, so Codex loads them.';
+export const CODEX_RESTART_LINE = `${DISPLAY_NAME} just wrote its Codex agents into .codex/agents. Tell the developer to restart Codex before the first change, so Codex loads them.`;
 
 export function codexActiveLine(version) {
-  return `paqad ${version ?? 'unknown'} hooks are active in this Codex session.`;
+  return `${DISPLAY_NAME} ${version ?? 'unknown'} hooks are active in this Codex session.`;
 }
 
 function codexPluginRoot(env = process.env) {

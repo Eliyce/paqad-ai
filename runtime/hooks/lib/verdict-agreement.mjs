@@ -1,4 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { hookDisplayName } from './display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 function parse(stdin) {
   try {
@@ -76,7 +79,7 @@ export function verdictWordIn(message, words) {
 export function agreementReason(record) {
   const reasons = Array.isArray(record.reasons) ? record.reasons : [];
   const lines = [
-    `paqad: your closing message names a different verdict than this session's verdict record, which says ${record.word}.`,
+    `${DISPLAY_NAME}: your closing message names a different verdict than this session's verdict record, which says ${record.word}.`,
     `Start the end-of-change receipt with ${record.word}, the word \`paqad-ai status --verdict\` prints, and keep its reasons.`,
   ];
   if (reasons.length > 0) lines.push('Reasons:', ...reasons.map((reason) => `- ${reason}`));

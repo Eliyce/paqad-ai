@@ -4,6 +4,9 @@ import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
 
 import fg from 'fast-glob';
 import YAML from 'yaml';
+import { hookDisplayName } from './lib/display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 const input = process.argv[2];
 const cwd = process.argv[3] ?? process.cwd();
@@ -130,7 +133,7 @@ function reportDeprecation(file, skill, message) {
     };
     appendFileSync(EVENTS_LOG, `${JSON.stringify(event)}\n`, 'utf8');
   } catch {}
-  process.stderr.write(`paqad: ${message}\n`);
+  process.stderr.write(`${DISPLAY_NAME}: ${message}\n`);
 }
 
 function resolveMetadata(raw, folder, file) {

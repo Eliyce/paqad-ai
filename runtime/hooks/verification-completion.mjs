@@ -17,6 +17,9 @@ import { logHookDebug, logHookFailure } from './lib/hook-log.mjs';
 import { checkVerdictAgreement } from './lib/verdict-agreement.mjs';
 import { refreshHudFromHook } from './lib/hud-snapshot.mjs';
 import { refreshCostFromHook } from './lib/cost-refresh.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 const ADAPTER = process.argv[2] || undefined;
 
@@ -102,7 +105,7 @@ function stoppedSlicesBlock(deferral, nothingHeld) {
 }
 
 function nextStageNudge(stage) {
-  return `paqad: the last stage of this change ended and ${stage.replace(/_/g, ' ')} has not started. Start it, or open a decision if the change waits on the person.`;
+  return `${DISPLAY_NAME}: the last stage of this change ended and ${stage.replace(/_/g, ' ')} has not started. Start it, or open a decision if the change waits on the person.`;
 }
 
 async function nudgeOnboarding(projectRoot) {
