@@ -15,7 +15,8 @@ import {
 import { getRuntimeRoot } from '@/core/runtime-paths.js';
 
 const REAL_LIB_DIR = resolve(process.cwd(), 'runtime/hooks/lib');
-const REAL_LIB_FILES = ['paqad-disabled.mjs', 'yaml-scalar.mjs'];
+// paqad-disabled.mjs reads bundle.yaml through bundle-config.mjs (HINT-3).
+const REAL_LIB_FILES = ['paqad-disabled.mjs', 'yaml-scalar.mjs', 'bundle-config.mjs'];
 
 const dirs: string[] = [];
 function tempDir(prefix: string): string {
