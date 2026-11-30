@@ -40,8 +40,15 @@ const REPO_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 const PREFIX_RE = /^[a-z0-9][a-z0-9-]*-$/;
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
 // No line breaks, backticks or markdown control characters in a name the agent repeats.
-// eslint-disable-next-line no-control-regex
-const DISPLAY_BAD_RE = /[\u0000-\u001f\u007f`*_[\]<>#|\\$]/;
+const DISPLAY_BAD_RE = /[`*_[\]<>#|\\$]/;
+
+/** Line breaks, tabs and other control characters, checked by code point. */
+function hasControlCharacter(value: string): boolean {
+  return [...value].some((ch) => {
+    const code = ch.charCodeAt(0);
+    return code < 32 || code === 127;
+  });
+}
 
 export function refusalWarning(field: string): string {
   return `${BUNDLE_CONFIG_PATH} was refused: ${field} is not valid. None of its settings are used until it is fixed.`;
@@ -63,7 +70,8 @@ export function isValidDisplayName(value: unknown): value is string {
     value.trim() !== '' &&
     value === value.trim() &&
     value.length <= DISPLAY_NAME_MAX &&
-    !DISPLAY_BAD_RE.test(value)
+    !DISPLAY_BAD_RE.test(value) &&
+    !hasControlCharacter(value)
   );
 }
 
