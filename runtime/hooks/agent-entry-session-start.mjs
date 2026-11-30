@@ -2,6 +2,7 @@
 
 import { rmSync } from 'node:fs';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 import { clearAgentEntryMarkers, sentinelPath } from './lib/agent-entry-sentinel.mjs';
 import {
@@ -68,6 +69,7 @@ async function main(input) {
   } catch {}
 
   await sessionHeartbeat(projectRoot, sessionIdFromStdin(input));
+  await startHousekeeping(projectRoot);
 
   const missingAgents = await missingStageAgentsOutput(projectRoot);
   await refreshProjectFiles(projectRoot);
@@ -102,6 +104,20 @@ async function sessionHeartbeat(projectRoot, sessionId) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     appendHooksLog(projectRoot, `session-start: heartbeat sweep skipped: ${message}`);
+  }
+}
+
+async function startHousekeeping(projectRoot) {
+  if (!isProjectOnboarded(projectRoot)) return;
+  try {
+    const url = new URL('../../dist/feature-evidence/housekeeping.js', import.meta.url);
+    const { scheduleHousekeeping } = await import(url.href);
+    const cliPath = fileURLToPath(new URL('../../dist/cli/index.js', import.meta.url));
+    const outcome = scheduleHousekeeping(projectRoot, cliPath);
+    if (outcome.started) appendHooksLog(projectRoot, 'session-start: housekeeping started');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    appendHooksLog(projectRoot, `session-start: housekeeping skipped: ${message}`);
   }
 }
 

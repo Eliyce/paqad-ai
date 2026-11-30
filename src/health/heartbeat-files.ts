@@ -1,8 +1,9 @@
-import { readdirSync, readFileSync, rmSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
+import { removePaqadPath, takeHousekeepingLock } from '@/core/fs/paqad-remove.js';
 import {
   HUD_HEARTBEAT_SUFFIX,
   hudHeartbeatPath,
@@ -159,16 +160,20 @@ export function sweepGoneHeartbeats(
     typeof currentSessionId === 'string' && currentSessionId.trim() !== ''
       ? `${safeSessionId(currentSessionId)}${HUD_HEARTBEAT_SUFFIX}`
       : null;
+  const lock = takeHousekeepingLock(projectRoot);
+  if (lock === null) return [];
   const context = localLivenessContext(now, overrides);
   const removed: string[] = [];
-  for (const entry of entries) {
-    if (!entry.isFile() || !SWEEPABLE_NAME.test(entry.name) || entry.name === own) continue;
-    const path = join(dir, entry.name);
-    if (judgeHeartbeat(readHeartbeatFile(path), context) !== 'gone') continue;
-    try {
-      rmSync(path, { force: true });
-      removed.push(entry.name);
-    } catch {}
+  try {
+    for (const entry of entries) {
+      if (!entry.isFile() || !SWEEPABLE_NAME.test(entry.name) || entry.name === own) continue;
+      if (judgeHeartbeat(readHeartbeatFile(join(dir, entry.name)), context) !== 'gone') continue;
+      if (removePaqadPath(projectRoot, `${PATHS.HUD_DIR}/${entry.name}`).removed) {
+        removed.push(entry.name);
+      }
+    }
+  } finally {
+    lock.release();
   }
   return removed.sort();
 }

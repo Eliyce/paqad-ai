@@ -39,6 +39,18 @@
 # paqad.yaml: hud.chime
 # Plays a short chime in the Claude Code plugin once each verdict lands. (env: PAQAD_HUD_CHIME)
 # hud_chime=false
+# paqad.yaml: housekeeping.enabled
+# Cleans old session files and closed change bundles out of .paqad/ in the background, at most once a day at session start; paqad-ai prune does the same on demand. (env: PAQAD_HOUSEKEEPING_ENABLED)
+# housekeeping_enabled=true
+# paqad.yaml: housekeeping.session_keep_days
+# How many days the files of an ended session stay in .paqad/session/ before housekeeping removes them. (env: PAQAD_HOUSEKEEPING_SESSION_KEEP_DAYS)
+# housekeeping_session_keep_days=14
+# paqad.yaml: housekeeping.ledger_keep_days
+# How many days the bundle of a closed change stays; a bundle goes only when it is past both this and ledger_keep_changes, and with the enterprise evidence ledger on, bundles stay unless this or ledger_keep_changes is set. (env: PAQAD_HOUSEKEEPING_LEDGER_KEEP_DAYS)
+# housekeeping_ledger_keep_days=90
+# paqad.yaml: housekeeping.ledger_keep_changes
+# How many of the newest closed change bundles always stay, whatever their age; the newest 5 closed full-lane bundles stay in any case for the estimate. (env: PAQAD_HOUSEKEEPING_LEDGER_KEEP_CHANGES)
+# housekeeping_ledger_keep_changes=50
 # paqad.yaml: claude_code.plugin_migration
 # Moves existing npm Claude Code users to the paqad plugin in the background with npm kept as the fallback, is on by default, and claude_install_mode=settings keeps a project on npm. (env: PAQAD_PLUGIN_MIGRATION)
 # plugin_migration=on

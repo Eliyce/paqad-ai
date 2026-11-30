@@ -593,3 +593,18 @@ supported way for a project to hide paqad's band; committed, it applies to the w
 team. It hides only the band: paqad keeps writing the snapshot, the heartbeat and the
 change evidence for other tools. A person can still override it for themselves with
 `hud_view` in `.paqad/.config` or the `PAQAD_HUD_VIEW` env var.
+
+### Local commands
+
+Commands a person or a local tool may run against these files. Each prints plain
+words by default and the same result as JSON with `--json`.
+
+| Command | What it does | JSON result | Stability | Since | Requirement |
+| --- | --- | --- | --- | --- | --- |
+| `paqad-ai prune [--dry-run] [--json]` | Removes the files of ended sessions older than `housekeeping.session_keep_days`, the bundles of closed changes past both `housekeeping.ledger_keep_days` and `housekeeping.ledger_keep_changes` (always keeping the newest 5 closed full-lane bundles), and the checkpoint refs of closed or removed changes. `--dry-run` lists exactly what the real run removes and the bytes it frees. It removes nothing while a lane runs, and refuses a path outside `.paqad/`, a symlink, a tracked or not-ignored file and the bundle of an open or paused change. Every run appends one line to `.paqad/logs/housekeeping.log` with who started it, counts, bytes and refused paths. | `{ origin, dry_run, status, reason, items[{ kind, path, bytes }], counts, bytes, refused[{ path, reason }], remaining }` | beta | 1.134.0 | HK-1 to HK-5 |
+
+The same pass runs on its own at most once a day at session start, in the
+background, within a 2 s budget, and picks up where it stopped next time;
+`housekeeping.enabled: false` turns that off. With `enterprise_evidence_ledger` on,
+bundles are kept unless `housekeeping.ledger_keep_days` or
+`housekeeping.ledger_keep_changes` is set.

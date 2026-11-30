@@ -345,6 +345,46 @@ const BASE_CONFIG_SPECS: readonly BaseConfigSpec[] = [
     comment: 'Plays a short chime in the Claude Code plugin once each verdict lands.',
   },
   {
+    key: 'housekeeping_enabled',
+    env: 'PAQAD_HOUSEKEEPING_ENABLED',
+    type: 'boolean',
+    default: true,
+    group: 'app',
+    section: 'Housekeeping',
+    comment:
+      'Cleans old session files and closed change bundles out of .paqad/ in the background, at most once a day at session start; paqad-ai prune does the same on demand.',
+  },
+  {
+    key: 'housekeeping_session_keep_days',
+    env: 'PAQAD_HOUSEKEEPING_SESSION_KEEP_DAYS',
+    type: 'number',
+    default: 14,
+    group: 'app',
+    section: 'Housekeeping',
+    comment:
+      'How many days the files of an ended session stay in .paqad/session/ before housekeeping removes them.',
+  },
+  {
+    key: 'housekeeping_ledger_keep_days',
+    env: 'PAQAD_HOUSEKEEPING_LEDGER_KEEP_DAYS',
+    type: 'number',
+    default: 90,
+    group: 'app',
+    section: 'Housekeeping',
+    comment:
+      'How many days the bundle of a closed change stays; a bundle goes only when it is past both this and ledger_keep_changes, and with the enterprise evidence ledger on, bundles stay unless this or ledger_keep_changes is set.',
+  },
+  {
+    key: 'housekeeping_ledger_keep_changes',
+    env: 'PAQAD_HOUSEKEEPING_LEDGER_KEEP_CHANGES',
+    type: 'number',
+    default: 50,
+    group: 'app',
+    section: 'Housekeeping',
+    comment:
+      'How many of the newest closed change bundles always stay, whatever their age; the newest 5 closed full-lane bundles stay in any case for the estimate.',
+  },
+  {
     key: 'plugin_migration',
     env: 'PAQAD_PLUGIN_MIGRATION',
     type: 'enum',
@@ -1311,6 +1351,39 @@ export function resolvePluginMigrationConfig(
   };
 }
 
+export interface HousekeepingSettings {
+  enabled: boolean;
+  sessionKeepDays: number;
+  ledgerKeepDays: number;
+  ledgerKeepChanges: number;
+  prunesBundles: boolean;
+}
+
+export function resolveHousekeepingSettings(
+  projectRoot: string,
+  env: NodeJS.ProcessEnv = process.env,
+): HousekeepingSettings {
+  const raw = layeredConfigMap(projectRoot, env);
+  const amount = (key: string): number => {
+    const fallback = defOf(key) as number;
+    const value = asNum(raw.get(key), fallback);
+    return value >= 0 ? value : fallback;
+  };
+  const ledgerLimitSet =
+    raw.has('housekeeping_ledger_keep_days') || raw.has('housekeeping_ledger_keep_changes');
+  const evidenceLedger = asBool(
+    raw.get('enterprise_evidence_ledger'),
+    defOf('enterprise_evidence_ledger') as boolean,
+  );
+  return {
+    enabled: asBool(raw.get('housekeeping_enabled'), defOf('housekeeping_enabled') as boolean),
+    sessionKeepDays: amount('housekeeping_session_keep_days'),
+    ledgerKeepDays: amount('housekeeping_ledger_keep_days'),
+    ledgerKeepChanges: Math.floor(amount('housekeeping_ledger_keep_changes')),
+    prunesBundles: !evidenceLedger || ledgerLimitSet,
+  };
+}
+
 export interface StageAgentSetting {
   effort: StageEffort;
   model: StageModel;
@@ -2048,6 +2121,15 @@ export const CONFIG_KEY_SECTIONS: ReadonlyArray<{
   {
     present: () => false,
     keys: ['hud_view', 'hud_chime'],
+  },
+  {
+    present: () => false,
+    keys: [
+      'housekeeping_enabled',
+      'housekeeping_session_keep_days',
+      'housekeeping_ledger_keep_days',
+      'housekeeping_ledger_keep_changes',
+    ],
   },
   {
     present: () => false,

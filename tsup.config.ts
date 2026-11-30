@@ -43,6 +43,7 @@ export default defineConfig({
     'plugin/manifest-build': 'src/plugin/manifest-build.ts',
     'feature-evidence/read-surface': 'src/feature-evidence/read-surface.ts',
     'health/heartbeat-files': 'src/health/heartbeat-files.ts',
+    'feature-evidence/housekeeping': 'src/feature-evidence/housekeeping.ts',
   },
   format: ['esm'],
   dts: true,
