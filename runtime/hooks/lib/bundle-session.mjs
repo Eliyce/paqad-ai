@@ -105,10 +105,20 @@ export function readMinimumVersion(projectRoot) {
   } catch {
     return undefined;
   }
-  const match = /^updates:\s*\n(?:[ \t]+.*\n)*?[ \t]+minimum_version:[ \t]*["']?([^"'\s#]+)/m.exec(
-    text,
-  );
-  return match ? match[1] : undefined;
+  // A line scan, not one regex: a lazy multi-line pattern here can backtrack exponentially.
+  let inUpdates = false;
+  for (const line of text.split(/\r?\n/)) {
+    if (/^updates:\s*$/.test(line)) {
+      inUpdates = true;
+      continue;
+    }
+    if (!inUpdates) continue;
+    if (line.trim() === '') continue;
+    if (!/^[ \t]/.test(line)) break;
+    const match = /^[ \t]+minimum_version:[ \t]*["']?([^"'\s#]+)/.exec(line);
+    if (match) return match[1];
+  }
+  return undefined;
 }
 
 /** Write updates.minimum_version the way setTeamConfigValue lays it out. */
