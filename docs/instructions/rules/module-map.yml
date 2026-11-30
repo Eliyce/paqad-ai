@@ -3285,6 +3285,7 @@ modules:
       - src/core/team-config-schema.ts
       - src/core/team-config-values.ts
       - src/health/team-config-check.ts
+      - src/bundle
     evidence:
       symbols:
         - DEFAULT_ACTION_ROUTING
