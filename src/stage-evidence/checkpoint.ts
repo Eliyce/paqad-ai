@@ -107,8 +107,8 @@ function runGit(cwd: string, args: readonly string[], options: GitOptions): GitC
     });
     return {
       ok: result.exitCode === 0 && result.timedOut !== true,
-      stdout: typeof result.stdout === 'string' ? result.stdout : '',
-      stderr: typeof result.stderr === 'string' ? result.stderr : '',
+      stdout: result.stdout,
+      stderr: result.stderr,
       timedOut: result.timedOut === true,
     };
   } catch (error) {
@@ -170,11 +170,7 @@ function addPathspecs(skipped: readonly string[]): string {
 }
 
 function isDetached(gitDir: string): boolean {
-  try {
-    return !readFileSync(join(gitDir, 'HEAD'), 'utf8').startsWith('ref:');
-  } catch {
-    return false;
-  }
+  return !readFileSync(join(gitDir, 'HEAD'), 'utf8').startsWith('ref:');
 }
 
 function blockingState(gitDir: string): { reason: CheckpointSkipReason; detail: string } | null {
@@ -190,7 +186,7 @@ function blockingState(gitDir: string): { reason: CheckpointSkipReason; detail: 
 }
 
 function firstLine(text: string): string {
-  return text.trim().split('\n')[0] ?? '';
+  return text.trim().split('\n')[0]!;
 }
 
 interface CheckpointPlan {
@@ -218,7 +214,7 @@ function planCheckpoint(
     timeout: remaining(),
   });
   const [sha, seconds] = head.stdout.trim().split(' ');
-  if (!head.ok || !sha || !COMMIT_RE.test(sha) || !/^\d+$/.test(seconds ?? '')) {
+  if (!head.ok || !sha || !COMMIT_RE.test(sha) || !/^\d+$/.test(String(seconds))) {
     return { reason: 'no-commits', detail: 'the repository has no commit yet' };
   }
   const blocked = blockingState(gitDir);
@@ -400,7 +396,7 @@ export function writeCheckpoint(projectRoot: string, request: CheckpointRequest)
       elapsed_ms: elapsed,
     };
   } catch (error) {
-    return skip('git-failed', error instanceof Error ? error.message : String(error));
+    return skip('git-failed', String(error));
   }
 }
 
@@ -432,11 +428,10 @@ function listCheckpointRefs(projectRoot: string, change?: string): ListedCheckpo
     const [ref, commit, seconds] = line.split('\0');
     if (!ref || !commit) continue;
     const parsed = parseCheckpointRef(ref);
-    const committed = Number(seconds);
-    const committedAt = seconds && Number.isFinite(committed) ? committed * 1000 : null;
+    const committedAt = seconds ? Number(seconds) * 1000 : null;
     if (parsed) refs.push({ ref, ...parsed, commit, committedAt });
   }
-  return refs.sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+  return refs;
 }
 
 export function listCheckpoints(projectRoot: string, change?: string): StageCheckpointRef[] {
@@ -469,13 +464,9 @@ export function removeCheckpointRef(projectRoot: string, ref: string): boolean {
 }
 
 export function removeChangeCheckpoints(projectRoot: string, change: string): string[] {
-  try {
-    return listCheckpoints(projectRoot, change)
-      .filter((entry) => removeCheckpointRef(projectRoot, entry.ref))
-      .map((entry) => entry.ref);
-  } catch {
-    return [];
-  }
+  return listCheckpoints(projectRoot, change)
+    .filter((entry) => removeCheckpointRef(projectRoot, entry.ref))
+    .map((entry) => entry.ref);
 }
 
 export const GIT_CHECKPOINT_REFS = {

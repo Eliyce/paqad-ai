@@ -8,11 +8,7 @@ import { appendHooksLog } from '@/core/logging/hooks-log.js';
 import { isBundleClosed } from '@/feature-evidence/adoption.js';
 import { rowRecordedAt } from '@/feature-evidence/envelope.js';
 import { listFeatureDirs } from '@/feature-evidence/enumerate.js';
-import {
-  featureChangeKey,
-  featureFilePath,
-  parseFeatureDirName,
-} from '@/feature-evidence/paths.js';
+import { featureChangeKey, featureFilePath } from '@/feature-evidence/paths.js';
 import {
   currentFeature,
   readFeatureStageUnit,
@@ -285,19 +281,15 @@ function stageRank(stage: string): number {
   return rank === -1 ? Number.MAX_SAFE_INTEGER : rank;
 }
 
-function lastEndRow(rows: readonly StageRow[], stage: string): StageRow | null {
-  for (let index = rows.length - 1; index >= 0; index -= 1) {
-    const row = rows[index]!;
-    if (finishedEnd(row) && row.stage === stage) return row;
-  }
-  return null;
+function lastEndRow(rows: readonly StageRow[], stage: string): StageRow | undefined {
+  return [...rows].reverse().find((row) => finishedEnd(row) && row.stage === stage);
 }
 
 function stageEndedAfter(rows: readonly StageRow[], stage: string, at: string): boolean {
   const since = Date.parse(at);
   return rows.some((row) => {
     if (row.kind !== 'stage_end' || row.stage !== stage) return false;
-    const recorded = Date.parse(rowRecordedAt(row) ?? '');
+    const recorded = Date.parse(String(rowRecordedAt(row)));
     return Number.isFinite(recorded) && recorded >= since;
   });
 }
@@ -306,7 +298,7 @@ function stageStartedAfter(rows: readonly StageRow[], stage: string, at: string)
   const since = Date.parse(at);
   return rows.some((row) => {
     if (row.kind !== 'stage_start' || row.stage !== stage) return false;
-    const recorded = Date.parse(rowRecordedAt(row) ?? '');
+    const recorded = Date.parse(String(rowRecordedAt(row)));
     return Number.isFinite(recorded) && recorded > since;
   });
 }
@@ -545,7 +537,12 @@ function diffLines(diff: readonly CheckpointDiffEntry[]): string[] {
   return shown;
 }
 
-function describe(outcome: Omit<ContinueOutcome, 'lines' | 'context'>, now: Date): string[] {
+type DescribedOutcome = Omit<ContinueOutcome, 'lines' | 'context' | 'spec' | 'plan'> & {
+  spec: ContinueFile;
+  plan: ContinueFile;
+};
+
+function describe(outcome: DescribedOutcome, now: Date): string[] {
   const stage = stageWords(outcome.stage!);
   const lines = [`Continue ${outcome.dir}: restart ${stage} on the working tree as it is.`];
   lines.push(
@@ -572,7 +569,6 @@ function describe(outcome: Omit<ContinueOutcome, 'lines' | 'context'>, now: Date
     );
   }
   for (const file of [outcome.spec, outcome.plan]) {
-    if (!file) continue;
     lines.push(
       file.present
         ? `Re-read ${file.path}${file.frozen === false ? ' (not frozen)' : ''} before the stage starts.`
@@ -821,16 +817,9 @@ export function promptContinueContext(
 }
 
 export function latestUsageStop(projectRoot: string): UsageStop | null {
-  let names: string[];
-  try {
-    names = readdirSync(join(projectRoot, PATHS.HUD_DIR));
-  } catch {
-    return null;
-  }
   let latest: UsageStop | null = null;
-  for (const name of names) {
-    if (!name.endsWith(USAGE_STOP_SUFFIX)) continue;
-    const stop = readUsageStopFile(projectRoot, name.slice(0, -USAGE_STOP_SUFFIX.length)).stop;
+  for (const sessionId of usageStopSessions(projectRoot)) {
+    const stop = readUsageStopFile(projectRoot, sessionId).stop;
     if (stop && (latest === null || stop.stopped_at > latest.stopped_at)) latest = stop;
   }
   return latest;
@@ -842,18 +831,15 @@ export interface InterruptedLane {
   dir: string;
   change: string;
   stage: string;
-  session_id: string | null;
+  session_id: string;
   checkpoint: { stage: string; commit: string } | null;
 }
 
-function startedBy(rows: readonly StageRow[], stage: string): string | null {
-  for (let index = rows.length - 1; index >= 0; index -= 1) {
-    const row = rows[index]!;
-    if (row.kind === 'stage_start' && row.stage === stage) {
-      return typeof row.session_id === 'string' && row.session_id !== '' ? row.session_id : null;
-    }
-  }
-  return null;
+function startedBy(rows: readonly StageRow[], stage: string): string {
+  const start = [...rows]
+    .reverse()
+    .find((row) => row.kind === 'stage_start' && row.stage === stage);
+  return String(start!.session_id);
 }
 
 function lastCheckpoint(
@@ -877,8 +863,8 @@ export function inferInterruptedLane(
   now: number = Date.now(),
 ): InterruptedLane | null {
   const dirs = listFeatureDirs(projectRoot)
-    .map((dir) => ({ dir, ulid: parseFeatureDirName(dir)?.ulid ?? '' }))
-    .sort((a, b) => (a.ulid < b.ulid ? 1 : a.ulid > b.ulid ? -1 : 0))
+    .map((dir) => ({ dir, ulid: featureChangeKey(dir) }))
+    .sort((a, b) => Number(a.ulid < b.ulid) - Number(a.ulid > b.ulid))
     .slice(0, INFER_SCAN_LIMIT);
   for (const { dir } of dirs) {
     if (isBundleClosed(projectRoot, dir)) continue;
@@ -886,7 +872,7 @@ export function inferInterruptedLane(
     const stage = interruptedStage(rows);
     if (stage === null) continue;
     const sessionId = startedBy(rows, stage);
-    if (sessionId !== null && heartbeatAlive(projectRoot, sessionId, now)) continue;
+    if (heartbeatAlive(projectRoot, sessionId, now)) continue;
     const change = featureChangeKey(dir);
     return {
       dir,

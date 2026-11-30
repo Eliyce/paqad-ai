@@ -5,7 +5,7 @@ import { join } from 'pathe';
 import { stampFeatureDocument } from '@/feature-evidence/bundle-document.js';
 import { listFeatureDirs } from '@/feature-evidence/enumerate.js';
 import { rowRecordedAt } from '@/feature-evidence/envelope.js';
-import { featureFilePath, parseFeatureDirName } from '@/feature-evidence/paths.js';
+import { featureChangeKey, featureFilePath } from '@/feature-evidence/paths.js';
 import { ESTIMATE_DOC_TYPE, ESTIMATE_SCHEMA_VERSION } from '@/feature-evidence/types.js';
 import { writeFileAtomic } from '@/hud/files.js';
 import { laneStages } from '@/stage-evidence/stages.js';
@@ -144,7 +144,7 @@ function laneOf(feature: Row | null, rows: readonly Row[]): EstimateLane | null 
 }
 
 function rowTime(row: Row): number | null {
-  const at = Date.parse(rowRecordedAt(row) ?? '');
+  const at = Date.parse(String(rowRecordedAt(row)));
   return Number.isFinite(at) ? at : null;
 }
 
@@ -210,7 +210,7 @@ export function defaultUsdPerToken(): number {
     },
     ESTIMATE_DEFAULT_MODEL,
   );
-  return (usd ?? 0) / million;
+  return usd! / million;
 }
 
 function usdPerToken(cost: Row): number {
@@ -222,10 +222,9 @@ function usdPerToken(cost: Row): number {
     const model = typeof line?.model === 'string' ? line.model : null;
     if (!line || model === null || priceFor(model) === null) continue;
     const usage = tokenUsage(record(line.tokens));
-    const dollars = messageUsd(usage, model);
-    if (dollars === null || usage.total === 0) continue;
+    if (usage.total === 0) continue;
     priced += usage.total;
-    usd += dollars;
+    usd += messageUsd(usage, model)!;
   }
   return priced > 0 ? usd / priced : defaultUsdPerToken();
 }
@@ -266,8 +265,8 @@ function readHistory(projectRoot: string, lane: EstimateLane, options: EstimateO
   const readText = options.readText ?? readTextFile;
   const started = clock();
   const dirs = listFeatureDirs(projectRoot)
-    .map((dir) => ({ dir, ulid: parseFeatureDirName(dir)?.ulid ?? '' }))
-    .sort((a, b) => (a.ulid < b.ulid ? 1 : a.ulid > b.ulid ? -1 : 0));
+    .map((dir) => ({ dir, ulid: featureChangeKey(dir) }))
+    .sort((a, b) => Number(a.ulid < b.ulid) - Number(a.ulid > b.ulid));
   const changes: PastChange[] = [];
   let seen = 0;
   for (const { dir } of dirs) {

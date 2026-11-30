@@ -155,4 +155,33 @@ describe('paqad-ai prune (HK-5)', () => {
     );
     expect(formatBytes(5 * 1024 * 1024)).toBe('5.0 MB');
   });
+  it('HK-5: renders a run that removed nothing, in the dry run and the real run, with or without a reason', () => {
+    const base: PruneResult = {
+      origin: 'prune',
+      dry_run: true,
+      status: 'blocked',
+      reason: 'a lane is running: change x',
+      items: [],
+      counts: { session_files: 0, bundles: 0, checkpoint_refs: 0 },
+      bytes: 0,
+      refused: [],
+      remaining: 0,
+    };
+    expect(renderPruneText(base)).toBe(
+      'Would remove nothing: a lane is running: change x.\nRun paqad-ai prune again once the lane has stopped.\n',
+    );
+    expect(renderPruneText({ ...base, dry_run: false, status: 'busy', reason: null })).toBe(
+      'Removed nothing: busy.\n',
+    );
+    expect(renderPruneText({ ...base, dry_run: false, status: 'disabled', reason: 'off' })).toBe(
+      'Removed nothing: off.\n',
+    );
+    expect(
+      renderPruneText({ ...base, dry_run: false, status: 'stopped', reason: null, remaining: 1 }),
+    ).toBe('Removed 0 items, freeing 0 B.\nStopped early (stopped); 1 item left for next time.\n');
+    expect(renderPruneText({ ...base, status: 'done', reason: null })).toBe(
+      'Would remove 0 items, freeing 0 B.\n',
+    );
+    expect(formatBytes(3 * 1024 * 1024 * 1024 * 1024)).toBe('3072.0 GB');
+  });
 });

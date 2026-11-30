@@ -45,6 +45,7 @@ export function spawnDetachedWorker(worker: WorkerCommand): void {
     detached: true,
     stdio: 'ignore',
     windowsHide: true,
+    ...(worker.cwd === undefined ? {} : { cwd: worker.cwd }),
     env: worker.env ? { ...process.env, ...worker.env } : process.env,
   });
   child.unref();

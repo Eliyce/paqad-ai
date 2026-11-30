@@ -54,6 +54,7 @@ function runCommand(
       CLAUDE_PROJECT_DIR: project,
       PAQAD_PROJECT_ROOT: project,
       CLAUDE_PLUGIN_ROOT: REPO_ROOT,
+      PAQAD_HOUSEKEEPING_ENABLED: 'false',
     },
   });
   return { status: result.status, stdout: result.stdout };

@@ -370,7 +370,7 @@ describe('large untracked files stay out of the checkpoint (RES-1, AC-24)', () =
     const root = repo();
     const dir = openChange(root);
     mkdirSync(join(root, 'data'), { recursive: true });
-    const big = 'data/big set*[1].bin';
+    const big = 'data/big set [1] ünïcode.bin';
     writeFileSync(join(root, big), '');
     truncateSync(join(root, big), CHECKPOINT_MAX_UNTRACKED_BYTES + 1);
     write(root, 'data/at-limit.bin', '');
@@ -386,9 +386,9 @@ describe('large untracked files stay out of the checkpoint (RES-1, AC-24)', () =
     expect(files).toContain('small.txt');
     expect(files).toContain('data/at-limit.bin');
     expect(files).not.toContain(big);
-    expect(git(root, 'status', '--porcelain', '--untracked-files=all')).toContain(
-      '?? "data/big set*[1].bin"',
-    );
+    expect(
+      git(root, '-c', 'core.quotePath=true', 'status', '--porcelain', '--untracked-files=all'),
+    ).toContain('?? "data/big set [1] \\303\\274n\\303\\257code.bin"');
     expect(checkpointLog(root)).toContain('left out 1 untracked file(s) over 50 MB');
   });
 });

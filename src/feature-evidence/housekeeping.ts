@@ -1,7 +1,8 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 import { execaSync } from 'execa';
-import { dirname, join, relative } from 'pathe';
+import { dirname, isAbsolute, join, normalize, relative, resolve } from 'pathe';
 
 import { shouldDebounce, touchMarker } from '@/background/debounce-marker.js';
 import type { WorkerCommand } from '@/background/types.js';
@@ -39,7 +40,7 @@ const ULID_TIME_CHARS = 10;
 export type PruneOrigin = 'housekeeping' | 'prune';
 export type PruneItemKind = 'session-file' | 'bundle' | 'checkpoint-ref';
 export type PruneRefusalReason =
-  PaqadPathRefusal | 'tracked' | 'not-ignored' | 'unsafe-session-id' | 'ref-kept';
+  PaqadPathRefusal | 'missing' | 'tracked' | 'not-ignored' | 'unsafe-session-id' | 'ref-kept';
 
 export interface PruneItem {
   kind: PruneItemKind;
@@ -126,6 +127,7 @@ interface GitGuard {
 interface SessionFile {
   path: string;
   mtimeMs: number;
+  bytes: number;
 }
 
 interface ClosedBundle {
@@ -138,25 +140,20 @@ function runGit(
   projectRoot: string,
   args: string[],
   input?: string,
-): { ok: boolean; exitCode: number | null; stdout: string } {
-  try {
-    const result = execaSync('git', args, {
-      cwd: projectRoot,
-      reject: false,
-      timeout: GIT_TIMEOUT_MS,
-      windowsHide: true,
-      stripFinalNewline: false,
-      ...(input === undefined ? { stdin: 'ignore' as const } : { input }),
-    });
-    const stdout = typeof result.stdout === 'string' ? result.stdout : '';
-    return { ok: result.exitCode === 0, exitCode: result.exitCode ?? null, stdout };
-  } catch {
-    return { ok: false, exitCode: null, stdout: '' };
-  }
+): { ok: boolean; stdout: string } {
+  const result = execaSync('git', args, {
+    cwd: projectRoot,
+    reject: false,
+    timeout: GIT_TIMEOUT_MS,
+    windowsHide: true,
+    stripFinalNewline: false,
+    ...(input === undefined ? { stdin: 'ignore' as const } : { input }),
+  });
+  return { ok: result.exitCode === 0, stdout: result.stdout };
 }
 
 function compareText(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
+  return Number(a > b) - Number(a < b);
 }
 
 function nulList(text: string): string[] {
@@ -183,19 +180,30 @@ function readGitGuard(projectRoot: string): GitGuard | null {
     ignoredOf: (paths) => {
       if (paths.length === 0) return new Set();
       const checked = runGit(projectRoot, ['check-ignore', '-z', '--stdin'], paths.join('\0'));
-      if (checked.exitCode !== 0 && checked.exitCode !== 1) return new Set();
       return new Set(nulList(checked.stdout));
     },
   };
 }
 
-function realPath(path: string): string | null {
+export interface WorktreeProbe {
+  git: (projectRoot: string, args: string[]) => { ok: boolean; stdout: string };
+  realPath: (path: string) => string | null;
+  platform: NodeJS.Platform;
+}
+
+function nativeRealPath(path: string): string | null {
   try {
-    return realpathSync(path);
+    return normalize(realpathSync.native(path));
   } catch {
     return null;
   }
 }
+
+const NATIVE_WORKTREE_PROBE: WorktreeProbe = {
+  git: (projectRoot, args) => runGit(projectRoot, args),
+  realPath: nativeRealPath,
+  platform: process.platform,
+};
 
 interface WorktreeRecord {
   path: string;
@@ -219,35 +227,51 @@ function worktreeRecords(fields: readonly string[]): WorktreeRecord[] {
   return records;
 }
 
-function listWorktreeFields(projectRoot: string): string[] | null {
-  const nul = runGit(projectRoot, ['worktree', 'list', '--porcelain', '-z']);
+function listWorktreeFields(projectRoot: string, probe: WorktreeProbe): string[] | null {
+  const nul = probe.git(projectRoot, ['worktree', 'list', '--porcelain', '-z']);
   if (nul.ok) return nul.stdout.split('\0');
-  const plain = runGit(projectRoot, ['worktree', 'list', '--porcelain']);
-  return plain.ok ? plain.stdout.split('\n') : null;
+  const plain = probe.git(projectRoot, ['worktree', 'list', '--porcelain']);
+  return plain.ok ? plain.stdout.split(/\r?\n/u) : null;
 }
 
-export function gitOtherWorktrees(projectRoot: string): OtherWorktrees | null {
-  const inside = runGit(projectRoot, ['rev-parse', '--is-inside-work-tree']);
+function comparablePath(path: string, platform: NodeJS.Platform): string {
+  const normalized = normalize(path);
+  return platform === 'win32' ? normalized.toLowerCase() : normalized;
+}
+
+export function gitOtherWorktrees(
+  projectRoot: string,
+  probe: WorktreeProbe = NATIVE_WORKTREE_PROBE,
+): OtherWorktrees | null {
+  const ownRoot = probe.realPath(projectRoot);
+  if (ownRoot === null) return null;
+  const inside = probe.git(projectRoot, ['rev-parse', '--is-inside-work-tree']);
   if (!inside.ok || inside.stdout.trim() !== 'true') return { roots: [], unreadable: [] };
-  const top = runGit(projectRoot, ['rev-parse', '--show-toplevel']);
-  const ownTop = top.ok ? realPath(top.stdout.trim()) : null;
-  const ownRoot = realPath(projectRoot);
-  if (ownTop === null || ownRoot === null) return null;
-  const rel = relative(ownTop, ownRoot);
-  if (rel.startsWith('..')) return null;
-  const fields = listWorktreeFields(projectRoot);
+  const top = probe.git(projectRoot, ['rev-parse', '--show-toplevel']);
+  const ownTop = top.ok ? probe.realPath(top.stdout.trim()) : null;
+  if (ownTop === null) return null;
+  const within = relative(
+    comparablePath(ownTop, probe.platform),
+    comparablePath(ownRoot, probe.platform),
+  );
+  if (within.startsWith('..') || isAbsolute(within)) return null;
+  const depth = within.split('/').filter((part) => part !== '').length;
+  const segments = normalize(ownRoot).split('/');
+  const rel = segments.slice(segments.length - depth).join('/');
+  const fields = listWorktreeFields(projectRoot, probe);
   if (fields === null) return null;
+  const ownKey = comparablePath(ownTop, probe.platform);
   const roots: string[] = [];
   const unreadable: string[] = [];
   for (const record of worktreeRecords(fields)) {
     if (record.bare || record.prunable) continue;
-    const treeTop = realPath(record.path);
+    const treeTop = probe.realPath(record.path);
     if (treeTop === null) {
       unreadable.push(record.path);
       continue;
     }
-    if (treeTop === ownTop) continue;
-    roots.push(rel === '' ? treeTop : join(treeTop, rel));
+    if (comparablePath(treeTop, probe.platform) === ownKey) continue;
+    roots.push(join(treeTop, rel));
   }
   return { roots: roots.sort(compareText), unreadable: unreadable.sort(compareText) };
 }
@@ -263,11 +287,11 @@ function readEntries(projectRoot: string, relDir: string) {
 }
 
 const SESSION_FILE_DIRS: ReadonlyArray<{ dir: string; idOf: (name: string) => string }> = [
-  { dir: PATHS.HUD_DIR, idOf: (name) => name.split('.')[0] ?? '' },
-  { dir: PATHS.FEATURE_EVIDENCE_SESSION_DIR, idOf: (name) => name.split('.')[0] ?? '' },
+  { dir: PATHS.HUD_DIR, idOf: (name) => name.split('.')[0]! },
+  { dir: PATHS.FEATURE_EVIDENCE_SESSION_DIR, idOf: (name) => name.split('.')[0]! },
   {
     dir: `${PATHS.AGENCY_SESSION_DIR}/${STAGE_SETTINGS_DIR}`,
-    idOf: (name) => name.split('.')[0] ?? '',
+    idOf: (name) => name.split('.')[0]!,
   },
   { dir: `${PATHS.AGENCY_SESSION_DIR}/plugin-active.d`, idOf: (name) => name },
 ];
@@ -374,16 +398,11 @@ function sessionFilesToRemove(
   settings: HousekeepingSettings,
   context: LivenessContext,
   refused: PruneRefusal[],
-): string[] {
+): PruneItem[] {
   const groups = new Map<string, SessionFile[]>();
   for (const { dir, idOf } of SESSION_FILE_DIRS) {
     for (const entry of readEntries(projectRoot, dir)) {
       const path = `${dir}/${entry.name}`;
-      if (entry.isSymbolicLink()) {
-        refused.push({ path, reason: 'symlink' });
-        continue;
-      }
-      if (!entry.isFile()) continue;
       const id = idOf(entry.name);
       if (!SAFE_SESSION_FILE_ID.test(id)) {
         refused.push({ path, reason: 'unsafe-session-id' });
@@ -391,23 +410,34 @@ function sessionFilesToRemove(
       }
       const check = checkPaqadPath(projectRoot, path);
       if (!check.ok) {
-        if (check.reason !== 'missing') refused.push({ path, reason: check.reason });
+        refused.push({ path, reason: check.reason });
         continue;
       }
-      groups.set(id, [...(groups.get(id) ?? []), { path, mtimeMs: check.mtimeMs }]);
+      if (check.kind !== 'file') continue;
+      groups.set(id, [
+        ...(groups.get(id) ?? []),
+        { path, mtimeMs: check.mtimeMs, bytes: check.bytes },
+      ]);
     }
   }
   const keepAge = settings.sessionKeepDays * DAY_MS;
-  const paths: string[] = [];
+  const items: PruneItem[] = [];
   for (const [id, files] of [...groups].sort(([a], [b]) => compareText(a, b))) {
     const holds = bundles.heldBySession.get(id) ?? [];
     if (holds.some((name) => bundles.open.has(name))) continue;
     if (judgeHeartbeat(readHeartbeat(projectRoot, id), context) !== 'gone') continue;
     const newest = Math.max(...files.map((file) => file.mtimeMs));
     if (!(context.now - newest > keepAge)) continue;
-    paths.push(...files.map((file) => file.path).sort());
+    const sorted = [...files].sort((a, b) => compareText(a.path, b.path));
+    items.push(
+      ...sorted.map((file) => ({
+        kind: 'session-file' as const,
+        path: file.path,
+        bytes: file.bytes,
+      })),
+    );
   }
-  return paths;
+  return items;
 }
 
 function guarded(paths: readonly string[], git: GitGuard, refused: PruneRefusal[]): Set<string> {
@@ -508,28 +538,22 @@ export function planPrune(projectRoot: string, options: PrunePlanOptions = {}): 
   const git = readGitGuard(projectRoot);
   if (git === null) return emptyPlan('git could not list the tracked files under .paqad/');
 
-  const sessionPaths = sessionFilesToRemove(projectRoot, bundles, settings, context, refused);
+  const sessionItems = sessionFilesToRemove(projectRoot, bundles, settings, context, refused);
   const removedBundles = settings.prunesBundles ? bundlesToRemove(bundles, settings, nowMs) : [];
-  const bundlePaths: string[] = [];
+  const bundleItems: PruneItem[] = [];
   for (const bundle of removedBundles) {
     const path = `${PATHS.FEATURE_EVIDENCE_DIR}/${bundle.dir}`;
     const check = checkPaqadPath(projectRoot, path);
-    if (check.ok) bundlePaths.push(path);
-    else if (check.reason !== 'missing') refused.push({ path, reason: check.reason });
+    if (check.ok) bundleItems.push({ kind: 'bundle', path, bytes: check.bytes });
+    else refused.push({ path, reason: check.reason });
   }
-  const allowed = guarded([...sessionPaths, ...bundlePaths], git, refused);
-
-  const items: PruneItem[] = [];
-  for (const path of sessionPaths) {
-    if (!allowed.has(path)) continue;
-    const check = checkPaqadPath(projectRoot, path);
-    if (check.ok) items.push({ kind: 'session-file', path, bytes: check.bytes });
-  }
-  for (const path of bundlePaths) {
-    if (!allowed.has(path)) continue;
-    const check = checkPaqadPath(projectRoot, path);
-    if (check.ok) items.push({ kind: 'bundle', path, bytes: check.bytes });
-  }
+  const candidates = [...sessionItems, ...bundleItems];
+  const allowed = guarded(
+    candidates.map((item) => item.path),
+    git,
+    refused,
+  );
+  const items = candidates.filter((item) => allowed.has(item.path));
   const refs = (options.checkpoints ?? NO_CHECKPOINT_REFS).list(projectRoot);
   const ownersKnown = others !== null && others.unreadable.length === 0;
   const everyTree = [bundles, ...otherBundles.map((other) => other.bundles)];
@@ -636,7 +660,7 @@ function executePlan(
       return resultOf(
         options,
         'stopped',
-        error instanceof Error ? error.message : String(error),
+        (error as Error).message,
         removed,
         refused,
         plan.items.length - done,
@@ -645,8 +669,7 @@ function executePlan(
     const outcome = removeItem(projectRoot, item, store);
     done += 1;
     if (outcome.removed) removed.push({ ...item, bytes: outcome.bytes });
-    else if (outcome.reason !== 'missing')
-      refused.push({ path: item.path, reason: outcome.reason });
+    else refused.push({ path: item.path, reason: outcome.reason });
   }
   return resultOf(options, 'done', null, removed, refused, 0);
 }
@@ -712,7 +735,11 @@ export interface ScheduleHousekeepingDeps {
 }
 
 export function housekeepingWorker(projectRoot: string, cliPath: string): WorkerCommand {
-  return { modulePath: cliPath, args: ['prune', '--housekeeping', '--project-root', projectRoot] };
+  return {
+    modulePath: cliPath,
+    args: ['prune', '--housekeeping', '--project-root', resolve(projectRoot)],
+    cwd: tmpdir(),
+  };
 }
 
 export function scheduleHousekeeping(

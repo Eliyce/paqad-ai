@@ -1,4 +1,3 @@
-import { chalkStderr } from 'chalk';
 import { Command, Option } from 'commander';
 
 import {
@@ -50,18 +49,9 @@ export function createEstimateCommand(): Command {
     .option('--json', 'Print the estimate as JSON')
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((description: string, options: EstimateOptions) => {
-      try {
-        const result = estimateResult(options.projectRoot, description, options.lane);
-        process.stdout.write(
-          options.json === true
-            ? `${JSON.stringify(result, null, 2)}\n`
-            : renderEstimateText(result),
-        );
-      } catch (error) {
-        process.stderr.write(
-          `${chalkStderr.red(error instanceof Error ? error.message : String(error))}\n`,
-        );
-        process.exitCode = 1;
-      }
+      const result = estimateResult(options.projectRoot, description, options.lane);
+      process.stdout.write(
+        options.json === true ? `${JSON.stringify(result, null, 2)}\n` : renderEstimateText(result),
+      );
     });
 }

@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -13,19 +14,25 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { WorkerCommand } from '@/background/types.js';
+import { PATHS } from '@/core/constants/paths.js';
 import { resolveHousekeepingSettings, type HousekeepingSettings } from '@/core/framework-config.js';
 import { takeHousekeepingLock } from '@/core/fs/paqad-remove.js';
 import { seedFeatureRecord } from '@/feature-evidence/feature-record.js';
+import { appendFeatureStageRow } from '@/feature-evidence/stage-ledger.js';
 import {
   HOUSEKEEPING_INTERVAL_MS,
+  NO_CHECKPOINT_REFS,
+  gitOtherWorktrees,
+  housekeepingWorker,
   planPrune,
   runPrune,
   scheduleHousekeeping,
   type CheckpointRefStore,
   type PruneRunOptions,
+  type WorktreeProbe,
 } from '@/feature-evidence/housekeeping.js';
 import type { FeatureLane, FeatureStatus } from '@/feature-evidence/types.js';
 import { sweepGoneHeartbeats } from '@/health/heartbeat-files.js';
@@ -419,6 +426,377 @@ describe('housekeeping across git work trees (HK-2, RES-7)', () => {
   });
 });
 
+describe('finding the other git work trees on every platform (HK-2, RES-7)', () => {
+  type Answers = Record<string, { ok: boolean; stdout: string }>;
+
+  function probe(platform: NodeJS.Platform, answers: Answers, disk: Record<string, string>) {
+    const calls: string[] = [];
+    const fake: WorktreeProbe = {
+      platform,
+      git: (_root, args) => {
+        calls.push(args.join(' '));
+        return answers[args.join(' ')] ?? { ok: false, stdout: '' };
+      },
+      realPath: (path) => {
+        const key = path.replaceAll('\\', '/');
+        const found = disk[platform === 'win32' ? key.toLowerCase() : key];
+        if (found === undefined) return null;
+        return path.includes('~') ? found : path;
+      },
+    };
+    return { fake, calls };
+  }
+
+  const WINDOWS_DISK: Record<string, string> = {
+    'c:/users/runner~1/proj/app': 'C:\\Users\\RunnerAdmin\\proj\\app',
+    'c:/users/runneradmin/proj': 'C:\\Users\\RunnerAdmin\\proj',
+    'c:/users/runneradmin/sib': 'C:\\Users\\RunnerAdmin\\sib',
+  };
+  const INSIDE = { ok: true, stdout: 'true\n' };
+
+  it('RES-7 AC-13: reads Windows porcelain output with forward slashes and another case as the same work tree', () => {
+    const porcelain = [
+      'worktree c:/users/runneradmin/proj',
+      'HEAD 0123',
+      'branch refs/heads/main',
+      '',
+      'worktree c:/users/runneradmin/sib',
+      'HEAD 4567',
+      'detached',
+      '',
+      'worktree D:/gone',
+      'HEAD 89ab',
+      '',
+      'worktree C:/repo.git',
+      'bare',
+      '',
+      'worktree C:/old',
+      'prunable gitdir file points to non-existent location',
+      '',
+    ].join('\0');
+    const { fake } = probe(
+      'win32',
+      {
+        'rev-parse --is-inside-work-tree': INSIDE,
+        'rev-parse --show-toplevel': { ok: true, stdout: 'C:/Users/runneradmin/proj\n' },
+        'worktree list --porcelain -z': { ok: true, stdout: porcelain },
+      },
+      WINDOWS_DISK,
+    );
+    expect(gitOtherWorktrees('C:\\Users\\RUNNER~1\\proj\\app', fake)).toEqual({
+      roots: ['C:/users/runneradmin/sib/app'],
+      unreadable: ['D:/gone'],
+    });
+  });
+
+  it('RES-7: falls back to the line porcelain with CRLF endings when git has no -z for worktree list', () => {
+    const { fake, calls } = probe(
+      'win32',
+      {
+        'rev-parse --is-inside-work-tree': INSIDE,
+        'rev-parse --show-toplevel': { ok: true, stdout: 'C:/Users/runneradmin/proj\n' },
+        'worktree list --porcelain': {
+          ok: true,
+          stdout: 'worktree C:/Users/RunnerAdmin/proj\r\n\r\nworktree C:/Users/runneradmin/sib\r\n',
+        },
+      },
+      WINDOWS_DISK,
+    );
+    expect(gitOtherWorktrees('C:/Users/runneradmin/proj', fake)).toEqual({
+      roots: ['C:/Users/runneradmin/sib'],
+      unreadable: [],
+    });
+    expect(calls).toContain('worktree list --porcelain -z');
+  });
+
+  it('RES-7: keeps case apart on a case-sensitive platform', () => {
+    const { fake } = probe(
+      'linux',
+      {
+        'rev-parse --is-inside-work-tree': INSIDE,
+        'rev-parse --show-toplevel': { ok: true, stdout: '/work/proj\n' },
+        'worktree list --porcelain -z': {
+          ok: true,
+          stdout: 'worktree /work/proj\0\0worktree /Work/Proj\0\0',
+        },
+      },
+      { '/work/proj': '/work/proj', '/Work/Proj': '/Work/Proj' },
+    );
+    expect(gitOtherWorktrees('/work/proj', fake)).toEqual({
+      roots: ['/Work/Proj'],
+      unreadable: [],
+    });
+  });
+
+  it('RES-7: outside a git work tree there is no other work tree', () => {
+    for (const inside of [
+      { ok: false, stdout: '' },
+      { ok: true, stdout: 'false\n' },
+    ]) {
+      const { fake } = probe(
+        'linux',
+        { 'rev-parse --is-inside-work-tree': inside },
+        { '/work/proj': '/work/proj' },
+      );
+      expect(gitOtherWorktrees('/work/proj', fake)).toEqual({ roots: [], unreadable: [] });
+    }
+  });
+
+  it('RES-7: a project folder that cannot be resolved leaves the owners unknown', () => {
+    expect(gitOtherWorktrees(join(project(), 'gone'))).toBeNull();
+  });
+
+  it('RES-7: does not know the owners when the top level, the project or the list cannot be read', () => {
+    const top = { ok: true, stdout: 'C:/Users/runneradmin/proj\n' };
+    const cases: Array<{ root: string; answers: Answers }> = [
+      { root: 'C:/Users/runneradmin/proj', answers: { 'rev-parse --is-inside-work-tree': INSIDE } },
+      {
+        root: 'C:/Users/runneradmin/missing',
+        answers: { 'rev-parse --is-inside-work-tree': INSIDE, 'rev-parse --show-toplevel': top },
+      },
+      {
+        root: 'C:/Users/runneradmin/sib',
+        answers: { 'rev-parse --is-inside-work-tree': INSIDE, 'rev-parse --show-toplevel': top },
+      },
+      {
+        root: 'D:/proj',
+        answers: { 'rev-parse --is-inside-work-tree': INSIDE, 'rev-parse --show-toplevel': top },
+      },
+      {
+        root: 'C:/Users/runneradmin/proj',
+        answers: { 'rev-parse --is-inside-work-tree': INSIDE, 'rev-parse --show-toplevel': top },
+      },
+    ];
+    const disk = { ...WINDOWS_DISK, 'd:/proj': 'D:\\proj' };
+    for (const { root, answers } of cases) {
+      expect(gitOtherWorktrees(root, probe('win32', answers, disk).fake)).toBeNull();
+    }
+  });
+
+  it('RES-7: finds a real sibling work tree through git and the native real path', () => {
+    const main = project();
+    git(main, 'init', '-q');
+    git(
+      main,
+      '-c',
+      'user.email=t@example.com',
+      '-c',
+      'user.name=T',
+      'commit',
+      '-q',
+      '--allow-empty',
+      '-m',
+      'first',
+    );
+    const sibling = join(project(), 'sibling');
+    git(main, 'worktree', 'add', '-q', '-b', 'sibling', sibling);
+    expect(gitOtherWorktrees(main)).toEqual({
+      roots: [realpathSync.native(sibling).replaceAll('\\', '/')],
+      unreadable: [],
+    });
+  });
+});
+
+describe('the housekeeping worker never holds the project folder (HK-1)', () => {
+  it('AC-14: spawns prune with a working directory outside the project and the project root passed in full', () => {
+    const root = project();
+    const worker = housekeepingWorker(root, '/cli.js');
+    expect(worker.cwd).toBe(tmpdir());
+    expect(worker.cwd!.startsWith(root)).toBe(false);
+    expect(worker.args).toEqual([
+      'prune',
+      '--housekeeping',
+      '--project-root',
+      root.replaceAll('\\', '/'),
+    ]);
+  });
+});
+
+describe('housekeeping at its edges (HK-2, HK-3, RES-7)', () => {
+  const refOf = (change: string) => `refs/paqad/checkpoints/${change}/planning`;
+
+  function store(changes: string[], remove: (ref: string) => boolean): CheckpointRefStore {
+    return {
+      list: () => changes.map((change) => ({ ref: refOf(change), change })),
+      remove: (_root, ref) => remove(ref),
+    };
+  }
+
+  it('HK-3: session folders are skipped, unsafe names are refused, and a live session keeps its files', () => {
+    const root = project();
+    mkdirSync(join(root, '.paqad/session/hud/ses-dir.d'), { recursive: true });
+    write(root, '.paqad/session/hud/.hidden.json', '{}', 60 * DAY);
+    write(root, '.paqad/session/plugin-active.d/bad name', '{}', 60 * DAY);
+    const live = session(root, 'ses-live', { ageMs: 60 * DAY, beating: true });
+    const plan = planPrune(root, { now: () => NOW, env: {}, liveness: LIVENESS });
+    expect(plan.blocked).toBeNull();
+    expect(plan.refused).toEqual(
+      expect.arrayContaining([
+        { path: '.paqad/session/hud/.hidden.json', reason: 'unsafe-session-id' },
+        { path: '.paqad/session/plugin-active.d/bad name', reason: 'unsafe-session-id' },
+      ]),
+    );
+    expect(paths(plan).some((path) => path.includes('ses-dir.d'))).toBe(false);
+    expect(paths(plan).some((path) => path.includes('ses-live'))).toBe(false);
+    for (const file of live) expect(existsSync(file)).toBe(true);
+  });
+
+  it('HK-2: a file named like a change is ignored and a change folder with no record counts as open', () => {
+    const root = project();
+    write(root, `.paqad/ledger/feature-evidence/change-x-${ulid(1)}`, 'not a folder');
+    mkdirSync(join(root, `.paqad/ledger/feature-evidence/change-y-${ulid(2)}`), {
+      recursive: true,
+    });
+    const removed: string[] = [];
+    const result = runPrune(
+      root,
+      opts({
+        checkpoints: store([ulid(2)], (ref) => removed.push(ref) > 0),
+        worktrees: () => ({ roots: [], unreadable: [] }),
+      }),
+    );
+    expect(result.status).toBe('done');
+    expect(removed).toEqual([]);
+  });
+
+  it('AC-13: changes held by sessions that are gone do not block, and a stage another session started does', () => {
+    const root = project();
+    const first = bundle(root, 1, { status: 'active', closedAgo: 0 });
+    const second = bundle(root, 2, { status: 'active', closedAgo: 0 });
+    session(root, 'ses-b', { ageMs: 0, active: second });
+    session(root, 'ses-a', { ageMs: 0, active: first });
+    expect(planPrune(root, opts()).blocked).toBeNull();
+    appendFeatureStageRow(root, 'ses-other', first, { kind: 'stage_start', stage: 'planning' });
+    expect(planPrune(root, opts()).blocked).toBe(
+      `a lane is running: the planning stage of change ${first} is running`,
+    );
+  });
+
+  it('HK-2: a ref whose change id holds no ULID time is kept', () => {
+    const root = project();
+    const removed: string[] = [];
+    runPrune(
+      root,
+      opts({
+        checkpoints: store(['lowercase-ulid-0000000000', '01ABC'], (ref) => removed.push(ref) > 0),
+        worktrees: () => ({ roots: [], unreadable: [] }),
+      }),
+    );
+    expect(removed).toEqual([]);
+    expect(NO_CHECKPOINT_REFS.remove(root, refOf(ulid(1)))).toBe(false);
+  });
+
+  it('HK-2: a ref git will not delete is named as kept', () => {
+    const root = project();
+    bundle(root, 1);
+    const result = runPrune(root, opts({ checkpoints: store([ulid(1)], () => false) }));
+    expect(result.status).toBe('done');
+    expect(result.refused).toContainEqual({ path: refOf(ulid(1)), reason: 'ref-kept' });
+  });
+
+  it('AC-15: a run that loses its lock part way stops and leaves the rest for next time', () => {
+    const root = project();
+    bundle(root, 1);
+    bundle(root, 2);
+    const lockDir = join(root, PATHS.HOUSEKEEPING_LOCK);
+    const result = runPrune(
+      root,
+      opts({
+        checkpoints: store([ulid(1), ulid(2)], () => {
+          rmSync(lockDir, { recursive: true, force: true });
+          return true;
+        }),
+      }),
+    );
+    const refs = result.items.filter((item) => item.kind === 'checkpoint-ref');
+    expect(result.status).toBe('stopped');
+    expect(result.reason).toEqual(expect.any(String));
+    expect(refs).toHaveLength(1);
+    expect(result.remaining).toBe(1);
+  });
+
+  it('HK-5: a plan that throws stops the run with the error as its reason', () => {
+    const root = project();
+    for (const thrown of [new Error('list broke'), 'plain failure']) {
+      const result = runPrune(
+        root,
+        opts({
+          checkpoints: {
+            list: () => {
+              throw thrown;
+            },
+            remove: () => false,
+          },
+        }),
+      );
+      expect(result).toMatchObject({ status: 'stopped', items: [] });
+      expect(result.reason).toBe(thrown instanceof Error ? 'list broke' : 'plain failure');
+    }
+  });
+
+  it('HK-5: a project with no .paqad/ folder prunes nothing and gets no log', () => {
+    const root = project();
+    rmSync(join(root, '.paqad'), { recursive: true });
+    expect(runPrune(root, opts())).toMatchObject({ status: 'done', items: [] });
+    expect(planPrune(root, opts())).toEqual({ blocked: null, items: [], refused: [], bytes: 0 });
+    expect(existsSync(join(root, '.paqad'))).toBe(false);
+  });
+
+  it('AC-13: a repository whose index git cannot read blocks the run', () => {
+    const root = project();
+    git(root, 'init', '-q');
+    writeFileSync(join(root, '.git', 'index'), 'not an index');
+    const result = runPrune(root, opts());
+    expect(result.status).toBe('blocked');
+    expect(result.reason).toBe('git could not list the tracked files under .paqad/');
+  });
+
+  it.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
+    'AC-16: a closed bundle paqad cannot read is refused and stays',
+    () => {
+      const root = project();
+      const dir = bundle(root, 1);
+      const path = join(root, bundlePath(dir));
+      mkdirSync(join(path, 'sealed'));
+      chmodSync(join(path, 'sealed'), 0o000);
+      try {
+        const result = runPrune(root, opts({ settings: { ...DEFAULTS, ledgerKeepChanges: 0 } }));
+        expect(result.refused).toContainEqual({ path: bundlePath(dir), reason: 'unreadable' });
+        expect(existsSync(path)).toBe(true);
+      } finally {
+        chmodSync(join(path, 'sealed'), 0o755);
+      }
+    },
+  );
+
+  it('AC-14: with no injected clock, env or spawner, session start spawns the real worker outside the project', async () => {
+    const root = project();
+    const script = join(project(), 'worker.mjs');
+    writeFileSync(
+      script,
+      [
+        "import { writeFileSync } from 'node:fs';",
+        "import { join } from 'node:path';",
+        'const root = process.argv[process.argv.length - 1];',
+        "writeFileSync(join(root, 'worker.json'), JSON.stringify({ cwd: process.cwd(), args: process.argv.slice(2) }));",
+      ].join('\n'),
+    );
+    const saved = process.env.PAQAD_HOUSEKEEPING_ENABLED;
+    delete process.env.PAQAD_HOUSEKEEPING_ENABLED;
+    try {
+      expect(scheduleHousekeeping(root, script)).toEqual({ started: true });
+    } finally {
+      if (saved !== undefined) process.env.PAQAD_HOUSEKEEPING_ENABLED = saved;
+    }
+    const out = join(root, 'worker.json');
+    await vi.waitFor(() => expect(existsSync(out)).toBe(true), { timeout: 10_000, interval: 50 });
+    await vi.waitFor(() => expect(readFileSync(out, 'utf8')).not.toBe(''), { timeout: 5_000 });
+    const seen = JSON.parse(readFileSync(out, 'utf8')) as { cwd: string; args: string[] };
+    expect(realpathSync(seen.cwd)).toBe(realpathSync(tmpdir()));
+    expect(seen.args.slice(0, 2)).toEqual(['prune', '--housekeeping']);
+  });
+});
+
 describe('housekeeping budget, lock and schedule (HK-1)', () => {
   it('AC-14: stops past the 2 s budget on an injected clock and the next run resumes where it stopped', () => {
     const root = project();
@@ -461,7 +839,8 @@ describe('housekeeping budget, lock and schedule (HK-1)', () => {
     expect(spawned).toHaveLength(1);
     expect(spawned[0]).toEqual({
       modulePath: '/cli.js',
-      args: ['prune', '--housekeeping', '--project-root', root],
+      args: ['prune', '--housekeeping', '--project-root', root.replaceAll('\\', '/')],
+      cwd: tmpdir(),
     });
     expect(
       scheduleHousekeeping(root, '/cli.js', deps(NOW + HOUSEKEEPING_INTERVAL_MS + 1_000)),

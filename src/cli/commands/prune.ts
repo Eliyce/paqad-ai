@@ -1,4 +1,3 @@
-import { chalkStderr } from 'chalk';
 import { Command, Option } from 'commander';
 
 import { runPrune, type PruneItem, type PruneResult } from '@/feature-evidence/housekeeping.js';
@@ -72,21 +71,14 @@ export function createPruneCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .addOption(new Option('--housekeeping', 'Run as the background housekeeping pass').hideHelp())
     .action((options: PruneOptions) => {
-      try {
-        const result = runPrune(options.projectRoot, {
-          origin: options.housekeeping === true ? 'housekeeping' : 'prune',
-          dryRun: options.dryRun === true,
-          checkpoints: GIT_CHECKPOINT_REFS,
-        });
-        if (options.housekeeping === true) return;
-        process.stdout.write(
-          options.json === true ? `${JSON.stringify(result, null, 2)}\n` : renderPruneText(result),
-        );
-      } catch (error) {
-        process.stderr.write(
-          `${chalkStderr.red(error instanceof Error ? error.message : String(error))}\n`,
-        );
-        process.exitCode = 1;
-      }
+      const result = runPrune(options.projectRoot, {
+        origin: options.housekeeping === true ? 'housekeeping' : 'prune',
+        dryRun: options.dryRun === true,
+        checkpoints: GIT_CHECKPOINT_REFS,
+      });
+      if (options.housekeeping === true) return;
+      process.stdout.write(
+        options.json === true ? `${JSON.stringify(result, null, 2)}\n` : renderPruneText(result),
+      );
     });
 }

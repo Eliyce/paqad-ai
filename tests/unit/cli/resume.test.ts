@@ -104,4 +104,21 @@ describe('paqad-ai resume command', () => {
     expect(process.exitCode).toBe(1);
     expect(errors.join('\n')).toContain('--continue');
   });
+  it('RES-5: --continue in text names the stage to run again, for a script and for a person at a terminal', async () => {
+    const tty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+    try {
+      await stage('start', 'planning', '--title', 'Stopped in text', '--issue', '778');
+      Object.defineProperty(process.stdout, 'isTTY', { value: false, configurable: true });
+      const script = await resume('--continue');
+      expect(script.at(-1)).toBe('Run the planning stage again now.');
+      await stage('start', 'planning', '--title', 'Stopped at a terminal', '--issue', '779');
+      Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+      const person = await resume('--continue');
+      expect(person.at(-1)).toContain('Send any prompt in your AI tool, such as "continue paqad"');
+      expect(person.at(-1)).toContain('runs planning again; paqad starts no agent itself.');
+    } finally {
+      if (tty) Object.defineProperty(process.stdout, 'isTTY', tty);
+      else delete (process.stdout as { isTTY?: boolean }).isTTY;
+    }
+  });
 });

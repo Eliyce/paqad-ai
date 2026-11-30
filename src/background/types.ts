@@ -11,6 +11,7 @@ export interface WorkerCommand {
   modulePath: string;
   args?: string[];
   env?: Record<string, string>;
+  cwd?: string;
 }
 
 export type TriggerResult =
