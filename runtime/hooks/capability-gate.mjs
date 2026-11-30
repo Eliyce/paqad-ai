@@ -192,6 +192,7 @@ export async function main(input, seam = SEAM) {
   } catch (error) {
     if (isSchemaVersionError(error)) {
       try {
+        // A hooks.log line: it keeps the word paqad (NAME-3).
         appendHooksLog(
           resolveProjectRoot(process.env, parseHookPayload(input)),
           'capability-gate skipped: .paqad layout written by a newer paqad; run `claude plugin update paqad@eliyce`',

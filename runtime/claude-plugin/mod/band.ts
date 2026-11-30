@@ -47,7 +47,9 @@ const ELLIPSIS = '…';
 
 export const FEATURE_DEVELOPMENT = 'feature-development';
 export const IDLE_HEADLINE = IDLE_WORDS;
-export const READY_FEATURE_LINE = `paqad  ${FEATURE_WORDS} · ${IDLE_WORDS}`;
+export function readyFeatureLine(): string {
+  return `${brand()}  ${FEATURE_WORDS} · ${IDLE_WORDS}`;
+}
 
 export function rowText(row: BandRow): string {
   return row.map((segment) => segment.text).join('');
@@ -128,7 +130,7 @@ export function closedChangeRow(snapshot: PaqadHudSnapshot, columns: number): Ba
 export function featureScopeLine(snapshot: PaqadHudSnapshot, columns: number): BandRow {
   const row = featureScopeRow(snapshot);
   if (row.kind === 'band' || row.kind === 'ready') {
-    return truncateRow([{ text: READY_FEATURE_LINE }], columns);
+    return truncateRow([{ text: readyFeatureLine() }], columns);
   }
   const { word, words } = scopeRowWords(row);
   const line: BandRow = [{ text: brand() }, { text: `  ${word}` }];
