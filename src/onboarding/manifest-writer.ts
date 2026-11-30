@@ -1,3 +1,4 @@
+import { bundleLinkReference, validBundleConfig } from '@/bundle/config.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, relative, sep } from 'node:path';
@@ -36,7 +37,10 @@ export function writeFrameworkMetadata(projectRoot: string, version: string): vo
     version,
     new Date().toISOString(),
   );
-  writeFileSync(join(projectRoot, PATHS.FRAMEWORK_PATH), `${resolveFrameworkInstallReference()}\n`);
+  writeFileSync(
+    join(projectRoot, PATHS.FRAMEWORK_PATH),
+    `${resolveFrameworkInstallReference(projectRoot)}\n`,
+  );
 }
 
 export function readExistingOnboardingManifest(projectRoot: string): OnboardingManifest | null {
@@ -189,7 +193,10 @@ export function resolveFrameworkInstallPath(): string {
   return process.env.PAQAD_FRAMEWORK_HOME ?? toPosixPath(join(homedir(), '.paqad-ai/current'));
 }
 
-function resolveFrameworkInstallReference(): string {
+function resolveFrameworkInstallReference(projectRoot: string): string {
+  // FW-1 to FW-3: a bundle's projects name the bundle's own link, the same on every machine.
+  const bundle = validBundleConfig(projectRoot);
+  if (bundle) return bundleLinkReference(bundle.pluginId);
   return process.env.PAQAD_FRAMEWORK_HOME ? '$PAQAD_FRAMEWORK_HOME' : '~/.paqad-ai/current';
 }
 
