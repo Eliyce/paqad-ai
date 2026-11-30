@@ -9,7 +9,9 @@ describe('the entry-file fallback says checks are off (AC-22)', () => {
       expect(clause).toContain(`"Checks are off: ${name} missing"`);
       expect(clause).toContain('do not carry on quietly');
       expect(clause).toContain('`paqad-ai join`');
-      expect(clause).toContain(`If ${name} is disabled, proceed as a normal assistant with no ${name} behavior.`);
+      expect(clause).toContain(
+        `If ${name} is disabled, proceed as a normal assistant with no ${name} behavior.`,
+      );
     }
   });
 });
