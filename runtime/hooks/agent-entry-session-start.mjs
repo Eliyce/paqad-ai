@@ -74,16 +74,14 @@ async function main(input) {
   const missingAgents = await missingStageAgentsOutput(projectRoot);
   await refreshProjectFiles(projectRoot);
 
-  const output = mergeSessionStartOutput(
-    mergeSessionStartOutput(
-      mergeSessionStartOutput(
-        mergeSessionStartOutput(missingAgents, await teamConfigNotice(projectRoot)),
-        await lastUpdateNotice(projectRoot, sourceFromStdin(input)),
-      ),
-      await designSignOffNotice(projectRoot),
-    ),
-    await rulesDriftNotice(projectRoot),
+  let output = mergeSessionStartOutput(missingAgents, await teamConfigNotice(projectRoot));
+  output = mergeSessionStartOutput(
+    output,
+    await lastUpdateNotice(projectRoot, sourceFromStdin(input)),
   );
+  output = mergeSessionStartOutput(output, await designSignOffNotice(projectRoot));
+  output = mergeSessionStartOutput(output, await rulesDriftNotice(projectRoot));
+  output = mergeSessionStartOutput(output, await usageStopNotice(projectRoot));
   if (output) process.stdout.write(output);
 
   return 0;
@@ -188,6 +186,19 @@ async function designSignOffNotice(projectRoot) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     appendHooksLog(projectRoot, `session-start: design sign-off check skipped: ${message}`);
+    return null;
+  }
+}
+
+async function usageStopNotice(projectRoot) {
+  if (!isProjectOnboarded(projectRoot)) return null;
+  try {
+    const url = new URL('../../dist/stage-evidence/usage-stop.js', import.meta.url);
+    const { usageStopSessionStartText } = await import(url.href);
+    return usageStopSessionStartText(projectRoot);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    appendHooksLog(projectRoot, `session-start: usage-limit stop check skipped: ${message}`);
     return null;
   }
 }

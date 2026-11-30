@@ -58,7 +58,13 @@ describe('buildPluginHookChain', () => {
         hook.command,
       );
       expect(hook.onFailure).toBe(gate ? 'block' : undefined);
-      if (gate || hook.nativeEvent === 'SubagentStart' || hook.matcher === 'SubagentHandback') {
+      const usage = hook.nativeEvent === 'StopFailure' || hook.nativeEvent === 'Notification';
+      if (
+        gate ||
+        usage ||
+        hook.nativeEvent === 'SubagentStart' ||
+        hook.matcher === 'SubagentHandback'
+      ) {
         expect(hook.timeout).toBe(10);
       } else {
         expect(hook.timeout).toBeUndefined();

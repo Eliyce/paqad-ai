@@ -1363,6 +1363,9 @@ modules:
       - slug: stage-checkpoints
         name: Stage Checkpoints in Local Refs
         sources: [src/stage-evidence/checkpoint.ts]
+      - slug: usage-limit-continue
+        name: Continue After a Usage Limit
+        sources: [src/stage-evidence/usage-stop.ts, runtime/hooks/usage-limit-stop.mjs]
     evidence:
       symbols:
         - OnFailureDirective

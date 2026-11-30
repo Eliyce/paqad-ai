@@ -108,7 +108,12 @@ describe('the plugin hooks.json', () => {
       serializePluginHooksJson(),
     );
     const commands = commandsOf(committed.hooks);
-    expect(Object.keys(commands)).toEqual([...Object.keys(PRE_EXISTING_ENTRIES), 'PostToolUse']);
+    expect(Object.keys(commands)).toEqual([
+      ...Object.keys(PRE_EXISTING_ENTRIES),
+      'PostToolUse',
+      'StopFailure',
+      'Notification',
+    ]);
     const appended: Record<string, string[]> = {
       SubagentStop: ['agent-delegation.mjs'],
       PreToolUse: ['stage-agent-write-guard.mjs', 'stage-agent-handback.mjs'],

@@ -45,7 +45,15 @@ import {
 import { hasRuled, showsTable, trackRecordWords } from './table';
 import { visibilityMode, type BandVisibility } from './visibility';
 import { waitingOnHuman } from './attention';
-import { WAITING_FOR_ANSWER, snapshotHeadline, type DesktopHeadline } from './headline';
+import {
+  CONTINUE_PROMPT,
+  RESUME_LABEL,
+  WAITING_FOR_ANSWER,
+  snapshotHeadline,
+  usageStopSentence,
+  usageStopShown,
+  type DesktopHeadline,
+} from './headline';
 import { IDLE_LIVE, type LiveState } from './live';
 import { ELLIPSIS, fitLine } from './shell';
 import {
@@ -782,8 +790,18 @@ function minimisedView(
   };
 }
 
+export interface ResumeView {
+  label: string;
+  prompt: string;
+}
+
+export function resumeView(snapshot: PaqadHudSnapshot): ResumeView | null {
+  return usageStopShown(snapshot) ? { label: RESUME_LABEL, prompt: CONTINUE_PROMPT } : null;
+}
+
 export interface FeatureCard {
   signoff: SignoffView | null;
+  resume: ResumeView | null;
   mode: 'card' | 'minimised';
   menu: boolean;
   identity: IdentityView;
@@ -924,6 +942,7 @@ function readyFeatureBand(snapshot: PaqadHudSnapshot, input: DesktopBandInput): 
   return {
     kind: 'ready-feature',
     signoff: null,
+    resume: null,
     mode: mode === 'minimised' || !fits ? 'minimised' : 'card',
     menu: input.menuOpen,
     identity: readyIdentity(snapshot),
@@ -990,11 +1009,12 @@ export function buildDesktopBand(input: DesktopBandInput): DesktopBand {
   return {
     kind: 'feature',
     signoff,
+    resume: resumeView(snapshot),
     mode: mode === 'minimised' || !fits ? 'minimised' : 'card',
     menu: input.menuOpen,
     identity: identityView(snapshot, input.columns),
     headline: head,
-    headlineAlt: headlineAlt(full),
+    headlineAlt: usageStopShown(snapshot) ? `${usageStopSentence(snapshot)}.` : headlineAlt(full),
     strip,
     alt: stripAltText(full.text, strip),
     stripAlts: stripAlts(full.text, strip),

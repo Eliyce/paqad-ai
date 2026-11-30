@@ -32,6 +32,7 @@ import type {
   HudAcceptanceClaim,
   HudClaim,
   HudClosedChange,
+  HudUsageStop,
   HudCost,
   HudDeliveryPlan,
   HudFindings,
@@ -881,6 +882,26 @@ const closedChange: JSONSchemaType<HudClosedChange> = {
   properties: { closed_at: text, word: nullableText, new_commits: num },
 };
 
+const usageStop: JSONSchemaType<HudUsageStop> = {
+  type: 'object',
+  required: needs<HudUsageStop>()([
+    'error',
+    'change',
+    'stage',
+    'stopped_at',
+    'resets_at',
+    'auto_resume',
+  ]),
+  properties: {
+    error: { type: 'string', const: 'rate_limit' },
+    change: text,
+    stage: text,
+    stopped_at: text,
+    resets_at: nullableText,
+    auto_resume: flag,
+  },
+};
+
 const cardStages = {
   type: 'array',
   items: {
@@ -1190,5 +1211,6 @@ export const HUD_SNAPSHOT_JSON_SCHEMA: JSONSchemaType<HudSnapshot> = {
     proof: { type: 'array', nullable: true, items: stageProof },
     ledger_note: optionalText,
     closed_change: { ...closedChange, nullable: true },
+    usage_stop: { ...usageStop, nullable: true },
   },
 };

@@ -8,6 +8,8 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
+  utimesSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 
@@ -224,19 +226,27 @@ function planCheckpoint(
   return { toplevel, gitDir, head: sha, headTime: seconds!, detached: isDetached(gitDir) };
 }
 
-function treeCommit(
-  plan: CheckpointPlan,
-  request: CheckpointRequest,
+type GitFailure = { reason: CheckpointSkipReason; detail: string };
+
+function workTree<T>(
+  plan: Pick<CheckpointPlan, 'toplevel' | 'gitDir'>,
   remaining: () => number,
-): { commit: string; skipped: string[] } | { reason: CheckpointSkipReason; detail: string } {
+  then: (
+    tree: string,
+    skipped: string[],
+    step: (args: readonly string[], env?: Record<string, string>) => GitCall | null,
+  ) => T | GitFailure,
+): T | GitFailure {
   const scratch = mkdtempSync(join(tmpdir(), 'paqad-checkpoint-'));
   try {
     chmodSync(scratch, 0o700);
     const index = join(scratch, 'index');
     const realIndex = join(plan.gitDir, 'index');
     if (existsSync(realIndex)) {
+      const stamp = statSync(realIndex);
       copyFileSync(realIndex, index);
       chmodSync(index, 0o600);
+      utimesSync(index, stamp.atime, stamp.mtime);
     }
     const step = (
       args: readonly string[],
@@ -247,16 +257,8 @@ function treeCommit(
       if (left <= 0) return null;
       return runGit(plan.toplevel, args, { timeout: left, env, input });
     };
-    const fail = (
-      call: GitCall | null,
-      what: string,
-    ): { reason: CheckpointSkipReason; detail: string } =>
-      call === null || call.timedOut
-        ? { reason: 'overran', detail: `${what} passed the ${CHECKPOINT_DEADLINE_MS} ms limit` }
-        : { reason: 'git-failed', detail: `${what}: ${firstLine(call.stderr) || 'failed'}` };
-
     const listed = step(['ls-files', '-z', '--others', '--exclude-standard']);
-    if (!listed?.ok) return fail(listed, 'git ls-files');
+    if (!listed?.ok) return gitFailure(listed, 'git ls-files');
     const skipped = oversizedUntracked(plan.toplevel, listed.stdout);
     const added =
       skipped.length === 0
@@ -265,20 +267,76 @@ function treeCommit(
             ['add', '-A', '--pathspec-from-file=-', '--pathspec-file-nul'],
             addPathspecs(skipped),
           );
-    if (!added?.ok) return fail(added, 'git add');
+    if (!added?.ok) return gitFailure(added, 'git add');
     const tree = step(['write-tree']);
-    if (!tree?.ok) return fail(tree, 'git write-tree');
-    const message = `paqad checkpoint ${request.change} ${request.stage}`;
-    const date = `@${plan.headTime} +0000`;
-    const made = step(
-      ['commit-tree', tree.stdout.trim(), '-p', plan.head, '-m', message],
-      undefined,
-      { ...IDENTITY_ENV, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date },
-    );
-    if (!made?.ok || !COMMIT_RE.test(made.stdout.trim())) return fail(made, 'git commit-tree');
-    return { commit: made.stdout.trim(), skipped };
+    if (!tree?.ok) return gitFailure(tree, 'git write-tree');
+    return then(tree.stdout.trim(), skipped, (args, env) => step(args, undefined, env));
   } finally {
     rmSync(scratch, { recursive: true, force: true });
+  }
+}
+
+function gitFailure(call: GitCall | null, what: string): GitFailure {
+  return call === null || call.timedOut
+    ? { reason: 'overran', detail: `${what} passed the ${CHECKPOINT_DEADLINE_MS} ms limit` }
+    : { reason: 'git-failed', detail: `${what}: ${firstLine(call.stderr) || 'failed'}` };
+}
+
+function treeCommit(
+  plan: CheckpointPlan,
+  request: CheckpointRequest,
+  remaining: () => number,
+): { commit: string; skipped: string[] } | GitFailure {
+  return workTree(plan, remaining, (tree, skipped, step) => {
+    const message = `paqad checkpoint ${request.change} ${request.stage}`;
+    const date = `@${plan.headTime} +0000`;
+    const made = step(['commit-tree', tree, '-p', plan.head, '-m', message], {
+      ...IDENTITY_ENV,
+      GIT_AUTHOR_DATE: date,
+      GIT_COMMITTER_DATE: date,
+    });
+    if (!made?.ok || !COMMIT_RE.test(made.stdout.trim()))
+      return gitFailure(made, 'git commit-tree');
+    return { commit: made.stdout.trim(), skipped };
+  });
+}
+
+export interface CheckpointDiffEntry {
+  status: string;
+  path: string;
+}
+
+export function diffSinceCheckpoint(
+  projectRoot: string,
+  commit: string,
+  deadlineMs: number = CHECKPOINT_DEADLINE_MS,
+): CheckpointDiffEntry[] | null {
+  if (!COMMIT_RE.test(commit)) return null;
+  const deadline = Date.now() + deadlineMs;
+  const remaining = () => deadline - Date.now();
+  try {
+    const probe = runGit(projectRoot, ['rev-parse', '--show-toplevel', '--absolute-git-dir'], {
+      timeout: remaining(),
+    });
+    const [toplevel, gitDir] = probe.stdout.trim().split('\n');
+    if (!probe.ok || !toplevel || !gitDir) return null;
+    const result = workTree({ toplevel, gitDir }, remaining, (tree) => {
+      const diffed = runGit(
+        toplevel,
+        ['diff-tree', '-r', '-z', '--no-renames', '--name-status', commit, tree],
+        { timeout: Math.max(1, remaining()) },
+      );
+      if (!diffed.ok) return gitFailure(diffed, 'git diff-tree');
+      const parts = nulList(diffed.stdout);
+      const entries: CheckpointDiffEntry[] = [];
+      for (let at = 0; at + 1 < parts.length; at += 2) {
+        entries.push({ status: parts[at]!, path: parts[at + 1]! });
+      }
+      return entries;
+    });
+    return Array.isArray(result) ? result : null;
+  } catch {
+    return null;
   }
 }
 

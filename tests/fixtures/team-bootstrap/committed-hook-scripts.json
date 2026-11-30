@@ -16,6 +16,7 @@
     "stage-marker-parse.mjs",
     "stage-writer.mjs",
     "ticket-intake-prompt.mjs",
+    "usage-limit-stop.mjs",
     "verification-completion.mjs"
   ]
 }

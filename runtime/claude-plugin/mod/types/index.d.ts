@@ -429,6 +429,16 @@ export type PaqadHudSnapshot = {
   proof?: PaqadStageProof[];
   ledger_note?: string;
   closed_change?: { closed_at: string; word: string | null; new_commits: number };
+  usage_stop?: PaqadUsageStop;
+};
+
+export type PaqadUsageStop = {
+  error: 'rate_limit';
+  change: string;
+  stage: string;
+  stopped_at: string;
+  resets_at: string | null;
+  auto_resume: boolean;
 };
 
 export type PaqadStartPoint = {

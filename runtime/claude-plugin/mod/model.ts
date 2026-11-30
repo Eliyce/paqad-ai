@@ -767,6 +767,24 @@ function readClosedChange(value: unknown): Pick<PaqadHudSnapshot, 'closed_change
   };
 }
 
+function readUsageStop(value: unknown): Pick<PaqadHudSnapshot, 'usage_stop'> {
+  const stop = rec(value);
+  const change = str(stop?.change);
+  const stage = str(stop?.stage);
+  const stoppedAt = str(stop?.stopped_at);
+  if (!stop || stop.error !== 'rate_limit' || !change || !stage || !stoppedAt) return {};
+  return {
+    usage_stop: {
+      error: 'rate_limit',
+      change,
+      stage,
+      stopped_at: stoppedAt,
+      resets_at: str(stop.resets_at),
+      auto_resume: stop.auto_resume === true,
+    },
+  };
+}
+
 export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot | null {
   if (typeof text !== 'string' || text.trim() === '') return null;
   let raw: unknown;
@@ -925,6 +943,7 @@ export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot
     ...(Array.isArray(snap.proof) ? { proof: readProof(snap.proof) } : {}),
     ...(typeof snap.ledger_note === 'string' ? { ledger_note: snap.ledger_note } : {}),
     ...readClosedChange(snap.closed_change),
+    ...readUsageStop(snap.usage_stop),
   };
   return scope.qualified ? parsed : idleSnapshot(parsed);
 }

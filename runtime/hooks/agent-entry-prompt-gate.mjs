@@ -157,6 +157,21 @@ async function emitRoute(stdin, projectRoot, sink, afterNarration = '') {
   }
 }
 
+async function continueContext(stdin, projectRoot, sessionId) {
+  if (!sessionId) return '';
+  try {
+    const parsed = JSON.parse(stdin);
+    const prompt = typeof parsed?.prompt === 'string' ? parsed.prompt : '';
+    const url = new URL('../../dist/stage-evidence/usage-stop.js', import.meta.url);
+    const { promptContinueContext } = await import(url.href);
+    const text = promptContinueContext(projectRoot, sessionId, prompt);
+    return text ? `${text}\n` : '';
+  } catch (error) {
+    logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'reading the continue context');
+    return '';
+  }
+}
+
 async function loadHeartbeatLiveness(projectRoot) {
   try {
     const url = new URL('../../dist/health/heartbeat-files.js', import.meta.url);
@@ -181,9 +196,10 @@ async function main(stdin) {
     projectRoot,
     sessionId,
   )}${recordHudAttachment(projectRoot, sessionId, { adapter: ADAPTER, liveness })}`;
+  const resume = await continueContext(stdin, projectRoot, sessionId);
   const state = sentinelState(projectRoot, process.env, undefined, sessionId);
   if (state !== 'fresh') {
-    let firstRouteBuf = hudNotes;
+    let firstRouteBuf = `${resume}${hudNotes}`;
     await emitRoute(stdin, projectRoot, (text) => (firstRouteBuf += text), `${FIRST_GUESS_LINE}\n`);
     await refreshForHumanPrompt(stdin, projectRoot, sessionId);
     const message = directive(state, entryFile(), sentinelRelative(sessionId));
@@ -195,7 +211,7 @@ async function main(stdin) {
     return 0;
   }
 
-  let routeBuf = '';
+  let routeBuf = resume;
   const route = await emitRoute(stdin, projectRoot, (text) => (routeBuf += text));
   await refreshForHumanPrompt(stdin, projectRoot, sessionId);
   const routed = route?.routed ?? null;

@@ -37,6 +37,7 @@ export default defineConfig({
     'update/update-policy': 'src/update/update-policy.ts',
     'stage-isolation/bash-write-guard': 'src/stage-isolation/bash-write-guard.ts',
     'stage-evidence/completion-deferred': 'src/stage-evidence/completion-deferred.ts',
+    'stage-evidence/usage-stop': 'src/stage-evidence/usage-stop.ts',
     'hud/refresh': 'src/hud/refresh.ts',
     'background/refresh-context-lock': 'src/background/refresh-context-lock.ts',
     'cost/hook-cost': 'src/cost/hook-cost.ts',

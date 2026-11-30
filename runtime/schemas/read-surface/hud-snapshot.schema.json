@@ -3181,6 +3181,44 @@
           "type": "number"
         }
       }
+    },
+    "usage_stop": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "error",
+        "change",
+        "stage",
+        "stopped_at",
+        "resets_at",
+        "auto_resume"
+      ],
+      "properties": {
+        "error": {
+          "type": "string",
+          "const": "rate_limit"
+        },
+        "change": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string"
+        },
+        "stopped_at": {
+          "type": "string"
+        },
+        "resets_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "auto_resume": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

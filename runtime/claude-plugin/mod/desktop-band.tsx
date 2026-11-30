@@ -171,6 +171,21 @@ function signoffButton(ui: D, band: CardBand, actions: BandActions, last: boolea
   );
 }
 
+function resumeButton(ui: D, band: CardBand, actions: BandActions) {
+  const { Button } = ui;
+  const resume = band.resume;
+  if (!resume || !actions.journey) return null;
+  return (
+    <Button
+      bordered
+      key="paqad-usage-resume"
+      onPress={() => actions.journey?.('Resume', resume.prompt)}
+    >
+      {resume.label}
+    </Button>
+  );
+}
+
 function stripRow(ui: D, band: CardBand, actions: BandActions) {
   const { Box, Svg } = ui;
   const sections = strip(band.strip).sections;
@@ -188,6 +203,7 @@ function stripRow(ui: D, band: CardBand, actions: BandActions) {
           </Box>
         ),
       )}
+      {resumeButton(ui, band, actions)}
     </Box>
   );
 }

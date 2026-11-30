@@ -12,7 +12,9 @@ export type PaqadHookEvent =
   | 'post-tool-agent'
   | 'subagent-stop-any'
   | 'pre-tool-bash'
-  | 'pre-tool-handback';
+  | 'pre-tool-handback'
+  | 'stop-failure'
+  | 'notification';
 
 export const PAQAD_HOOK_EVENT_ORDER: readonly PaqadHookEvent[] = [
   'pre-tool-mutation',
@@ -26,6 +28,8 @@ export const PAQAD_HOOK_EVENT_ORDER: readonly PaqadHookEvent[] = [
   'post-tool-read',
   'post-tool-agent',
   'subagent-stop-any',
+  'stop-failure',
+  'notification',
 ];
 
 export interface PaqadLiveHookSpec {
@@ -74,6 +78,11 @@ export const PAQAD_BASH_TOOL_MATCHER = 'Bash';
 
 export const PAQAD_HANDBACK_TOOL_MATCHER = 'SubagentHandback';
 
+export const PAQAD_USAGE_LIMIT_MATCHER = 'rate_limit';
+
+export const PAQAD_AUTO_RESUME_MATCHER =
+  'quota_auto_resume_fired|quota_auto_resume_stale|quota_auto_resume_disabled';
+
 export const DEFAULT_HOOK_ADAPTER = 'claude-code';
 
 export interface HostHookEventMap {
@@ -86,6 +95,8 @@ export interface HostHookEventMap {
   anySubagentMatcher?: string;
   bashMatcher?: string;
   handbackMatcher?: string;
+  stopFailureMatcher?: string;
+  notificationMatcher?: string;
 }
 
 export const NATIVE_HOOK_EVENTS: Readonly<Record<string, HostHookEventMap>> = {
@@ -102,6 +113,8 @@ export const NATIVE_HOOK_EVENTS: Readonly<Record<string, HostHookEventMap>> = {
       'subagent-stop-any': 'SubagentStop',
       'pre-tool-bash': 'PreToolUse',
       'pre-tool-handback': 'PreToolUse',
+      'stop-failure': 'StopFailure',
+      notification: 'Notification',
     },
     mutatingMatcher: PAQAD_MUTATING_TOOL_MATCHER,
     subagentMatcher: PAQAD_STAGE_AGENT_MATCHER,
@@ -111,6 +124,8 @@ export const NATIVE_HOOK_EVENTS: Readonly<Record<string, HostHookEventMap>> = {
     anySubagentMatcher: PAQAD_ANY_SUBAGENT_MATCHER,
     bashMatcher: PAQAD_BASH_TOOL_MATCHER,
     handbackMatcher: PAQAD_HANDBACK_TOOL_MATCHER,
+    stopFailureMatcher: PAQAD_USAGE_LIMIT_MATCHER,
+    notificationMatcher: PAQAD_AUTO_RESUME_MATCHER,
   },
   'codex-cli': {
     nativeEvent: {
@@ -296,6 +311,22 @@ export const PAQAD_LIVE_HOOKS: readonly PaqadLiveHookSpec[] = [
     description:
       'Record a stage agent’s handback report and refuse a finished claim whose stage has no result.',
   },
+  {
+    id: 'usage-limit-stop',
+    event: 'stop-failure',
+    hookFile: 'usage-limit-stop.mjs',
+    timeoutSec: 10,
+    description:
+      'Record a lane stopped by the usage limit so the band can offer the one-step continue.',
+  },
+  {
+    id: 'usage-limit-auto-resume',
+    event: 'notification',
+    hookFile: 'usage-limit-stop.mjs',
+    timeoutSec: 10,
+    description:
+      'Continue the stopped stage when the host resumes on its own, or keep the continue showing when it will not.',
+  },
 ];
 
 export interface RenderedHook {
@@ -377,6 +408,12 @@ function matcherForEvent(event: PaqadHookEvent, host: HostHookEventMap): string 
   }
   if (event === 'pre-tool-handback') {
     return host.handbackMatcher;
+  }
+  if (event === 'stop-failure') {
+    return host.stopFailureMatcher;
+  }
+  if (event === 'notification') {
+    return host.notificationMatcher;
   }
   return undefined;
 }

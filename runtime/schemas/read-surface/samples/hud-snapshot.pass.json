@@ -613,5 +613,13 @@
       "run": null
     }
   ],
+  "usage_stop": {
+    "error": "rate_limit",
+    "change": "01M8NKSK002DYKK3BMQB1FB286",
+    "stage": "development",
+    "stopped_at": "2026-11-30T12:05:00.000Z",
+    "resets_at": null,
+    "auto_resume": true
+  },
   "later_optional_field": "a reader ignores fields it does not know"
 }

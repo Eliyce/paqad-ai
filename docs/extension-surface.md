@@ -603,6 +603,7 @@ words by default and the same result as JSON with `--json`.
 | Command | What it does | JSON result | Stability | Since | Requirement |
 | --- | --- | --- | --- | --- | --- |
 | `paqad-ai doctor [--check-remotes]` | Among its checks, `checkpoint-refs` warns, with no network call, when a remote has `mirror = true` or a push or fetch refspec that reaches `refs/paqad/` (such as `refs/*`). `--check-remotes` also runs `git ls-remote` against each remote, with a 10 s limit per remote, and warns naming every `refs/paqad/` ref a remote holds; a remote that cannot be reached is reported as info, never a failure. | `{ overall_status, checks[{ name, status, detail, remediation? }], efficiency }` | beta | 1.134.0 | RES-2 |
+| `paqad-ai resume --continue [--feature <ref>] [--json]` | The one-step continue after a stop, the same on every host. It reads the change's stage rows, skips every finished stage, and names the one interrupted stage to run again on the working tree as it is. It re-reads the frozen `specification.json` and `plan.json`, and lists the files that differ from the previous stage's checkpoint. It never restores, resets, stashes or overwrites a file. A missing or pruned checkpoint is named, and the stage restarts with no diff. A stop in the first stage has no earlier checkpoint. A second continue for the same stop, from the command or the host's own auto-resume, says the stage is already resumed and starts no second run. A continue before the reported reset time warns and goes on. paqad never starts an agent itself: run from a terminal, the continue is handed to the next prompt in your AI tool. | `{ status, dir, change, stage, finished, previous{ stage, ref, checkpoint, missing }, diff[{ status, path }], spec, plan, resets_at, early, lines }` | beta | 1.134.0 | RES-5, RES-6 |
 | `paqad-ai prune [--dry-run] [--json]` | Removes the files of ended sessions older than `housekeeping.session_keep_days`, the bundles of closed changes past both `housekeeping.ledger_keep_days` and `housekeeping.ledger_keep_changes` (always keeping the newest 5 closed full-lane bundles), and the checkpoint refs of closed or removed changes. `--dry-run` lists exactly what the real run removes and the bytes it frees. It removes nothing while a lane runs, and refuses a path outside `.paqad/`, a symlink, a tracked or not-ignored file and the bundle of an open or paused change. Every run appends one line to `.paqad/logs/housekeeping.log` with who started it, counts, bytes and refused paths. | `{ origin, dry_run, status, reason, items[{ kind, path, bytes }], counts, bytes, refused[{ path, reason }], remaining }` | beta | 1.134.0 | HK-1 to HK-5 |
 
 The same pass runs on its own at most once a day at session start, in the
@@ -610,6 +611,30 @@ background, within a 2 s budget, and picks up where it stopped next time;
 `housekeeping.enabled: false` turns that off. With `enterprise_evidence_ledger` on,
 bundles are kept unless `housekeeping.ledger_keep_days` or
 `housekeeping.ledger_keep_changes` is set.
+
+**Stopped by a usage limit (RES-4 to RES-6).** On Claude Code, paqad registers a
+`StopFailure` hook (matcher `rate_limit`) and a `Notification` hook (matchers
+`quota_auto_resume_fired`, `quota_auto_resume_stale`, `quota_auto_resume_disabled`),
+both running `usage-limit-stop.mjs`. Only `error: "rate_limit"` records a stop: any
+other error, a missing field or unreadable input records nothing, and the hook
+always exits 0. The stop is kept once per session, change and stage in
+`.paqad/session/hud/<session>.usage-stop.json`. The snapshot carries it as the
+optional `usage_stop` field (`error`, `change`, `stage`, `stopped_at`, `resets_at`,
+`auto_resume`) until the stage restarts. A stop never holds `last_assistant_message`
+or `error_details`. No hook payload carries a reset time, so `resets_at` is
+`null` and the band says "reset time not reported"; paqad never guesses one. A stop
+event older than the continue that cleared it is dropped. The band shows
+"Paused by usage limit" with the stage and the one action, `say "continue paqad"`;
+saying it, or running `paqad-ai resume --continue`, continues the lane. When Claude
+Code continues on its own after the reset, `quota_auto_resume_fired` takes the same
+continue path and its next prompt carries the continue. Automatic continue is on
+only through the host's own auto-resume, and the host's setting is its off switch;
+paqad adds no setting for it. A Claude Code release that does not know
+`StopFailure` or the `quota_auto_resume_*` types skips those entries and keeps the
+rest of the settings file, and the one-step continue still works. On every other
+host, including Codex, no hook reports a usage-limit stop, so the band notice
+appears only where the host reports the stop; `paqad-ai resume --continue` and
+"continue paqad" work the same there.
 
 **Stage checkpoints (RES-1 to RES-3, RES-7, RES-8).** At each stage end paqad
 writes a commit of the whole working tree (tracked and untracked files, minus

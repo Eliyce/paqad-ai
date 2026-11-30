@@ -54,3 +54,7 @@ export function writeFileAtomic(target: string, content: string): void {
 export function hudLastBlockPath(projectRoot: string, sessionId: string): string {
   return join(projectRoot, PATHS.HUD_DIR, `${safeSessionId(sessionId)}.last-block.json`);
 }
+
+export function hudUsageStopPath(projectRoot: string, sessionId: string): string {
+  return join(projectRoot, PATHS.HUD_DIR, `${safeSessionId(sessionId)}.usage-stop.json`);
+}
