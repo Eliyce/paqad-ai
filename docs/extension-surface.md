@@ -591,6 +591,7 @@ Requirement column.
 | Change estimate | `.paqad/ledger/feature-evidence/<bundle>/estimate.json`, written once when a full lane starts its first stage | `doc_type` `paqad.estimate` + `schema_version` 1 envelope; body `basis{ kind, reason, count, line }`, `stages[{ stage, low, high }]`, `total{ low, high }` (each `{ wall_ms, tokens, usd }`), `currency` `USD`, `price_table` | `estimate.schema.json` | beta | 1.134.0 | EST-1 to EST-8 |
 | Team git settings (committed) | `.paqad/configs/git-workflow/branches.yaml`, `tickets.yaml`, `commits.yaml`, `pull-requests.yaml` | `schema_version: 1` in each file | none; the files' own `schema_version` | beta | 1.134.0 | CFG-1 |
 | Band setting (committed) | `.paqad/configs/paqad.yaml` key `hud.band` | boolean, default `true`; `false` hides only the band | none | beta | 1.134.0 | CFG-1, CFG-2 |
+| Bundle config and marker (committed) | `.paqad/configs/bundle.yaml`, written by a product that bundles paqad | `schema_version: 1`, `display_name`, `plugin_id`, `marketplace` (`key`, `source`), `agent_prefix`, `managed_version` | none | beta | next minor | NAME, PID, AGT, FW, VER, HINT |
 | Schema export | package export `paqad-ai/schemas/<name>.schema.json`, resolving to `runtime/schemas/read-surface/<name>.schema.json` in the installed package | the schema file itself | every schema in this table | beta | 1.134.0 | RS-8 |
 
 The committed team settings are readable by other tools, read-only, under their

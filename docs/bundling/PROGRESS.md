@@ -16,15 +16,15 @@ The one place that says how far the work in [`REQUIREMENTS.md`](REQUIREMENTS.md)
 
 | # | Requirement | IDs | Owner | Status | Research ref | Pull request | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Display name for every person-facing word | NAME-1 to NAME-5 | paqad | In progress | D123, D131 item 1 | this PR | |
-| 2 | Bundling plugin's id in the project's host settings | PID-1 to PID-4 | paqad | In progress | D131 item 2 | this PR | |
-| 3 | Agent name prefix from a setting | AGT-1 to AGT-4 | paqad | In progress | D131 item 3 | this PR | |
-| 4 | Framework path resolved on every machine; loud warning when missing | FW-1 to FW-5 | paqad | In progress | D131 item 4, D146 | this PR | |
-| 5 | Codex hooks point into the bundle's own folder | CDX-1 to CDX-3 | paqad | In progress | D131 item 5 | this PR | |
-| 6 | Self-update off inside a bundle | UPD-1 to UPD-3 | paqad | In progress | D132, D146 | this PR | |
-| 7 | Version managed by the host product | VER-1 to VER-4 | paqad | In progress | D146 | this PR | |
-| 8 | Generic hint when another product manages the project | HINT-1 to HINT-4 | paqad | In progress | D131, D144 | this PR | |
-| 9 | Release notes say when a release is major | REL-1 to REL-3 | paqad | In progress | D162 | this PR | |
+| 1 | Display name for every person-facing word | NAME-1 to NAME-5 | paqad | In progress (NAME-1 ratchet: 552 bare literals left in `src/`; NAME-2 to NAME-5 met) | D123, D131 item 1 | this PR | 93c37ee8, 9554339f, bef09f85, 9c63f22b, fc92e0bf; `tests/unit/core/bundle-config*.test.ts`, `tests/unit/hooks/display-name-messages.test.ts`, `tests/unit/bundling/display-name-guard.test.ts` |
+| 2 | Bundling plugin's id in the project's host settings | PID-1 to PID-4 | paqad | In progress | D131 item 2 | this PR | 0a1f6d31; `tests/unit/install/plugin-settings-keys-bundle.test.ts` |
+| 3 | Agent name prefix from a setting | AGT-1 to AGT-4 | paqad | In progress | D131 item 3 | this PR | 02f6bf79; `tests/unit/adapters/paqad-hooks-prefix.test.ts`, `tests/integration/bundle-agent-prefix-git.test.ts` (AGT-4 met) |
+| 4 | Framework path resolved on every machine; loud warning when missing | FW-1 to FW-5 | paqad | In progress | D131 item 4, D146 | this PR | 6264a00c, d8c27941; `tests/unit/bundling/bundle-session.test.ts`, `tests/unit/adapters/framework-fallback-bundle.test.ts` |
+| 5 | Codex hooks point into the bundle's own folder | CDX-1 to CDX-3 | paqad | In progress | D131 item 5 | this PR | 3c442063; `tests/unit/adapters/codex-bundle-hooks.test.ts` |
+| 6 | Self-update off inside a bundle | UPD-1 to UPD-3 | paqad | In progress | D132, D146 | this PR | 21a9952f; `tests/unit/cli/update-bundled.test.ts`, `tests/unit/hooks/session-start-bundle-update.test.ts` |
+| 7 | Version managed by the host product | VER-1 to VER-4 | paqad | In progress | D146 | this PR | 9fe0fe2b; `tests/unit/cli/config-set-managed.test.ts`, `tests/unit/bundling/bundle-session.test.ts` |
+| 8 | Generic hint when another product manages the project | HINT-1 to HINT-4 | paqad | In progress | D131, D144 | this PR | 17479fb5; `tests/unit/hooks/bundle-hint.test.ts` |
+| 9 | Release notes say when a release is major | REL-1 to REL-3 | paqad | In progress | D162 | this PR | 6ba6e561; `tests/unit/ci/release-sync-release-type.test.ts` (REL-3 met) |
 
 ## Slices
 
@@ -67,3 +67,4 @@ The one place that says how far the work in [`REQUIREMENTS.md`](REQUIREMENTS.md)
 
 - 26 November 2026: requirements v1.0 and this tracker added.
 - 30 November 2026: B0 answered (U-1 to U-3, with sources); the owner rulings recorded; REQUIREMENTS.md v1.1 (lowercase default name, `.paqad/configs/bundle.yaml` settled, the warning for every project); B1 to B6 started in this PR.
+- 30 November 2026: B1 to B6 built in fourteen commits (93c37ee8 to 6ba6e561), each with its tests; NAME-1 stays In progress as a ratchet with 552 bare literals left in `src/`; a minor changeset added.
