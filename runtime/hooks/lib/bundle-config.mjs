@@ -302,3 +302,26 @@ export function bundleMode(projectRoot, running = runningCopyFromEnv()) {
   if (id === DEFAULT_PLUGIN_ID) return 'none';
   return running.roots.some((root) => rootBelongsToPlugin(root, id)) ? 'bundled' : 'hint';
 }
+
+// The hook twin of canonicalAgentName in src/bundle/current.ts: the project's namespace
+// and prefix map to paqad: and paqad-, so the hook regexes stay one spelling.
+export function canonicalAgentName(name, projectRoot) {
+  if (typeof name !== 'string') return name;
+  const config = projectRoot ? validBundleConfig(projectRoot) : undefined;
+  let out = name;
+  if (config && out.startsWith(`${config.namespace}:`)) {
+    out = `${DEFAULT_NAMESPACE}:${out.slice(config.namespace.length + 1)}`;
+  }
+  const bare = out.startsWith(`${DEFAULT_NAMESPACE}:`)
+    ? out.slice(DEFAULT_NAMESPACE.length + 1)
+    : out;
+  const head = out.slice(0, out.length - bare.length);
+  if (
+    config &&
+    config.agentPrefix !== DEFAULT_AGENT_PREFIX &&
+    bare.startsWith(config.agentPrefix)
+  ) {
+    return `${head}${DEFAULT_AGENT_PREFIX}${bare.slice(config.agentPrefix.length)}`;
+  }
+  return out;
+}

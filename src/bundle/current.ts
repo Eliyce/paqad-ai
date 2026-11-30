@@ -1,7 +1,12 @@
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
-import { displayName } from './config.js';
+import {
+  DEFAULT_AGENT_PREFIX,
+  DEFAULT_NAMESPACE,
+  displayName,
+  validBundleConfig,
+} from './config.js';
 
 let cachedRoot: string | undefined;
 let cachedName: string | undefined;
@@ -41,4 +46,31 @@ export function currentDisplayName(): string {
 export function useDisplayNameRoot(projectRoot: string | undefined): void {
   cachedRoot = projectRoot === undefined ? undefined : resolve(projectRoot);
   cachedName = undefined;
+}
+
+/**
+ * A stage agent's name in paqad's own spelling: the project's namespace and prefix (from
+ * bundle.yaml) map to paqad: and paqad-, so every recogniser checks one form (FR-10).
+ */
+export function canonicalAgentName(
+  name: string,
+  projectRoot: string = currentProjectRoot(),
+): string {
+  const config = validBundleConfig(projectRoot);
+  let out = name;
+  if (config && out.startsWith(`${config.namespace}:`)) {
+    out = `${DEFAULT_NAMESPACE}:${out.slice(config.namespace.length + 1)}`;
+  }
+  const bare = out.startsWith(`${DEFAULT_NAMESPACE}:`)
+    ? out.slice(DEFAULT_NAMESPACE.length + 1)
+    : out;
+  const head = out.slice(0, out.length - bare.length);
+  if (
+    config &&
+    config.agentPrefix !== DEFAULT_AGENT_PREFIX &&
+    bare.startsWith(config.agentPrefix)
+  ) {
+    return `${head}${DEFAULT_AGENT_PREFIX}${bare.slice(config.agentPrefix.length)}`;
+  }
+  return out;
 }

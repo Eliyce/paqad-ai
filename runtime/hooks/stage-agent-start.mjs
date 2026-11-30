@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { canonicalAgentName } from './lib/bundle-config.mjs';
 import process from 'node:process';
 
 import {
@@ -123,7 +124,12 @@ async function main(input) {
     if (!payload || typeof payload !== 'object') {
       return;
     }
-    if (typeof payload.agent_type === 'string' && ONBOARDING_AGENT.test(payload.agent_type)) {
+    if (
+      typeof payload.agent_type === 'string' &&
+      ONBOARDING_AGENT.test(
+        canonicalAgentName(payload.agent_type, resolveProjectRoot(process.env, payload)),
+      )
+    ) {
       await startOnboardingAgent(projectRoot, payload);
       return;
     }

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { canonicalAgentName } from './lib/bundle-config.mjs';
 import process from 'node:process';
 
 import { isDirectEntry } from './lib/direct-entry.mjs';
@@ -53,7 +54,7 @@ export async function main(input) {
   const refused = await sliceEndRefusal(payload);
   if (refused !== 0) return refused;
   const agentType = typeof payload?.agent_type === 'string' ? payload.agent_type.trim() : '';
-  if (!PAQAD_AGENT.test(agentType)) return 0;
+  if (!PAQAD_AGENT.test(canonicalAgentName(agentType, resolveProjectRoot(process.env)))) return 0;
   let projectRoot;
   try {
     projectRoot = resolveProjectRoot(process.env, payload);

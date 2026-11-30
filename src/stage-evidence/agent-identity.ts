@@ -1,3 +1,5 @@
+import { DEFAULT_AGENT_PREFIX } from '@/bundle/config.js';
+import { canonicalAgentName } from '@/bundle/current.js';
 import { stageForAgentName } from '@/stage-isolation/stage-agents.js';
 
 export const ORCHESTRATOR_AGENT = 'orchestrator';
@@ -23,6 +25,8 @@ export function resolveAgentIdentity(input: AgentIdentityInput = {}): string {
 
 export function isStageAgent(agent: string | null | undefined): boolean {
   return (
-    typeof agent === 'string' && agent.startsWith('paqad-') && stageForAgentName(agent) !== null
+    typeof agent === 'string' &&
+    canonicalAgentName(agent).startsWith(DEFAULT_AGENT_PREFIX) &&
+    stageForAgentName(agent) !== null
   );
 }

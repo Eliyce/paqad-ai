@@ -20,6 +20,8 @@ import {
   STAGE_AGENT_MARKER,
   renderStageAgentFiles,
   withManagedMarker,
+  agentBranding,
+  DEFAULT_AGENT_BRANDING,
 } from '@/stage-isolation/agent-writer.js';
 
 import {
@@ -190,7 +192,19 @@ export function syncProjectStageAgents(
   const result: ProjectAgentSync = { written: [], kept: [], symlinks: [] };
   const dir = join(projectRoot, PROJECT_AGENTS_DIR);
   mkdirSync(dir, { recursive: true });
-  for (const { name, content } of renderStageAgentFiles('claude-code')) {
+  const branding = agentBranding(projectRoot);
+  if (branding.agentPrefix !== DEFAULT_AGENT_BRANDING.agentPrefix) {
+    // AGT-4: old-prefix files paqad wrote go in the same run that writes the new names.
+    for (const name of renderedNames()) {
+      const path = join(dir, name);
+      try {
+        if (readFileSync(path, 'utf8').includes(STAGE_AGENT_MARKER)) rmSync(path, { force: true });
+      } catch {
+        // not there
+      }
+    }
+  }
+  for (const { name, content } of renderStageAgentFiles('claude-code', undefined, { branding })) {
     const rel = `${PROJECT_AGENTS_DIR}/${name}`;
     const outcome = syncAgentFile(join(dir, name), withManagedMarker(content), known);
     if (outcome === 'written') result.written.push(rel);
@@ -201,7 +215,8 @@ export function syncProjectStageAgents(
     const rel = `${PROJECT_AGENTS_DIR}/${entry}`;
     if (result.kept.includes(rel) || result.written.includes(rel) || result.symlinks.includes(rel))
       continue;
-    if (renderedNames().has(entry)) continue;
+    if (renderedNames().has(entry) && branding.agentPrefix === DEFAULT_AGENT_BRANDING.agentPrefix)
+      continue;
     result.kept.push(rel);
   }
   return result;

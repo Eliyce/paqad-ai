@@ -1,3 +1,4 @@
+import { canonicalAgentName } from '@/bundle/current.js';
 import { isSubagentCapableAdapter } from '@/authoring/package/agent-render.js';
 import {
   REVIEW_DIGEST_REFRESH_INSTRUCTION,
@@ -107,7 +108,8 @@ export const MANDATORY_STAGE_AGENTS: readonly StageAgentDef[] = STAGE_AGENT_STAG
 
 export const PLUGIN_AGENT_NAMESPACE = 'paqad:';
 
-export function stripPluginAgentNamespace(agentType: string): string {
+export function stripPluginAgentNamespace(input: string): string {
+  const agentType = canonicalAgentName(input);
   return agentType.startsWith(PLUGIN_AGENT_NAMESPACE)
     ? agentType.slice(PLUGIN_AGENT_NAMESPACE.length)
     : agentType;
@@ -118,7 +120,7 @@ const STAGE_BY_AGENT_NAME: ReadonlyMap<string, string> = new Map(
 );
 
 export function stageForAgentName(agentName: string): string | null {
-  return STAGE_BY_AGENT_NAME.get(agentName.trim()) ?? null;
+  return STAGE_BY_AGENT_NAME.get(canonicalAgentName(agentName.trim())) ?? null;
 }
 
 export const EXPERT_AGENT_NAME = 'paqad-expert';

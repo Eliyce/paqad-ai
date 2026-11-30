@@ -1,3 +1,4 @@
+import { DEFAULT_AGENT_PREFIX } from '@/bundle/config.js';
 import { onboardingAgent } from '@/onboarding/journey/agents.js';
 import {
   MANDATORY_STAGE_AGENTS,
@@ -93,7 +94,7 @@ export function judgeMustNot(
 export function unresolvedStageAgent(agentType: unknown): string | null {
   if (typeof agentType !== 'string') return null;
   const name = stripPluginAgentNamespace(agentType.trim());
-  if (!name.startsWith('paqad-')) return null;
+  if (!name.startsWith(DEFAULT_AGENT_PREFIX)) return null;
   if (isHighTableAgent(name) || stageForAgentName(name) !== null) return null;
   if (onboardingAgent(name) !== null) return null;
   return name;
