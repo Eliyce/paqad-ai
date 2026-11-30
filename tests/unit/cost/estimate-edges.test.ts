@@ -34,6 +34,7 @@ afterEach(() => {
 
 const T0 = Date.parse('2026-10-01T09:00:00.000Z');
 const at = (minutes: number) => new Date(T0 + minutes * 60_000).toISOString();
+const clock = () => 0;
 
 function goodRows(): Row[] {
   return [
@@ -113,7 +114,7 @@ describe('estimate history read tolerantly (EST-2, EST-8)', () => {
           : bundle,
       ),
     );
-    const estimate = computeEstimate(root, { readText });
+    const estimate = computeEstimate(root, { readText, clock });
     expect(estimate.basis).toMatchObject({ kind: 'history', count: 5 });
   });
 
@@ -135,7 +136,7 @@ describe('estimate history read tolerantly (EST-2, EST-8)', () => {
     const { root, readText } = project(
       Array.from({ length: 5 }, () => ({ rows, feature: FULL, cost: goodCost() })),
     );
-    const estimate = computeEstimate(root, { readText, size: 1 });
+    const estimate = computeEstimate(root, { readText, size: 1, clock });
     expect(estimate.basis).toMatchObject({ kind: 'history', count: 5 });
     expect(estimate.total.low.wall_ms).toBe(20 * 60_000);
     const planning = estimate.stages.find((stage) => stage.stage === 'planning')!;
@@ -162,7 +163,7 @@ describe('estimate history read tolerantly (EST-2, EST-8)', () => {
     const { root, readText } = project(
       Array.from({ length: 5 }, () => ({ rows: goodRows(), feature: FULL, cost })),
     );
-    const estimate = computeEstimate(root, { readText });
+    const estimate = computeEstimate(root, { readText, clock });
     expect(estimate.basis).toMatchObject({ kind: 'history', count: 5 });
     expect(estimate.total.low.usd).toBeGreaterThan(0);
   });
@@ -180,7 +181,7 @@ describe('estimate history read tolerantly (EST-2, EST-8)', () => {
       { rows: starts, feature: FULL, cost: goodCost() },
       { rows: goodRows(), feature: FULL, cost: goodCost() },
     ]);
-    const estimate = computeEstimate(root, { readText });
+    const estimate = computeEstimate(root, { readText, clock });
     expect(estimate.basis).toMatchObject({ kind: 'defaults', reason: 'too-few', count: 2 });
   });
 });
@@ -195,13 +196,14 @@ describe('estimate wording and records at their edges (EST-4, EST-6, AC-48)', ()
     expect(basisLine({ kind: 'history', reason: 'history', count: 1 }, 'full')).toBe(
       'based on 1 past full-lane change in this project',
     );
-    const estimate = computeEstimate(project([]).root);
+    const estimate = computeEstimate(project([]).root, { clock });
     expect(estimateLine(estimate, 5)).toMatch(/^Est\. /u);
   });
 
   it('EST-8: a history that cannot be read at all gives the defaults', () => {
     const { root } = project([{ rows: goodRows(), feature: FULL, cost: goodCost() }]);
     const estimate = computeEstimate(root, {
+      clock,
       readText: () => {
         throw new Error('disk gone');
       },
@@ -232,8 +234,8 @@ describe('estimate wording and records at their edges (EST-4, EST-6, AC-48)', ()
         .map((row) => JSON.stringify(row))
         .join('\n'),
     );
-    expect(estimateAtFirstStage(root, dir)).toBeNull();
-    const estimate = computeEstimate(root);
+    expect(estimateAtFirstStage(root, dir, null, { clock })).toBeNull();
+    const estimate = computeEstimate(root, { clock });
     expect(writeEstimate(root, dir, estimate)).toBe(estimatePath(root, dir));
     expect(writeEstimate(root, dir, estimate)).toBeNull();
     expect(readEstimate(root, dir)).not.toBeNull();

@@ -269,10 +269,15 @@ function stageEndCheckpoint(
   }
 }
 
-function laneEstimate(projectRoot: string, sessionId: string | null | undefined): void {
+function laneEstimate(
+  projectRoot: string,
+  sessionId: string | null | undefined,
+  now: (() => Date) | undefined,
+): void {
   try {
     const dirName = currentFeature(projectRoot, resolveSessionId(projectRoot, sessionId));
-    if (dirName) estimateAtFirstStage(projectRoot, dirName, sessionId);
+    const clock = now ? () => now().getTime() : undefined;
+    if (dirName) estimateAtFirstStage(projectRoot, dirName, sessionId, { clock });
   } catch {}
 }
 
@@ -307,7 +312,7 @@ export function recordMarkedStage(projectRoot: string, input: MarkedStageInput):
     if (input.phase === 'start') {
       closeOpenStagesForMarkedStart(projectRoot, input.stage, { ...ctx, agentId });
       startStage(projectRoot, input.stage, { ...ctx, ...(agentId ? { agentId } : {}) });
-      laneEstimate(projectRoot, input.sessionId);
+      laneEstimate(projectRoot, input.sessionId, input.now);
     } else {
       const checkpoint = stageEndCheckpoint(projectRoot, input);
       endStage(

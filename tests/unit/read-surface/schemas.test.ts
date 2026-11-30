@@ -412,13 +412,20 @@ describe("writers' real output against the published schemas (RS-4, AC-2)", () =
   it('AC-2: the estimate.json writeEstimate writes passes (EST-4)', () => {
     const root = tempDir();
     writeStageRows(root, [['open', '10:00']]);
-    const path = writeEstimate(root, DIR, computeEstimate(root, { lane: 'full' }), SES);
+    const path = writeEstimate(
+      root,
+      DIR,
+      computeEstimate(root, { lane: 'full', clock: () => 0 }),
+      SES,
+    );
     const doc = readJson(path!);
     expect(doc.doc_type).toBe('paqad.estimate');
     expect(doc.schema_version).toBe(1);
     expect(validateEstimateRecord(doc)).toEqual([]);
     expect(readerErrors('estimate', doc)).toEqual([]);
-    expect(writeEstimate(root, DIR, computeEstimate(root, { lane: 'full' }), SES)).toBeNull();
+    expect(
+      writeEstimate(root, DIR, computeEstimate(root, { lane: 'full', clock: () => 0 }), SES),
+    ).toBeNull();
   });
 
   it('RS-7: an unknown field fails the strict writer schema but passes the published one', () => {

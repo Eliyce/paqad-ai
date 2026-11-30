@@ -30,7 +30,7 @@ describe('paqad-ai estimate (EST-6)', () => {
       out += String(chunk);
       return true;
     });
-    await createEstimateCommand().parseAsync([...args, '--project-root', root], {
+    await createEstimateCommand({ clock: () => 0 }).parseAsync([...args, '--project-root', root], {
       from: 'user',
     });
     vi.restoreAllMocks();

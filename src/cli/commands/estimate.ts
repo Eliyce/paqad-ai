@@ -7,6 +7,7 @@ import {
   estimateReport,
   type Estimate,
   type EstimateLane,
+  type EstimateOptions as HistoryOptions,
 } from '@/cost/estimate.js';
 
 interface EstimateOptions {
@@ -24,8 +25,9 @@ export function estimateResult(
   projectRoot: string,
   description: string,
   lane: EstimateLane,
+  history: Pick<HistoryOptions, 'clock'> = {},
 ): EstimateCommandResult {
-  const estimate = computeEstimate(projectRoot, { lane });
+  const estimate = computeEstimate(projectRoot, { ...history, lane });
   return { description, ...estimate, line: estimateLine(estimate) };
 }
 
@@ -35,7 +37,7 @@ export function renderEstimateText(result: EstimateCommandResult): string {
   return `${[...(what ? [`For: ${what}`] : []), ...lines].join('\n')}\n`;
 }
 
-export function createEstimateCommand(): Command {
+export function createEstimateCommand(history: Pick<HistoryOptions, 'clock'> = {}): Command {
   return new Command('estimate')
     .description(
       'Print the time, tokens and money a described change would likely take, from this project’s past changes, without starting it',
@@ -49,7 +51,7 @@ export function createEstimateCommand(): Command {
     .option('--json', 'Print the estimate as JSON')
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((description: string, options: EstimateOptions) => {
-      const result = estimateResult(options.projectRoot, description, options.lane);
+      const result = estimateResult(options.projectRoot, description, options.lane, history);
       process.stdout.write(
         options.json === true ? `${JSON.stringify(result, null, 2)}\n` : renderEstimateText(result),
       );
