@@ -7,7 +7,12 @@ import { withFileLockSync } from '@/core/fs/file-lock.js';
 import { appendHooksLog } from '@/core/logging/hooks-log.js';
 import { isBundleClosed } from '@/feature-evidence/adoption.js';
 import { rowRecordedAt } from '@/feature-evidence/envelope.js';
-import { featureChangeKey, featureFilePath } from '@/feature-evidence/paths.js';
+import { listFeatureDirs } from '@/feature-evidence/enumerate.js';
+import {
+  featureChangeKey,
+  featureFilePath,
+  parseFeatureDirName,
+} from '@/feature-evidence/paths.js';
 import {
   currentFeature,
   readFeatureStageUnit,
@@ -531,7 +536,10 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
   const { sessionId } = input;
   const dirName = input.feature
     ? resolveFeatureRef(projectRoot, sessionId, input.feature)
-    : (currentFeature(projectRoot, sessionId) ?? stoppedChangeDir(projectRoot, sessionId));
+    : (currentFeature(projectRoot, sessionId) ??
+      stoppedChangeDir(projectRoot, sessionId) ??
+      inferInterruptedLane(projectRoot, now.getTime())?.dir ??
+      null);
   if (!dirName) {
     return emptyOutcome('no-change', ['No open change to continue in this session.']);
   }
@@ -744,10 +752,83 @@ export function latestUsageStop(projectRoot: string): UsageStop | null {
   return latest;
 }
 
+const INFER_SCAN_LIMIT = 20;
+
+export interface InterruptedLane {
+  dir: string;
+  change: string;
+  stage: string;
+  session_id: string | null;
+  checkpoint: { stage: string; commit: string } | null;
+}
+
+function startedBy(rows: readonly StageRow[], stage: string): string | null {
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    const row = rows[index]!;
+    if (row.kind === 'stage_start' && row.stage === stage) {
+      return typeof row.session_id === 'string' && row.session_id !== '' ? row.session_id : null;
+    }
+  }
+  return null;
+}
+
+function lastCheckpoint(
+  projectRoot: string,
+  rows: readonly StageRow[],
+  change: string,
+): { stage: string; commit: string } | null {
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    const row = rows[index]!;
+    const stage = stageOf(row);
+    if (!finishedEnd(row) || stage === null || typeof row.checkpoint !== 'string') continue;
+    if (readCheckpoint(projectRoot, change, stage) === row.checkpoint) {
+      return { stage, commit: row.checkpoint };
+    }
+  }
+  return null;
+}
+
+export function inferInterruptedLane(
+  projectRoot: string,
+  now: number = Date.now(),
+): InterruptedLane | null {
+  const dirs = listFeatureDirs(projectRoot)
+    .map((dir) => ({ dir, ulid: parseFeatureDirName(dir)?.ulid ?? '' }))
+    .sort((a, b) => (a.ulid < b.ulid ? 1 : a.ulid > b.ulid ? -1 : 0))
+    .slice(0, INFER_SCAN_LIMIT);
+  for (const { dir } of dirs) {
+    if (isBundleClosed(projectRoot, dir)) continue;
+    const rows = readFeatureStageUnit(projectRoot, dir) as StageRow[];
+    const stage = interruptedStage(rows);
+    if (stage === null) continue;
+    const sessionId = startedBy(rows, stage);
+    if (sessionId !== null && heartbeatAlive(projectRoot, sessionId, now)) continue;
+    const change = featureChangeKey(dir);
+    return {
+      dir,
+      change,
+      stage,
+      session_id: sessionId,
+      checkpoint: lastCheckpoint(projectRoot, rows, change),
+    };
+  }
+  return null;
+}
+
+export function interruptedLaneSentence(lane: InterruptedLane): string {
+  const where = `${lane.dir} stopped at ${stageWords(lane.stage)} and its session is gone`;
+  const from = lane.checkpoint
+    ? `the last checkpoint is ${stageWords(lane.checkpoint.stage)} (${lane.checkpoint.commit.slice(0, 12)})`
+    : 'there is no checkpoint yet, so the stage restarts on the working tree as it is';
+  return `${where}; ${from}. Say "${CONTINUE_PROMPT}", or run \`${CONTINUE_COMMAND} --feature ${lane.dir}\`.`;
+}
+
 export function usageStopSessionStartText(
   projectRoot: string,
   now: Date = new Date(),
 ): string | null {
   const stop = latestUsageStop(projectRoot);
-  return stop ? `[paqad] ${usageStopSentence(stop, now)}, or run \`${CONTINUE_COMMAND}\`.` : null;
+  if (stop) return `[paqad] ${usageStopSentence(stop, now)}, or run \`${CONTINUE_COMMAND}\`.`;
+  const lane = inferInterruptedLane(projectRoot, now.getTime());
+  return lane ? `[paqad] ${interruptedLaneSentence(lane)}` : null;
 }

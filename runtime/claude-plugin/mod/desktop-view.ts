@@ -12,7 +12,7 @@ import {
   roleWords,
   shortAge,
 } from './cost';
-import { needsAnswers, roleInitials, tableStatus } from './instruments';
+import { estimateText, needsAnswers, roleInitials, tableStatus } from './instruments';
 import { stageRuns, stageSegments, type SegmentState } from './model';
 import type { Signal } from './palette';
 import { featureScopeRow, scopeRowWords } from './scope-rows';
@@ -802,6 +802,7 @@ export function resumeView(snapshot: PaqadHudSnapshot): ResumeView | null {
 export interface FeatureCard {
   signoff: SignoffView | null;
   resume: ResumeView | null;
+  estimate: string | null;
   mode: 'card' | 'minimised';
   menu: boolean;
   identity: IdentityView;
@@ -943,6 +944,7 @@ function readyFeatureBand(snapshot: PaqadHudSnapshot, input: DesktopBandInput): 
     kind: 'ready-feature',
     signoff: null,
     resume: null,
+    estimate: null,
     mode: mode === 'minimised' || !fits ? 'minimised' : 'card',
     menu: input.menuOpen,
     identity: readyIdentity(snapshot),
@@ -1005,11 +1007,13 @@ export function buildDesktopBand(input: DesktopBandInput): DesktopBand {
     input.settledAtMs ?? null,
     signoff,
   );
-  const fits = input.maxRows >= cardRows(input.menuOpen);
+  const estimate = estimateText(snapshot, input.columns - HEADLINE_INSET_COLUMNS);
+  const fits = input.maxRows >= cardRows(input.menuOpen) + (estimate ? 1 : 0);
   return {
     kind: 'feature',
     signoff,
     resume: resumeView(snapshot),
+    estimate,
     mode: mode === 'minimised' || !fits ? 'minimised' : 'card',
     menu: input.menuOpen,
     identity: identityView(snapshot, input.columns),

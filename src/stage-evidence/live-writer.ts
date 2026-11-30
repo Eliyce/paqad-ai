@@ -1,5 +1,6 @@
 import { isAbsolute, relative } from 'pathe';
 
+import { estimateAtFirstStage } from '@/cost/estimate.js';
 import { readChangeConstants } from '@/feature-evidence/feature-record.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { titleActiveFeature } from '@/feature-evidence/rename.js';
@@ -268,6 +269,13 @@ function stageEndCheckpoint(
   }
 }
 
+function laneEstimate(projectRoot: string, sessionId: string | null | undefined): void {
+  try {
+    const dirName = currentFeature(projectRoot, resolveSessionId(projectRoot, sessionId));
+    if (dirName) estimateAtFirstStage(projectRoot, dirName, sessionId);
+  } catch {}
+}
+
 export type MarkedStageResult =
   { ok: true } | { ok: false; reason: 'unknown-stage' | 'error'; message: string };
 
@@ -299,6 +307,7 @@ export function recordMarkedStage(projectRoot: string, input: MarkedStageInput):
     if (input.phase === 'start') {
       closeOpenStagesForMarkedStart(projectRoot, input.stage, { ...ctx, agentId });
       startStage(projectRoot, input.stage, { ...ctx, ...(agentId ? { agentId } : {}) });
+      laneEstimate(projectRoot, input.sessionId);
     } else {
       const checkpoint = stageEndCheckpoint(projectRoot, input);
       endStage(

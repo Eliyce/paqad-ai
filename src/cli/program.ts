@@ -45,6 +45,7 @@ import { createPatternsCommand } from './commands/patterns.js';
 import { createPacksCommand } from './commands/packs.js';
 import { createPlanCommand } from './commands/plan.js';
 import { createPreflightCommand } from './commands/preflight.js';
+import { createEstimateCommand } from './commands/estimate.js';
 import { createPruneCommand } from './commands/prune.js';
 import { createReportCommand } from './commands/report.js';
 import { createReviewCommand } from './commands/review.js';
@@ -121,6 +122,7 @@ export function createProgram(): Command {
   program.addCommand(createVisualEvidenceCommand());
   program.addCommand(createResumeCommand());
   program.addCommand(createPruneCommand());
+  program.addCommand(createEstimateCommand());
   program.addCommand(createRouteCommand());
   program.addCommand(createDecisionCommand());
   program.addCommand(createConfigCommand());

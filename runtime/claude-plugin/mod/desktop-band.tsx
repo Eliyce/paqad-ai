@@ -248,7 +248,18 @@ function featureBand(ui: D, band: CardBand, tick: number, actions: BandActions) 
       {messageRow(ui, band, tick)}
       {bodyRow(ui, band)}
       {stripRow(ui, band, actions)}
+      {estimateRow(ui, band)}
     </Box>
+  );
+}
+
+function estimateRow(ui: D, band: CardBand) {
+  const { Text } = ui;
+  if (!band.estimate) return null;
+  return (
+    <Text key="paqad-estimate" size="footnote" dimColor wrap="truncate-end">
+      {band.estimate}
+    </Text>
   );
 }
 

@@ -42,7 +42,7 @@ import {
 } from '@/health/heartbeat-liveness.js';
 import { hudHeartbeatPath } from '@/hud/files.js';
 
-import { heartbeatText } from '../../../runtime/claude-plugin/mod/heartbeat.ts';
+import { heartbeatText } from '../../../runtime/claude-plugin/mod/model.ts';
 
 const REPO = join(__dirname, '..', '..', '..');
 const NOW = Date.parse('2026-11-30T09:00:00.000Z');

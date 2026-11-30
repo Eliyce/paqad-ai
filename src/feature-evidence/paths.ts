@@ -29,6 +29,7 @@ export const FEATURE_BUNDLE_FILES = {
   experts: 'experts.json',
   highTable: 'high-table.jsonl',
   cost: 'cost.json',
+  estimate: 'estimate.json',
   decisions: 'decisions.json',
   techDebt: 'tech-debt.json',
   ruleOverrides: 'rule-overrides.jsonl',

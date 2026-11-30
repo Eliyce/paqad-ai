@@ -6,7 +6,7 @@ import {
   STAGE_EVIDENCE_SCHEMA_V2,
 } from '@/stage-evidence/schema.js';
 
-import { COST_RECORD_SCHEMA, FEATURE_SCHEMA } from './schema.js';
+import { COST_RECORD_SCHEMA, ESTIMATE_SCHEMA, FEATURE_SCHEMA } from './schema.js';
 
 export const READ_SURFACE_SCHEMA_DIR = 'runtime/schemas/read-surface';
 export const READ_SURFACE_SCHEMA_SUFFIX = '.schema.json';
@@ -142,6 +142,12 @@ export function readSurfaceSchemas(): ReadSurfaceSchema[] {
       'Change cost (cost.json in a change bundle)',
       'src/feature-evidence/schema.ts COST_RECORD_SCHEMA',
       COST_RECORD_SCHEMA,
+    ),
+    published(
+      'estimate',
+      'Change estimate (estimate.json in a change bundle)',
+      'src/feature-evidence/schema.ts ESTIMATE_SCHEMA',
+      ESTIMATE_SCHEMA,
     ),
     published(
       'feature',

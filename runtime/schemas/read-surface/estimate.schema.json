@@ -1,0 +1,239 @@
+{
+  "$id": "paqad://schemas/estimate.json",
+  "title": "Change estimate (estimate.json in a change bundle)",
+  "description": "Generated from src/feature-evidence/schema.ts ESTIMATE_SCHEMA by scripts/build-read-surface-schemas.mjs. Do not edit by hand. Reader rules: READER-RULES.md beside this file.",
+  "allOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "doc_type",
+        "change",
+        "session_id",
+        "recorded_at",
+        "content_hash"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "doc_type": {
+          "type": "string",
+          "pattern": "^paqad\\.[a-z0-9-]+$"
+        },
+        "change": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorded_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "doc_type",
+        "change",
+        "session_id",
+        "recorded_at",
+        "content_hash",
+        "basis",
+        "stages",
+        "total",
+        "currency",
+        "price_table"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "doc_type": {
+          "const": "paqad.estimate"
+        },
+        "change": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorded_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "basis": {
+          "type": "object",
+          "required": [
+            "kind",
+            "reason",
+            "count",
+            "line"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "history",
+                "defaults"
+              ]
+            },
+            "reason": {
+              "enum": [
+                "history",
+                "no-history",
+                "too-few",
+                "too-slow"
+              ]
+            },
+            "count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "line": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "stage",
+              "low",
+              "high"
+            ],
+            "properties": {
+              "stage": {
+                "type": "string",
+                "minLength": 1
+              },
+              "low": {
+                "type": "object",
+                "required": [
+                  "wall_ms",
+                  "tokens",
+                  "usd"
+                ],
+                "properties": {
+                  "wall_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "usd": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              },
+              "high": {
+                "type": "object",
+                "required": [
+                  "wall_ms",
+                  "tokens",
+                  "usd"
+                ],
+                "properties": {
+                  "wall_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "tokens": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "usd": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "object",
+          "required": [
+            "low",
+            "high"
+          ],
+          "properties": {
+            "low": {
+              "type": "object",
+              "required": [
+                "wall_ms",
+                "tokens",
+                "usd"
+              ],
+              "properties": {
+                "wall_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            },
+            "high": {
+              "type": "object",
+              "required": [
+                "wall_ms",
+                "tokens",
+                "usd"
+              ],
+              "properties": {
+                "wall_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "usd": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "price_table": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  ]
+}

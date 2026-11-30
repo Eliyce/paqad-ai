@@ -15,6 +15,8 @@ import {
   COST_DOC_TYPE,
   COST_SCHEMA,
   COST_SCHEMA_VERSION,
+  ESTIMATE_DOC_TYPE,
+  ESTIMATE_SCHEMA_VERSION,
   FEATURE_DOC_SCHEMA_VERSION,
   FEATURE_DOC_TYPE,
   PLAN_DOC_TYPE,
@@ -291,6 +293,66 @@ export const COST_RECORD_SCHEMA = {
     COST_SCHEMA_VERSION,
     [...ENVELOPE_HEADER_KEYS, ...COST_BODY_KEYS],
     COST_BODY_PROPERTIES,
+  ),
+} as const;
+
+const estimateFigures = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['wall_ms', 'tokens', 'usd'],
+  properties: {
+    wall_ms: { type: 'integer', minimum: 0 },
+    tokens: tokenCount,
+    usd: { type: 'number', minimum: 0 },
+  },
+} as const;
+
+const estimateRange = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['low', 'high'],
+  properties: { low: estimateFigures, high: estimateFigures },
+} as const;
+
+const ESTIMATE_BODY_KEYS = ['basis', 'stages', 'total', 'currency', 'price_table'] as const;
+
+const ESTIMATE_BODY_PROPERTIES = {
+  basis: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['kind', 'reason', 'count', 'line'],
+    properties: {
+      kind: { enum: ['history', 'defaults'] },
+      reason: { enum: ['history', 'no-history', 'too-few', 'too-slow'] },
+      count: tokenCount,
+      line: { type: 'string', minLength: 1 },
+    },
+  },
+  stages: {
+    type: 'array',
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['stage', 'low', 'high'],
+      properties: {
+        stage: { type: 'string', minLength: 1 },
+        low: estimateFigures,
+        high: estimateFigures,
+      },
+    },
+  },
+  total: estimateRange,
+  currency: { const: 'USD' },
+  price_table: { type: 'string', minLength: 1 },
+} as const;
+
+export const ESTIMATE_SCHEMA = {
+  $id: 'paqad://schemas/estimate.json',
+  ...envelopedDocumentSchema(
+    ESTIMATE_DOC_TYPE,
+    ESTIMATE_SCHEMA_VERSION,
+    [...ENVELOPE_HEADER_KEYS, ...ESTIMATE_BODY_KEYS],
+    ESTIMATE_BODY_PROPERTIES,
   ),
 } as const;
 
@@ -653,6 +715,7 @@ let compiledReview: ValidateFunction | undefined;
 let compiledVisualEvidence: ValidateFunction | undefined;
 let compiledEnvelope: ValidateFunction | undefined;
 let compiledCost: ValidateFunction | undefined;
+let compiledEstimate: ValidateFunction | undefined;
 
 export function formatValidationError(error: { instancePath?: string; message?: string }): string {
   return `${error.instancePath || '(root)'} ${error.message ?? 'invalid'}`;
@@ -706,4 +769,11 @@ export function validateCostRecord(row: unknown): string[] {
     compiledCost = ajv.compile(COST_RECORD_SCHEMA);
   }
   return runValidator(compiledCost, row);
+}
+
+export function validateEstimateRecord(row: unknown): string[] {
+  if (!compiledEstimate) {
+    compiledEstimate = ajv.compile(ESTIMATE_SCHEMA);
+  }
+  return runValidator(compiledEstimate, row);
 }

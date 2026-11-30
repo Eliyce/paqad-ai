@@ -60,6 +60,7 @@ describe('createProgram', () => {
       'visual-evidence',
       'resume',
       'prune',
+      'estimate',
       'route',
       'decision',
       'config',

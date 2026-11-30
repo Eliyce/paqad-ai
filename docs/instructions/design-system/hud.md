@@ -376,6 +376,37 @@ After `quota_auto_resume_stale` or `quota_auto_resume_disabled` the note falls b
   same sentence.
 - **After the continue:** the stop clears when the stage restarts, and the Ledger timeline gains a
   `continue` entry naming how many files differ from the previous stage's checkpoint.
+- **Hosts with no stop hook:** no band notice appears there. The next session start prints
+  `<change> stopped at <stage> and its session is gone; the last checkpoint is <stage> (<commit>).
+  Say "continue paqad", or run paqad-ai resume --continue --feature <change>.` when a stage was
+  left running and its session's heartbeat is gone.
+
+### Estimate line
+
+When a full lane starts its first stage, paqad writes `estimate.json` and the snapshot carries
+`estimate` (the total range, the basis line and the same sentence at narrower widths). Until a
+stage has finished, the STAGE instrument's note is one dim footnote line, never a headline,
+never a prompt, never a tone of its own:
+
+`Estimate: about 2 to 3 h · 1.2M to 2.0M tokens · $4 to $7 · based on 12 past full-lane changes`
+
+- **Words:** ranges always read `X to Y`, never a dash. Time is in hours to the half hour (minutes
+  under an hour), money in whole dollars from $10, tokens as `1.2M`. The basis is always said:
+  `based on N past full-lane changes`, or `based on paqad's defaults; no history here yet` (also
+  `only N past full-lane changes here yet` below 5, and `this project's history took too long to
+  read` past the 300 ms budget).
+- **Narrow:** when the line does not fit the note's width (the card width less 4 columns; a third
+  of it when the instruments sit in a row), the token range drops first, then the basis shortens
+  to `12 past changes` or `paqad defaults`, then `Estimate: about` becomes `Est.`. The basis is
+  never cut away. At `bodyColumns` 48 docked and 57 in the band the line reads `Est. 1 to 4 h ·
+  $11 to $42 · paqad defaults`.
+- **Desktop band card:** the same sentence, fitted to the card width, as a dim footnote `Text
+  wrap="truncate-end"` under the strip; it counts as one more row when the card decides whether it
+  fits.
+- **Identity row:** the cost slot keeps showing only money spent. The estimate never appears there.
+- **One formatter:** the band, `paqad-ai estimate` and the change report's `Estimate and actual`
+  panel use the same sentence from `src/cost/estimate.ts`; the report adds
+  `Actual: 1.5 h · 1.4M tokens · $5` under it.
 
 ### Record-missing card
 

@@ -33,6 +33,8 @@ import type {
   HudClaim,
   HudClosedChange,
   HudUsageStop,
+  HudEstimate,
+  HudEstimateFigures,
   HudCost,
   HudDeliveryPlan,
   HudFindings,
@@ -902,6 +904,26 @@ const usageStop: JSONSchemaType<HudUsageStop> = {
   },
 };
 
+const estimateFigures: JSONSchemaType<HudEstimateFigures> = {
+  type: 'object',
+  required: needs<HudEstimateFigures>()(['wall_ms', 'tokens', 'usd']),
+  properties: { wall_ms: num, tokens: num, usd: num },
+};
+
+const estimate: JSONSchemaType<HudEstimate> = {
+  type: 'object',
+  required: needs<HudEstimate>()(['total', 'basis_line', 'lines']),
+  properties: {
+    total: {
+      type: 'object',
+      required: ['low', 'high'],
+      properties: { low: estimateFigures, high: estimateFigures },
+    },
+    basis_line: text,
+    lines: { type: 'array', items: text },
+  },
+};
+
 const cardStages = {
   type: 'array',
   items: {
@@ -1212,5 +1234,6 @@ export const HUD_SNAPSHOT_JSON_SCHEMA: JSONSchemaType<HudSnapshot> = {
     ledger_note: optionalText,
     closed_change: { ...closedChange, nullable: true },
     usage_stop: { ...usageStop, nullable: true },
+    estimate: { ...estimate, nullable: true },
   },
 };

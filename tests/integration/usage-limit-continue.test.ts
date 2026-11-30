@@ -13,7 +13,7 @@ import {
   openFeatureChange,
   readFeatureStageUnit,
 } from '@/feature-evidence/stage-ledger.js';
-import { hudUsageStopPath } from '@/hud/files.js';
+import { hudHeartbeatPath, hudUsageStopPath } from '@/hud/files.js';
 import { buildHudSnapshot } from '@/hud/snapshot.js';
 import { writeWorkflowState } from '@/pipeline/workflow-state.js';
 import { persistLedgerSessionId } from '@/rag-ledger/session.js';
@@ -23,7 +23,13 @@ import {
   removeCheckpointRef,
 } from '@/stage-evidence/checkpoint.js';
 import { recordMarkedStage } from '@/stage-evidence/live-writer.js';
-import { continueLane, handleUsageHook, readUsageStopFile } from '@/stage-evidence/usage-stop.js';
+import {
+  continueLane,
+  handleUsageHook,
+  inferInterruptedLane,
+  readUsageStopFile,
+  usageStopSessionStartText,
+} from '@/stage-evidence/usage-stop.js';
 
 const SES = 'ses-usage-continue';
 const roots: string[] = [];
@@ -328,5 +334,73 @@ describe('AC-28 AC-30 AC-31: the edge cases of a continue', () => {
     expect(continueLane(root, { sessionId: SES, source: 'command' }).status).toBe(
       'nothing-to-continue',
     );
+  });
+});
+
+describe('FR-50: a host with no stop hook spots an interrupted lane at the next session start', () => {
+  function beat(root: string, session: string, at: Date): void {
+    const path = hudHeartbeatPath(root, session);
+    mkdirSync(join(path, '..'), { recursive: true });
+    writeFileSync(
+      path,
+      `${JSON.stringify({ schema: 'paqad.heartbeat/1', session_id: session, written_at: at.toISOString() })}\n`,
+    );
+  }
+
+  it('FR-50: a gone heartbeat plus the last checkpoint offers the same one-step continue', () => {
+    const root = repo();
+    const dir = openChange(root);
+    planningAndSpec(root);
+    stage(root, 'development', 'start');
+    development(root, 'first');
+    const now = new Date();
+    beat(root, SES, now);
+    expect(usageStopSessionStartText(root, now)).toBeNull();
+
+    const later = new Date(now.getTime() + 10 * 60_000);
+    const lane = inferInterruptedLane(root, later.getTime());
+    const spec = readCheckpoint(root, featureChangeKey(dir), 'specification')!;
+    expect(lane).toEqual({
+      dir,
+      change: featureChangeKey(dir),
+      stage: 'development',
+      session_id: SES,
+      checkpoint: { stage: 'specification', commit: spec },
+    });
+    const text = usageStopSessionStartText(root, later)!;
+    expect(text).toBe(
+      `[paqad] ${dir} stopped at development and its session is gone; the last checkpoint is specification (${spec.slice(0, 12)}). Say "continue paqad", or run \`paqad-ai resume --continue --feature ${dir}\`.`,
+    );
+
+    const outcome = continueLane(root, {
+      sessionId: 'ses-next-host-session',
+      source: 'prompt',
+      now: () => later,
+    });
+    expect(outcome.status).toBe('continued');
+    expect(outcome.dir).toBe(dir);
+    expect(outcome.stage).toBe('development');
+    expect(outcome.previous).toMatchObject({ stage: 'specification', missing: false });
+    expect(outcome.diff?.map((entry) => entry.path)).toEqual(['b.txt']);
+    expect(
+      continueLane(root, { sessionId: 'ses-next-host-session', source: 'prompt', now: () => later })
+        .status,
+    ).toBe('already-resumed');
+  });
+
+  it('FR-50: the first stage with no checkpoint yet, a recorded stop and a closed change', () => {
+    const root = repo();
+    const dir = openChange(root);
+    stage(root, 'planning', 'start');
+    expect(usageStopSessionStartText(root)).toBe(
+      `[paqad] ${dir} stopped at planning and its session is gone; there is no checkpoint yet, so the stage restarts on the working tree as it is. Say "continue paqad", or run \`paqad-ai resume --continue --feature ${dir}\`.`,
+    );
+    stopNow(root);
+    expect(usageStopSessionStartText(root)).toMatch(/^\[paqad\] Paused by usage limit at planning/);
+    const other = repo();
+    openChange(other);
+    stage(other, 'planning', 'start');
+    closeActiveFeature(other, SES);
+    expect(inferInterruptedLane(other)).toBeNull();
   });
 });

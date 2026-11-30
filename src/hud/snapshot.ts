@@ -111,6 +111,7 @@ import {
   type LadderChecks,
 } from './done-ladder.js';
 import { buildHudCost, type HudCost } from './cost-view.js';
+import { estimateLines, readEstimate } from '@/cost/estimate.js';
 import {
   USAGE_LIMIT_HEADLINE,
   continueTimelineNote,
@@ -728,9 +729,32 @@ export interface HudSnapshot {
   ledger_note?: string;
   closed_change?: HudClosedChange;
   usage_stop?: HudUsageStop;
+  estimate?: HudEstimate;
 }
 
 export type HudUsageStop = UsageStop;
+
+export interface HudEstimateFigures {
+  wall_ms: number;
+  tokens: number;
+  usd: number;
+}
+
+export interface HudEstimate {
+  total: { low: HudEstimateFigures; high: HudEstimateFigures };
+  basis_line: string;
+  lines: string[];
+}
+
+export function hudEstimateOf(projectRoot: string, dirName: string): HudEstimate | null {
+  const estimate = readEstimate(projectRoot, dirName);
+  if (!estimate) return null;
+  return {
+    total: estimate.total,
+    basis_line: estimate.basis.line,
+    lines: estimateLines(estimate),
+  };
+}
 
 export interface HudClosedChange {
   closed_at: string;
@@ -1967,6 +1991,7 @@ function buildHudSnapshotForRoute(
   const stageRows = readFeatureStageUnit(projectRoot, dirName);
   const usageStop = shownUsageStop(projectRoot, sessionId, dirName, stageRows);
   const continued = shownContinue(projectRoot, sessionId, dirName);
+  const estimate = hudEstimateOf(projectRoot, dirName);
   const ledgerHealth = readUnitFileHealth(projectRoot, featureFilePath(dirName, 'stageEvidence'));
   const proof = buildStageProof({
     ...readStageProofEvidence(projectRoot, dirName),
@@ -2124,6 +2149,7 @@ function buildHudSnapshotForRoute(
     ...(reading.stale ? { verdict_stale: true as const } : {}),
     ...(closedChange ? { closed_change: closedChange } : {}),
     ...(usageStop ? { usage_stop: usageStop } : {}),
+    ...(estimate ? { estimate } : {}),
     start_point: startPoint
       ? {
           source: startPoint.source,

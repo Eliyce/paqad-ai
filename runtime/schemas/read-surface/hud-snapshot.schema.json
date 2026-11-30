@@ -3219,6 +3219,75 @@
           "type": "boolean"
         }
       }
+    },
+    "estimate": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "total",
+        "basis_line",
+        "lines"
+      ],
+      "properties": {
+        "total": {
+          "type": "object",
+          "required": [
+            "low",
+            "high"
+          ],
+          "properties": {
+            "low": {
+              "type": "object",
+              "required": [
+                "wall_ms",
+                "tokens",
+                "usd"
+              ],
+              "properties": {
+                "wall_ms": {
+                  "type": "number"
+                },
+                "tokens": {
+                  "type": "number"
+                },
+                "usd": {
+                  "type": "number"
+                }
+              }
+            },
+            "high": {
+              "type": "object",
+              "required": [
+                "wall_ms",
+                "tokens",
+                "usd"
+              ],
+              "properties": {
+                "wall_ms": {
+                  "type": "number"
+                },
+                "tokens": {
+                  "type": "number"
+                },
+                "usd": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "basis_line": {
+          "type": "string"
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

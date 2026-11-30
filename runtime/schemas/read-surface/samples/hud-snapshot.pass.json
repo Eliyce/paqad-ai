@@ -621,5 +621,26 @@
     "resets_at": null,
     "auto_resume": true
   },
+  "estimate": {
+    "total": {
+      "low": {
+        "wall_ms": 4200000,
+        "tokens": 7600000,
+        "usd": 11.05
+      },
+      "high": {
+        "wall_ms": 14700000,
+        "tokens": 28700000,
+        "usd": 41.67
+      }
+    },
+    "basis_line": "based on paqad's defaults; no history here yet",
+    "lines": [
+      "Estimate: about 1 to 4 h · 7.6M to 28.7M tokens · $11 to $42 · based on paqad's defaults; no history here yet",
+      "Estimate: about 1 to 4 h · $11 to $42 · based on paqad's defaults; no history here yet",
+      "Estimate: about 1 to 4 h · $11 to $42 · paqad defaults",
+      "Est. 1 to 4 h · $11 to $42 · paqad defaults"
+    ]
+  },
   "later_optional_field": "a reader ignores fields it does not know"
 }

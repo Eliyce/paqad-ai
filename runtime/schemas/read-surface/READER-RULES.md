@@ -12,6 +12,7 @@ the schema shipped in the same version.
 | Change record    | `.paqad/ledger/feature-evidence/<bundle>/feature.json`                           | `doc_type` `paqad.feature`, `schema_version`                        | `feature.schema.json`        |
 | Stage ledger row | `.paqad/ledger/feature-evidence/<bundle>/stage-evidence.jsonl`, one row per line | `doc_type` `paqad.stage-evidence`, `schema_version`                 | `stage-evidence.schema.json` |
 | Change cost      | `.paqad/ledger/feature-evidence/<bundle>/cost.json`                              | `doc_type` `paqad.cost`, `schema_version`; `schema`: `paqad.cost/1` | `cost.schema.json`           |
+| Change estimate  | `.paqad/ledger/feature-evidence/<bundle>/estimate.json`                          | `doc_type` `paqad.estimate`, `schema_version`                       | `estimate.schema.json`       |
 
 `<bundle>` is a change folder named `<issue>-<slug>-<ULID>` or `change-<ULID>`.
 

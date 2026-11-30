@@ -13,6 +13,7 @@ import type {
   PaqadCostLine,
   PaqadCostTokens,
   PaqadDeliveryPlan,
+  PaqadEstimateFigures,
   PaqadFindingsScan,
   PaqadGate,
   PaqadGateStrength,
@@ -76,6 +77,34 @@ export function entrySentinelPath(root: string, sessionId: string): string {
 
 export function heartbeatPath(root: string, sessionId: string): string {
   return joinPath(root, `${HUD_DIR}/${safeSessionId(sessionId)}.live`);
+}
+
+export const HEARTBEAT_SCHEMA = 'paqad.heartbeat/1';
+
+type Beat = Record<string, unknown>;
+
+function earlierBeat(text: string | null): Beat {
+  if (text === null) return {};
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? (value as Beat)
+      : {};
+  } catch {
+    return {};
+  }
+}
+
+export function heartbeatText(previous: string | null, sessionId: string, now: number): string {
+  const kept = earlierBeat(previous);
+  const sameSession = kept.session_id === undefined || kept.session_id === sessionId;
+  const beat: Beat = {
+    ...(sameSession ? kept : {}),
+    schema: HEARTBEAT_SCHEMA,
+    session_id: sessionId,
+    written_at: new Date(now).toISOString(),
+  };
+  return `${JSON.stringify(beat)}\n`;
 }
 
 export const ORG_ENFORCED = "This rule is enforced by your organization's settings.";
@@ -785,6 +814,30 @@ function readUsageStop(value: unknown): Pick<PaqadHudSnapshot, 'usage_stop'> {
   };
 }
 
+function readFigures(value: unknown): PaqadEstimateFigures | null {
+  const figures = rec(value);
+  const wall = figures?.wall_ms;
+  const tokens = figures?.tokens;
+  const usd = figures?.usd;
+  if (typeof wall !== 'number' || typeof tokens !== 'number' || typeof usd !== 'number') {
+    return null;
+  }
+  return { wall_ms: wall, tokens, usd };
+}
+
+function readEstimate(value: unknown): Pick<PaqadHudSnapshot, 'estimate'> {
+  const estimate = rec(value);
+  const total = rec(estimate?.total);
+  const low = readFigures(total?.low);
+  const high = readFigures(total?.high);
+  const basis = str(estimate?.basis_line);
+  const lines = Array.isArray(estimate?.lines)
+    ? estimate.lines.filter((line): line is string => typeof line === 'string' && line !== '')
+    : [];
+  if (!low || !high || !basis || lines.length === 0) return {};
+  return { estimate: { total: { low, high }, basis_line: basis, lines } };
+}
+
 export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot | null {
   if (typeof text !== 'string' || text.trim() === '') return null;
   let raw: unknown;
@@ -944,6 +997,7 @@ export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot
     ...(typeof snap.ledger_note === 'string' ? { ledger_note: snap.ledger_note } : {}),
     ...readClosedChange(snap.closed_change),
     ...readUsageStop(snap.usage_stop),
+    ...readEstimate(snap.estimate),
   };
   return scope.qualified ? parsed : idleSnapshot(parsed);
 }

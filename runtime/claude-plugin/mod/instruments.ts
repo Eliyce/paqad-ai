@@ -1,6 +1,7 @@
 import { formatStopwatch, formatTokens, formatUsd } from './cost';
 import { fixProofClaims, stageSegments, type SegmentState } from './model';
 import {
+  ROW_LAYOUT_COLUMNS,
   registerBandBody,
   type BandBlock,
   type BandBody,
@@ -64,7 +65,30 @@ function cellOf(key: string, top: BandSegment, name: string, dim: boolean): Band
   return { key, top, bottom: { text: name, dim } };
 }
 
-export function stageInstrument(snapshot: PaqadHudSnapshot, now: number): BandBlock {
+export const ESTIMATE_INSET_COLUMNS = 4;
+
+export function estimateShown(snapshot: PaqadHudSnapshot): boolean {
+  return (
+    snapshot.active &&
+    snapshot.estimate !== undefined &&
+    snapshot.stages.every((stage) => stage.ended_at === null)
+  );
+}
+
+export function estimateText(snapshot: PaqadHudSnapshot, columns: number): string | null {
+  const estimate = snapshot.estimate;
+  if (!estimate || !estimateShown(snapshot)) return null;
+  const room = Math.max(1, Math.floor(columns));
+  const lines = estimate.lines;
+  return lines.find((line) => [...line].length <= room) ?? lines[lines.length - 1] ?? null;
+}
+
+export function stageInstrument(
+  snapshot: PaqadHudSnapshot,
+  now: number,
+  noteColumns?: number,
+): BandBlock {
+  const estimate = noteColumns === undefined ? null : estimateText(snapshot, noteColumns);
   const cells = stageSegments(snapshot).map((segment) => {
     const look = STAGE_MARK[segment.state];
     return cellOf(
@@ -86,7 +110,7 @@ export function stageInstrument(snapshot: PaqadHudSnapshot, now: number): BandBl
     ],
     cells,
     svg: null,
-    note: null,
+    note: estimate ? [{ text: estimate, dim: true, opens: 'cost', key: 'paqad-estimate' }] : null,
   };
 }
 
@@ -287,11 +311,18 @@ export function footerRow(snapshot: PaqadHudSnapshot): BandSplitRow {
   };
 }
 
+function estimateColumns(snapshot: PaqadHudSnapshot, context: BodyContext): number | undefined {
+  if (context.columns === undefined) return undefined;
+  const inner = context.columns - ESTIMATE_INSET_COLUMNS;
+  if (context.columns < ROW_LAYOUT_COLUMNS) return inner;
+  return Math.floor(inner / (tableInstrumentBlock(snapshot) ? 3 : 2));
+}
+
 export function featureDevelopmentBody(snapshot: PaqadHudSnapshot, context: BodyContext): BandBody {
   const table = tableInstrumentBlock(snapshot);
   return {
     blocks: [
-      stageInstrument(snapshot, context.now),
+      stageInstrument(snapshot, context.now, estimateColumns(snapshot, context)),
       ...(table ? [table] : []),
       shipInstrumentBlock(snapshot, context),
     ],

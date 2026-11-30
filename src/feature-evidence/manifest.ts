@@ -143,6 +143,13 @@ export const BUNDLE_MANIFEST: readonly BundleManifestEntry[] = [
     validate: 'json',
   },
   {
+    key: 'estimate',
+    file: FEATURE_BUNDLE_FILES.estimate,
+    required: 'optional',
+    writer: 'paqad-ai stage start or begin, at the first stage of a full lane (record-only)',
+    validate: 'json',
+  },
+  {
     key: 'decisions',
     file: FEATURE_BUNDLE_FILES.decisions,
     required: 'optional',

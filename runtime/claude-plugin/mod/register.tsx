@@ -49,7 +49,6 @@ import {
 } from './config';
 import { drawDesktopBand, type BandActions } from './desktop-band';
 import { drawDesktopLedger, type LedgerActions } from './desktop-ledger';
-import { heartbeatText } from './heartbeat';
 import {
   JOURNEY_CHOICES_PATH,
   buildJourneyLedger,
@@ -118,6 +117,7 @@ import {
   editOutcome,
   entrySentinelPath,
   freshRuleStop,
+  heartbeatText,
   isAllowedOnce,
   isDenied,
   isLive,
@@ -675,8 +675,14 @@ async function beat($: EngineInterface): Promise<void> {
   if (!at) return;
   try {
     const now = await $.clock.now();
-    const path = `${at.root}/.paqad/session/hud/${safeSessionId(at.sessionId)}.live`;
-    await $.fs.write(path, heartbeatText(await readText($, path), at.sessionId, now));
+    const previous = await readText(
+      $,
+      `${at.root}/.paqad/session/hud/${safeSessionId(at.sessionId)}.live`,
+    );
+    await $.fs.write(
+      `${at.root}/.paqad/session/hud/${safeSessionId(at.sessionId)}.live`,
+      heartbeatText(previous, at.sessionId, now),
+    );
   } catch {}
 }
 

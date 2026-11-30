@@ -10,7 +10,7 @@ import { currentBootId } from '@/health/heartbeat-identity.js';
 import { readHudAttachment } from '@/health/hud-attachment.js';
 import { hudHeartbeatPath, safeSessionId } from '@/hud/files.js';
 
-import { heartbeatText } from '../../runtime/claude-plugin/mod/heartbeat.ts';
+import { heartbeatText } from '../../runtime/claude-plugin/mod/model.ts';
 
 const NOW = Date.parse('2026-11-30T09:00:00.000Z');
 const BOOT = 'boot-integration';

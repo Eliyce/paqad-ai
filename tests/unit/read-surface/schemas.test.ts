@@ -23,9 +23,11 @@ import {
 } from '@/feature-evidence/read-surface.js';
 import {
   validateCostRecord,
+  validateEstimateRecord,
   validateFeatureRecord,
   COST_RECORD_SCHEMA,
 } from '@/feature-evidence/schema.js';
+import { computeEstimate, writeEstimate } from '@/cost/estimate.js';
 import { writeRuleStopRecord } from '@/hud/last-block.js';
 import { HUD_SNAPSHOT_JSON_SCHEMA } from '@/hud/snapshot-schema.js';
 import { writeHudSnapshot } from '@/hud/snapshot.js';
@@ -91,7 +93,7 @@ function readerErrors(name: string, value: unknown): string[] {
     : (validate.errors ?? []).map((error) => `${error.instancePath} ${error.message}`);
 }
 
-const NAMES = ['cost', 'feature', 'heartbeat', 'hud-snapshot', 'stage-evidence'];
+const NAMES = ['cost', 'estimate', 'feature', 'heartbeat', 'hud-snapshot', 'stage-evidence'];
 
 describe('read-surface schemas (RS-2, RS-3, AC-5)', () => {
   it('AC-5: every generated schema has an $id of the form paqad://schemas/<name>.json', () => {
@@ -405,6 +407,18 @@ describe("writers' real output against the published schemas (RS-4, AC-2)", () =
     const doc = readJson(writeChangeCost(root, DIR, record!, SES));
     expect(validateCostRecord(doc)).toEqual([]);
     expect(readerErrors('cost', doc)).toEqual([]);
+  });
+
+  it('AC-2: the estimate.json writeEstimate writes passes (EST-4)', () => {
+    const root = tempDir();
+    writeStageRows(root, [['open', '10:00']]);
+    const path = writeEstimate(root, DIR, computeEstimate(root, { lane: 'full' }), SES);
+    const doc = readJson(path!);
+    expect(doc.doc_type).toBe('paqad.estimate');
+    expect(doc.schema_version).toBe(1);
+    expect(validateEstimateRecord(doc)).toEqual([]);
+    expect(readerErrors('estimate', doc)).toEqual([]);
+    expect(writeEstimate(root, DIR, computeEstimate(root, { lane: 'full' }), SES)).toBeNull();
   });
 
   it('RS-7: an unknown field fails the strict writer schema but passes the published one', () => {
