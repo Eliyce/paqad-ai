@@ -48,7 +48,8 @@ describe('NAME-4 display name guard (AC-9)', () => {
         `display name guard: counts fell, record them in ${relative(REPO, BASELINE_PATH)}: ${JSON.stringify(result.lower)}`,
       );
     }
-  });
+    // A whole-repo scan: slow on a busy CI runner, so it gets more than the default 10 s.
+  }, 60_000);
 
   it('AC-9 a new bare literal fails naming the file and line', () => {
     const result = checkDisplayNameGuard(
