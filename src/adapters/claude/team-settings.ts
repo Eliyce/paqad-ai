@@ -8,7 +8,12 @@ import {
 } from '@/core/framework-config.js';
 import { isGitTracked } from '@/core/fs/git-tracked.js';
 import { DEFAULT_PLUGIN_IDENTITY, pluginIdentity, type PluginIdentity } from '@/bundle/config.js';
-import { pluginSettingsKeys } from '@/install/plugin-settings-keys.js';
+import {
+  describeIdentityChange,
+  pluginIdentityChanges,
+  pluginSettingsKeys,
+} from '@/install/plugin-settings-keys.js';
+import { paqadFrameLead } from '@/core/constants/paqad-voice.js';
 import { pluginAutoUpdate, resolveUpdatePolicy } from '@/update/update-policy.js';
 
 import type { GeneratedFile } from '../adapter.interface.js';
@@ -40,6 +45,8 @@ export interface ClaudeSettingsOptions {
   pruneExact: ReadonlySet<string>;
   pruneBasenames: readonly string[];
   transform: (settings: Json) => Json;
+  /** Where FR-9 change lines go; the terminal by default. */
+  say?: (line: string) => void;
 }
 
 function isRecord(value: unknown): value is Json {
@@ -247,6 +254,23 @@ export interface ClaudeSettingsPlan {
   files: GeneratedFile[];
   enabled: boolean;
   tracked: boolean;
+  /** FR-9: the old and new plugin id or marketplace repo this write applies, as shown. */
+  identityChanges?: string[];
+}
+
+/** Says each plugin id or marketplace repo change before it is written (FR-9). */
+export function announceIdentityChanges(
+  existing: Json,
+  identity: PluginIdentity,
+  say: (line: string) => void = (line) => console.warn(line),
+): string[] {
+  const lines = pluginIdentityChanges(existing, identity).map((change) =>
+    paqadFrameLead(
+      `.claude/settings.json: ${describeIdentityChange(change)}, applying the new value`,
+    ),
+  );
+  for (const line of lines) say(line);
+  return lines;
 }
 
 export function planJoinLocalSettings(
@@ -289,6 +313,9 @@ export function planClaudeSettings(options: ClaudeSettingsOptions): ClaudeSettin
   const pluginKeys = teamSetsInstallModeSettings(projectRoot)
     ? (settings: Json) => withoutTeamKeys(settings, identity)
     : (settings: Json) => addTeamKeys(settings, autoUpdate, identity);
+  const identityChanges = teamSetsInstallModeSettings(projectRoot)
+    ? []
+    : announceIdentityChanges(existing, identity, options.say);
   let shared: Json;
   let personal: Json = {};
   if (tracked) {
@@ -306,7 +333,7 @@ export function planClaudeSettings(options: ClaudeSettingsOptions): ClaudeSettin
     Object.keys(personal).length > 0 ||
     (existingLocal !== null && serialize(local) !== serialize(existingLocal));
   if (localChanged) files.push(fileFor(CLAUDE_LOCAL_SETTINGS_FILE, local));
-  return { files, enabled, tracked };
+  return { files, enabled, tracked, identityChanges };
 }
 
 export function rewriteTeamMarketplaceKeys(
