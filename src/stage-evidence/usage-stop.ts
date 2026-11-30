@@ -19,7 +19,7 @@ import {
   resolveFeatureRef,
 } from '@/feature-evidence/stage-ledger.js';
 import { heartbeatAlive } from '@/health/heartbeat-files.js';
-import { hudUsageStopPath, writeFileAtomic } from '@/hud/files.js';
+import { hudUsageStopPath, safeSessionId, writeFileAtomic } from '@/hud/files.js';
 
 import {
   checkpointRefName,
@@ -69,6 +69,7 @@ export interface ContinueClaim {
   base_stage: string | null;
   missing_checkpoint: boolean;
   changed_files: number | null;
+  stage_starts: number | null;
 }
 
 export interface UsageStopFile {
@@ -149,6 +150,10 @@ function readClaim(value: unknown): ContinueClaim | null {
     base_stage: typeof claim.base_stage === 'string' ? claim.base_stage : null,
     missing_checkpoint: claim.missing_checkpoint === true,
     changed_files: typeof claim.changed_files === 'number' ? claim.changed_files : null,
+    stage_starts:
+      typeof claim.stage_starts === 'number' && Number.isInteger(claim.stage_starts)
+        ? claim.stage_starts
+        : null,
   };
 }
 
@@ -178,6 +183,63 @@ function withUsageStopLock<T>(projectRoot: string, sessionId: string, fn: () => 
   const path = hudUsageStopPath(projectRoot, sessionId);
   mkdirSync(dirname(path), { recursive: true });
   return withFileLockSync(`${path}.lock`, fn, { timeoutMs: 5_000 });
+}
+
+function withContinueLock<T>(projectRoot: string, change: string, fn: () => T): T {
+  const dir = join(projectRoot, PATHS.HUD_DIR);
+  mkdirSync(dir, { recursive: true });
+  return withFileLockSync(join(dir, `${safeSessionId(change)}.continue.lock`), fn, {
+    timeoutMs: 5_000,
+  });
+}
+
+function usageStopSessions(projectRoot: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(join(projectRoot, PATHS.HUD_DIR));
+  } catch {
+    return [];
+  }
+  return names
+    .filter((name) => name.endsWith(USAGE_STOP_SUFFIX))
+    .map((name) => name.slice(0, -USAGE_STOP_SUFFIX.length))
+    .sort();
+}
+
+function latestClaimOf(projectRoot: string, change: string, stage: string): ContinueClaim | null {
+  let latest: ContinueClaim | null = null;
+  for (const sessionId of usageStopSessions(projectRoot)) {
+    const claim = readUsageStopFile(projectRoot, sessionId).continued;
+    if (!claim || claim.change !== change || claim.stage !== stage) continue;
+    if (latest === null || Date.parse(claim.at) > Date.parse(latest.at)) latest = claim;
+  }
+  return latest;
+}
+
+function latestStopOf(projectRoot: string, change: string, stage: string): UsageStop | null {
+  let latest: UsageStop | null = null;
+  for (const sessionId of usageStopSessions(projectRoot)) {
+    const stop = readUsageStopFile(projectRoot, sessionId).stop;
+    if (!stop || stop.change !== change || stop.stage !== stage) continue;
+    if (latest === null || Date.parse(stop.stopped_at) > Date.parse(latest.stopped_at)) {
+      latest = stop;
+    }
+  }
+  return latest;
+}
+
+function stageStarts(rows: readonly StageRow[], stage: string): number {
+  return rows.filter((row) => row.kind === 'stage_start' && row.stage === stage).length;
+}
+
+function clearedThisRun(projectRoot: string, change: string, stage: string, starts: number) {
+  for (const sessionId of usageStopSessions(projectRoot)) {
+    const claim = readUsageStopFile(projectRoot, sessionId).continued;
+    if (claim?.change === change && claim.stage === stage && claim.stage_starts === starts) {
+      return true;
+    }
+  }
+  return false;
 }
 
 export function logUsageStop(projectRoot: string, line: string): void {
@@ -270,15 +332,20 @@ export function recordUsageStop(
   const at = input.at ?? new Date();
   const dirName = currentFeature(projectRoot, sessionId);
   if (dirName === null) return { recorded: false, reason: 'no-open-change' };
-  const stage = interruptedStage(readFeatureStageUnit(projectRoot, dirName));
+  const rows = readFeatureStageUnit(projectRoot, dirName) as StageRow[];
+  const stage = interruptedStage(rows);
   if (stage === null) return { recorded: false, reason: 'no-running-stage' };
   const change = featureChangeKey(dirName);
+  const starts = stageStarts(rows, stage);
   return withUsageStopLock(projectRoot, sessionId, () => {
     const file = readUsageStopFile(projectRoot, sessionId);
     if (file.stop && file.stop.change === change && file.stop.stage === stage) {
       return { recorded: false, reason: 'already-recorded' } as const;
     }
     if (file.cleared_at !== null && at.getTime() <= Date.parse(file.cleared_at)) {
+      return { recorded: false, reason: 'older-than-clear' } as const;
+    }
+    if (clearedThisRun(projectRoot, change, stage, starts)) {
       return { recorded: false, reason: 'older-than-clear' } as const;
     }
     const stop: UsageStop = {
@@ -457,17 +524,15 @@ function emptyOutcome(status: ContinueStatus, lines: string[]): ContinueOutcome 
 
 function alreadyResumed(
   projectRoot: string,
-  file: UsageStopFile,
   rows: readonly StageRow[],
   change: string,
   stage: string,
   now: Date,
 ): boolean {
-  const claim = file.continued;
-  if (!claim || claim.change !== change || claim.stage !== stage) return false;
-  if (file.stop && file.stop.change === change && file.stop.stage === stage) {
-    if (Date.parse(file.stop.stopped_at) > Date.parse(claim.at)) return false;
-  }
+  const claim = latestClaimOf(projectRoot, change, stage);
+  if (!claim) return false;
+  const stop = latestStopOf(projectRoot, change, stage);
+  if (stop && Date.parse(stop.stopped_at) > Date.parse(claim.at)) return false;
   if (stageStartedAfter(rows, stage, claim.at) && claim.session_id !== '') {
     return heartbeatAlive(projectRoot, claim.session_id, now.getTime());
   }
@@ -570,11 +635,7 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
     change,
     stage,
   });
-  if (
-    alreadyResumed(projectRoot, readUsageStopFile(projectRoot, sessionId), rows, change, stage, now)
-  ) {
-    return already();
-  }
+  if (alreadyResumed(projectRoot, rows, change, stage, now)) return already();
   const finished = finishedStages(rows, stage);
   const previous = previousStage(projectRoot, rows, change, stage, finished);
   const diff =
@@ -592,10 +653,9 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
     spec: readBundleFile(projectRoot, dirName, 'specification'),
     plan: readBundleFile(projectRoot, dirName, 'plan'),
   };
-  const claimed = withUsageStopLock(projectRoot, sessionId, () => {
-    const file = readUsageStopFile(projectRoot, sessionId);
-    if (alreadyResumed(projectRoot, file, rows, change, stage, now)) return null;
-    const stop = file.stop?.change === change && file.stop.stage === stage ? file.stop : null;
+  const claimed = withContinueLock(projectRoot, change, () => {
+    if (alreadyResumed(projectRoot, rows, change, stage, now)) return null;
+    const stop = latestStopOf(projectRoot, change, stage);
     const resetsAt = stop?.resets_at ?? null;
     const outcome = {
       ...plan,
@@ -604,21 +664,31 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
     };
     const lines = describe(outcome, now);
     const context = contextFor(lines, stage);
-    writeUsageStopFile(projectRoot, sessionId, {
-      ...file,
-      stop: null,
-      cleared_at: now.toISOString(),
-      continued: {
-        change,
-        stage,
-        session_id: sessionId,
-        at: now.toISOString(),
-        source: input.source,
-        base_stage: previous?.stage ?? null,
-        missing_checkpoint: previous?.missing === true,
-        changed_files: diff?.length ?? null,
-      },
-      pending_context: input.source === 'host-auto-resume' || input.stash === true ? context : null,
+    const clearedAt = now.toISOString();
+    for (const other of usageStopSessions(projectRoot)) {
+      if (other === safeSessionId(sessionId)) continue;
+      clearStopOf(projectRoot, other, change, stage, clearedAt);
+    }
+    withUsageStopLock(projectRoot, sessionId, () => {
+      const file = readUsageStopFile(projectRoot, sessionId);
+      writeUsageStopFile(projectRoot, sessionId, {
+        ...file,
+        stop: null,
+        cleared_at: clearedAt,
+        continued: {
+          change,
+          stage,
+          session_id: sessionId,
+          at: clearedAt,
+          source: input.source,
+          base_stage: previous?.stage ?? null,
+          missing_checkpoint: previous?.missing === true,
+          changed_files: diff?.length ?? null,
+          stage_starts: stageStarts(rows, stage),
+        },
+        pending_context:
+          input.source === 'host-auto-resume' || input.stash === true ? context : null,
+      });
     });
     return { ...outcome, lines, context };
   });
@@ -628,6 +698,20 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
     `continued ${change}/${stage} (${input.source}); previous checkpoint ${previous ? (previous.missing ? 'missing' : previous.checkpoint) : 'none'}`,
   );
   return claimed;
+}
+
+function clearStopOf(
+  projectRoot: string,
+  sessionId: string,
+  change: string,
+  stage: string,
+  clearedAt: string,
+): void {
+  withUsageStopLock(projectRoot, sessionId, () => {
+    const file = readUsageStopFile(projectRoot, sessionId);
+    if (file.stop?.change !== change || file.stop.stage !== stage) return;
+    writeUsageStopFile(projectRoot, sessionId, { ...file, stop: null, cleared_at: clearedAt });
+  });
 }
 
 export function continueTimelineNote(claim: ContinueClaim): string {

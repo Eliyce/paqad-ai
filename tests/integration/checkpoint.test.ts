@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { PATHS } from '@/core/constants/paths.js';
-import { seedFeatureRecord } from '@/feature-evidence/feature-record.js';
+import { seedFeatureRecord, updateFeatureRecord } from '@/feature-evidence/feature-record.js';
 import { runPrune } from '@/feature-evidence/housekeeping.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import {
@@ -40,6 +40,7 @@ import { recordMarkedStage } from '@/stage-evidence/live-writer.js';
 const CHANGE = '01M8NKSK002DYKK3BMQB1FB286';
 const OTHER = '01M8NKSK002DYKK3BMQB1FB287';
 const SES = 'ses-checkpoint';
+const DAY_MS = 24 * 60 * 60 * 1000;
 const roots: string[] = [];
 
 afterEach(() => {
@@ -469,13 +470,50 @@ describe('closing a change removes its refs and only its refs (RES-7, AC-25)', (
       expect(writeCheckpoint(root, { change, stage: 'planning' }).written).toBe(true);
     }
 
-    const result = runPrune(root, {
+    const liveness = { bootId: 'boot-a', hostId: 'host-a', pidAlive: () => false };
+    const result = runPrune(root, { origin: 'prune', checkpoints: GIT_CHECKPOINT_REFS, liveness });
+
+    expect(result.counts.checkpoint_refs).toBe(1);
+    expect(listCheckpoints(root).map((entry) => entry.change)).toEqual([CHANGE, gone]);
+
+    const later = Date.now() + 91 * DAY_MS;
+    const again = runPrune(root, {
       origin: 'prune',
       checkpoints: GIT_CHECKPOINT_REFS,
-      liveness: { bootId: 'boot-a', hostId: 'host-a', pidAlive: () => false },
+      liveness,
+      now: () => later,
     });
 
-    expect(result.counts.checkpoint_refs).toBe(2);
+    expect(again.counts.checkpoint_refs).toBe(1);
     expect(listCheckpoints(root).map((entry) => entry.change)).toEqual([CHANGE]);
+  });
+
+  it('RES-7 AC-13: prune in one git work tree keeps the refs of a change open in another and removes them once it closes there', () => {
+    const main = repo();
+    const sibling = join(tempDir(), 'sibling');
+    git(main, 'worktree', 'add', '-q', '-b', 'sibling', sibling);
+    mkdirSync(join(sibling, '.paqad'), { recursive: true });
+    const elsewhere = `open-elsewhere-${OTHER}`;
+    seedFeatureRecord(sibling, elsewhere, {
+      adapter: 'claude-code',
+      sessionId: SES,
+      lane: 'full',
+      status: 'active',
+    });
+    expect(writeCheckpoint(sibling, { change: OTHER, stage: 'planning' }).written).toBe(true);
+    expect(listCheckpoints(main).map((entry) => entry.change)).toEqual([OTHER]);
+    const liveness = { bootId: 'boot-a', hostId: 'host-a', pidAlive: () => false };
+
+    const kept = runPrune(main, { origin: 'prune', checkpoints: GIT_CHECKPOINT_REFS, liveness });
+
+    expect(kept.status).toBe('done');
+    expect(kept.counts.checkpoint_refs).toBe(0);
+    expect(readCheckpoint(sibling, OTHER, 'planning')).not.toBeNull();
+
+    updateFeatureRecord(sibling, elsewhere, { status: 'done' });
+    const removed = runPrune(main, { origin: 'prune', checkpoints: GIT_CHECKPOINT_REFS, liveness });
+
+    expect(removed.counts.checkpoint_refs).toBe(1);
+    expect(listCheckpoints(sibling)).toEqual([]);
   });
 });

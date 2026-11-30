@@ -26,6 +26,8 @@ Open items captured during the foundation documentation pass. Promote to issues 
 Each open `TD-<ULID>` item recorded with `paqad-ai debt add` is listed here, newest first. paqad rewrites the lines between the markers; edit the item files, not this list.
 
 <!-- paqad:tech-debt:start -->
+- [TD-01M8NXT3RDES6W8DQNR97JMAFK](TD-01M8NXT3RDES6W8DQNR97JMAFK.md) (follow-up, low): AC-35 usage-limit band has no screenshot evidence yet
+- [TD-01M8NXT30E7ZZDED457GK3V282](TD-01M8NXT30E7ZZDED457GK3V282.md) (gap, medium): Spec-review defect rows are dropped at freeze, so review cannot check them
 - [TD-01M8GQQFEMNJNBEWYY3KT4ZFR6](TD-01M8GQQFEMNJNBEWYY3KT4ZFR6.md) (gap, medium): Plugin repair advice names claude plugin commands inside Codex
 - [TD-01M8GQQEFM6TSPFPH32WWX7CCC](TD-01M8GQQEFM6TSPFPH32WWX7CCC.md) (bug, low): Expert notes refuse the word macOS as not plain language
 - [TD-01M8GQQDJQXMRHC7BY07XDM3HB](TD-01M8GQQDJQXMRHC7BY07XDM3HB.md) (bug, medium): Stage write guard reads a sed expression as the file being written

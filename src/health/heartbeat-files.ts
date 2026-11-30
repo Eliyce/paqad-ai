@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -20,6 +20,7 @@ import {
 } from './heartbeat-identity.js';
 import {
   HEARTBEAT_SCHEMA,
+  HEARTBEAT_WINDOW_MS,
   judgeHeartbeat,
   parseHeartbeat,
   pidIsRunning,
@@ -143,6 +144,29 @@ export function recordHookHeartbeat(
   return next;
 }
 
+function writtenWithinWindow(path: string, now: number): boolean {
+  let mtimeMs: number;
+  try {
+    mtimeMs = lstatSync(path).mtimeMs;
+  } catch {
+    return true;
+  }
+  return now - mtimeMs < HEARTBEAT_WINDOW_MS;
+}
+
+function awaitingFirstBeat(record: HeartbeatRecord | null, context: LivenessContext): boolean {
+  if (record === null || typeof record.written_at === 'string' || !validPid(record.pid)) {
+    return false;
+  }
+  if (typeof record.boot_id !== 'string' || typeof record.host_id !== 'string') return false;
+  if (record.boot_id !== context.bootId || record.host_id !== context.hostId) return false;
+  try {
+    return context.pidAlive(record.pid);
+  } catch {
+    return true;
+  }
+}
+
 export function sweepGoneHeartbeats(
   projectRoot: string,
   currentSessionId: string | null | undefined,
@@ -167,7 +191,11 @@ export function sweepGoneHeartbeats(
   try {
     for (const entry of entries) {
       if (!entry.isFile() || !SWEEPABLE_NAME.test(entry.name) || entry.name === own) continue;
-      if (judgeHeartbeat(readHeartbeatFile(join(dir, entry.name)), context) !== 'gone') continue;
+      const path = join(dir, entry.name);
+      if (writtenWithinWindow(path, context.now)) continue;
+      const record = readHeartbeatFile(path);
+      if (awaitingFirstBeat(record, context)) continue;
+      if (judgeHeartbeat(record, context) !== 'gone') continue;
       if (removePaqadPath(projectRoot, `${PATHS.HUD_DIR}/${entry.name}`).removed) {
         removed.push(entry.name);
       }

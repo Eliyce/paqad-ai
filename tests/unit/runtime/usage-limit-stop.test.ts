@@ -245,7 +245,7 @@ describe('AC-34: duplicate and out-of-order events', () => {
     expect(readUsageStopFile(root, SES).stop?.stopped_at).toBe('2026-11-30T10:00:00.000Z');
   });
 
-  it('AC-34: a StopFailure older than the clearing never resurrects a cleared stop; a newer one records again', () => {
+  it('AC-34: a StopFailure older than the clearing never resurrects a cleared stop; one after the stage restarts records again', () => {
     const root = project();
     lane(root, { done: [], running: 'planning' });
     handleUsageHook(root, payload(), new Date('2026-11-30T10:00:00.000Z'));
@@ -263,9 +263,38 @@ describe('AC-34: duplicate and out-of-order events', () => {
       detail: 'older-than-clear',
     });
     expect(buildHudSnapshot(root, SES).usage_stop).toBeUndefined();
+    const restarted = new Date(Date.now() + 10 * 60_000);
+    recordMarkedStage(root, {
+      sessionId: SES,
+      stage: 'planning',
+      phase: 'start',
+      now: () => restarted,
+    });
     expect(handleUsageHook(root, payload(), new Date('2026-11-30T11:30:00.000Z')).action).toBe(
       'recorded',
     );
+  });
+
+  it('AC-34: a StopFailure delivered after the continue for the run it cleared is dropped whatever the hook clock says', () => {
+    const root = project();
+    lane(root, { done: [], running: 'planning' });
+    handleUsageHook(root, payload(), new Date('2026-11-30T10:00:00.000Z'));
+    expect(
+      continueLane(root, {
+        sessionId: SES,
+        source: 'command',
+        now: () => new Date('2026-11-30T11:00:00.000Z'),
+      }).status,
+    ).toBe('continued');
+
+    for (const late of ['2026-11-30T11:00:00.001Z', '2026-11-30T13:00:00.000Z']) {
+      expect(handleUsageHook(root, payload(), new Date(late))).toEqual({
+        action: 'not-recorded',
+        detail: 'older-than-clear',
+      });
+    }
+    expect(readUsageStopFile(root, SES).stop).toBeNull();
+    expect(readUsageStopFile(root, SES).continued?.stage_starts).toBe(1);
   });
 });
 

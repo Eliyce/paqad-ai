@@ -412,25 +412,40 @@ function gitToplevel(projectRoot: string): string | null {
   return probe.ok && toplevel !== '' ? toplevel : null;
 }
 
-export function listCheckpoints(projectRoot: string, change?: string): StageCheckpointRef[] {
+interface ListedCheckpoint extends StageCheckpointRef {
+  committedAt: number | null;
+}
+
+function listCheckpointRefs(projectRoot: string, change?: string): ListedCheckpoint[] {
   if (change !== undefined && !isValidChangeUlid(change)) return [];
   const toplevel = gitToplevel(projectRoot);
   if (toplevel === null) return [];
   const prefix = change === undefined ? CHECKPOINT_REF_ROOT : `${CHECKPOINT_REF_ROOT}/${change}`;
   const listed = runGit(
     toplevel,
-    ['for-each-ref', '--format=%(refname)%00%(objectname)', `${prefix}/`],
+    ['for-each-ref', '--format=%(refname)%00%(objectname)%00%(committerdate:unix)', `${prefix}/`],
     { timeout: CHECKPOINT_DEADLINE_MS },
   );
   if (!listed.ok) return [];
-  const refs: StageCheckpointRef[] = [];
+  const refs: ListedCheckpoint[] = [];
   for (const line of listed.stdout.split('\n')) {
-    const [ref, commit] = line.split('\0');
+    const [ref, commit, seconds] = line.split('\0');
     if (!ref || !commit) continue;
     const parsed = parseCheckpointRef(ref);
-    if (parsed) refs.push({ ref, ...parsed, commit });
+    const committed = Number(seconds);
+    const committedAt = seconds && Number.isFinite(committed) ? committed * 1000 : null;
+    if (parsed) refs.push({ ref, ...parsed, commit, committedAt });
   }
   return refs.sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+}
+
+export function listCheckpoints(projectRoot: string, change?: string): StageCheckpointRef[] {
+  return listCheckpointRefs(projectRoot, change).map(({ ref, change: key, stage, commit }) => ({
+    ref,
+    change: key,
+    stage,
+    commit,
+  }));
 }
 
 export function readCheckpoint(projectRoot: string, change: string, stage: string): string | null {
@@ -464,7 +479,12 @@ export function removeChangeCheckpoints(projectRoot: string, change: string): st
 }
 
 export const GIT_CHECKPOINT_REFS = {
-  list: (projectRoot: string): StageCheckpointRef[] => listCheckpoints(projectRoot),
+  list: (projectRoot: string): Array<{ ref: string; change: string; committed_at?: number }> =>
+    listCheckpointRefs(projectRoot).map(({ ref, change, committedAt }) => ({
+      ref,
+      change,
+      ...(committedAt === null ? {} : { committed_at: committedAt }),
+    })),
   remove: (projectRoot: string, ref: string): boolean => removeCheckpointRef(projectRoot, ref),
 };
 

@@ -1,7 +1,7 @@
-import { appendFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, realpathSync } from 'node:fs';
 
 import { execaSync } from 'execa';
-import { dirname, join } from 'pathe';
+import { dirname, join, relative } from 'pathe';
 
 import { shouldDebounce, touchMarker } from '@/background/debounce-marker.js';
 import type { WorkerCommand } from '@/background/types.js';
@@ -31,6 +31,8 @@ export const KEEP_FULL_LANE_BUNDLES_MIN = 5;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const GIT_TIMEOUT_MS = 10_000;
+const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const ULID_TIME_CHARS = 10;
 
 export type PruneOrigin = 'housekeeping' | 'prune';
 export type PruneItemKind = 'session-file' | 'bundle' | 'checkpoint-ref';
@@ -58,6 +60,7 @@ export interface PrunePlan {
 export interface CheckpointRef {
   ref: string;
   change: string;
+  committed_at?: number;
 }
 
 export interface CheckpointRefStore {
@@ -70,12 +73,20 @@ export const NO_CHECKPOINT_REFS: CheckpointRefStore = {
   remove: () => false,
 };
 
+export interface OtherWorktrees {
+  roots: string[];
+  unreadable: string[];
+}
+
+export type WorktreeLister = (projectRoot: string) => OtherWorktrees | null;
+
 export interface PrunePlanOptions {
   now?: () => number;
   env?: NodeJS.ProcessEnv;
   settings?: HousekeepingSettings;
   liveness?: Partial<Omit<LivenessContext, 'now'>>;
   checkpoints?: CheckpointRefStore;
+  worktrees?: WorktreeLister;
 }
 
 export interface PruneRunOptions extends PrunePlanOptions {
@@ -174,6 +185,69 @@ function readGitGuard(projectRoot: string): GitGuard | null {
       return new Set(nulList(checked.stdout));
     },
   };
+}
+
+function realPath(path: string): string | null {
+  try {
+    return realpathSync(path);
+  } catch {
+    return null;
+  }
+}
+
+interface WorktreeRecord {
+  path: string;
+  bare: boolean;
+  prunable: boolean;
+}
+
+function worktreeRecords(fields: readonly string[]): WorktreeRecord[] {
+  const records: WorktreeRecord[] = [];
+  let current: WorktreeRecord | null = null;
+  for (const field of fields) {
+    if (field.startsWith('worktree ')) {
+      current = { path: field.slice('worktree '.length), bare: false, prunable: false };
+      records.push(current);
+    } else if (current !== null && field === 'bare') {
+      current.bare = true;
+    } else if (current !== null && (field === 'prunable' || field.startsWith('prunable '))) {
+      current.prunable = true;
+    }
+  }
+  return records;
+}
+
+function listWorktreeFields(projectRoot: string): string[] | null {
+  const nul = runGit(projectRoot, ['worktree', 'list', '--porcelain', '-z']);
+  if (nul.ok) return nul.stdout.split('\0');
+  const plain = runGit(projectRoot, ['worktree', 'list', '--porcelain']);
+  return plain.ok ? plain.stdout.split('\n') : null;
+}
+
+export function gitOtherWorktrees(projectRoot: string): OtherWorktrees | null {
+  const inside = runGit(projectRoot, ['rev-parse', '--is-inside-work-tree']);
+  if (!inside.ok || inside.stdout.trim() !== 'true') return { roots: [], unreadable: [] };
+  const top = runGit(projectRoot, ['rev-parse', '--show-toplevel']);
+  const ownTop = top.ok ? realPath(top.stdout.trim()) : null;
+  const ownRoot = realPath(projectRoot);
+  if (ownTop === null || ownRoot === null) return null;
+  const rel = relative(ownTop, ownRoot);
+  if (rel.startsWith('..')) return null;
+  const fields = listWorktreeFields(projectRoot);
+  if (fields === null) return null;
+  const roots: string[] = [];
+  const unreadable: string[] = [];
+  for (const record of worktreeRecords(fields)) {
+    if (record.bare || record.prunable) continue;
+    const treeTop = realPath(record.path);
+    if (treeTop === null) {
+      unreadable.push(record.path);
+      continue;
+    }
+    if (treeTop === ownTop) continue;
+    roots.push(rel === '' ? treeTop : join(treeTop, rel));
+  }
+  return { roots: roots.sort(compareText), unreadable: unreadable.sort(compareText) };
 }
 
 function readEntries(projectRoot: string, relDir: string) {
@@ -353,6 +427,71 @@ function emptyPlan(blocked: string | null, refused: PruneRefusal[] = []): PruneP
   return { blocked, items: [], refused, bytes: 0 };
 }
 
+function ulidTimeMs(change: string): number | null {
+  let ms = 0;
+  for (const char of change.slice(0, ULID_TIME_CHARS)) {
+    const value = CROCKFORD.indexOf(char);
+    if (value === -1) return null;
+    ms = ms * 32 + value;
+  }
+  return change.length > ULID_TIME_CHARS ? ms : null;
+}
+
+interface WorktreeBundles {
+  root: string;
+  bundles: BundleState;
+}
+
+function readOtherWorktrees(others: OtherWorktrees | null): WorktreeBundles[] {
+  return (others?.roots ?? []).map((root) => ({ root, bundles: readBundles(root, []) }));
+}
+
+function runningAnywhere(
+  projectRoot: string,
+  bundles: BundleState,
+  others: readonly WorktreeBundles[],
+  context: LivenessContext,
+): string | null {
+  const own = runningLane(projectRoot, bundles, context);
+  if (own !== null) return own;
+  for (const other of others) {
+    const running = runningLane(other.root, other.bundles, context);
+    if (running !== null) return `${running} in the work tree ${other.root}`;
+  }
+  return null;
+}
+
+function changeKeys(dirs: Iterable<string>): Set<string> {
+  return new Set([...dirs].map((dir) => featureChangeKey(dir)));
+}
+
+function checkpointRefsToRemove(
+  refs: readonly CheckpointRef[],
+  everyTree: readonly BundleState[],
+  ownersKnown: boolean,
+  settings: HousekeepingSettings,
+  nowMs: number,
+): CheckpointRef[] {
+  const open = new Set<string>();
+  const closed = new Set<string>();
+  for (const bundles of everyTree) {
+    for (const key of changeKeys(bundles.open)) open.add(key);
+    for (const key of changeKeys(bundles.closed.map((bundle) => bundle.dir))) closed.add(key);
+  }
+  const keepAge = settings.ledgerKeepDays * DAY_MS;
+  return [...refs]
+    .sort((a, b) => compareText(a.ref, b.ref))
+    .filter((ref) => {
+      if (open.has(ref.change)) return false;
+      if (closed.has(ref.change)) return true;
+      if (!ownersKnown) return false;
+      const born = ulidTimeMs(ref.change);
+      if (born === null) return false;
+      const newest = Math.max(born, ref.committed_at ?? Number.NEGATIVE_INFINITY);
+      return nowMs - newest > keepAge;
+    });
+}
+
 export function planPrune(projectRoot: string, options: PrunePlanOptions = {}): PrunePlan {
   const nowMs = (options.now ?? Date.now)();
   const settings = options.settings ?? resolveHousekeepingSettings(projectRoot, options.env);
@@ -360,7 +499,9 @@ export function planPrune(projectRoot: string, options: PrunePlanOptions = {}): 
   const refused: PruneRefusal[] = [];
   if (!existsSync(join(projectRoot, PATHS.AGENCY_DIR))) return emptyPlan(null);
   const bundles = readBundles(projectRoot, refused);
-  const running = runningLane(projectRoot, bundles, context);
+  const others = (options.worktrees ?? gitOtherWorktrees)(projectRoot);
+  const otherBundles = readOtherWorktrees(others);
+  const running = runningAnywhere(projectRoot, bundles, otherBundles, context);
   if (running !== null) return emptyPlan(`a lane is running: ${running}`);
   const git = readGitGuard(projectRoot);
   if (git === null) return emptyPlan('git could not list the tracked files under .paqad/');
@@ -387,10 +528,10 @@ export function planPrune(projectRoot: string, options: PrunePlanOptions = {}): 
     const check = checkPaqadPath(projectRoot, path);
     if (check.ok) items.push({ kind: 'bundle', path, bytes: check.bytes });
   }
-  const liveChanges = new Set([...bundles.open].map((dir) => featureChangeKey(dir)));
   const refs = (options.checkpoints ?? NO_CHECKPOINT_REFS).list(projectRoot);
-  for (const ref of [...refs].sort((a, b) => compareText(a.ref, b.ref))) {
-    if (liveChanges.has(ref.change)) continue;
+  const ownersKnown = others !== null && others.unreadable.length === 0;
+  const everyTree = [bundles, ...otherBundles.map((other) => other.bundles)];
+  for (const ref of checkpointRefsToRemove(refs, everyTree, ownersKnown, settings, nowMs)) {
     items.push({ kind: 'checkpoint-ref', path: ref.ref, bytes: 0 });
   }
   return {

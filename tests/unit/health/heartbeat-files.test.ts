@@ -73,11 +73,15 @@ function pluginBeat(sessionId: string, at: number): void {
   writeFileSync(path, heartbeatText(previous, sessionId, at));
 }
 
-function liveFile(name: string, body: unknown): string {
+function liveFile(name: string, body: unknown, mtimeAge?: number): string {
   const dir = join(root, '.paqad/session/hud');
   mkdirSync(dir, { recursive: true });
   const path = join(dir, name);
   writeFileSync(path, typeof body === 'string' ? body : JSON.stringify(body));
+  if (mtimeAge !== undefined) {
+    const seconds = (NOW - mtimeAge) / 1000;
+    utimesSync(path, seconds, seconds);
+  }
   return path;
 }
 
@@ -365,16 +369,18 @@ describe('session start sweeps ended heartbeats (HB-5, AC-12)', () => {
     host_id: HOST,
   });
 
+  const OLD_FILE = HEARTBEAT_WINDOW_MS * 10;
+
   it('AC-12: removes only the gone sessions .live files and skips a crafted session id', () => {
-    liveFile('ses-live.live', beat(5_000));
-    liveFile('ses-stale.live', beat(HEARTBEAT_WINDOW_MS + 1));
-    liveFile('ses-dead.live', beat(5_000, AGENT + 1));
-    liveFile('ses-broken.live', '{nope');
-    liveFile('ses-own.live', beat(HEARTBEAT_WINDOW_MS * 10));
-    liveFile('bad id!.live', beat(HEARTBEAT_WINDOW_MS * 10));
-    liveFile('.hidden.live', beat(HEARTBEAT_WINDOW_MS * 10));
-    liveFile('ses-stale.json', '{}');
-    liveFile('ses-stale.live.tmp-1-1', '{}');
+    liveFile('ses-live.live', beat(5_000), OLD_FILE);
+    liveFile('ses-stale.live', beat(HEARTBEAT_WINDOW_MS + 1), OLD_FILE);
+    liveFile('ses-dead.live', beat(5_000, AGENT + 1), OLD_FILE);
+    liveFile('ses-broken.live', '{nope', OLD_FILE);
+    liveFile('ses-own.live', beat(HEARTBEAT_WINDOW_MS * 10), OLD_FILE);
+    liveFile('bad id!.live', beat(HEARTBEAT_WINDOW_MS * 10), OLD_FILE);
+    liveFile('.hidden.live', beat(HEARTBEAT_WINDOW_MS * 10), OLD_FILE);
+    liveFile('ses-stale.json', '{}', OLD_FILE);
+    liveFile('ses-stale.live.tmp-1-1', '{}', OLD_FILE);
     const removed = sweepGoneHeartbeats(root, 'ses-own', NOW, same);
     expect(removed).toEqual(['ses-broken.live', 'ses-dead.live', 'ses-stale.live']);
     const dir = join(root, '.paqad/session/hud');
@@ -386,6 +392,27 @@ describe('session start sweeps ended heartbeats (HB-5, AC-12)', () => {
       'ses-stale.json',
       'ses-stale.live.tmp-1-1',
     ]) {
+      expect(existsSync(join(dir, kept))).toBe(true);
+    }
+  });
+
+  it('AC-12: keeps the heartbeat of a session that started before its first beat and one written within the window', () => {
+    const hookOnly = {
+      schema: HEARTBEAT_SCHEMA,
+      session_id: 'x',
+      pid: AGENT,
+      boot_id: BOOT,
+      host_id: HOST,
+    };
+    liveFile('ses-new.live', hookOnly, 5_000);
+    liveFile('ses-rewritten.live', beat(HEARTBEAT_WINDOW_MS * 10), HEARTBEAT_WINDOW_MS - 1_000);
+    liveFile('ses-starting.live', hookOnly, OLD_FILE);
+    liveFile('ses-never.live', { ...hookOnly, pid: AGENT + 1 }, OLD_FILE);
+    liveFile('ses-elsewhere.live', { ...hookOnly, boot_id: 'boot-b' }, OLD_FILE);
+    const removed = sweepGoneHeartbeats(root, 'ses-own', NOW, same);
+    expect(removed).toEqual(['ses-elsewhere.live', 'ses-never.live']);
+    const dir = join(root, '.paqad/session/hud');
+    for (const kept of ['ses-new.live', 'ses-rewritten.live', 'ses-starting.live']) {
       expect(existsSync(join(dir, kept))).toBe(true);
     }
   });

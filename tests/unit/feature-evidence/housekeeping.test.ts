@@ -33,6 +33,8 @@ import { sweepGoneHeartbeats } from '@/health/heartbeat-files.js';
 const NOW = Date.parse('2026-06-01T00:00:00.000Z');
 const DAY = 24 * 60 * 60 * 1000;
 const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const OLD_CHANGE = '01H0000000000000000000000A';
+const OLD_RECENT = '01H0000000000000000000000B';
 const LIVENESS = { bootId: 'boot-a', hostId: 'host-a', pidAlive: () => false };
 const DEFAULTS: HousekeepingSettings = {
   enabled: true,
@@ -316,7 +318,7 @@ describe('housekeeping plan and prune run (HK-2, HK-3, HK-5)', () => {
     expect(existsSync(join(root, bundlePath(bare)))).toBe(false);
   });
 
-  it('HK-2: removes the checkpoint refs of closed or removed changes and keeps those of open ones', () => {
+  it('HK-2: removes the checkpoint refs of closed changes, keeps those of open ones, and keeps a ref with no bundle until it is past ledger_keep_days', () => {
     const root = project();
     bundle(root, 1, { status: 'active', closedAgo: 0 });
     bundle(root, 2, { closedAgo: 1 * DAY });
@@ -326,6 +328,16 @@ describe('housekeeping plan and prune run (HK-2, HK-3, HK-5)', () => {
         { ref: `refs/paqad/checkpoints/${ulid(1)}/planning`, change: ulid(1) },
         { ref: `refs/paqad/checkpoints/${ulid(2)}/planning`, change: ulid(2) },
         { ref: `refs/paqad/checkpoints/${ulid(3)}/review`, change: ulid(3) },
+        {
+          ref: `refs/paqad/checkpoints/${OLD_CHANGE}/review`,
+          change: OLD_CHANGE,
+          committed_at: NOW - 91 * DAY,
+        },
+        {
+          ref: `refs/paqad/checkpoints/${OLD_RECENT}/review`,
+          change: OLD_RECENT,
+          committed_at: NOW - 10 * DAY,
+        },
       ],
       remove: (_root, ref) => {
         removedRefs.push(ref);
@@ -334,10 +346,76 @@ describe('housekeeping plan and prune run (HK-2, HK-3, HK-5)', () => {
     };
     const result = runPrune(root, opts({ checkpoints: store }));
     expect(removedRefs).toEqual([
+      `refs/paqad/checkpoints/${OLD_CHANGE}/review`,
       `refs/paqad/checkpoints/${ulid(2)}/planning`,
-      `refs/paqad/checkpoints/${ulid(3)}/review`,
     ]);
     expect(result.counts.checkpoint_refs).toBe(2);
+  });
+});
+
+describe('housekeeping across git work trees (HK-2, RES-7)', () => {
+  function refStore(changes: string[], removed: string[]): CheckpointRefStore {
+    return {
+      list: () =>
+        changes.map((change) => ({
+          ref: `refs/paqad/checkpoints/${change}/planning`,
+          change,
+          committed_at: NOW - 400 * DAY,
+        })),
+      remove: (_root, ref) => {
+        removed.push(ref);
+        return true;
+      },
+    };
+  }
+
+  it('AC-13 HK-2: keeps the refs of a change open or paused in another work tree and removes the refs of one closed there', () => {
+    const root = project();
+    const other = project();
+    bundle(other, 1, { status: 'active', closedAgo: 0 });
+    bundle(other, 2, { status: 'paused', closedAgo: 0 });
+    bundle(other, 3, { closedAgo: 1 * DAY });
+    const removed: string[] = [];
+    const result = runPrune(
+      root,
+      opts({
+        checkpoints: refStore([ulid(1), ulid(2), ulid(3)], removed),
+        worktrees: () => ({ roots: [other], unreadable: [] }),
+      }),
+    );
+    expect(result.status).toBe('done');
+    expect(removed).toEqual([`refs/paqad/checkpoints/${ulid(3)}/planning`]);
+  });
+
+  it('AC-13 HK-2: keeps every ref with no bundle when git cannot list the work trees or one cannot be read', () => {
+    const root = project();
+    bundle(root, 2, { closedAgo: 1 * DAY });
+    for (const worktrees of [() => null, () => ({ roots: [], unreadable: ['/gone/work-tree'] })]) {
+      const removed: string[] = [];
+      runPrune(root, opts({ checkpoints: refStore([OLD_CHANGE, ulid(2)], removed), worktrees }));
+      expect(removed).toEqual([`refs/paqad/checkpoints/${ulid(2)}/planning`]);
+    }
+  });
+
+  it('AC-13: removes nothing while a lane runs in another work tree', () => {
+    const root = project();
+    const other = project();
+    const running = bundle(other, 1, { status: 'active', closedAgo: 1_000 });
+    session(other, 'ses-elsewhere', { ageMs: 0, beating: true, active: running });
+    const old = session(root, 'ses-old', { ageMs: 60 * DAY });
+    const removed: string[] = [];
+    const result = runPrune(
+      root,
+      opts({
+        checkpoints: refStore([ulid(1)], removed),
+        worktrees: () => ({ roots: [other], unreadable: [] }),
+      }),
+    );
+    expect(result.status).toBe('blocked');
+    expect(result.reason).toContain(`change ${running} is running in session ses-elsewhere`);
+    expect(result.reason).toContain(`in the work tree ${other}`);
+    expect(removed).toEqual([]);
+    for (const file of old) expect(existsSync(file)).toBe(true);
   });
 });
 
@@ -393,7 +471,7 @@ describe('housekeeping budget, lock and schedule (HK-1)', () => {
   it('AC-15: a second run while the lock is held removes nothing and exits cleanly, and so does the heartbeat sweep', () => {
     const root = project();
     const old = session(root, 'ses-old', { ageMs: 60 * DAY });
-    write(root, '.paqad/session/hud/ses-gone.live', '{}');
+    write(root, '.paqad/session/hud/ses-gone.live', '{}', 10 * 60_000);
     const lock = takeHousekeepingLock(root);
     expect(lock).not.toBeNull();
     try {

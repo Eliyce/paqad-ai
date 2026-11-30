@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -22,10 +30,13 @@ function project(onboarded = true): string {
   return root;
 }
 
-function live(root: string, name: string, body: unknown): void {
+function live(root: string, name: string, body: unknown, mtimeAge = 10 * 60_000): void {
   const dir = join(root, '.paqad/session/hud');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, name), JSON.stringify(body));
+  const path = join(dir, name);
+  writeFileSync(path, JSON.stringify(body));
+  const seconds = (Date.now() - mtimeAge) / 1000;
+  utimesSync(path, seconds, seconds);
 }
 
 function run(root: string, sessionId: string, env: Record<string, string> = {}): number | null {
@@ -53,6 +64,7 @@ describe.skipIf(!HAS_DIST)('session start sweeps ended heartbeats (HB-5, AC-12)'
     const root = project();
     live(root, 'ses-stale.live', { session_id: 'ses-stale', written_at: at(10 * 60_000) });
     live(root, 'ses-nobeat.live', { session_id: 'ses-nobeat' });
+    live(root, 'ses-starting.live', { session_id: 'ses-starting' }, 1_000);
     live(root, 'ses-fresh.live', { session_id: 'ses-fresh', written_at: at(5_000) });
     live(root, 'odd name!.live', { session_id: 'odd', written_at: at(10 * 60_000) });
     live(root, 'ses-stale.json', {});
@@ -61,6 +73,7 @@ describe.skipIf(!HAS_DIST)('session start sweeps ended heartbeats (HB-5, AC-12)'
     expect(existsSync(join(dir, 'ses-stale.live'))).toBe(false);
     expect(existsSync(join(dir, 'ses-nobeat.live'))).toBe(false);
     expect(existsSync(join(dir, 'ses-fresh.live'))).toBe(true);
+    expect(existsSync(join(dir, 'ses-starting.live'))).toBe(true);
     expect(existsSync(join(dir, 'odd name!.live'))).toBe(true);
     expect(existsSync(join(dir, 'ses-stale.json'))).toBe(true);
     const own = JSON.parse(readFileSync(join(dir, 'ses-own.live'), 'utf8')) as Record<

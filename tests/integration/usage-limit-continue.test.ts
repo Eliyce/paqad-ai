@@ -277,6 +277,29 @@ describe('AC-28 AC-30 AC-31: the edge cases of a continue', () => {
     expect(outcomes[1]!.lines[0]).toContain('already resumed');
   });
 
+  it('AC-30: two continues under different session ids start one run and clear the stop everywhere', () => {
+    const root = repo();
+    const dir = openChange(root);
+    stage(root, 'planning', 'start');
+    stopNow(root);
+
+    const first = continueLane(root, {
+      sessionId: 'ses-terminal',
+      source: 'command',
+      feature: dir,
+    });
+    const second = continueLane(root, { sessionId: 'ses-host', source: 'command', feature: dir });
+    const third = continueLane(root, { sessionId: SES, source: 'prompt' });
+
+    expect([first.status, second.status, third.status]).toEqual([
+      'continued',
+      'already-resumed',
+      'already-resumed',
+    ]);
+    expect(readUsageStopFile(root, SES).stop).toBeNull();
+    expect(readUsageStopFile(root, 'ses-host').continued).toBeNull();
+  });
+
   it('AC-30: the host auto-resume and the command race; one run starts', () => {
     const root = repo();
     openChange(root);
