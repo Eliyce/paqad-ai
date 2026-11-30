@@ -53,7 +53,8 @@
     "./rule-scripts": {
       "import": "./dist/rule-scripts/index.js",
       "types": "./dist/rule-scripts/index.d.ts"
-    }
+    },
+    "./schemas/*": "./runtime/schemas/read-surface/*"
   },
   "files": [
     "dist",

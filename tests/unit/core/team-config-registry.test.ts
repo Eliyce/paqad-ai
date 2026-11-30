@@ -88,6 +88,13 @@ describe('team config registry', () => {
     expect(FRAMEWORK_CONFIG_SPECS).toHaveLength(108 + housekeeping.length);
   });
 
+  it('AC-52: no setting controls the schema export, any read-file format or the marketplace target', () => {
+    const names = FRAMEWORK_CONFIG_SPECS.flatMap((row) => [row.key, row.path.join('.'), row.env]);
+    expect(
+      names.filter((name) => /schema|format|export|read_surface|marketplace/i.test(name)),
+    ).toEqual([]);
+  });
+
   it('follows the issue table and the owner ruling for the later settings', () => {
     expect(spec('paqad_enable')).toMatchObject({ file: 'paqad.yaml', path: ['enabled'] });
     expect(spec('team_bootstrap_enabled')).toMatchObject({

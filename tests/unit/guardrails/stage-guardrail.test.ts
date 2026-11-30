@@ -61,6 +61,18 @@ interface HookLine {
   hook: string;
 }
 
+const USAGE_LIMIT_HOOK = 'usage-limit-stop.mjs';
+const USAGE_LIMIT_LINES: readonly HookLine[] = [
+  { event: 'StopFailure', matcher: 'rate_limit', hook: USAGE_LIMIT_HOOK },
+  {
+    event: 'Notification',
+    matcher: 'quota_auto_resume_fired|quota_auto_resume_stale|quota_auto_resume_disabled',
+    hook: USAGE_LIMIT_HOOK,
+  },
+];
+const USAGE_LIMIT_EVENTS: readonly string[] = USAGE_LIMIT_LINES.map((line) => line.event);
+const USAGE_LIMIT_BLOCK = /,\n {4}"(?:StopFailure|Notification)": \[\n(?: {6}.*\n)+? {4}\]/g;
+
 const APPENDED_ENTRIES: readonly HookLine[] = [
   { event: ACTIVATION_EVENT, matcher: ACTIVATION_MATCHER, hook: ACTIVATION_HOOK },
   { event: ACTIVATION_EVENT, matcher: 'Agent|Task', hook: DELEGATION_HOOK },
@@ -83,10 +95,26 @@ interface PluginHooksFile {
   [key: string]: unknown;
 }
 
+function withoutUsageLimitHooks(hooks: HookGroups): HookGroups {
+  return Object.fromEntries(
+    Object.entries(hooks).filter(([event]) => !USAGE_LIMIT_EVENTS.includes(event)),
+  );
+}
+
+function expectTheUsageLimitHooksLast(hooks: HookGroups): void {
+  expect(Object.keys(hooks).slice(-USAGE_LIMIT_EVENTS.length)).toEqual(USAGE_LIMIT_EVENTS);
+  const own = Object.fromEntries(USAGE_LIMIT_EVENTS.map((event) => [event, hooks[event] ?? []]));
+  expect(flatten(own)).toEqual(USAGE_LIMIT_LINES);
+}
+
+function isUsageLimitLine(line: RenderedHook): boolean {
+  return USAGE_LIMIT_EVENTS.includes(line.nativeEvent);
+}
+
 function withoutSeedHook(hooks: HookGroups): HookGroups {
   const kept: HookGroups = {};
   for (const [event, groups] of Object.entries(hooks)) {
-    if (event === SEED_EVENT) continue;
+    if (event === SEED_EVENT || USAGE_LIMIT_EVENTS.includes(event)) continue;
     const rest = groups.filter(
       (group) => !group.hooks.every((entry) => isAppended(event, group.matcher, entry.command)),
     );
@@ -160,7 +188,7 @@ function withoutCodexAdditions(content: string): string {
 }
 
 function notSeed(line: RenderedHook): boolean {
-  return line.nativeEvent !== SEED_EVENT && !isActivationLine(line);
+  return line.nativeEvent !== SEED_EVENT && !isActivationLine(line) && !isUsageLimitLine(line);
 }
 
 function withoutFailurePolicy(line: RenderedHook): RenderedHook {
@@ -466,9 +494,10 @@ describe('the stage enforcement guardrails', () => {
     expect(flatten({ [SEED_EVENT]: workHooks[SEED_EVENT] ?? [] })).toEqual([
       { event: SEED_EVENT, matcher: PAQAD_SUBAGENT_START_MATCHER, hook: 'stage-agent-start.mjs' },
     ]);
-    expectOnlyTheActivationEntry(workHooks);
+    expectTheUsageLimitHooksLast(workHooks);
+    expectOnlyTheActivationEntry(withoutUsageLimitHooks(workHooks));
     expect(
-      Object.keys(workHooks)
+      Object.keys(withoutUsageLimitHooks(workHooks))
         .filter((event) => event !== ACTIVATION_EVENT)
         .at(-1),
     ).toBe('SubagentStop');
@@ -483,7 +512,8 @@ describe('the stage enforcement guardrails', () => {
         .replace(ACTIVATION_BLOCK, '')
         .replace(DELEGATION_STOP_GROUP, '')
         .replace(WRITE_GUARD_GROUP, '')
-        .replace(HANDBACK_GROUP, '');
+        .replace(HANDBACK_GROUP, '')
+        .replace(USAGE_LIMIT_BLOCK, '');
     expect(stripped(golden)).toBe(stripped(goldenAsHost(atBase(GOLDEN))));
     expect(
       PAQAD_LIVE_HOOKS.filter((spec) => spec.failClosed === true).map((spec) => spec.hookFile),
@@ -497,7 +527,7 @@ describe('the stage enforcement guardrails', () => {
     expect(flatten(withoutSeedHook(built.hooks))).toEqual(baseLines);
 
     const host = buildHostHookChain('claude-code')
-      .filter((line) => !isActivationLine(line))
+      .filter((line) => !isActivationLine(line) && !isUsageLimitLine(line))
       .map((line) => ({
         event: line.nativeEvent,
         matcher: line.matcher ?? '',
@@ -581,14 +611,15 @@ describe('the stage enforcement guardrails', () => {
             hook: 'stage-agent-start.mjs',
           },
         ]);
-        expectOnlyTheActivationEntry(parsed.hooks);
+        expectTheUsageLimitHooksLast(parsed.hooks);
+        expectOnlyTheActivationEntry(withoutUsageLimitHooks(parsed.hooks));
         parsed.hooks = withoutSeedHook(parsed.hooks);
         expect(parsed.hooks).toEqual((JSON.parse(content) as { hooks: HookGroups }).hooks);
       }
     }
   });
 
-  it('AC-67: only the fail-closed gates and the seed hook render a timeout, and only the gates block on failure', () => {
+  it('AC-67: only the fail-closed gates, the seed hook and the usage-limit hook render a timeout, and only the gates block on failure', () => {
     const env = { PAQAD_FRAMEWORK_HOME: PINNED.frameworkHome };
     const guarded = (chain: RenderedHook[]) =>
       chain
@@ -604,6 +635,8 @@ describe('the stage enforcement guardrails', () => {
       { hook: 'capability-gate.mjs pre-mutation', timeout: 10, onFailure: 'block' },
       { hook: 'stage-agent-handback.mjs', timeout: 10, onFailure: undefined },
       { hook: 'stage-agent-start.mjs', timeout: 10, onFailure: undefined },
+      { hook: USAGE_LIMIT_HOOK, timeout: 10, onFailure: undefined },
+      { hook: USAGE_LIMIT_HOOK, timeout: 10, onFailure: undefined },
     ]);
     expect(guarded(buildHostHookChain('codex-cli', env))).toEqual([
       { hook: 'stage-agent-start.mjs codex-cli', timeout: 10, onFailure: undefined },
@@ -614,6 +647,8 @@ describe('the stage enforcement guardrails', () => {
       { hook: 'capability-gate.mjs pre-mutation', timeout: 10, onFailure: 'block' },
       { hook: 'stage-agent-handback.mjs', timeout: 10, onFailure: undefined },
       { hook: 'stage-agent-start.mjs', timeout: 10, onFailure: undefined },
+      { hook: USAGE_LIMIT_HOOK, timeout: 10, onFailure: undefined },
+      { hook: USAGE_LIMIT_HOOK, timeout: 10, onFailure: undefined },
     ]);
     expect(
       PAQAD_LIVE_HOOKS.filter((spec) => spec.timeoutSec !== undefined).map((spec) => [
@@ -627,6 +662,8 @@ describe('the stage enforcement guardrails', () => {
       ['capability-gate-pre-mutation', 10, true],
       ['stage-agent-start', 10, false],
       ['stage-agent-handback', 10, false],
+      ['usage-limit-stop', 10, false],
+      ['usage-limit-auto-resume', 10, false],
     ]);
   });
 

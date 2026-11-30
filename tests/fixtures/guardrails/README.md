@@ -10,4 +10,7 @@ stage seed hook was added. It was captured once, by running the main branch's ow
   `settings.json` and the Codex `hooks.json`), with the project root replaced by `<root>`.
 
 `tests/unit/guardrails/stage-guardrail.test.ts` compares today's renderings against it. Only the
-one `SubagentStart` block may differ, and only for Claude Code.
+one `SubagentStart` block may differ, and only for Claude Code. Every hook added since the
+capture is named in the test itself with its event, matcher and script (the appended activation,
+delegation, write-guard and handback entries, the Codex additions, and the Claude Code
+`StopFailure` and `Notification` usage-limit hooks), so the capture stays as it is.

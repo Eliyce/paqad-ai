@@ -439,6 +439,22 @@ describe('scripts/assemble-plugin.mjs — the generated package.json', () => {
     leavesOutputAlone(repoRoot, `${target} in exports is missing from the assembled tree.`);
   });
 
+  it('AC-51: carries the ./schemas/* folder export when the folder ships, and refuses it when it does not', () => {
+    const repoRoot = builtRepo();
+    const repoPackage = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as {
+      exports: Record<string, unknown>;
+    };
+    repoPackage.exports['./schemas/*'] = './runtime/schemas/read-surface/*';
+    write(repoRoot, 'package.json', JSON.stringify(repoPackage));
+    leavesOutputAlone(
+      repoRoot,
+      './runtime/schemas/read-surface/* in exports is missing from the assembled tree.',
+    );
+    write(repoRoot, 'runtime/schemas/read-surface/hud-snapshot.schema.json', '{}');
+    const pkg = assembledPackage(repoRoot) as { exports: Record<string, unknown> };
+    expect(pkg.exports['./schemas/*']).toBe('./runtime/schemas/read-surface/*');
+  });
+
   it('AC-10: a types target needs no file, because the condition is dropped first', () => {
     const repoRoot = builtRepo();
     expect(existsSync(join(repoRoot, 'dist/index.d.ts'))).toBe(false);

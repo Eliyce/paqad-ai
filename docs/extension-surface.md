@@ -23,7 +23,8 @@ rather than at integration (PQD-92).
 ## Maintenance contract
 
 - **Public entry points:** `src/index.ts`, `src/cli/index.ts`,
-  `src/rule-scripts/index.ts`. A change to any of these without amending this
+  `src/rule-scripts/index.ts`, plus the file export `paqad-ai/schemas/*` (RS-8),
+  which maps to `runtime/schemas/read-surface/*` and carries no code. A change to any of these without amending this
   document in the same change set is blocked by the `extension-surface`
   verification gate and by `pnpm run check:surface-drift` (AC2/AC3).
 - **Orphans:** `pnpm run check:surface-orphans` reports every entry whose symbol
@@ -569,6 +570,12 @@ unknown fields and treat an unknown major or an unknown enum value as "status
 unknown". Requirements, status and order:
 [`local-status-and-resume/REQUIREMENTS.md`](local-status-and-resume/REQUIREMENTS.md)
 (RS, HB, CFG) and [`local-status-and-resume/PROGRESS.md`](local-status-and-resume/PROGRESS.md).
+A reader finds a schema without knowing the install path through the package
+export `paqad-ai/schemas/*` (RS-8), for example
+`require.resolve('paqad-ai/schemas/hud-snapshot.schema.json')` or
+`import.meta.resolve('paqad-ai/schemas/estimate.schema.json')`. It is added
+beside `.`, `./cli` and `./rule-scripts`, which are unchanged, and no setting
+turns it on or off or changes any read-file format.
 `<bundle>` is a change folder named `<issue>-<slug>-<ULID>` or `change-<ULID>`.
 A row whose Since is `planned` joins the surface in the slice named in its
 Requirement column.
@@ -584,6 +591,7 @@ Requirement column.
 | Change estimate | `.paqad/ledger/feature-evidence/<bundle>/estimate.json`, written once when a full lane starts its first stage | `doc_type` `paqad.estimate` + `schema_version` 1 envelope; body `basis{ kind, reason, count, line }`, `stages[{ stage, low, high }]`, `total{ low, high }` (each `{ wall_ms, tokens, usd }`), `currency` `USD`, `price_table` | `estimate.schema.json` | beta | 1.134.0 | EST-1 to EST-8 |
 | Team git settings (committed) | `.paqad/configs/git-workflow/branches.yaml`, `tickets.yaml`, `commits.yaml`, `pull-requests.yaml` | `schema_version: 1` in each file | none; the files' own `schema_version` | beta | 1.134.0 | CFG-1 |
 | Band setting (committed) | `.paqad/configs/paqad.yaml` key `hud.band` | boolean, default `true`; `false` hides only the band | none | beta | 1.134.0 | CFG-1, CFG-2 |
+| Schema export | package export `paqad-ai/schemas/<name>.schema.json`, resolving to `runtime/schemas/read-surface/<name>.schema.json` in the installed package | the schema file itself | every schema in this table | beta | 1.134.0 | RS-8 |
 
 The committed team settings are readable by other tools, read-only, under their
 existing `schema_version`; a breaking change to one bumps it. `enforcement.yaml`,

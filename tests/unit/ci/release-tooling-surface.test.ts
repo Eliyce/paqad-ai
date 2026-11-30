@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 
 const TOOLING = [
   'scripts/release-sync.mjs',
+  'scripts/marketplace-entry.mjs',
+  'scripts/lib/marketplace-entry.mjs',
   'scripts/check-shard-budget.mjs',
   'scripts/update-shard-timings.mjs',
   'scripts/lib/shard-budget.mjs',
