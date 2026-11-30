@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import { readHeadRef } from '@/rag/git-state.js';
 import type { SessionLedgerRow } from '@/session-ledger/ledger.js';
+import { removeChangeCheckpoints } from '@/stage-evidence/checkpoint.js';
 import { runningStageOfOtherSession } from '@/stage-evidence/stage-agent-holds.js';
 
 import { featureBranch, isBundleClosed, isBundleMaterialized } from './adoption.js';
@@ -9,6 +10,7 @@ import { readFeatureDelivery } from './delivery.js';
 import { rowRecordedAt } from './envelope.js';
 import { listFeatureDirs } from './enumerate.js';
 import { isFeatureFinished, readFeatureRecord, updateFeatureRecord } from './feature-record.js';
+import { featureChangeKey } from './paths.js';
 import { appendFeatureStageRow, readFeatureStageUnit } from './stage-ledger.js';
 
 export const ABANDON_QUIET_MS = 24 * 60 * 60 * 1000;
@@ -160,6 +162,7 @@ function closeBundle(
     now,
   );
   updateFeatureRecord(projectRoot, dirName, { status }, now);
+  removeChangeCheckpoints(projectRoot, featureChangeKey(dirName));
 }
 
 export function closeAbandonedBundles(

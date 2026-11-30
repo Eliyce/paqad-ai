@@ -579,6 +579,7 @@ Requirement column.
 | Heartbeat | `.paqad/session/hud/<session>.live` | `paqad.heartbeat/1` (field `schema`, with `pid`, `boot_id` and `host_id`) | `heartbeat.schema.json` | beta | 1.134.0 | HB-1 to HB-6 |
 | Change record | `.paqad/ledger/feature-evidence/<bundle>/feature.json` | `doc_type` `paqad.feature` + `schema_version` envelope | `feature.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
 | Stage ledger | `.paqad/ledger/feature-evidence/<bundle>/stage-evidence.jsonl` (one row per line) | `doc_type` `paqad.stage-evidence` + `schema_version` envelope | `stage-evidence.schema.json` (one row) | beta | 1.134.0 | RS-1 to RS-7 |
+| Stage checkpoint | git ref `refs/paqad/checkpoints/<ULID>/<stage>` in the project's own repository; the stage's `stage_end` row names the same commit in `checkpoint` and lists left-out files in `checkpoint_skipped` | a commit object whose parent is `HEAD`, message `paqad checkpoint <ULID> <stage>` | none; the row fields are in `stage-evidence.schema.json` | beta | 1.134.0 | RES-1 to RES-3, RES-7 |
 | Change cost | `.paqad/ledger/feature-evidence/<bundle>/cost.json` | `doc_type` `paqad.cost` + `schema_version` envelope; `schema` `paqad.cost/1` | `cost.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
 | Change estimate | `.paqad/ledger/feature-evidence/<bundle>/estimate.json` | `doc_type` + `schema_version` envelope | `estimate.schema.json` | beta | planned | EST-4 (S6) |
 | Team git settings (committed) | `.paqad/configs/git-workflow/branches.yaml`, `tickets.yaml`, `commits.yaml`, `pull-requests.yaml` | `schema_version: 1` in each file | none; the files' own `schema_version` | beta | 1.134.0 | CFG-1 |
@@ -601,6 +602,7 @@ words by default and the same result as JSON with `--json`.
 
 | Command | What it does | JSON result | Stability | Since | Requirement |
 | --- | --- | --- | --- | --- | --- |
+| `paqad-ai doctor [--check-remotes]` | Among its checks, `checkpoint-refs` warns, with no network call, when a remote has `mirror = true` or a push or fetch refspec that reaches `refs/paqad/` (such as `refs/*`). `--check-remotes` also runs `git ls-remote` against each remote, with a 10 s limit per remote, and warns naming every `refs/paqad/` ref a remote holds; a remote that cannot be reached is reported as info, never a failure. | `{ overall_status, checks[{ name, status, detail, remediation? }], efficiency }` | beta | 1.134.0 | RES-2 |
 | `paqad-ai prune [--dry-run] [--json]` | Removes the files of ended sessions older than `housekeeping.session_keep_days`, the bundles of closed changes past both `housekeeping.ledger_keep_days` and `housekeeping.ledger_keep_changes` (always keeping the newest 5 closed full-lane bundles), and the checkpoint refs of closed or removed changes. `--dry-run` lists exactly what the real run removes and the bytes it frees. It removes nothing while a lane runs, and refuses a path outside `.paqad/`, a symlink, a tracked or not-ignored file and the bundle of an open or paused change. Every run appends one line to `.paqad/logs/housekeeping.log` with who started it, counts, bytes and refused paths. | `{ origin, dry_run, status, reason, items[{ kind, path, bytes }], counts, bytes, refused[{ path, reason }], remaining }` | beta | 1.134.0 | HK-1 to HK-5 |
 
 The same pass runs on its own at most once a day at session start, in the
@@ -608,3 +610,20 @@ background, within a 2 s budget, and picks up where it stopped next time;
 `housekeeping.enabled: false` turns that off. With `enterprise_evidence_ledger` on,
 bundles are kept unless `housekeeping.ledger_keep_days` or
 `housekeeping.ledger_keep_changes` is set.
+
+**Stage checkpoints (RES-1 to RES-3, RES-7, RES-8).** At each stage end paqad
+writes a commit of the whole working tree (tracked and untracked files, minus
+ignored ones) through a temporary index copied from `.git/index`, and points
+`refs/paqad/checkpoints/<ULID>/<stage>` at it. Your index, branches, stash and
+history are never touched, and paqad never adds `refs/paqad/` to a refspec or
+pushes it. An untracked file over 50 MB is left out and listed in the row's
+`checkpoint_skipped`. A stage that runs again overwrites its ref and appends a new
+row; the row whose `checkpoint` matches the ref is the one that counts. With no
+commit yet, a merge or rebase in progress, a held `index.lock`, outside git, or
+past 5 s, the checkpoint is skipped, the stage end goes on, and a line goes to
+`.paqad/logs/checkpoints.log`. A checkpoint keeps every untracked, non-ignored
+file readable in the repository's object store until its ref is removed, even
+after you delete the file, so keep secrets in ignored files. Closing a change
+removes its refs at once, and `paqad-ai prune` and the daily housekeeping remove
+the refs of closed or deleted changes; paqad never runs `git gc`, so the space
+comes back at your next gc.

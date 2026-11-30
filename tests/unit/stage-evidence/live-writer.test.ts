@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,6 +21,9 @@ import {
   currentFeature,
   readFeatureStageUnit,
 } from '@/feature-evidence/stage-ledger.js';
+import { featureChangeKey } from '@/feature-evidence/paths.js';
+import { countingCheckpointRow, readCheckpoint } from '@/stage-evidence/checkpoint.js';
+import { validateStageEvidenceRow } from '@/stage-evidence/schema.js';
 import { liveStageAgents } from '@/stage-evidence/stage-agent-holds.js';
 import { type SessionLedgerRow } from '@/session-ledger/ledger.js';
 
@@ -883,5 +887,92 @@ describe('recordMarkedStage returns its reason (B5)', () => {
       vi.doUnmock('@/stage-evidence/recorder.js');
       vi.resetModules();
     }
+  });
+});
+
+describe('recordMarkedStage — stage checkpoints in local refs (RES-3, AC-26)', () => {
+  let root: string;
+  const SES = 'ses_checkpoint';
+
+  function gitIn(...args: string[]): string {
+    return execFileSync('git', args, {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  }
+
+  beforeEach(() => {
+    root = mkdtempSync(join(tmpdir(), 'paqad-live-checkpoint-'));
+    gitIn('init', '-q');
+    gitIn('config', 'user.email', 't@example.com');
+    gitIn('config', 'user.name', 'Test');
+    gitIn('config', 'commit.gpgsign', 'false');
+    writeFileSync(join(root, '.gitignore'), '.paqad/\n');
+    writeFileSync(join(root, 'a.txt'), 'a\n');
+    gitIn('add', '-A');
+    gitIn('commit', '-q', '-m', 'first');
+    mkdirSync(join(root, '.paqad'), { recursive: true });
+    recordMarkedStage(root, {
+      sessionId: SES,
+      stage: 'planning',
+      phase: 'start',
+      title: 'checkpoint rows',
+    });
+  });
+  afterEach(() => {
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  function endRows(stage: string): SessionLedgerRow[] {
+    const dir = currentFeature(root, SES)!;
+    return readFeatureStageUnit(root, dir).filter(
+      (row) => row.kind === 'stage_end' && row.stage === stage,
+    );
+  }
+
+  it('AC-26: a finished stage row carries the commit id its checkpoint ref points to', () => {
+    writeFileSync(join(root, 'plan.md'), 'the plan\n');
+    expect(recordMarkedStage(root, { sessionId: SES, stage: 'planning', phase: 'end' }).ok).toBe(
+      true,
+    );
+    const change = featureChangeKey(currentFeature(root, SES)!);
+    const [row] = endRows('planning');
+    expect(row!.checkpoint).toMatch(/^[0-9a-f]{40}$/);
+    expect(row!.checkpoint).toBe(readCheckpoint(root, change, 'planning'));
+    expect(gitIn('rev-parse', `refs/paqad/checkpoints/${change}/planning`)).toBe(row!.checkpoint);
+    expect(gitIn('show', `${row!.checkpoint as string}:plan.md`)).toBe('the plan');
+    expect(row).not.toHaveProperty('checkpoint_skipped');
+    expect(gitIn('status', '--porcelain')).toBe('?? plan.md');
+  });
+
+  it('AC-26: a continued stage keeps both rows, overwrites its ref, and the last row counts', () => {
+    recordMarkedStage(root, { sessionId: SES, stage: 'planning', phase: 'end' });
+    recordMarkedStage(root, { sessionId: SES, stage: 'development', phase: 'start' });
+    writeFileSync(join(root, 'first.ts'), 'export const a = 1;\n');
+    recordMarkedStage(root, { sessionId: SES, stage: 'development', phase: 'end' });
+    const [first] = endRows('development');
+    recordMarkedStage(root, { sessionId: SES, stage: 'development', phase: 'start' });
+    writeFileSync(join(root, 'second.ts'), 'export const b = 2;\n');
+    recordMarkedStage(root, { sessionId: SES, stage: 'development', phase: 'end' });
+
+    const rows = endRows('development');
+    const change = featureChangeKey(currentFeature(root, SES)!);
+    const ref = readCheckpoint(root, change, 'development');
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toEqual(first);
+    expect(rows[1]!.checkpoint).toBe(ref);
+    expect(rows[0]!.checkpoint).not.toBe(ref);
+    expect(countingCheckpointRow(rows, 'development', ref)).toEqual(rows[1]);
+    expect(countingCheckpointRow(rows, 'development', null)).toBeNull();
+    expect(validateStageEvidenceRow(rows[1])).toEqual([]);
+  });
+
+  it('AC-26: a stage end outside a git repository records the row with no checkpoint', () => {
+    rmSync(join(root, '.git'), { recursive: true, force: true });
+    expect(recordMarkedStage(root, { sessionId: SES, stage: 'planning', phase: 'end' }).ok).toBe(
+      true,
+    );
+    expect(endRows('planning')[0]).not.toHaveProperty('checkpoint');
   });
 });

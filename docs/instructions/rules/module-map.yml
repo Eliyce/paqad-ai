@@ -157,6 +157,12 @@ modules:
       - slug: module-health
         name: paqad-ai module-health
         sources: [src/cli/commands/module-health.ts, src/module-health]
+      - slug: heartbeat-liveness
+        name: Session Heartbeat Liveness
+        sources: [src/health/heartbeat-liveness.ts, src/health/heartbeat-files.ts, src/health/heartbeat-identity.ts]
+      - slug: checkpoint-refs-check
+        name: Checkpoint Refs Stay Local (doctor --check-remotes)
+        sources: [src/health/checkpoint-refs-check.ts]
     evidence:
       symbols:
         - CoverageFormat
@@ -1354,6 +1360,9 @@ modules:
         name: Conditional / Failure Handling
       - slug: resumable-runs
         name: Resumable Runs
+      - slug: stage-checkpoints
+        name: Stage Checkpoints in Local Refs
+        sources: [src/stage-evidence/checkpoint.ts]
     evidence:
       symbols:
         - OnFailureDirective

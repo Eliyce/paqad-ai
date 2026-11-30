@@ -40,6 +40,7 @@ function run(root: string, sessionId: string, env: Record<string, string> = {}):
       HOME: home,
       USERPROFILE: home,
       PAQAD_PROJECT_ROOT: root,
+      PAQAD_HOUSEKEEPING_ENABLED: 'false',
       ...env,
     },
   }).status;

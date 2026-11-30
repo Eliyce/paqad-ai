@@ -157,6 +157,7 @@ export const PATHS = {
   LOCKS_DIR: '.paqad/locks',
   HOUSEKEEPING_LOCK: '.paqad/locks/housekeeping.lock',
   HOUSEKEEPING_LOG: '.paqad/logs/housekeeping.log',
+  CHECKPOINT_LOG: '.paqad/logs/checkpoints.log',
   AUTO_UPDATE_LOG: '.paqad/logs/auto-update.log',
   MCP_RECOMMENDATIONS: '.paqad/mcp-recommendations.json',
   MCP_CLEANUP_LOG: '.paqad/logs/mcp-cleanup.log',

@@ -147,6 +147,7 @@ describe('stop when a dispatch finds no stage agent', () => {
       HOME: root,
       USERPROFILE: root,
       CLAUDE_PROJECT_DIR: root,
+      PAQAD_HOUSEKEEPING_ENABLED: 'false',
     };
     const missing = await execa('node', [HOOK], {
       input: JSON.stringify({ session_id: 's-1', source: 'startup' }),
@@ -179,6 +180,7 @@ describe('stop when a dispatch finds no stage agent', () => {
         HOME: root,
         USERPROFILE: root,
         PAQAD_PROJECT_ROOT: root,
+        PAQAD_HOUSEKEEPING_ENABLED: 'false',
       },
       extendEnv: false,
       reject: false,

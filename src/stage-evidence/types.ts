@@ -111,6 +111,8 @@ export interface StageEvidenceRow {
   lane?: StageLane;
   session_source?: StageSessionSource;
   note?: string | null;
+  checkpoint?: string;
+  checkpoint_skipped?: string[];
   content_hash: string;
 }
 

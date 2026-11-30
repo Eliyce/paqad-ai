@@ -2,6 +2,7 @@ import { chalkStderr } from 'chalk';
 import { Command, Option } from 'commander';
 
 import { runPrune, type PruneItem, type PruneResult } from '@/feature-evidence/housekeeping.js';
+import { GIT_CHECKPOINT_REFS } from '@/stage-evidence/checkpoint.js';
 
 const KIND_LABELS: Record<PruneItem['kind'], string> = {
   'session-file': 'session file',
@@ -75,6 +76,7 @@ export function createPruneCommand(): Command {
         const result = runPrune(options.projectRoot, {
           origin: options.housekeeping === true ? 'housekeeping' : 'prune',
           dryRun: options.dryRun === true,
+          checkpoints: GIT_CHECKPOINT_REFS,
         });
         if (options.housekeeping === true) return;
         process.stdout.write(

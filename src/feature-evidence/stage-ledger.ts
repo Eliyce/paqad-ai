@@ -6,6 +6,7 @@ import { resolveSessionId } from '@/rag-ledger/session.js';
 import { readUnitFile, type SessionLedgerRow } from '@/session-ledger/ledger.js';
 import { augmentWithBundleArtifacts, foldRowsWithKey } from '@/stage-evidence/fold.js';
 import { BACKSTOP_WRITER } from '@/stage-evidence/agent-identity.js';
+import { removeChangeCheckpoints } from '@/stage-evidence/checkpoint.js';
 import type { FoldedChange } from '@/stage-evidence/types.js';
 
 import {
@@ -289,6 +290,7 @@ export function closeActiveFeature(projectRoot: string, sessionId: string, now?:
   }
   updateFeatureRecord(projectRoot, active, { status: 'done' }, now);
   markDone(projectRoot, sessionId, active, now);
+  removeChangeCheckpoints(projectRoot, featureChangeKey(active));
 }
 
 export function resolveFeatureRef(

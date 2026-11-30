@@ -3,6 +3,7 @@ import { rmSync } from 'node:fs';
 export const NO_CONTEXT_REFRESH_ENV: NodeJS.ProcessEnv = {
   PAQAD_LEAN_RULES: 'false',
   PAQAD_RAG_ENABLED: 'false',
+  PAQAD_HOUSEKEEPING_ENABLED: 'false',
 };
 
 export function removeTempProject(root: string): void {

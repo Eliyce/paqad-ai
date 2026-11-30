@@ -29,6 +29,7 @@ import {
 import { writeRuleStopRecord } from '@/hud/last-block.js';
 import { HUD_SNAPSHOT_JSON_SCHEMA } from '@/hud/snapshot-schema.js';
 import { writeHudSnapshot } from '@/hud/snapshot.js';
+import { recordMarkedStage } from '@/stage-evidence/live-writer.js';
 import { validateStageEvidenceRow } from '@/stage-evidence/schema.js';
 
 import { DIR, SES, assistant, writeStageRows, writeTranscript } from '../cost/cost.fixture.js';
@@ -345,6 +346,29 @@ describe("writers' real output against the published schemas (RS-4, AC-2)", () =
       expect(validateStageEvidenceRow(row)).toEqual([]);
       expect(readerErrors('stage-evidence', row)).toEqual([]);
     }
+  });
+
+  it('AC-2: a stage_end row that carries a checkpoint commit id passes, and a malformed id fails', () => {
+    const root = repoRoot();
+    const dir = openChangeHere(root, 'ses-cp', 'ORD-8 checkpoint row', 'full');
+    writeFileSync(join(root, 'notes.txt'), 'work in progress\n');
+    expect(
+      recordMarkedStage(root, { sessionId: 'ses-cp', stage: 'planning', phase: 'start' }).ok,
+    ).toBe(true);
+    expect(
+      recordMarkedStage(root, { sessionId: 'ses-cp', stage: 'planning', phase: 'end' }).ok,
+    ).toBe(true);
+    const row = readFileSync(join(root, featureFilePath(dir, 'stageEvidence')), 'utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Record<string, unknown>)
+      .find((entry) => entry.kind === 'stage_end')!;
+    expect(row.checkpoint).toMatch(/^[0-9a-f]{40}$/);
+    expect(validateStageEvidenceRow(row)).toEqual([]);
+    expect(readerErrors('stage-evidence', row)).toEqual([]);
+    const broken = { ...row, checkpoint: 'not-a-commit' };
+    expect(validateStageEvidenceRow(broken)).not.toEqual([]);
+    expect(readerErrors('stage-evidence', broken)).not.toEqual([]);
   });
 
   it('AC-2: an older stage row (schema_version 2) still passes the published row schema', () => {
