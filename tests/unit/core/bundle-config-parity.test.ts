@@ -19,6 +19,19 @@ const FIXTURES: Record<string, string> = {
   'bad prefix': acmeYamlWith({ agent_prefix: 'Acme' }),
   'long name': acmeYamlWith({ display_name: 'A'.repeat(41) }),
   empty: '',
+  'null managed version': acmeYamlWith({ managed_version: '~' }),
+  'flow marketplace': ACME_BUNDLE_YAML.replace(
+    /marketplace:\n {2}key: acme-market\n {2}source:\n {4}source: github\n {4}repo: acme-org\/acme-plugin/,
+    'marketplace: { key: acme-market, source: { source: github, repo: acme-org/acme-plugin } }',
+  ),
+  'flow source': ACME_BUNDLE_YAML.replace(
+    / {2}source:\n {4}source: github\n {4}repo: acme-org\/acme-plugin/,
+    '  source: { source: github, repo: acme-org/acme-plugin }',
+  ),
+  'hash inside quotes': acmeYamlWith({ display_name: '"Acme # Co"' }),
+  'tab in name': acmeYamlWith({ display_name: '"Ac\\tme"' }),
+  'raw tab in name': acmeYamlWith({ display_name: 'Ac\tme' }),
+  'dollar in name': acmeYamlWith({ display_name: 'Ac$me' }),
 };
 
 describe('the TS reader and the hook reader agree (AC-2)', () => {
@@ -27,4 +40,24 @@ describe('the TS reader and the hook reader agree (AC-2)', () => {
       expect(parseInHook(text)).toEqual(parseBundleConfigText(text));
     });
   }
+});
+
+describe('the agreed outcome of the awkward inputs (AC-2, AC-3, AC-5)', () => {
+  it('AC-2 reads a null managed_version as absent and refuses flow maps, # and control characters', () => {
+    expect(parseBundleConfigText(FIXTURES['null managed version']!).status).toBe('valid');
+    expect(parseBundleConfigText(FIXTURES['flow marketplace']!)).toMatchObject({
+      field: 'marketplace.key',
+    });
+    expect(parseBundleConfigText(FIXTURES['flow source']!)).toMatchObject({
+      field: 'marketplace.source.source',
+    });
+    for (const label of [
+      'hash inside quotes',
+      'tab in name',
+      'raw tab in name',
+      'dollar in name',
+    ]) {
+      expect(parseBundleConfigText(FIXTURES[label]!)).toMatchObject({ field: 'display_name' });
+    }
+  });
 });

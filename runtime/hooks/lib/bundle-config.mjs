@@ -5,8 +5,6 @@ import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { cleanScalar, readYamlScalar } from './yaml-scalar.mjs';
-
 export const BUNDLE_CONFIG_PATH = '.paqad/configs/bundle.yaml';
 export const DEFAULT_DISPLAY_NAME = 'paqad';
 export const DEFAULT_PLUGIN_ID = 'paqad@eliyce';
@@ -22,7 +20,9 @@ const KEY_RE = /^[a-z0-9-]+$/;
 const REPO_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 const PREFIX_RE = /^[a-z0-9][a-z0-9-]*-$/;
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
-const DISPLAY_BAD_RE = /[\r\n`*_[\]<>#|\\]/;
+// No control characters, backticks, markdown marks or $ in a name the agent repeats.
+// eslint-disable-next-line no-control-regex
+const DISPLAY_BAD_RE = /[\u0000-\u001f\u007f`*_[\]<>#|\\$]/;
 
 export function refusalWarning(field) {
   return `${BUNDLE_CONFIG_PATH} was refused: ${field} is not valid. None of its settings are used until it is fixed.`;
@@ -40,8 +40,29 @@ function isContent(line) {
 
 // A small nested reader for the three-level marketplace.source.* keys; one and two
 // levels go through readYamlScalar.
+// A quoted value keeps everything inside its quotes; a plain one drops a trailing comment.
+// YAML nulls (~, null) and flow collections ({ }, [ ]) read as absent, like the TS reader
+// refuses them.
+function cleanBundleScalar(rest) {
+  const value = rest.trim();
+  const quote = value[0];
+  if (quote === '"' || quote === "'") {
+    const end = value.indexOf(quote, 1);
+    return end === -1 ? undefined : value.slice(1, end);
+  }
+  let plain = ` ${value}`;
+  const hash = plain.search(/[ \t]#/);
+  if (hash !== -1) plain = plain.slice(0, hash);
+  plain = plain.trim();
+  if (plain === '' || plain === '~' || plain === 'null') return undefined;
+  if (plain.startsWith('{') || plain.startsWith('[')) return FLOW;
+  return plain;
+}
+
+const FLOW = Symbol('flow');
+const FLOW_PARENT = '\u0000flow';
+
 export function readYamlNested(text, path) {
-  if (path.length <= 2) return readYamlScalar(text, path);
   if (typeof text !== 'string') return undefined;
   const lines = text.split(/\r?\n/);
   let from = 0;
@@ -69,7 +90,9 @@ export function readYamlNested(text, path) {
     }
     if (found === -1) return undefined;
     const rest = lines[found].trim().slice(key.length + 1);
-    if (depth === path.length - 1) return cleanScalar(rest);
+    const value = cleanBundleScalar(rest);
+    if (depth === path.length - 1) return value === FLOW ? undefined : value;
+    if (value === FLOW) return FLOW_PARENT;
     from = found + 1;
     parentIndent = levelIndent;
     let end = lines.length;

@@ -40,7 +40,8 @@ const REPO_RE = /^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/;
 const PREFIX_RE = /^[a-z0-9][a-z0-9-]*-$/;
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?$/;
 // No line breaks, backticks or markdown control characters in a name the agent repeats.
-const DISPLAY_BAD_RE = /[\r\n`*_[\]<>#|\\]/;
+// eslint-disable-next-line no-control-regex
+const DISPLAY_BAD_RE = /[\u0000-\u001f\u007f`*_[\]<>#|\\$]/;
 
 export function refusalWarning(field: string): string {
   return `${BUNDLE_CONFIG_PATH} was refused: ${field} is not valid. None of its settings are used until it is fixed.`;
@@ -141,6 +142,21 @@ export function parseBundleConfigText(text: string): BundleRead {
     };
   }
   const top = record(doc);
+  // Flow-style maps ({ ... }) are refused, as the hook reader cannot read them.
+  if (/^marketplace:[ \t]*[{[]/m.test(text)) {
+    return {
+      status: 'invalid',
+      field: 'marketplace.key',
+      warning: refusalWarning('marketplace.key'),
+    };
+  }
+  if (/^[ \t]+source:[ \t]*[{[]/m.test(text)) {
+    return {
+      status: 'invalid',
+      field: 'marketplace.source.source',
+      warning: refusalWarning('marketplace.source.source'),
+    };
+  }
   const market = record(top.marketplace);
   const source = record(market.source);
   return validateBundleFields({
