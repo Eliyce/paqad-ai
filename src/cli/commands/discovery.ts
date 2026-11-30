@@ -39,6 +39,7 @@ import {
   writeWorkflowState,
   type WorkflowState,
 } from '@/pipeline/workflow-state.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface CommonOptions {
   projectRoot: string;
@@ -86,7 +87,7 @@ function foreignRunMessage(root: string, dirName: string): string {
 }
 
 function fail(message: string): void {
-  console.error(`**▸ paqad** · ${message}`);
+  console.error(`**▸ ${currentDisplayName()}** · ${message}`);
   process.exitCode = 1;
 }
 
@@ -140,7 +141,9 @@ export function createDiscoveryCommand(): Command {
       adapter: opts.adapter,
     });
     activateDiscoveryRun(root, sessionId, dirName);
-    console.log(`**▸ paqad** · opened Discovery run ${dirName} (status ${record.status})`);
+    console.log(
+      `**▸ ${currentDisplayName()}** · opened Discovery run ${dirName} (status ${record.status})`,
+    );
     console.log(JSON.stringify({ started: true, run: dirName }));
   });
 
@@ -208,7 +211,7 @@ export function createDiscoveryCommand(): Command {
     const run = readDiscoveryRun(root, dirName);
     const folded = foldDiscoveryRun(readDiscoveryStageRows(root, dirName));
     console.log(
-      `**▸ paqad** · Discovery run ${dirName} — status ${run?.status ?? '?'}, verdict ${folded.verdict}`,
+      `**▸ ${currentDisplayName()}** · Discovery run ${dirName} — status ${run?.status ?? '?'}, verdict ${folded.verdict}`,
     );
     console.log(
       JSON.stringify({
@@ -234,7 +237,7 @@ export function createDiscoveryCommand(): Command {
       return fail(`no Discovery run matches "${ref}"`);
     }
     activateDiscoveryRun(root, sessionId, dirName);
-    console.log(`**▸ paqad** · resumed Discovery run ${dirName}`);
+    console.log(`**▸ ${currentDisplayName()}** · resumed Discovery run ${dirName}`);
     console.log(JSON.stringify({ resumed: true, run: dirName }));
   });
 
@@ -297,7 +300,7 @@ export function createDiscoveryCommand(): Command {
       return fail('no Discovery run to report');
     }
     const path = writeDiscoveryReport(root, dirName);
-    console.log(`**▸ paqad** · wrote ${path}`);
+    console.log(`**▸ ${currentDisplayName()}** · wrote ${path}`);
     console.log(JSON.stringify({ report: path }));
   });
 

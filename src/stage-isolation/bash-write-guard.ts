@@ -13,6 +13,7 @@ import {
 
 import { unresolvedStageAgent } from './must-not-judge.js';
 import { isHighTableAgent, stageForAgentName, stripPluginAgentNamespace } from './stage-agents.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const READ_ONLY_STAGES: readonly string[] = [
   'planning',
@@ -493,7 +494,7 @@ export function shownWriteTarget(
 export function formatStageAgentWriteSummary(decision: StageAgentWriteDecision): string {
   if (decision.agent !== null && onboardingAgent(decision.agent) !== null) {
     return (
-      `**▸ paqad** · write blocked: \`${decision.agent}\` writes only its onboarding docs\n` +
+      `**▸ ${currentDisplayName()}** · write blocked: \`${decision.agent}\` writes only its onboarding docs\n` +
       `> 🔴 Needs your attention — \`${decision.agent}\` tried to write ${decision.target === null ? 'a file paqad cannot resolve' : `\`${decision.target}\``}. ` +
       'Onboarding agents write only under docs/ and .paqad/ (never paqad controls), and a module agent only under its own docs/modules/<slug>/. The docs and module agents only add missing pages: a docs page that existed before onboarding started is kept as it is.'
     );
@@ -508,7 +509,7 @@ export function formatStageAgentWriteSummary(decision: StageAgentWriteDecision):
   const target =
     decision.target === null ? 'a file paqad cannot resolve' : `\`${decision.target}\``;
   return (
-    `**▸ paqad** · write blocked: \`${decision.agent ?? 'this agent'}\` is read-only\n` +
+    `**▸ ${currentDisplayName()}** · write blocked: \`${decision.agent ?? 'this agent'}\` is read-only\n` +
     `> 🔴 Needs your attention — \`${decision.agent ?? 'this agent'}\` tried to write ${target}. ` +
     `It may write only under ${where}; record the stage result with its paqad-ai verb instead.`
   );

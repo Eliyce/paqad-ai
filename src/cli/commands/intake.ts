@@ -8,6 +8,7 @@ import {
 import type { NormalizedTicket } from '@/providers/ticket-provider.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import { recordMarkedStage } from '@/stage-evidence/live-writer.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export type IntakeRefKind = 'github-issues' | 'jira' | 'unknown';
 
@@ -24,7 +25,7 @@ export function renderTicket(ticket: NormalizedTicket): string {
       ? '\n' + ticket.acceptance_criteria.map((c) => `  - ${c}`).join('\n')
       : ' (none detected)';
   return [
-    `**▸ paqad** · fetched ${ticket.id} — building what it actually says`,
+    `**▸ ${currentDisplayName()}** · fetched ${ticket.id} — building what it actually says`,
     `> **${ticket.title}** [${ticket.status}] (${ticket.type})`,
     `> ${ticket.url}`,
     ``,
@@ -55,7 +56,7 @@ export async function runIntakeFetch(
     return {
       exitCode: 0,
       output:
-        `**▸ paqad** · ${ref} looks like a Jira ticket\n` +
+        `**▸ ${currentDisplayName()}** · ${ref} looks like a Jira ticket\n` +
         `> Jira intake runs through the Atlassian MCP in your session — fetch ${ref} via the ` +
         `MCP and ground the spec in it. (The CLI drives GitHub issues directly; Jira is MCP-only.)`,
     };
@@ -64,7 +65,7 @@ export async function runIntakeFetch(
     return {
       exitCode: 1,
       output:
-        `**▸ paqad** · could not recognise "${ref}" as a ticket reference\n` +
+        `**▸ ${currentDisplayName()}** · could not recognise "${ref}" as a ticket reference\n` +
         `> Use a GitHub issue (\`#<number>\`) or a Jira key (\`PROJ-<number>\`).`,
     };
   }
@@ -76,7 +77,7 @@ export async function runIntakeFetch(
     return {
       exitCode: 1,
       output:
-        `**▸ paqad** · couldn't fetch ${ref} from GitHub\n` +
+        `**▸ ${currentDisplayName()}** · couldn't fetch ${ref} from GitHub\n` +
         `> ${error instanceof Error ? error.message : String(error)}\n` +
         `> Is \`gh\` installed and authenticated (\`gh auth status\`)?`,
     };

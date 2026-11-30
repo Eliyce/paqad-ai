@@ -28,6 +28,7 @@ import { readPipelineConfig } from '@/spec-pipeline/config.js';
 import { clearFrozenRun, readFreezeSections, readStagedText } from '@/spec-pipeline/run-store.js';
 
 import { createSpecPipelineCommand } from './spec-pipeline.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export function createSpecCommand(): Command {
   const command = new Command('spec').description(
@@ -82,7 +83,7 @@ export function createSpecCommand(): Command {
           relSpec = normalizeArtifactPath(options.projectRoot, specFile);
         } catch {
           console.error(
-            `**▸ paqad** · a spec has to live inside the project so its record stays ` +
+            `**▸ ${currentDisplayName()}** · a spec has to live inside the project so its record stays ` +
               `portable, and ${specFile} resolves outside it. Author it in the repo and ` +
               `freeze it from there.`,
           );
@@ -92,7 +93,7 @@ export function createSpecCommand(): Command {
 
         if (classifyBundlePath(relSpec) !== null) {
           console.error(
-            `**▸ paqad** · a feature bundle holds only its rigid artifacts, so a spec can't ` +
+            `**▸ ${currentDisplayName()}** · a feature bundle holds only its rigid artifacts, so a spec can't ` +
               `live at ${relSpec}. Author it outside \`.paqad/ledger/feature-evidence/\` — ` +
               `the freeze writes specification.json into the bundle for you.`,
           );
@@ -205,7 +206,7 @@ export function createSpecCommand(): Command {
         );
         if (!evaluation.can_freeze) {
           console.error(
-            `**▸ paqad** · can't freeze this spec yet — ${evaluation.blockers.length} ` +
+            `**▸ ${currentDisplayName()}** · can't freeze this spec yet — ${evaluation.blockers.length} ` +
               `blocker${evaluation.blockers.length === 1 ? '' : 's'} to resolve:`,
           );
           for (const blocker of evaluation.blockers) {
@@ -223,7 +224,9 @@ export function createSpecCommand(): Command {
         });
 
         if (frozenWithoutPipeline) {
-          console.log('**▸ paqad** · frozen without the pipeline; the record says so');
+          console.log(
+            `**▸ ${currentDisplayName()}** · frozen without the pipeline; the record says so`,
+          );
         }
 
         let bundlePath: string | null = null;
@@ -258,7 +261,9 @@ export function createSpecCommand(): Command {
         }
 
         recipeCheck.record();
-        console.log(`**▸ paqad** · spec ${specId} frozen and signed off — sign-off recorded`);
+        console.log(
+          `**▸ ${currentDisplayName()}** · spec ${specId} frozen and signed off — sign-off recorded`,
+        );
         const nudge =
           bundleDir === null ? null : freezeNudge(options.projectRoot, sessionId, bundleDir);
         if (nudge !== null) console.log(nudge);

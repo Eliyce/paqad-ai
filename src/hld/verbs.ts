@@ -43,6 +43,7 @@ import {
   type HldPost,
   type HldRecord,
 } from './store.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const SKILL_DIR = 'runtime/base/skills/high-level-design';
 export const TEMPLATE_PATH = `${SKILL_DIR}/assets/hld.template.md`;
@@ -60,7 +61,7 @@ export interface HldContext {
   now?: () => Date;
 }
 
-const HEAD = '**▸ paqad** ·';
+const HEAD = `**▸ ${currentDisplayName()}** ·`;
 
 function ok(lines: string[]): HldResult {
   return { exitCode: 0, output: lines.join('\n') };

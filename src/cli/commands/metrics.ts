@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import { isFrameworkDisabledForRoot } from '@/core/framework-enabled.js';
 import { readFeatureChangeMetricsWindow } from '@/feature-evidence/projections.js';
 import type { SessionLedgerRow } from '@/session-ledger/ledger.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export function createMetricsCommand(): Command {
   const command = new Command('metrics').description(
@@ -61,7 +62,7 @@ export function trendOf(values: Array<number | null>): 'rising' | 'falling' | 'f
 
 function printReport(rows: SessionLedgerRow[]): void {
   if (rows.length === 0) {
-    console.log('**▸ paqad** · change shape: no changes measured yet.');
+    console.log(`**▸ ${currentDisplayName()}** · change shape: no changes measured yet.`);
     return;
   }
 
@@ -72,7 +73,7 @@ function printReport(rows: SessionLedgerRow[]): void {
   const dupText = avgDup === null ? 'n/a' : `${Math.round(avgDup)}%`;
   const reuseText = avgReuse === null ? 'n/a' : avgReuse.toFixed(1);
 
-  console.log(`**▸ paqad** · change shape (last ${rows.length} changes)`);
+  console.log(`**▸ ${currentDisplayName()}** · change shape (last ${rows.length} changes)`);
   console.log(
     `> Over your last ${rows.length} changes, ${dupText} of new code duplicated existing code ` +
       `(industry drift: rising; your trend: ${trendOf(dupSeries)}).`,

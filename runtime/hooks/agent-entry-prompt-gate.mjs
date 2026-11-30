@@ -30,6 +30,7 @@ import {
 } from './lib/hud-heartbeat.mjs';
 import { refreshHudFromHook } from './lib/hud-snapshot.mjs';
 import { hookDisplayName } from './lib/display-name.mjs';
+import { taskListSentences } from './lib/task-list.mjs';
 
 const DISPLAY_NAME = hookDisplayName();
 
@@ -37,10 +38,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 const ADAPTER = process.argv[2] || undefined;
 
-const TASK_LIST_SENTENCES = {
-  full: `${DISPLAY_NAME} task list: Plan, Spec, Build, Review, Checks, Docs. Start each item with that word, in this order. Items before Plan (read the ticket) and after Docs (open the PR) are fine.`,
-  fast: `${DISPLAY_NAME} task list: Plan, Build, Checks. Start each item with that word, in this order. Items before Plan and after Checks are fine.`,
-};
+const TASK_LIST_SENTENCES = taskListSentences(DISPLAY_NAME);
 
 const FIRST_GUESS_LINE = `[${DISPLAY_NAME}] This is the hook's first guess. If you route this message to a different workflow, run paqad-ai route set <workflow> before any other paqad-ai call.`;
 

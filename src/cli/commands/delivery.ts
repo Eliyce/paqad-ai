@@ -67,6 +67,7 @@ import {
   readVerificationEvidence,
   renderEvidenceMarkdown,
 } from '@/verification/evidence-markdown.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export type OpenPrDecision =
   { status: 'resolved'; choice: 'yes' | 'draft' | 'no' } | { status: 'paused'; message: string };
@@ -105,7 +106,11 @@ export const NO_PLACEHOLDER_MESSAGE =
 function stopped(message: string, lines: string[] = []): DeliverResult {
   return {
     exitCode: 1,
-    output: [`**▸ paqad** · delivery stopped`, ...lines, `> - 🔴 ${message}`].join('\n'),
+    output: [
+      `**▸ ${currentDisplayName()}** · delivery stopped`,
+      ...lines,
+      `> - 🔴 ${message}`,
+    ].join('\n'),
   };
 }
 
@@ -212,7 +217,7 @@ export async function runDeliver(deps: DeliverDeps): Promise<DeliverResult> {
     return {
       exitCode: 0,
       output: [
-        `**▸ paqad** · delivery dry run — nothing pushed`,
+        `**▸ ${currentDisplayName()}** · delivery dry run — nothing pushed`,
         `> type:    ${typeName}`,
         `> base:    ${base.value}`,
         `> branch:  ${rendered.branch}`,
@@ -263,15 +268,19 @@ export async function runDeliver(deps: DeliverDeps): Promise<DeliverResult> {
   if (decision.choice === 'no') {
     return {
       exitCode: 0,
-      output: [`**▸ paqad** · committed (no PR requested)`, ...stepLines].join('\n'),
+      output: [`**▸ ${currentDisplayName()}** · committed (no PR requested)`, ...stepLines].join(
+        '\n',
+      ),
     };
   }
   if (!plan.push) {
     return {
       exitCode: 0,
-      output: [`**▸ paqad** · committed (push and PR skipped)`, ...stepLines, ...planned].join(
-        '\n',
-      ),
+      output: [
+        `**▸ ${currentDisplayName()}** · committed (push and PR skipped)`,
+        ...stepLines,
+        ...planned,
+      ].join('\n'),
     };
   }
 
@@ -346,7 +355,7 @@ export async function runDeliver(deps: DeliverDeps): Promise<DeliverResult> {
     exitCode: green ? 0 : 1,
     output:
       [
-        `**▸ paqad** · delivery — ${verdict}`,
+        `**▸ ${currentDisplayName()}** · delivery — ${verdict}`,
         ...stepLines,
         `> - ${glyph} ${gate.message}`,
         ...moves,
@@ -447,7 +456,7 @@ export function runTicketDone(deps: TicketDoneDeps): DeliverResult {
   return {
     exitCode: 0,
     output: [
-      `**▸ paqad** · ticket move recorded`,
+      `**▸ ${currentDisplayName()}** · ticket move recorded`,
       `> - ${glyph} ${settled.action.ticket} to "${settled.action.to}": ${state}${tail}`,
     ].join('\n'),
   };
@@ -489,7 +498,7 @@ export async function runDeliverCommit(deps: DeliverCommitDeps): Promise<Deliver
   return {
     exitCode: 0,
     output: [
-      `**▸ paqad** · committed`,
+      `**▸ ${currentDisplayName()}** · committed`,
       ...committed.value.warnings.map((warning) => `> - 🟡 ${warning}`),
       `> - 🟢 ${message.split('\n')[0]}`,
     ].join('\n'),
@@ -634,7 +643,7 @@ export function resolveOpenPrDecision(
 
 function pauseMessage(): string {
   return (
-    `**▸ paqad** · I hit a real choice that's yours to make, so I stopped to ask\n` +
+    `**▸ ${currentDisplayName()}** · I hit a real choice that's yours to make, so I stopped to ask\n` +
     `> Opening a PR pushes your branch to the remote. I wrote a \`delivery.open_pr\` decision ` +
     `packet — answer it (yes / draft / no), then re-run \`paqad-ai deliver\`.`
   );

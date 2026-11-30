@@ -9,6 +9,7 @@ import {
   TASK_LIST_SENTENCES,
   laneStages,
 } from '../../../runtime/claude-plugin/mod/desktop-view.ts';
+import { taskListSentences } from '../../../runtime/hooks/lib/task-list.mjs';
 
 const FULL_LANE = [
   'planning',
@@ -46,7 +47,8 @@ describe('AC-21: the task list and the band strip name the same steps in the sam
       join(process.cwd(), 'runtime/hooks/agent-entry-prompt-gate.mjs'),
       'utf8',
     );
-    expect(gate).toContain(TASK_LIST_SENTENCES.full);
+    expect(gate).toContain('taskListSentences(DISPLAY_NAME)');
+    expect(TASK_LIST_SENTENCES).toEqual(taskListSentences('paqad'));
     expect(listIn(TASK_LIST_SENTENCES.full, /paqad task list: ([^.]+)\./)).toEqual(strip);
   });
 });

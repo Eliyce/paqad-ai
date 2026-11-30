@@ -2,6 +2,7 @@ import { Command } from 'commander';
 
 import { runHealthAudit } from '@/codebase-health/run.js';
 import { runHealthRetest } from '@/codebase-health/retest-run.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface RunFlags {
   projectRoot: string;
@@ -34,10 +35,12 @@ export function createHealthCommand(): Command {
           offline: options.offline,
         });
         if (result.finding_count === 0) {
-          console.log('**▸ paqad** · codebase health — nothing to clean up. Safe to merge.');
+          console.log(
+            `**▸ ${currentDisplayName()}** · codebase health — nothing to clean up. Safe to merge.`,
+          );
         } else {
           console.log(
-            `**▸ paqad** · codebase health — found ${result.finding_count} thing(s) worth a look. Needs your attention.`,
+            `**▸ ${currentDisplayName()}** · codebase health — found ${result.finding_count} thing(s) worth a look. Needs your attention.`,
           );
         }
         console.log(`> Report: ${result.report_path}`);
@@ -61,7 +64,9 @@ export function createHealthCommand(): Command {
           );
         }
       } catch (error) {
-        console.error(`**▸ paqad** · health run failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · health run failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });
@@ -81,12 +86,12 @@ export function createHealthCommand(): Command {
           sidecar: options.sidecar ?? null,
         });
         if (!result.ok) {
-          console.error(`**▸ paqad** · ${result.reason}`);
+          console.error(`**▸ ${currentDisplayName()}** · ${result.reason}`);
           process.exitCode = 2;
           return;
         }
         console.log(
-          `**▸ paqad** · health retest — ${result.fixed} fixed, ${result.still_open} still open, ` +
+          `**▸ ${currentDisplayName()}** · health retest — ${result.fixed} fixed, ${result.still_open} still open, ` +
             `${result.needs_manual_verification} need a manual check.`,
         );
         console.log(`> Report: ${result.report_path}`);
@@ -104,7 +109,9 @@ export function createHealthCommand(): Command {
           );
         }
       } catch (error) {
-        console.error(`**▸ paqad** · health retest failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · health retest failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });

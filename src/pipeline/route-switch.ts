@@ -11,11 +11,11 @@ import { isFeatureDevelopmentRoute, type RoutedWorkflow } from './routed-workflo
 import { appendRouteTurn, readRouteTurns } from './route-turns.js';
 import { readSessionRoute, writeSessionRoute } from './session-route.js';
 import { readWorkflowState, writeWorkflowState, type WorkflowState } from './workflow-state.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 const FEATURE_ROUTE: RoutedWorkflow = 'feature-development';
 
-export const ROUTE_SWITCHED_LINE =
-  '**▸ paqad** · route set to feature-development: a change was opened in this session.';
+export const ROUTE_SWITCHED_LINE = `**▸ ${currentDisplayName()}** · route set to feature-development: a change was opened in this session.`;
 
 function correctedState(state: WorkflowState, target: RoutedWorkflow): WorkflowState {
   const pausedIndex = state.paused.map((entry) => entry.workflow).lastIndexOf(target);
@@ -115,7 +115,7 @@ export function announceRouteSwitch(
 export const LEDGER_SESSION_RECENT_MS = 60 * 60 * 1000;
 
 export const NO_SESSION_LINE =
-  '**▸ paqad** · no session was identified, so the route stays as it is. Set SE_SESSION to ' +
+  `**▸ ${currentDisplayName()}** · no session was identified, so the route stays as it is. Set SE_SESSION to ` +
   'this session id to move it.';
 
 export function routeSwitchSession(

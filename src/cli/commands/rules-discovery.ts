@@ -25,6 +25,7 @@ import {
 } from '@/rules-discovery/research.js';
 import { ROW_VERDICTS, signoffQuestion, type Verdict } from '@/rules-discovery/proposal.js';
 import type { StackInventory } from '@/rules-discovery/types.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface InventoryOptions {
   projectRoot: string;
@@ -111,11 +112,11 @@ interface DecisionsOptions {
 }
 
 export function say(line: string): void {
-  console.log(`**▸ paqad** · rules discovery · ${line}`);
+  console.log(`**▸ ${currentDisplayName()}** · rules discovery · ${line}`);
 }
 
 export function refuse(line: string): void {
-  console.error(`**▸ paqad** · rules discovery · ${line}`);
+  console.error(`**▸ ${currentDisplayName()}** · rules discovery · ${line}`);
   process.exitCode = 1;
 }
 

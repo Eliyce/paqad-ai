@@ -42,6 +42,7 @@ import {
   withCommon,
   type VerbOptions,
 } from './authoring-cli.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface LintOptions {
   json?: boolean;
@@ -60,8 +61,8 @@ function printLint(result: SkillLintResult): void {
   }
   console.log(
     result.blocking === 0
-      ? `**▸ paqad** · ${result.skill}: no blocking findings (${result.warnings} warning${result.warnings === 1 ? '' : 's'}).`
-      : `**▸ paqad** · ${result.skill}: ${result.blocking} blocking finding${result.blocking === 1 ? '' : 's'}, ${result.warnings} warning${result.warnings === 1 ? '' : 's'}.`,
+      ? `**▸ ${currentDisplayName()}** · ${result.skill}: no blocking findings (${result.warnings} warning${result.warnings === 1 ? '' : 's'}).`
+      : `**▸ ${currentDisplayName()}** · ${result.skill}: ${result.blocking} blocking finding${result.blocking === 1 ? '' : 's'}, ${result.warnings} warning${result.warnings === 1 ? '' : 's'}.`,
   );
 }
 
@@ -522,7 +523,9 @@ export function createSkillCommand(): Command {
           section: options.section as AuditSection | undefined,
           agentSources: STAGE_AGENT_AUDIT_SOURCES,
         });
-        console.log(`**▸ paqad** · wrote the ${written.section} audit to ${written.path}.`);
+        console.log(
+          `**▸ ${currentDisplayName()}** · wrote the ${written.section} audit to ${written.path}.`,
+        );
       } catch (error) {
         if (error instanceof AuditUsageError || error instanceof NeverWriteListError) {
           console.error(`skill audit: ${error.message}`);

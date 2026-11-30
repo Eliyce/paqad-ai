@@ -4,6 +4,7 @@ import { resumeFeatureByRef } from '@/feature-evidence/stage-ledger.js';
 import { refreshHudSnapshot } from '@/hud/refresh.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import { CONTINUE_PROMPT, continueLane, stageWords } from '@/stage-evidence/usage-stop.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface ResumeOptions {
   projectRoot: string;
@@ -78,7 +79,7 @@ export function createResumeCommand(): Command {
         process.exitCode = 1;
         return;
       }
-      console.log(`**▸ paqad** · resumed ${resumed}`);
+      console.log(`**▸ ${currentDisplayName()}** · resumed ${resumed}`);
       console.log(JSON.stringify({ resumed: true, feature: resumed }));
     });
 }

@@ -8,6 +8,7 @@ import { compileRuleScripts } from '@/rule-scripts/compile.js';
 import { applyRuleOverride, recordEditOutcome } from '@/rule-scripts/override.js';
 
 import { registerRulesDiscoveryCommands } from './rules-discovery.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export function createRulesCommand(): Command {
   const command = new Command('rules').description('Manage the rules-as-scripts enforcement map');
@@ -20,7 +21,7 @@ export function createRulesCommand(): Command {
     .action((options: { projectRoot: string; silent: boolean }) => {
       const result = compileRuleScripts(options.projectRoot);
       console.log(
-        `**▸ paqad** · compiled the rule-script map — ${result.ruleCount} ` +
+        `**▸ ${currentDisplayName()}** · compiled the rule-script map — ${result.ruleCount} ` +
           `rule${result.ruleCount === 1 ? '' : 's'} listed, ${result.scriptedCount} ` +
           `script-enforced. The deterministic gate is armed.`,
       );
@@ -62,7 +63,7 @@ export function createRulesCommand(): Command {
 
       if (!applicability.hasStore) {
         console.log(
-          '**▸ paqad** · no compiled rules for this project — nothing to load. Run ' +
+          `**▸ ${currentDisplayName()}** · no compiled rules for this project — nothing to load. Run ` +
             '`paqad-ai rules compile` if you expected rules here.',
         );
         if (!options.silent) {
@@ -85,7 +86,7 @@ export function createRulesCommand(): Command {
 
       if (!record) {
         console.log(
-          '**▸ paqad** · loaded the applicable rules, but no feature is active so nothing was ' +
+          `**▸ ${currentDisplayName()}** · loaded the applicable rules, but no feature is active so nothing was ` +
             'recorded — run `paqad-ai stage start planning` to open the change first.',
         );
         if (!options.silent) {
@@ -98,7 +99,7 @@ export function createRulesCommand(): Command {
 
       const dirName = currentFeature(options.projectRoot, sessionId);
       console.log(
-        `**▸ paqad** · loaded and recorded ${record.applicable_rules.length} applicable ` +
+        `**▸ ${currentDisplayName()}** · loaded and recorded ${record.applicable_rules.length} applicable ` +
           `rule${record.applicable_rules.length === 1 ? '' : 's'} for this change.`,
       );
       if (!options.silent) {
@@ -148,12 +149,14 @@ export function createRulesCommand(): Command {
           outcome: options.outcome,
         });
         if (!recorded.ok) {
-          console.error(`**▸ paqad** · outcome not recorded: ${recorded.reason}.`);
+          console.error(
+            `**▸ ${currentDisplayName()}** · outcome not recorded: ${recorded.reason}.`,
+          );
           process.exitCode = 1;
           return;
         }
         console.log(
-          `**▸ paqad** · recorded that the allowed-once edit of ${recorded.row.file} ` +
+          `**▸ ${currentDisplayName()}** · recorded that the allowed-once edit of ${recorded.row.file} ` +
             `${OUTCOME_WORDS[recorded.row.outcome]}.`,
         );
         console.log(
@@ -171,12 +174,12 @@ export function createRulesCommand(): Command {
         reason: options.reason,
       });
       if (!outcome.ok) {
-        console.error(`**▸ paqad** · override refused: ${outcome.reason}.`);
+        console.error(`**▸ ${currentDisplayName()}** · override refused: ${outcome.reason}.`);
         process.exitCode = 1;
         return;
       }
       console.log(
-        `**▸ paqad** · recorded a one-time override of ${outcome.row.rule} on ` +
+        `**▸ ${currentDisplayName()}** · recorded a one-time override of ${outcome.row.rule} on ` +
           `${outcome.row.file} by a person. It shows on the receipt.`,
       );
       console.log(JSON.stringify({ overridden: true, ...outcome.row, bundle: outcome.dirName }));

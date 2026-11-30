@@ -12,6 +12,7 @@ import { SKILL_USED_KIND } from '@/stage-evidence/types.js';
 
 import { recipeRepairAdvice, resolveRecipe } from './recipes.js';
 import { agentNameForStage } from './stage-agents.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export type RecipeRunStatus = 'pass' | 'fail' | 'broken';
 
@@ -112,11 +113,13 @@ const NOTHING = (): void => {};
 
 function recipeNotes(run: RecipeRun): string[] {
   if (run.unchecked !== undefined) {
-    return [`**▸ paqad** · the ${run.recipe} check could not check this: ${run.unchecked}`];
+    return [
+      `**▸ ${currentDisplayName()}** · the ${run.recipe} check could not check this: ${run.unchecked}`,
+    ];
   }
   return run.scope === 'all-tests'
     ? [
-        `**▸ paqad** · the ${run.recipe} check could not read this change's diff, so it counted every test in the project`,
+        `**▸ ${currentDisplayName()}** · the ${run.recipe} check could not read this change's diff, so it counted every test in the project`,
       ]
     : [];
 }
@@ -140,7 +143,7 @@ export function checkRecipe(input: RecipeCheckInput): RecipeCheck {
     return {
       verdict: 'warn',
       run,
-      lines: run.errors.map((line) => `**▸ paqad** · ${line}`),
+      lines: run.errors.map((line) => `**▸ ${currentDisplayName()}** · ${line}`),
       record: NOTHING,
     };
   }
@@ -152,13 +155,19 @@ export function checkRecipe(input: RecipeCheckInput): RecipeCheck {
       ? {
           verdict: 'refuse',
           run,
-          lines: [`**▸ paqad** · the ${run.recipe} check found problems:`, ...lines],
+          lines: [
+            `**▸ ${currentDisplayName()}** · the ${run.recipe} check found problems:`,
+            ...lines,
+          ],
           record: NOTHING,
         }
       : {
           verdict: 'warn',
           run,
-          lines: [`**▸ paqad** · the ${run.recipe} check found problems (noted only):`, ...lines],
+          lines: [
+            `**▸ ${currentDisplayName()}** · the ${run.recipe} check found problems (noted only):`,
+            ...lines,
+          ],
           record: NOTHING,
         };
   }

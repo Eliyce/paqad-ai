@@ -14,6 +14,7 @@ import { buildFeatureSpec } from './feature-spec-builder.js';
 
 import { buildSpecChangePacket } from './spec-decisions.js';
 import { isFrozenSpecStale } from './spec-freeze.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 function diffSpecSections(frozen: FeatureSpec, current: FeatureSpec): string[] {
   const changed: string[] = [];
@@ -58,7 +59,7 @@ const STALE_DETAIL =
 
 function mintedSummary(specId: string): string {
   return (
-    `**▸ paqad** · the frozen spec ${specId} changed mid-build — that's a goal call that's yours\n` +
+    `**▸ ${currentDisplayName()}** · the frozen spec ${specId} changed mid-build — that's a goal call that's yours\n` +
     `> I paused and wrote it up so you can update-and-refreeze or hold the line — answer it, then I'll continue.`
   );
 }

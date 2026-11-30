@@ -28,6 +28,7 @@ import {
   specIndexPath,
   specReportPath,
 } from '@/compliance/index.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 function resolveIndexPath(explicitPath: string | undefined, spec: string | undefined): string {
   if (explicitPath) return explicitPath;
@@ -110,7 +111,7 @@ export function createComplianceCommand(): Command {
         relativeSpec = normalizeArtifactPath(options.projectRoot, specFile);
       } catch {
         console.error(
-          `**▸ paqad** · a spec has to live inside the project for its review to be ` +
+          `**▸ ${currentDisplayName()}** · a spec has to live inside the project for its review to be ` +
             `portable, and ${specFile} resolves outside it.`,
         );
         process.exitCode = 1;

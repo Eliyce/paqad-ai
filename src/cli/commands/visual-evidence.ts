@@ -22,6 +22,7 @@ import {
   packRegistryFaultDetail,
   type FrontendTrigger,
 } from '@/visual-evidence/trigger.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export function createVisualEvidenceCommand(): Command {
   const command = new Command('visual-evidence').description(
@@ -78,7 +79,7 @@ export function createVisualEvidenceCommand(): Command {
 
       const captured = result.manifest?.steps.filter((s) => s.status === 'captured').length ?? 0;
       const glyph = result.result === 'captured' ? '🟢' : result.result === 'partial' ? '🟡' : '⚪';
-      console.log(`**▸ paqad** · visual evidence ${result.result}`);
+      console.log(`**▸ ${currentDisplayName()}** · visual evidence ${result.result}`);
       console.log(`> ${glyph} ${captured} step(s) captured; ${result.skips.length} skip(s).`);
       for (const skip of result.skips) {
         console.log(`> ⚪ ${skip.reason}: ${skip.detail}`);
@@ -117,7 +118,7 @@ export function createVisualEvidenceCommand(): Command {
         );
         return;
       }
-      console.log('**▸ paqad** · visual-evidence plan');
+      console.log(`**▸ ${currentDisplayName()}** · visual-evidence plan`);
       console.log(`> ${trigger.triggered ? '🟢' : '⚪'} frontend-triggering: ${trigger.triggered}`);
       for (const entry of plan.entries) {
         console.log(
@@ -149,7 +150,9 @@ export function createVisualEvidenceCommand(): Command {
       ) => {
         const { projectRoot } = options;
         const refuse = (reason: string): void => {
-          console.error(`**▸ paqad** · visual evidence attach refused: ${reason}`);
+          console.error(
+            `**▸ ${currentDisplayName()}** · visual evidence attach refused: ${reason}`,
+          );
           process.exitCode = 1;
         };
         if (!visualEvidenceFlagOn(projectRoot)) {
@@ -175,13 +178,15 @@ export function createVisualEvidenceCommand(): Command {
             ...(options.label ? { label: options.label } : {}),
           });
           if (result.acWarning) {
-            console.error(`**▸ paqad** · visual evidence attach: ${result.acWarning}`);
+            console.error(
+              `**▸ ${currentDisplayName()}** · visual evidence attach: ${result.acWarning}`,
+            );
           }
           const attached =
             result.manifest?.steps.filter((step) => step.journey_id === AGENT_ATTACHED_JOURNEY)
               .length ?? 0;
           console.log(
-            `**▸ paqad** · visual evidence: attached ${files.length} screenshot(s); ${attached} agent-attached step(s) in the bundle (source: ${result.manifest?.source ?? 'agent-attached'}).`,
+            `**▸ ${currentDisplayName()}** · visual evidence: attached ${files.length} screenshot(s); ${attached} agent-attached step(s) in the bundle (source: ${result.manifest?.source ?? 'agent-attached'}).`,
           );
         } catch (error) {
           if (!(error instanceof VisualEvidenceAttachError)) throw error;
@@ -237,7 +242,7 @@ async function triggerOrInstallFault(
 }
 
 function report(json: boolean, status: string, message: string): void {
-  console.log(`**▸ paqad** · visual evidence: ${message}`);
+  console.log(`**▸ ${currentDisplayName()}** · visual evidence: ${message}`);
   if (json) {
     console.log(JSON.stringify({ status }));
   }

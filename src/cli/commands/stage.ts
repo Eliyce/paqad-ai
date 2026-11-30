@@ -68,6 +68,7 @@ import {
 } from './stage-slice.js';
 
 import { laneRaisedLine } from './plan.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 function collectArtifact(value: string, previous: string[] = []): string[] {
   return [...previous, value];
@@ -154,7 +155,7 @@ function briefRecipeSection(
   try {
     recipe = resolveRecipe(stage);
   } catch (error) {
-    return `**▸ paqad** · ${(error as Error).message}`;
+    return `**▸ ${currentDisplayName()}** · ${(error as Error).message}`;
   }
   const text = `${RECIPE_HEADING}\n\n${recipe.body}`;
   if (typeof process.env.SE_AGENT_ID === 'string' && agentId !== null) {
@@ -316,7 +317,7 @@ function runStageRepair(rowArg: string | undefined, options: StageOptions): void
   const root = options.projectRoot;
   const refusal = stageAgentRepairRefusal(process.env.SE_AGENT_ID);
   if (refusal !== null) {
-    console.error(`**▸ paqad** · ${refusal}`);
+    console.error(`**▸ ${currentDisplayName()}** · ${refusal}`);
     process.exitCode = 1;
     return;
   }
@@ -331,12 +332,14 @@ function runStageRepair(rowArg: string | undefined, options: StageOptions): void
   const sessionId = resolveSessionId(root, hint);
   const dirName = currentFeature(root, sessionId);
   if (dirName === null) {
-    console.error('**▸ paqad** · no change is active, so there is no ledger to repair');
+    console.error(
+      `**▸ ${currentDisplayName()}** · no change is active, so there is no ledger to repair`,
+    );
     process.exitCode = 1;
     return;
   }
   const result = repairChainBreak(root, sessionId, dirName, rowNumber, reason, repairActor());
-  console[result.ok ? 'log' : 'error'](`**▸ paqad** · ${result.message}`);
+  console[result.ok ? 'log' : 'error'](`**▸ ${currentDisplayName()}** · ${result.message}`);
   if (!result.ok) process.exitCode = 1;
 }
 
@@ -453,9 +456,11 @@ export function createStageCommand(): Command {
             agentId: process.env.SE_AGENT_ID?.trim() || null,
           });
           if (result.ok) console.log(result.message);
-          else console.error(`**▸ paqad** · ${result.message}`);
+          else console.error(`**▸ ${currentDisplayName()}** · ${result.message}`);
           if (result.packet)
-            console.error(`**▸ paqad** · raised ${result.packet} for slice ${target}`);
+            console.error(
+              `**▸ ${currentDisplayName()}** · raised ${result.packet} for slice ${target}`,
+            );
           if (!result.ok) process.exitCode = 1;
           return;
         }
@@ -510,13 +515,13 @@ export function createStageCommand(): Command {
           if (check.rigid && check.accepted.length === 0 && check.rejected.length > 0) {
             const target = check.expected ?? `the bundle's ${bundleArtifactFile(stage)}.json`;
             console.error(
-              `**▸ paqad** · that file isn't ${stage}'s bundle artifact — run ` +
+              `**▸ ${currentDisplayName()}** · that file isn't ${stage}'s bundle artifact — run ` +
                 `\`npx ${check.verb} …\` first, then end ${stage} against ${target}. ` +
                 `Recording ${stage} as inconclusive.`,
             );
           } else if (!check.rigid && check.rejected.length > 0) {
             console.error(
-              `**▸ paqad** · a feature bundle holds only its rigid artifacts, so ` +
+              `**▸ ${currentDisplayName()}** · a feature bundle holds only its rigid artifacts, so ` +
                 `${check.rejected.join(', ')} can't prove ${stage} — keep the artifact ` +
                 `outside \`.paqad/ledger/feature-evidence/\` and end ${stage} against that path.`,
             );
@@ -526,7 +531,7 @@ export function createStageCommand(): Command {
         if (phase === 'start' && !options.title) {
           const refusal = startRefusalMessage(root, sessionId, stage);
           if (refusal !== null) {
-            console.error(`**▸ paqad** · ${refusal}`);
+            console.error(`**▸ ${currentDisplayName()}** · ${refusal}`);
             process.exitCode = 1;
             return;
           }
@@ -543,7 +548,7 @@ export function createStageCommand(): Command {
             process.env.SE_WORKSTREAM?.trim() || null,
           );
           if (refusal !== null) {
-            console.error(`**▸ paqad** · ${refusal}`);
+            console.error(`**▸ ${currentDisplayName()}** · ${refusal}`);
             process.exitCode = 1;
             return;
           }
@@ -571,7 +576,7 @@ export function createStageCommand(): Command {
             recorded.reason === 'unknown-stage'
               ? `could not record "${stage} ${phase}" — unknown stage "${stage}". ` +
                   `Stages, in order: ${STAGE_ORDER.join(', ')}`
-              : `**▸ paqad** · could not record "${stage} ${phase}" — ${recorded.message}`,
+              : `**▸ ${currentDisplayName()}** · could not record "${stage} ${phase}" — ${recorded.message}`,
           );
           process.exitCode = 1;
           return;

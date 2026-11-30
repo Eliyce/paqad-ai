@@ -7,6 +7,7 @@ import { openRagConversation, recordRagEvidence } from '@/rag-ledger/recorder.js
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import type { RagEvidenceFields } from '@/rag-ledger/recorder.js';
 import type { RagEvidenceKind, RagEvidenceSessionFold } from '@/rag-ledger/types.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 const RECORD_KINDS: RagEvidenceKind[] = [
   'open',
@@ -27,7 +28,7 @@ function renderSummary(fold: RagEvidenceSessionFold): string {
     .map(([reason, count]) => `${reason}×${count}`)
     .join(', ');
   const lines = [
-    `**▸ paqad** · RAG evidence for session ${fold.session_id}`,
+    `**▸ ${currentDisplayName()}** · RAG evidence for session ${fold.session_id}`,
     `> What the RAG layer actually did this session (recorded by script, not claimed by the model).`,
     `> - prompts: ${coverage.prompts_total} (${coverage.prompts_with_rag} used RAG, ${coverage.prompts_fallback} fell back to grep) — use rate ${usedRate}`,
     `> - refreshes: ${totals.refresh_count} · retrieval calls: ${totals.called_count} · injected: ${totals.used_count} · fallbacks: ${totals.fallback_count}`,

@@ -11,6 +11,7 @@ import { queryFrameworkApi, type FrameworkApiQueryResult } from '@/framework-api
 import { applyLaravelBackstop } from '@/framework-api/laravel-upgrade-guide.js';
 import { validateFrameworkApiIndex } from '@/framework-api/schema.js';
 import { readFrameworkApiIndex, writeFrameworkApiIndex } from '@/framework-api/store.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface BuildFlags {
   projectRoot: string;
@@ -42,7 +43,7 @@ export function createIndexCommand(): Command {
       const validation = validateCodeKnowledgeIndex(index);
       if (!validation.valid) {
         console.error(
-          '**▸ paqad** · the code-knowledge index failed schema validation — not written',
+          `**▸ ${currentDisplayName()}** · the code-knowledge index failed schema validation — not written`,
         );
         for (const error of validation.errors.slice(0, 10)) {
           console.error(`  - ${error}`);
@@ -58,7 +59,7 @@ export function createIndexCommand(): Command {
       const orphans = index.files.filter((file) => file.orphan).length;
       const unusedDeps = index.dependencies.filter((dependency) => !dependency.imported).length;
       console.log(
-        `**▸ paqad** · built the code-knowledge index for you — ` +
+        `**▸ ${currentDisplayName()}** · built the code-knowledge index for you — ` +
           `${index.symbols.length} symbols across ${index.files.length} files ` +
           `(${orphans} with no callers, ${unusedDeps} unused deps). ` +
           `Reuse catalog + module-map evidence refreshed.`,
@@ -89,7 +90,7 @@ export function createIndexCommand(): Command {
       const index = readCodeKnowledgeIndex(options.projectRoot);
       if (index === null) {
         console.error(
-          '**▸ paqad** · no code-knowledge index yet — run `paqad-ai index build` first',
+          `**▸ ${currentDisplayName()}** · no code-knowledge index yet — run \`paqad-ai index build\` first`,
         );
         process.exitCode = 2;
         return;
@@ -97,7 +98,9 @@ export function createIndexCommand(): Command {
 
       const result = queryCodeKnowledge(index, term);
       if (result.matches.length === 0) {
-        console.log(`**▸ paqad** · nothing named "${term}" in the code-knowledge index.`);
+        console.log(
+          `**▸ ${currentDisplayName()}** · nothing named "${term}" in the code-knowledge index.`,
+        );
         process.exitCode = 1;
       } else {
         for (const card of result.matches) {
@@ -136,7 +139,7 @@ function createFrameworkApiCommand(): Command {
       const validation = validateFrameworkApiIndex(index);
       if (!validation.valid) {
         console.error(
-          '**▸ paqad** · the framework-API index failed schema validation — not written',
+          `**▸ ${currentDisplayName()}** · the framework-API index failed schema validation — not written`,
         );
         for (const error of validation.errors.slice(0, 10)) {
           console.error(`  - ${error}`);
@@ -152,7 +155,7 @@ function createFrameworkApiCommand(): Command {
         0,
       );
       console.log(
-        `**▸ paqad** · checked your installed frameworks for you — ` +
+        `**▸ ${currentDisplayName()}** · checked your installed frameworks for you — ` +
           `${symbols} symbols across ${index.packages.length} package(s), ` +
           `${deprecated} marked deprecated (${cacheHits} reused from cache).` +
           (index.blocked.length > 0 ? ` ⚪ ${index.blocked.length} package(s) skipped.` : ''),
@@ -191,7 +194,7 @@ function createFrameworkApiCommand(): Command {
       const index = readFrameworkApiIndex(options.projectRoot);
       if (index === null) {
         console.error(
-          '**▸ paqad** · no framework-API index yet — run `paqad-ai index framework-api build` first',
+          `**▸ ${currentDisplayName()}** · no framework-API index yet — run \`paqad-ai index framework-api build\` first`,
         );
         process.exitCode = 2;
         return;
@@ -213,30 +216,30 @@ function formatFrameworkCard(result: FrameworkApiQueryResult): string {
   const at = result.version === null ? result.package : `${result.package}@${result.version}`;
   switch (result.verdict) {
     case 'live':
-      return `**▸ paqad** · 🟢 ${result.symbol} exists in ${at} and carries no deprecation marker.`;
+      return `**▸ ${currentDisplayName()}** · 🟢 ${result.symbol} exists in ${at} and carries no deprecation marker.`;
     case 'deprecated': {
       const since = result.record?.since === null ? '' : ` since ${result.record?.since}`;
       const removal = result.record?.for_removal === true ? ' It is slated for removal.' : '';
       return [
-        `**▸ paqad** · 🔴 ${result.symbol} is deprecated in ${at}${since}.`,
+        `**▸ ${currentDisplayName()}** · 🔴 ${result.symbol} is deprecated in ${at}${since}.`,
         `> ${result.record?.message ?? 'no reason given'}${removal}`,
       ].join('\n');
     }
     case 'absent':
       return [
-        `**▸ paqad** · 🔴 ${result.symbol} does not exist in ${at}.`,
+        `**▸ ${currentDisplayName()}** · 🔴 ${result.symbol} does not exist in ${at}.`,
         result.nearest === null
           ? '> No close match — check the name against the package docs.'
           : `> Did you mean "${result.nearest}"?`,
       ].join('\n');
     case 'unknown-dynamic':
       return [
-        `**▸ paqad** · 🟡 ${result.symbol} is provided dynamically by ${at}.`,
+        `**▸ ${currentDisplayName()}** · 🟡 ${result.symbol} is provided dynamically by ${at}.`,
         '> I could not verify it statically, so I am not claiming it is missing.',
       ].join('\n');
     default:
       return [
-        `**▸ paqad** · 🟡 ${result.package} is not in the framework-API index.`,
+        `**▸ ${currentDisplayName()}** · 🟡 ${result.package} is not in the framework-API index.`,
         "> Run `paqad-ai index framework-api build`, or check the index's blocked list for why it was skipped.",
       ].join('\n');
   }
@@ -247,7 +250,7 @@ function formatCard(card: QueryCard): string {
     const callers =
       card.top_callers.length > 0 ? card.top_callers.join(', ') : '(none in production code)';
     return [
-      `**▸ paqad** · ${card.name} — \`${card.signature}\``,
+      `**▸ ${currentDisplayName()}** · ${card.name} — \`${card.signature}\``,
       `> ${card.file}:${card.line}${card.module_slug ? ` · module ${card.module_slug}` : ''}`,
       `> called by ${card.caller_count} file(s)${card.orphan ? ' · 🟡 no callers (possible dead code)' : ''}`,
       `> top callers: ${callers}`,
@@ -255,7 +258,7 @@ function formatCard(card: QueryCard): string {
   }
   const importers = card.importers.length > 0 ? card.importers.join(', ') : '(none)';
   return [
-    `**▸ paqad** · ${card.path}${card.entry_point ? ' · entry point' : ''}`,
+    `**▸ ${currentDisplayName()}** · ${card.path}${card.entry_point ? ' · entry point' : ''}`,
     `> imported by ${card.caller_count} file(s)${card.orphan ? ' · 🟡 no importers (possible dead code)' : ''}`,
     `> importers: ${importers}`,
     `> defines: ${card.symbols.map((symbol) => symbol.name).join(', ') || '(no exported symbols)'}`,

@@ -23,6 +23,7 @@ import { loadChangeEvidence } from '@/pipeline/change-evidence.js';
 import { readGitState } from '@/rag/git-state.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import { questionRoundAhead } from '@/spec-pipeline/round.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface PlanCompileOptions {
   projectRoot: string;
@@ -39,22 +40,22 @@ function fastLaneFixProofMethod(root: string, sessionId: string): RaiseFixProofM
 export function readinessLine(id: string, deferred: boolean): string {
   if (deferred) {
     return (
-      `**▸ paqad** · Visual evidence is on, but I can't capture screenshots here yet. I raised ${id} ` +
+      `**▸ ${currentDisplayName()}** · Visual evidence is on, but I can't capture screenshots here yet. I raised ${id} ` +
       `and will ask it with the rest of this change's questions at the spec questions step. Keep going.`
     );
   }
   return (
-    `**▸ paqad** · Visual evidence is on, but I can't capture screenshots here yet. Answer ${id} ` +
+    `**▸ ${currentDisplayName()}** · Visual evidence is on, but I can't capture screenshots here yet. Answer ${id} ` +
     `(\`paqad-ai decision resolve ${id} setup|attach|waive\`), then I'll continue.`
   );
 }
 
 export function laneResizedLine(move: FeatureLaneMove): string {
-  return `**▸ paqad** · lane set to ${move.to} from ${move.from}: ${move.reason}`;
+  return `**▸ ${currentDisplayName()}** · lane set to ${move.to} from ${move.from}: ${move.reason}`;
 }
 
 export function laneRaisedLine(move: Pick<FeatureLaneMove, 'from' | 'to' | 'reason'>): string {
-  return `**▸ paqad** · lane raised to ${move.to} from ${move.from}: ${move.reason}`;
+  return `**▸ ${currentDisplayName()}** · lane raised to ${move.to} from ${move.from}: ${move.reason}`;
 }
 
 export function createPlanCommand(): Command {
@@ -131,11 +132,11 @@ export function createPlanCommand(): Command {
       }
       recipeCheck.record();
       for (const warning of result.warnings ?? []) {
-        console.warn(`**▸ paqad** · ${warning}`);
+        console.warn(`**▸ ${currentDisplayName()}** · ${warning}`);
       }
       for (const decisionId of result.armedDecisions ?? []) {
         console.warn(
-          `**▸ paqad** · I hit a reuse-or-create choice that's yours to make — answer ${decisionId} ` +
+          `**▸ ${currentDisplayName()}** · I hit a reuse-or-create choice that's yours to make — answer ${decisionId} ` +
             `(\`paqad-ai decision resolve ${decisionId} <option>\`), then I'll continue.`,
         );
       }
@@ -162,7 +163,7 @@ export function createPlanCommand(): Command {
       if (result.laneRaised) {
         console.log(laneRaisedLine(result.laneRaised));
       }
-      console.log(`**▸ paqad** · compiled ${result.path}`);
+      console.log(`**▸ ${currentDisplayName()}** · compiled ${result.path}`);
       console.log(
         JSON.stringify({
           compiled: true,

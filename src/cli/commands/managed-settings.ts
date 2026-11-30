@@ -7,6 +7,7 @@ import { PAQAD_MUTATING_TOOL_MATCHER } from '@/adapters/shared/paqad-hooks.js';
 import { resolveFrameworkConfig } from '@/core/framework-config.js';
 import { pluginSettingsKeys } from '@/install/plugin-migration.js';
 import { pluginAutoUpdate, resolveUpdatePolicy } from '@/update/update-policy.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const MANAGED_SETTINGS_FILE = 'paqad.json';
 
@@ -78,6 +79,6 @@ export function createManagedSettingsCommand(): Command {
         process.exitCode = 1;
         return;
       }
-      console.log(`**▸ paqad** · wrote the managed settings to ${target}`);
+      console.log(`**▸ ${currentDisplayName()}** · wrote the managed settings to ${target}`);
     });
 }

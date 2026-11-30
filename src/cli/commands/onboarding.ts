@@ -30,6 +30,7 @@ import { requireRun, updateRun } from '@/onboarding/journey/run-store.js';
 import { isStageId } from '@/onboarding/journey/stages.js';
 import type { StageId } from '@/onboarding/journey/types.js';
 import { writeView } from '@/onboarding/journey/view.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const ONBOARDING_VERBS = [
   'start',
@@ -71,7 +72,7 @@ export async function runVerb(
     writeView(projectRoot, { now });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    console.error(`**▸ paqad** · ${message}`);
+    console.error(`**▸ ${currentDisplayName()}** · ${message}`);
     process.exitCode = 1;
     try {
       writeView(projectRoot, { now, refusal: message });
@@ -122,7 +123,7 @@ async function startVerb(options: StartOptions): Promise<void> {
     emit(
       options,
       { attached: true, ...resumed },
-      `**▸ paqad** · An onboarding journey is already open here; resumed it at ${resumed.stage ?? 'the end'}.`,
+      `**▸ ${currentDisplayName()}** · An onboarding journey is already open here; resumed it at ${resumed.stage ?? 'the end'}.`,
     );
     return;
   }
@@ -152,7 +153,11 @@ async function startVerb(options: StartOptions): Promise<void> {
       details: { added: result.added, ignore_line_added: result.ignore_line_added },
     });
   }
-  emit(options, run, `**▸ paqad** · Onboarding started for ${run.providers.join(', ')}.`);
+  emit(
+    options,
+    run,
+    `**▸ ${currentDisplayName()}** · Onboarding started for ${run.providers.join(', ')}.`,
+  );
 }
 
 function addStart(command: Command): void {
@@ -184,8 +189,8 @@ function addDetect(command: Command): void {
         options,
         outcome,
         outcome.needs_ai_choice
-          ? '**▸ paqad** · The stack is unclear. Pick one with `paqad-ai onboarding choose-stack <stack> --reason "<why>"`.'
-          : `**▸ paqad** · Detected ${detection?.stack}.`,
+          ? `**▸ ${currentDisplayName()}** · The stack is unclear. Pick one with \`paqad-ai onboarding choose-stack <stack> --reason "<why>"\`.`
+          : `**▸ ${currentDisplayName()}** · Detected ${detection?.stack}.`,
       );
     }),
   );
@@ -226,7 +231,11 @@ function addChooseStack(command: Command): void {
           by: 'paqad-onboarding',
           details: { capabilities: detection.capabilities },
         });
-        emit(options, detection, `**▸ paqad** · Stack set to ${detection.stack}.`);
+        emit(
+          options,
+          detection,
+          `**▸ ${currentDisplayName()}** · Stack set to ${detection.stack}.`,
+        );
       }),
     );
 }
@@ -244,7 +253,7 @@ function addSetup(command: Command): void {
         emit(
           options,
           setup,
-          `**▸ paqad** · Set up paqad: ${setup.generated_files.length} files, ${setup.step_failures.length} failed step(s).`,
+          `**▸ ${currentDisplayName()}** · Set up ${currentDisplayName()}: ${setup.generated_files.length} files, ${setup.step_failures.length} failed step(s).`,
         );
       }),
     );
@@ -258,7 +267,11 @@ function addStage(command: Command): void {
       runVerb(options.projectRoot, () => {
         const planned = options.planned === undefined ? undefined : Number(options.planned);
         const run = startStage(options.projectRoot, stageArg(step), { planned }, now);
-        emit(options, run.stages[stageArg(step)], `**▸ paqad** · Started ${step}.`);
+        emit(
+          options,
+          run.stages[stageArg(step)],
+          `**▸ ${currentDisplayName()}** · Started ${step}.`,
+        );
       }),
     );
   rootOption(stage.command('end').argument('<step>'))
@@ -266,7 +279,7 @@ function addStage(command: Command): void {
     .action((step: string, options: RootOptions & { degraded?: string }) =>
       runVerb(options.projectRoot, () => {
         const run = endStage(options.projectRoot, stageArg(step), list(options.degraded), now);
-        emit(options, run.stages[stageArg(step)], `**▸ paqad** · Ended ${step}.`);
+        emit(options, run.stages[stageArg(step)], `**▸ ${currentDisplayName()}** · Ended ${step}.`);
       }),
     );
   rootOption(stage.command('fail').argument('<step>'))
@@ -277,7 +290,7 @@ function addStage(command: Command): void {
         emit(
           options,
           { failed: step },
-          `**▸ paqad** · Step ${step} stopped. Run \`paqad-ai onboarding resume\` to continue.`,
+          `**▸ ${currentDisplayName()}** · Step ${step} stopped. Run \`paqad-ai onboarding resume\` to continue.`,
         );
       }),
     );
@@ -310,8 +323,8 @@ function installCheckVerb(
     options,
     result,
     result.installed
-      ? `**▸ paqad** · Installed ${result.path} for ${ruleId}.`
-      : `**▸ paqad** · Not installed: the check for ${ruleId} ${result.deferred ? 'needs a tool that is missing' : 'failed its header or fixtures'}.`,
+      ? `**▸ ${currentDisplayName()}** · Installed ${result.path} for ${ruleId}.`
+      : `**▸ ${currentDisplayName()}** · Not installed: the check for ${ruleId} ${result.deferred ? 'needs a tool that is missing' : 'failed its header or fixtures'}.`,
   );
 }
 
@@ -357,7 +370,11 @@ function addUnit(command: Command): void {
           }
           if (options.claim) {
             claimUnit(options.projectRoot, stageArg(step), unit, options.claim, now);
-            emit(options, { step, unit }, `**▸ paqad** · ${options.claim} starts ${unit}.`);
+            emit(
+              options,
+              { step, unit },
+              `**▸ ${currentDisplayName()}** · ${options.claim} starts ${unit}.`,
+            );
             return;
           }
           recordUnit(
@@ -371,7 +388,7 @@ function addUnit(command: Command): void {
             },
             now,
           );
-          emit(options, { step, unit }, `**▸ paqad** · Recorded ${unit}.`);
+          emit(options, { step, unit }, `**▸ ${currentDisplayName()}** · Recorded ${unit}.`);
         }),
     );
 }
@@ -390,7 +407,7 @@ function addProgress(command: Command): void {
       emit(
         options,
         { step, done: Number(done), total: Number(total) },
-        `**▸ paqad** · ${done} of ${total}.`,
+        `**▸ ${currentDisplayName()}** · ${done} of ${total}.`,
       );
     }),
   );
@@ -419,7 +436,7 @@ function addDecide(command: Command): void {
       emit(
         options,
         decided,
-        `**▸ paqad** · ${id} answered with ${decided.chosen_option_key} (recorded as ${decided.choice.id}).`,
+        `**▸ ${currentDisplayName()}** · ${id} answered with ${decided.chosen_option_key} (recorded as ${decided.choice.id}).`,
       );
     }),
   );
@@ -449,7 +466,11 @@ function addChoices(command: Command): void {
               ? 'all'
               : list(String(options.review));
           const marked = reviewChoices(root, ids, now);
-          emit(options, marked, `**▸ paqad** · Marked ${marked.length} choice(s) reviewed.`);
+          emit(
+            options,
+            marked,
+            `**▸ ${currentDisplayName()}** · Marked ${marked.length} choice(s) reviewed.`,
+          );
           return;
         }
         const rows = readChoices(root);
@@ -478,7 +499,7 @@ function addFinish(command: Command): void {
       emit(
         options,
         report,
-        `**▸ paqad** · Onboarding finished. Report: .paqad/onboarding/report.md. Ask: "Commit these changes on a new branch?"`,
+        `**▸ ${currentDisplayName()}** · Onboarding finished. Report: .paqad/onboarding/report.md. Ask: "Commit these changes on a new branch?"`,
       );
     }),
   );
@@ -533,10 +554,10 @@ function addCommit(command: Command): void {
           record,
           record.answer === 'branch'
             ? [
-                `**▸ paqad** · Committed ${record.committed?.length ?? 0} files on ${record.branch}. Nothing was pushed.`,
+                `**▸ ${currentDisplayName()}** · Committed ${record.committed?.length ?? 0} files on ${record.branch}. Nothing was pushed.`,
                 ...left,
               ].join('\n')
-            : '**▸ paqad** · Changes left uncommitted. Commit them later with `paqad-ai onboarding commit --branch`.',
+            : `**▸ ${currentDisplayName()}** · Changes left uncommitted. Commit them later with \`paqad-ai onboarding commit --branch\`.`,
         );
       }),
     );
@@ -554,7 +575,7 @@ function addResume(command: Command): void {
         emit(
           options,
           outcome,
-          `**▸ paqad** · Resumed at ${outcome.stage ?? 'the end'}${outcome.units_todo[0] ? `, starting with ${outcome.units_todo[0]}` : ''}.`,
+          `**▸ ${currentDisplayName()}** · Resumed at ${outcome.stage ?? 'the end'}${outcome.units_todo[0] ? `, starting with ${outcome.units_todo[0]}` : ''}.`,
         );
       }),
     );
@@ -570,7 +591,7 @@ function addAbandon(command: Command): void {
         options,
         outcome,
         [
-          `**▸ paqad** · Onboarding paused. Everything written so far stays; review it:`,
+          `**▸ ${currentDisplayName()}** · Onboarding paused. Everything written so far stays; review it:`,
           ...outcome.kept.map((path) => `  ${path}`),
         ].join('\n'),
       );

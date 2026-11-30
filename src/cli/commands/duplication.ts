@@ -3,6 +3,7 @@ import { Command } from 'commander';
 import { loadChangeEvidence } from '@/pipeline/change-evidence.js';
 import { runDuplicationScan } from '@/duplication/scan.js';
 import type { DuplicationFinding } from '@/duplication/types.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export function createDuplicationCommand(): Command {
   const command = new Command('duplication').description(
@@ -39,12 +40,14 @@ export function createDuplicationCommand(): Command {
 
 function printSummary(findings: DuplicationFinding[], blocking: boolean): void {
   if (findings.length === 0) {
-    console.log('**▸ paqad** · duplication: 🟢 no new near-copies of existing code');
+    console.log(
+      `**▸ ${currentDisplayName()}** · duplication: 🟢 no new near-copies of existing code`,
+    );
     return;
   }
   const verb = blocking ? 'Needs your attention' : 'Heads up';
   const glyph = blocking ? '🔴' : '🟡';
-  console.log(`**▸ paqad** · ${verb}`);
+  console.log(`**▸ ${currentDisplayName()}** · ${verb}`);
   console.log(
     blocking
       ? '> I caught new code that near-copies existing helpers before it could ship:'

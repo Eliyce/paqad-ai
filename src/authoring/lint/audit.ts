@@ -38,6 +38,7 @@ import {
   type LintFinding,
 } from './runner.js';
 import { lintSkillFolder } from './skill-lint.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export type AuditKind = 'skill' | 'agent';
 export type AuditGroupBy = 'rule' | 'folder';
@@ -526,7 +527,7 @@ export function runAudit(
   const personas =
     kind === 'agent' ? `, ${plural(report.personas.length, 'persona')} listed apart` : '';
   const summary =
-    `**▸ paqad** · ${kind} lint --all: ${plural(report.items_count, kind)}${personas}, ` +
+    `**▸ ${currentDisplayName()}** · ${kind} lint --all: ${plural(report.items_count, kind)}${personas}, ` +
     `${plural(report.blocking, 'blocking finding')}, ${plural(report.warnings, 'warning')}. ` +
     `Report: ${reportPath}`;
   return { report, reportPath, summary };

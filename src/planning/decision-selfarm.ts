@@ -14,6 +14,7 @@ import {
 } from './decision-packet-builder.js';
 import type { DecisionCategory, DecisionPacket } from './decision-packet.js';
 import { DecisionStore } from './decision-store.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 const ARMED_CATEGORIES: ReadonlyArray<{ category: DecisionCategory; minConfidence: number }> = [
   { category: 'create-vs-reuse', minConfidence: 0.92 },
@@ -188,7 +189,7 @@ function mintedSummary(category: DecisionCategory): string {
       ? `I hit a which-path choice that's yours to make`
       : `I hit a reuse-or-create choice that's yours to make`;
   return (
-    `**▸ paqad** · ${headline}\n` +
+    `**▸ ${currentDisplayName()}** · ${headline}\n` +
     `> I paused and wrote it up so you can pick the path — answer the decision, then I'll continue.`
   );
 }
