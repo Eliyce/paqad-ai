@@ -539,3 +539,7 @@ gh run watch $(gh run list --repo Eliyce/paqad-ai --workflow=release.yml --limit
 
 The release workflow on `main` with no pending changesets just runs the
 publish command, which is idempotent (skips if the version is already on npm).
+
+## Release type line
+
+Every CHANGELOG section and GitHub Release starts with `Release type: major`, `minor` or `patch`. `pnpm version-packages` runs `changeset version` and then `node scripts/release-sync.mjs mark`, which writes the line from the highest changeset bump and fails when a major changeset has no BREAKING summary. `prepublishOnly` runs `release-sync.mjs release-type` first, so a missing or misspelled line stops the release before anything is published, tagged or released. The GitHub Release body copies the line unchanged.

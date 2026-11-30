@@ -145,7 +145,9 @@ describe('the release workflow publishes the plugin', () => {
     const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
       scripts: Record<string, string>;
     };
-    expect(pkg.scripts.prepublishOnly).toBe('node scripts/release-sync.mjs prepublish');
+    expect(pkg.scripts.prepublishOnly).toBe(
+      'node scripts/release-sync.mjs release-type && node scripts/release-sync.mjs prepublish',
+    );
   });
 
   it('AC-17: tags and releases every published version in its own job, so the plugin push never waits for npm', () => {
