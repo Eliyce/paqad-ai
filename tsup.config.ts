@@ -4,12 +4,7 @@ import { defineConfig, type Options } from 'tsup';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string };
 
-const undeclaredEntries = new Set([
-  'stage-evidence/usage-stop',
-  'feature-evidence/read-surface',
-  'health/heartbeat-files',
-  'feature-evidence/housekeeping',
-]);
+const declaredEntries = new Set(['index', 'cli/index', 'rule-scripts/index']);
 
 const options = {
   entry: {
@@ -88,7 +83,7 @@ export default defineConfig({
   ...options,
   dts: {
     entry: Object.fromEntries(
-      Object.entries(options.entry).filter(([name]) => !undeclaredEntries.has(name)),
+      Object.entries(options.entry).filter(([name]) => declaredEntries.has(name)),
     ),
   },
 });
