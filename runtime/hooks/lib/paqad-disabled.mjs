@@ -1,3 +1,4 @@
+import { bundleMode, runningCopyFromEnv } from './bundle-config.mjs';
 import {
   appendFileSync,
   existsSync,
@@ -335,6 +336,13 @@ export function pluginStandsDownPassive(payload = undefined, env = process.env) 
 }
 
 export function standDownReason(payload = undefined, env = process.env) {
+  // HINT-3: another product built on paqad manages this project; this copy stands down.
+  try {
+    if (bundleMode(resolveProjectRoot(env, payload), runningCopyFromEnv(env)) === 'hint')
+      return 'bundle';
+  } catch {
+    // an unreadable bundle.yaml never stops the checks
+  }
   if (npmHookStepsAside(payload, env)) return 'npm';
   if (pluginStandsDownPassive(payload, env)) return 'passive';
   if (pluginStandsDownUnonboarded(payload, env)) return 'unonboarded';
