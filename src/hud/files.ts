@@ -12,6 +12,12 @@ export function hudSnapshotPath(projectRoot: string, sessionId: string): string 
   return join(projectRoot, PATHS.HUD_DIR, `${safeSessionId(sessionId)}.json`);
 }
 
+export const HUD_HEARTBEAT_SUFFIX = '.live';
+
+export function hudHeartbeatPath(projectRoot: string, sessionId: string): string {
+  return join(projectRoot, PATHS.HUD_DIR, `${safeSessionId(sessionId)}${HUD_HEARTBEAT_SUFFIX}`);
+}
+
 export function hudReceiptPath(projectRoot: string, sessionId: string): string {
   return join(projectRoot, PATHS.HUD_DIR, `${safeSessionId(sessionId)}.receipt.md`);
 }

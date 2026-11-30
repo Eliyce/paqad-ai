@@ -3764,6 +3764,7 @@ describe('the heartbeat and the chime', () => {
     await $.session.start(START);
     expect(world.writes.map((write) => write.path)).toEqual([HEARTBEAT]);
     expect(JSON.parse(world.writes[0]!.text)).toEqual({
+      schema: 'paqad.heartbeat/1',
       session_id: SESSION_ID,
       written_at: new Date(NOW).toISOString(),
     });
@@ -3806,6 +3807,71 @@ describe('the heartbeat and the chime', () => {
       `/.paqad/session/hud/${SESSION_ID}.live`,
     ]);
   });
+
+  test('AC-11: the beat keeps the pid, boot_id and host_id the hook wrote and refreshes written_at', async ($, on) => {
+    const identity = { pid: 4242, boot_id: 'boot-a', host_id: 'a'.repeat(32) };
+    const world = worldOf(on, {
+      files: {
+        ...ONBOARDED,
+        [SNAPSHOT]: fileText(FAST_ORD_490),
+        [HEARTBEAT]: JSON.stringify({
+          schema: 'paqad.heartbeat/1',
+          session_id: SESSION_ID,
+          written_at: new Date(NOW - 90_000).toISOString(),
+          ...identity,
+        }),
+      },
+    });
+    const clock = mock.clock(on, { now: NOW });
+    await $.session.start(START);
+    expect(JSON.parse(world.writes[0]!.text)).toEqual({
+      schema: 'paqad.heartbeat/1',
+      session_id: SESSION_ID,
+      written_at: new Date(NOW).toISOString(),
+      ...identity,
+    });
+    await clock.advance(60_000);
+    await clock.settle();
+    const last = JSON.parse(world.writes.at(-1)!.text) as Record<string, unknown>;
+    expect(last).toMatchObject(identity);
+    expect(Date.parse(String(last.written_at))).toBeGreaterThan(NOW);
+  });
+
+  const BAND_OFF = [
+    ['PAQAD_HUD_VIEW is false', { env: { PAQAD_HUD_VIEW: 'false' } }],
+    [
+      'paqad.yaml sets hud.band: false',
+      { extra: { '.paqad/configs/paqad.yaml': 'hud:\n  band: false\n' } },
+    ],
+  ] as const;
+  for (const [name, setup] of BAND_OFF) {
+    test(`AC-9: when ${name} the heartbeat still advances every 60 s and nothing is drawn`, async ($, on) => {
+      const world = worldOf(on, {
+        files: {
+          ...ONBOARDED,
+          [SNAPSHOT]: fileText(FULL_ORD_501),
+          ...('extra' in setup ? setup.extra : {}),
+        },
+        ...('env' in setup ? { env: setup.env } : {}),
+      });
+      const clock = mock.clock(on, { now: NOW });
+      await $.session.start(START);
+      expect(world.writes.map((write) => write.path)).toEqual([HEARTBEAT]);
+      const times = () => world.writes.map((write) => JSON.parse(write.text).written_at as string);
+      expect(times()).toEqual([new Date(NOW).toISOString()]);
+      await clock.advance(60_000);
+      await clock.settle();
+      await clock.advance(60_000);
+      await clock.settle();
+      expect(new Set(world.writes.map((write) => write.path))).toEqual(new Set([HEARTBEAT]));
+      expect(new Set(times()).size).toBeGreaterThanOrEqual(3);
+      expect(world.commands).toEqual([]);
+      expect(world.reads.filter((path) => path === SNAPSHOT)).toEqual([]);
+      for (const surface of SURFACES) {
+        expect(textOf(await $.ui.render(band(surface)))).not.toContain('paqad');
+      }
+    });
+  }
 
   test('a mod that stands down writes no heartbeat', async ($, on) => {
     const world = worldOf(on, {

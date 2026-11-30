@@ -67,6 +67,8 @@ async function main(input) {
     }
   } catch {}
 
+  await sessionHeartbeat(projectRoot, sessionIdFromStdin(input));
+
   const missingAgents = await missingStageAgentsOutput(projectRoot);
   await refreshProjectFiles(projectRoot);
 
@@ -83,6 +85,24 @@ async function main(input) {
   if (output) process.stdout.write(output);
 
   return 0;
+}
+
+async function sessionHeartbeat(projectRoot, sessionId) {
+  if (!isProjectOnboarded(projectRoot)) return;
+  try {
+    const url = new URL('../../dist/health/heartbeat-files.js', import.meta.url);
+    const { recordHookHeartbeat, sweepGoneHeartbeats } = await import(url.href);
+    const removed = sweepGoneHeartbeats(projectRoot, sessionId);
+    if (removed.length > 0) {
+      appendHooksLog(projectRoot, `session-start: swept ended heartbeats: ${removed.join(', ')}`);
+    }
+    if (sessionId && process.env.CLAUDE_PROJECT_DIR) {
+      recordHookHeartbeat(projectRoot, sessionId, { force: true });
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    appendHooksLog(projectRoot, `session-start: heartbeat sweep skipped: ${message}`);
+  }
 }
 
 async function refreshProjectFiles(projectRoot) {

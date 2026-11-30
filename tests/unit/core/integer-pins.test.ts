@@ -22,8 +22,8 @@ function managedEntries(source: string): string {
 }
 
 const PINS = {
-  catalog: { version: 3, hash: '4ca106956e6ba5742f0da248011be78f60e2e7b6eb4947afce64fb4c7dc46642' },
-  readme: { version: 3, hash: '75ed050c02225868ddbbe43b6532b736fbe8af6557a6e951cd0518956dfc1016' },
+  catalog: { version: 4, hash: '2e12ee9dbdde5dc87cfd011bc02b5ee1edf79114a27b5bf24829aadea3bc3654' },
+  readme: { version: 4, hash: '6ed74e686d34a9ae1e3509b7df57e6b64f93e1217d3f1cb7195513bafe106df0' },
   block: { version: 3, hash: '461c0655ad844b8c5bbd00204e06753d0655bf910f35b97ae72e0a235aacea00' },
 };
 

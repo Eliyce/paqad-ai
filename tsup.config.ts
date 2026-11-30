@@ -42,6 +42,7 @@ export default defineConfig({
     'cost/hook-cost': 'src/cost/hook-cost.ts',
     'plugin/manifest-build': 'src/plugin/manifest-build.ts',
     'feature-evidence/read-surface': 'src/feature-evidence/read-surface.ts',
+    'health/heartbeat-files': 'src/health/heartbeat-files.ts',
   },
   format: ['esm'],
   dts: true,

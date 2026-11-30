@@ -8,11 +8,17 @@ the schema shipped in the same version.
 | File             | Path                                                                             | Format id                                                           | Schema                       |
 | ---------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------- |
 | HUD snapshot     | `.paqad/session/hud/<session>.json`                                              | `schema`: `paqad.hud/3`                                             | `hud-snapshot.schema.json`   |
+| Heartbeat        | `.paqad/session/hud/<session>.live`                                              | `schema`: `paqad.heartbeat/1`                                       | `heartbeat.schema.json`      |
 | Change record    | `.paqad/ledger/feature-evidence/<bundle>/feature.json`                           | `doc_type` `paqad.feature`, `schema_version`                        | `feature.schema.json`        |
 | Stage ledger row | `.paqad/ledger/feature-evidence/<bundle>/stage-evidence.jsonl`, one row per line | `doc_type` `paqad.stage-evidence`, `schema_version`                 | `stage-evidence.schema.json` |
 | Change cost      | `.paqad/ledger/feature-evidence/<bundle>/cost.json`                              | `doc_type` `paqad.cost`, `schema_version`; `schema`: `paqad.cost/1` | `cost.schema.json`           |
 
 `<bundle>` is a change folder named `<issue>-<slug>-<ULID>` or `change-<ULID>`.
+
+A session is alive only while its heartbeat's `written_at` is under 120 seconds old and, when its
+`host_id` and `boot_id` match this machine's, its `pid` is a running process. On another machine or
+boot only the age counts. A heartbeat with no `written_at` is not alive. paqad's own readers use this
+one rule; check for the process without sending it a signal that could end it.
 
 ## The rules
 

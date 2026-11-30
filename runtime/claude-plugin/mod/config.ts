@@ -206,6 +206,10 @@ export function decideStatus(input: StandDownInput): PaqadStatus {
   return { on: reason === null, reason };
 }
 
+export function keepsHeartbeat(status: PaqadStatus): boolean {
+  return status.on || status.reason === 'view-off';
+}
+
 export function registersCommand(status: PaqadStatus): boolean {
   return status.on || status.reason === 'not-onboarded';
 }

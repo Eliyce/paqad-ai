@@ -1,10 +1,9 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { appendHookLog, logHookFailure } from './hook-log.mjs';
-
-export const HEARTBEAT_WINDOW_MS = 120_000;
+import { isProjectOnboarded } from './paqad-disabled.mjs';
 
 export const SNAPSHOT_FRESH_MS = 15 * 60_000;
 
@@ -33,17 +32,37 @@ export function heartbeatPath(projectRoot, sessionId) {
   return join(projectRoot, HUD_DIR, `${safeSessionId(sessionId)}.live`);
 }
 
-export function heartbeatIsFresh(projectRoot, sessionId, now = Date.now()) {
+export function heartbeatIsLive(projectRoot, sessionId, liveness, now = Date.now()) {
   if (typeof sessionId !== 'string' || sessionId.trim() === '') return false;
-  let modified;
+  if (!liveness || typeof liveness.heartbeatAlive !== 'function') return false;
+  return liveness.heartbeatAlive(projectRoot, sessionId, now) === true;
+}
+
+export function pluginHasBeaten(projectRoot, sessionId) {
+  let raw;
   try {
-    modified = statSync(heartbeatPath(projectRoot, sessionId)).mtimeMs;
-  } catch (error) {
-    if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') throw error;
+    raw = readFileSync(heartbeatPath(projectRoot, sessionId), 'utf8');
+  } catch {
     return false;
   }
-  const age = now - modified;
-  return age >= 0 && age <= HEARTBEAT_WINDOW_MS;
+  try {
+    return typeof JSON.parse(raw)?.written_at === 'string';
+  } catch {
+    return false;
+  }
+}
+
+export function recordAgentHeartbeat(projectRoot, sessionId, liveness, adapter) {
+  if (adapter !== undefined && adapter !== 'claude-code') return false;
+  if (typeof sessionId !== 'string' || sessionId.trim() === '') return false;
+  if (!liveness || typeof liveness.recordHookHeartbeat !== 'function') return false;
+  if (!isProjectOnboarded(projectRoot)) return false;
+  try {
+    return liveness.recordHookHeartbeat(projectRoot, sessionId) !== null;
+  } catch (error) {
+    logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'writing the agent heartbeat');
+    return false;
+  }
 }
 
 function hudSnapshotPath(projectRoot, sessionId) {
@@ -61,11 +80,12 @@ export function snapshotQualified(projectRoot, sessionId) {
   return JSON.parse(raw)?.scope?.qualified === true;
 }
 
-export function quietNarration(projectRoot, sessionId, adapter, now = Date.now()) {
+export function quietNarration(projectRoot, sessionId, adapter, now = Date.now(), liveness = null) {
   if (adapter !== undefined && adapter !== 'claude-code') return '';
   try {
     const shown =
-      heartbeatIsFresh(projectRoot, sessionId, now) && snapshotQualified(projectRoot, sessionId);
+      heartbeatIsLive(projectRoot, sessionId, liveness, now) &&
+      snapshotQualified(projectRoot, sessionId);
     return shown ? `${QUIET_NARRATION_LINE}\n` : '';
   } catch (error) {
     logHookFailure(
@@ -155,12 +175,13 @@ export function recordHudAttachment(projectRoot, sessionId, options = {}) {
   const env = options.env ?? process.env;
   const now = options.now ?? Date.now();
   const adapter = options.adapter;
+  const liveness = options.liveness ?? null;
   if (adapter !== undefined && adapter !== 'claude-code') return '';
   if (typeof sessionId !== 'string' || sessionId.trim() === '') return '';
-  if (isCloudSession(env) || isHeadless(env)) return '';
+  if (isCloudSession(env) || isHeadless(env) || !liveness) return '';
   try {
     const record = unattachedPath(projectRoot, sessionId);
-    if (heartbeatIsFresh(projectRoot, sessionId, now)) {
+    if (heartbeatIsLive(projectRoot, sessionId, liveness, now)) {
       rmSync(record, { force: true });
       return '';
     }
@@ -204,7 +225,7 @@ export function pluginReloadLine(projectRoot, sessionId, options = {}) {
   if (typeof sessionId !== 'string' || sessionId.trim() === '' || isCloudSession(env)) return '';
   try {
     const started = mtimeOf(pluginMigrateMarkPath(projectRoot, sessionId));
-    if (started === null || existsSync(heartbeatPath(projectRoot, sessionId))) return '';
+    if (started === null || pluginHasBeaten(projectRoot, sessionId)) return '';
     const installedAt = migrationInstalledAt(home);
     if (installedAt === null || installedAt < started - 1000) return '';
     return noteOnce(projectRoot, sessionId, 'reload', now) ? `[paqad] ${PLUGIN_RELOAD_LINE}\n` : '';

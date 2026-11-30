@@ -12,19 +12,23 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import * as liveness from '@/health/heartbeat-files.js';
+import { HEARTBEAT_WINDOW_MS } from '@/health/heartbeat-liveness.js';
+
 import {
   CLOUD_HUD_LINE,
-  HEARTBEAT_WINDOW_MS,
   HUD_NOT_ATTACHED_NOTE,
   PLUGIN_RELOAD_LINE,
   QUIET_NARRATION_LINE,
   SNAPSHOT_FRESH_MS,
   cloudHudLine,
-  heartbeatIsFresh,
+  heartbeatIsLive,
   heartbeatPath,
+  pluginHasBeaten,
   pluginMigrateMarkPath,
   pluginReloadLine,
   quietNarration,
+  recordAgentHeartbeat,
   recordHudAttachment,
   snapshotIsFresh,
   unattachedPath,
@@ -40,7 +44,14 @@ let root: string;
 function beat(sessionId: string, at: number): void {
   const path = heartbeatPath(root, sessionId);
   mkdirSync(join(path, '..'), { recursive: true });
-  writeFileSync(path, '{}');
+  writeFileSync(
+    path,
+    JSON.stringify({
+      schema: 'paqad.heartbeat/1',
+      session_id: sessionId,
+      written_at: new Date(at).toISOString(),
+    }),
+  );
   utimesSync(path, new Date(at), new Date(at));
 }
 
@@ -83,36 +94,40 @@ describe('heartbeat freshness', () => {
 
   it('is fresh inside the window and exactly at its edge', () => {
     beat(SESSION, NOW - 5_000);
-    expect(heartbeatIsFresh(root, SESSION, NOW)).toBe(true);
+    expect(heartbeatIsLive(root, SESSION, liveness, NOW)).toBe(true);
     beat(SESSION, NOW - HEARTBEAT_WINDOW_MS);
-    expect(heartbeatIsFresh(root, SESSION, NOW)).toBe(true);
+    expect(heartbeatIsLive(root, SESSION, liveness, NOW)).toBe(true);
   });
 
   it('is absent just past the edge, one second past it, from the future or missing', () => {
     beat(SESSION, NOW - HEARTBEAT_WINDOW_MS);
-    expect(heartbeatIsFresh(root, SESSION, NOW + 1)).toBe(false);
-    expect(heartbeatIsFresh(root, SESSION, NOW + 1_000)).toBe(false);
+    expect(heartbeatIsLive(root, SESSION, liveness, NOW + 1)).toBe(false);
+    expect(heartbeatIsLive(root, SESSION, liveness, NOW + 1_000)).toBe(false);
     beat(SESSION, NOW + 10_000);
-    expect(heartbeatIsFresh(root, SESSION, NOW)).toBe(false);
-    expect(heartbeatIsFresh(root, 'ses-missing', NOW)).toBe(false);
-    expect(heartbeatIsFresh(root, '', NOW)).toBe(false);
-    expect(heartbeatIsFresh(root, null as never, NOW)).toBe(false);
+    expect(heartbeatIsLive(root, SESSION, liveness, NOW)).toBe(false);
+    expect(heartbeatIsLive(root, 'ses-missing', liveness, NOW)).toBe(false);
+    expect(heartbeatIsLive(root, '', liveness, NOW)).toBe(false);
+    expect(heartbeatIsLive(root, null as never, liveness, NOW)).toBe(false);
   });
 
   it('reads only the current session heartbeat, under a filename-safe id', () => {
     beat('ses-other', NOW);
-    expect(heartbeatIsFresh(root, SESSION, NOW)).toBe(false);
+    expect(heartbeatIsLive(root, SESSION, liveness, NOW)).toBe(false);
     expect(heartbeatPath(root, '../a b')).toBe(join(root, '.paqad/session/hud/__a_b.live'));
   });
 
   it('adds the line only on Claude Code, and never throws', () => {
     beat(SESSION, NOW);
     hudSnapshot(SESSION, QUALIFIED);
-    expect(quietNarration(root, SESSION, undefined, NOW)).toBe(`${QUIET_NARRATION_LINE}\n`);
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe(`${QUIET_NARRATION_LINE}\n`);
-    expect(quietNarration(root, SESSION, 'codex-cli', NOW)).toBe('');
-    expect(quietNarration(root, SESSION, 'gemini-cli', NOW)).toBe('');
-    expect(quietNarration(`${root}\0bad`, SESSION, undefined, NOW)).toBe('');
+    expect(quietNarration(root, SESSION, undefined, NOW, liveness)).toBe(
+      `${QUIET_NARRATION_LINE}\n`,
+    );
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe(
+      `${QUIET_NARRATION_LINE}\n`,
+    );
+    expect(quietNarration(root, SESSION, 'codex-cli', NOW, liveness)).toBe('');
+    expect(quietNarration(root, SESSION, 'gemini-cli', NOW, liveness)).toBe('');
+    expect(quietNarration(`${root}\0bad`, SESSION, undefined, NOW, liveness)).toBe('');
   });
 });
 
@@ -122,31 +137,33 @@ describe('the quiet line needs a HUD that draws a change', () => {
   it('AC-12: gives no line when the snapshot has no qualified change', () => {
     beat(SESSION, NOW);
     hudSnapshot(SESSION, { active: false, scope: { qualified: false, reason: 'other-branch' } });
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe('');
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe('');
   });
 
   it('AC-12: gives the line when the snapshot has a qualified change', () => {
     beat(SESSION, NOW);
     hudSnapshot(SESSION, QUALIFIED);
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe(`${QUIET_NARRATION_LINE}\n`);
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe(
+      `${QUIET_NARRATION_LINE}\n`,
+    );
   });
 
   it('AC-12: gives no line with no snapshot, an unreadable one, or another session qualified', () => {
     beat(SESSION, NOW);
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe('');
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe('');
     hudSnapshot(SESSION, '{not json');
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe('');
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe('');
     hudSnapshot(SESSION, { active: true });
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe('');
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe('');
     hudSnapshot(SESSION, { scope: { qualified: false } });
     hudSnapshot('ses-other', QUALIFIED);
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe('');
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe('');
   });
 
   it('gives no line for a qualified snapshot when the heartbeat is stale', () => {
     beat(SESSION, NOW - HEARTBEAT_WINDOW_MS - 1_000);
     hudSnapshot(SESSION, QUALIFIED);
-    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe('');
+    expect(quietNarration(root, SESSION, 'claude-code', NOW, liveness)).toBe('');
   });
 });
 
@@ -205,7 +222,7 @@ describe('AC-28: HUD not attached is recorded once per session (W5)', () => {
     utimesSync(path, new Date(at), new Date(at));
   }
 
-  const record = (now: number) => recordHudAttachment(root, S, { env: LOCAL, now });
+  const record = (now: number) => recordHudAttachment(root, S, { env: LOCAL, now, liveness });
 
   it('AC-28: a just-fresh snapshot and a missing heartbeat write one record and one hooks.log line', () => {
     snapshotAt(NOW - SNAPSHOT_FRESH_MS);
@@ -235,11 +252,12 @@ describe('AC-28: HUD not attached is recorded once per session (W5)', () => {
 
   it('AC-28: cloud, headless and other adapters record nothing', () => {
     snapshotAt(NOW - 1_000);
-    expect(recordHudAttachment(root, S, { env: { CLAUDE_CODE_REMOTE: 'true' }, now: NOW })).toBe(
-      '',
-    );
-    expect(recordHudAttachment(root, S, { env: { CI: '1' }, now: NOW })).toBe('');
-    expect(recordHudAttachment(root, S, { env: LOCAL, now: NOW, adapter: 'codex-cli' })).toBe('');
+    const cloud = { env: { CLAUDE_CODE_REMOTE: 'true' }, now: NOW, liveness };
+    expect(recordHudAttachment(root, S, cloud)).toBe('');
+    expect(recordHudAttachment(root, S, { env: { CI: '1' }, now: NOW, liveness })).toBe('');
+    expect(
+      recordHudAttachment(root, S, { env: LOCAL, now: NOW, adapter: 'codex-cli', liveness }),
+    ).toBe('');
     expect(existsSync(unattachedPath(root, S))).toBe(false);
   });
 
@@ -332,5 +350,99 @@ describe('AC-7: the reload line after a mid-session plugin install', () => {
       input: JSON.stringify({ prompt: '', session_id: SESSION }),
     }).toString('utf8');
     expect(out).toContain(PLUGIN_RELOAD_LINE);
+  });
+});
+
+describe('the hooks judge the heartbeat through the shared rule (HB-1, HB-4)', () => {
+  const NOW = Date.parse('2026-10-18T09:00:00.000Z');
+  const LOCAL = { CLAUDE_CODE_REMOTE: '' } as NodeJS.ProcessEnv;
+
+  it('HB-4: with no built rule the hooks say nothing and record nothing', () => {
+    beat(SESSION, NOW);
+    hudSnapshot(SESSION, QUALIFIED);
+    expect(heartbeatIsLive(root, SESSION, null, NOW)).toBe(false);
+    expect(heartbeatIsLive(root, SESSION, {}, NOW)).toBe(false);
+    expect(quietNarration(root, SESSION, 'claude-code', NOW)).toBe('');
+    expect(recordHudAttachment(root, SESSION, { env: LOCAL, now: NOW })).toBe('');
+    expect(existsSync(unattachedPath(root, SESSION))).toBe(false);
+  });
+
+  it('HB-4: a fresh heartbeat whose agent pid ended on this machine is not live', () => {
+    beat(SESSION, NOW);
+    const ended = {
+      heartbeatAlive: (projectRoot: string, sessionId: string, now: number) =>
+        liveness.heartbeatAlive(projectRoot, sessionId, now, {
+          bootId: 'boot-a',
+          hostId: 'e'.repeat(32),
+          pidAlive: () => false,
+        }),
+    };
+    expect(heartbeatIsLive(root, SESSION, ended, NOW)).toBe(true);
+    liveness.recordHookHeartbeat(root, SESSION, {
+      pid: 4321,
+      bootId: 'boot-a',
+      hostId: 'e'.repeat(32),
+    });
+    expect(heartbeatIsLive(root, SESSION, ended, NOW)).toBe(false);
+  });
+
+  it('HB-1: the plugin has beaten only once its heartbeat carries written_at', () => {
+    expect(pluginHasBeaten(root, SESSION)).toBe(false);
+    liveness.recordHookHeartbeat(root, SESSION, { pid: 4321, bootId: 'b', hostId: 'f'.repeat(32) });
+    expect(pluginHasBeaten(root, SESSION)).toBe(false);
+    writeFileSync(heartbeatPath(root, SESSION), '{nope');
+    expect(pluginHasBeaten(root, SESSION)).toBe(false);
+    beat(SESSION, NOW);
+    expect(pluginHasBeaten(root, SESSION)).toBe(true);
+  });
+
+  it('HB-1: the prompt hook writes the agent identity on Claude Code only, and never throws', () => {
+    const calls: string[] = [];
+    const fake = {
+      recordHookHeartbeat: (_root: string, sessionId: string) => {
+        calls.push(sessionId);
+        return {};
+      },
+    };
+    expect(recordAgentHeartbeat(root, SESSION, fake, undefined)).toBe(true);
+    expect(recordAgentHeartbeat(root, SESSION, fake, 'claude-code')).toBe(true);
+    expect(recordAgentHeartbeat(root, SESSION, fake, 'codex-cli')).toBe(false);
+    expect(recordAgentHeartbeat(root, '', fake, undefined)).toBe(false);
+    expect(recordAgentHeartbeat(root, SESSION, null, undefined)).toBe(false);
+    expect(calls).toEqual([SESSION, SESSION]);
+    const failing = {
+      recordHookHeartbeat: () => {
+        throw new Error('disk full');
+      },
+    };
+    expect(recordAgentHeartbeat(root, SESSION, failing, undefined)).toBe(false);
+    expect(readFileSync(join(root, '.paqad/logs/hook-failures.log'), 'utf8')).toContain(
+      'disk full',
+    );
+  });
+
+  it('HB-1: a project never onboarded gets no heartbeat from the hook', () => {
+    const bare = mkdtempSync(join(tmpdir(), 'paqad-heartbeat-bare-'));
+    try {
+      const fake = { recordHookHeartbeat: () => ({}) };
+      expect(recordAgentHeartbeat(bare, SESSION, fake, undefined)).toBe(false);
+    } finally {
+      removeTempProject(bare);
+    }
+  });
+
+  it('HB-1: the prompt gate leaves pid, boot_id and host_id in the heartbeat and no written_at', () => {
+    const sentinel = join(root, '.paqad/.agent-entry-loaded.d', SESSION);
+    mkdirSync(join(sentinel, '..'), { recursive: true });
+    writeFileSync(sentinel, '{"loaded_at":"now"}');
+    gate();
+    const record = JSON.parse(readFileSync(heartbeatPath(root, SESSION), 'utf8')) as Record<
+      string,
+      unknown
+    >;
+    expect(record).toMatchObject({ schema: 'paqad.heartbeat/1', session_id: SESSION });
+    expect(record.pid).toEqual(expect.any(Number));
+    expect(record.host_id).toMatch(/^[0-9a-f]{32}$/);
+    expect(record).not.toHaveProperty('written_at');
   });
 });

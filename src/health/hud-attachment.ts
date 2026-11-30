@@ -1,7 +1,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const HEARTBEAT_WINDOW_MS = 120_000;
+import { heartbeatAlive } from './heartbeat-files.js';
+import type { LivenessContext } from './heartbeat-liveness.js';
+
 export const SNAPSHOT_FRESH_MS = 15 * 60_000;
 export const CLOUD_HUD_LINE =
   "The paqad HUD cannot draw in a cloud session: Claude Code shows no plugin view there. paqad's checks still run.";
@@ -52,6 +54,7 @@ export function readHudAttachment(
   projectRoot: string,
   env: NodeJS.ProcessEnv = process.env,
   now: number = Date.now(),
+  liveness: Partial<Omit<LivenessContext, 'now'>> = {},
 ): HudAttachment {
   if (
     String(env.CLAUDE_CODE_REMOTE ?? '')
@@ -62,8 +65,8 @@ export function readHudAttachment(
   const sessionId = latestSession(projectRoot, now);
   if (sessionId === null) return { state: 'no-session' };
   const dir = join(projectRoot, HUD_DIR);
-  const heartbeat = mtimeOf(join(dir, `${sessionId}.live`));
-  if (within(heartbeat, now, HEARTBEAT_WINDOW_MS)) return { state: 'attached', sessionId };
+  if (heartbeatAlive(projectRoot, sessionId, now, liveness))
+    return { state: 'attached', sessionId };
   const recorded = existsSync(join(dir, `${sessionId}.unattached`));
   const snapshotFresh = within(mtimeOf(join(dir, `${sessionId}.json`)), now, SNAPSHOT_FRESH_MS);
   if (recorded || snapshotFresh) return { state: 'unattached', sessionId };

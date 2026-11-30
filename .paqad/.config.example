@@ -1,5 +1,5 @@
 # paqad framework configuration — catalog of every knob (.paqad/.config.example)
-# catalog_version: 3
+# catalog_version: 4
 #
 # The reference for personal overrides: every setting, with its default, a one-line
 # explanation and its PAQAD_* env equivalent, grouped by its team YAML file. This
@@ -34,7 +34,7 @@
 # Package names or patterns (use * for any text) that rules discovery treats as private and never looks up on the web. (env: PAQAD_RULES_DISCOVERY_PRIVATE_PACKAGES)
 # rules_discovery_private_packages=
 # paqad.yaml: hud.band
-# Shows the paqad status band above the prompt in the Claude Code plugin, along with the /paqad command; false is the supported way to hide it and hides only the band, so paqad still writes its status files and evidence for other tools. (env: PAQAD_HUD_VIEW)
+# Shows the paqad status band above the prompt in the Claude Code plugin, along with the /paqad command; false is the supported way to hide it and hides only the band, so paqad still writes its status files, heartbeat and evidence for other tools. (env: PAQAD_HUD_VIEW)
 # hud_view=true
 # paqad.yaml: hud.chime
 # Plays a short chime in the Claude Code plugin once each verdict lands. (env: PAQAD_HUD_CHIME)

@@ -1,3 +1,4 @@
+import { HEARTBEAT_JSON_SCHEMA } from '@/health/heartbeat-liveness.js';
 import { HUD_SNAPSHOT_JSON_SCHEMA } from '@/hud/snapshot-schema.js';
 import {
   STAGE_EVIDENCE_SCHEMA,
@@ -147,6 +148,12 @@ export function readSurfaceSchemas(): ReadSurfaceSchema[] {
       'Change record (feature.json in a change bundle)',
       'src/feature-evidence/schema.ts FEATURE_SCHEMA',
       FEATURE_SCHEMA,
+    ),
+    published(
+      'heartbeat',
+      'Session heartbeat (.paqad/session/hud/<session>.live)',
+      'src/health/heartbeat-liveness.ts HEARTBEAT_JSON_SCHEMA',
+      HEARTBEAT_JSON_SCHEMA,
     ),
     published(
       'hud-snapshot',

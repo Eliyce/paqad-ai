@@ -90,7 +90,7 @@ function readerErrors(name: string, value: unknown): string[] {
     : (validate.errors ?? []).map((error) => `${error.instancePath} ${error.message}`);
 }
 
-const NAMES = ['cost', 'feature', 'hud-snapshot', 'stage-evidence'];
+const NAMES = ['cost', 'feature', 'heartbeat', 'hud-snapshot', 'stage-evidence'];
 
 describe('read-surface schemas (RS-2, RS-3, AC-5)', () => {
   it('AC-5: every generated schema has an $id of the form paqad://schemas/<name>.json', () => {

@@ -78,8 +78,7 @@ function uniqueName(prefix: string): string {
   return `${prefix}${process.pid}-${randomBytes(6).toString('hex')}`;
 }
 
-function holderIsDead(name: string): boolean {
-  const pid = Number(name.slice(OWNER_PREFIX.length).split('-')[0]);
+export function processIsGone(pid: number): boolean {
   if (!Number.isInteger(pid) || pid <= 0) return false;
   try {
     process.kill(pid, 0);
@@ -87,6 +86,10 @@ function holderIsDead(name: string): boolean {
   } catch (error) {
     return (error as NodeJS.ErrnoException).code === 'ESRCH';
   }
+}
+
+function holderIsDead(name: string): boolean {
+  return processIsGone(Number(name.slice(OWNER_PREFIX.length).split('-')[0]));
 }
 
 function tryTakeOwned(lockDir: string): OwnedFileLock | null {
