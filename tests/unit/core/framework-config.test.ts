@@ -99,6 +99,16 @@ function oldSchemaLine(file: string): string {
   return `# yaml-language-server: $schema=${ref}`;
 }
 
+describe('hud.band documented for other tools (CFG-1, CFG-2)', () => {
+  it('CFG-2: says false is the supported way to hide the band and hides only the band', () => {
+    const band = FRAMEWORK_CONFIG_SPECS.find((spec) => spec.key === 'hud_view');
+    expect(band?.default).toBe(true);
+    expect(band?.comment).toContain('false is the supported way to hide it');
+    expect(band?.comment).toContain('hides only the band');
+    expect(generateConfigsReadme()).toContain('hides only the band');
+  });
+});
+
 describe('parseDotConfig', () => {
   it('parses simple KEY=VALUE pairs', () => {
     const m = parseDotConfig('rag_top_n=42\nmodel_default=gpt-x');

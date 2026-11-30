@@ -429,6 +429,29 @@ export type PaqadHudSnapshot = {
   proof?: PaqadStageProof[];
   ledger_note?: string;
   closed_change?: { closed_at: string; word: string | null; new_commits: number };
+  usage_stop?: PaqadUsageStop;
+  estimate?: PaqadEstimate;
+};
+
+export type PaqadEstimateFigures = {
+  wall_ms: number;
+  tokens: number;
+  usd: number;
+};
+
+export type PaqadEstimate = {
+  total: { low: PaqadEstimateFigures; high: PaqadEstimateFigures };
+  basis_line: string;
+  lines: string[];
+};
+
+export type PaqadUsageStop = {
+  error: 'rate_limit';
+  change: string;
+  stage: string;
+  stopped_at: string;
+  resets_at: string | null;
+  auto_resume: boolean;
 };
 
 export type PaqadStartPoint = {

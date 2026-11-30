@@ -1,0 +1,436 @@
+{
+  "$id": "paqad://schemas/cost.json",
+  "title": "Change cost (cost.json in a change bundle)",
+  "description": "Generated from src/feature-evidence/schema.ts COST_RECORD_SCHEMA by scripts/build-read-surface-schemas.mjs. Do not edit by hand. Reader rules: READER-RULES.md beside this file.",
+  "allOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "doc_type",
+        "change",
+        "session_id",
+        "recorded_at",
+        "content_hash"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "doc_type": {
+          "type": "string",
+          "pattern": "^paqad\\.[a-z0-9-]+$"
+        },
+        "change": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorded_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "doc_type",
+        "change",
+        "session_id",
+        "recorded_at",
+        "content_hash",
+        "schema",
+        "computed_at",
+        "window",
+        "price_table_date",
+        "price_source",
+        "basis",
+        "label",
+        "plan_note",
+        "tokens",
+        "usd",
+        "unpriced_models",
+        "by_model",
+        "by_stage",
+        "by_expert",
+        "chief",
+        "not_counted",
+        "sources"
+      ],
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "const": 1
+        },
+        "doc_type": {
+          "const": "paqad.cost"
+        },
+        "change": {
+          "type": "string",
+          "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$"
+        },
+        "session_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "recorded_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "content_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "schema": {
+          "const": "paqad.cost/1"
+        },
+        "computed_at": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window": {
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "sealed",
+            "sealed_by"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "minLength": 1
+            },
+            "to": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sealed": {
+              "type": "boolean"
+            },
+            "sealed_by": {
+              "enum": [
+                "receipt",
+                "close",
+                null
+              ]
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "change",
+            "whole-session"
+          ]
+        },
+        "price_table_date": {
+          "type": "string"
+        },
+        "price_source": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "plan_note": {
+          "type": "string"
+        },
+        "tokens": {
+          "type": "object",
+          "required": [
+            "input",
+            "output",
+            "cache_read",
+            "cache_write",
+            "total"
+          ],
+          "properties": {
+            "input": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "output": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache_read": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cache_write": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unpriced_models": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "by_model": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tokens",
+              "usd",
+              "model"
+            ],
+            "properties": {
+              "tokens": {
+                "type": "object",
+                "required": [
+                  "input",
+                  "output",
+                  "cache_read",
+                  "cache_write",
+                  "total"
+                ],
+                "properties": {
+                  "input": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "output": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cache_read": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cache_write": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "usd": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "model": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "by_stage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tokens",
+              "usd",
+              "stage"
+            ],
+            "properties": {
+              "tokens": {
+                "type": "object",
+                "required": [
+                  "input",
+                  "output",
+                  "cache_read",
+                  "cache_write",
+                  "total"
+                ],
+                "properties": {
+                  "input": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "output": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cache_read": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cache_write": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "usd": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "stage": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "by_expert": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "tokens",
+              "usd",
+              "role",
+              "exact"
+            ],
+            "properties": {
+              "tokens": {
+                "type": "object",
+                "required": [
+                  "input",
+                  "output",
+                  "cache_read",
+                  "cache_write",
+                  "total"
+                ],
+                "properties": {
+                  "input": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "output": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cache_read": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "cache_write": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "total": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "usd": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "role": {
+                "type": "string",
+                "minLength": 1
+              },
+              "exact": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "chief": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "tokens",
+            "usd",
+            "exact"
+          ],
+          "properties": {
+            "tokens": {
+              "type": "object",
+              "required": [
+                "input",
+                "output",
+                "cache_read",
+                "cache_write",
+                "total"
+              ],
+              "properties": {
+                "input": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "output": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cache_read": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cache_write": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "total": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "usd": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "exact": {
+              "type": "boolean"
+            }
+          }
+        },
+        "not_counted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sources": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  ]
+}

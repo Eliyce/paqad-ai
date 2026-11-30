@@ -91,6 +91,21 @@ export function snapshotHeadline(
   };
 }
 
+export const USAGE_LIMIT_HEADLINE = 'Paused by usage limit';
+
+export const CONTINUE_PROMPT = 'continue paqad';
+
+export const RESUME_LABEL = 'Resume';
+
+export function usageStopShown(snapshot: PaqadHudSnapshot | null): boolean {
+  return snapshot?.active === true && snapshot.usage_stop !== undefined;
+}
+
+export function usageStopSentence(snapshot: PaqadHudSnapshot): string {
+  const note = snapshot.headline.note ? ` ${snapshot.headline.note}` : '';
+  return `${USAGE_LIMIT_HEADLINE}${note}`;
+}
+
 export function judgedHeadline(snapshot: PaqadHudSnapshot | null): boolean {
   return typeof snapshot?.headline.row === 'number';
 }

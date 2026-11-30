@@ -1,10 +1,12 @@
 import { readFileSync } from 'node:fs';
 
-import { defineConfig } from 'tsup';
+import { defineConfig, type Options } from 'tsup';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string };
 
-export default defineConfig({
+const declaredEntries = new Set(['index', 'cli/index', 'rule-scripts/index']);
+
+const options = {
   entry: {
     index: 'src/index.ts',
     'cli/index': 'src/cli/index.ts',
@@ -37,13 +39,16 @@ export default defineConfig({
     'update/update-policy': 'src/update/update-policy.ts',
     'stage-isolation/bash-write-guard': 'src/stage-isolation/bash-write-guard.ts',
     'stage-evidence/completion-deferred': 'src/stage-evidence/completion-deferred.ts',
+    'stage-evidence/usage-stop': 'src/stage-evidence/usage-stop.ts',
     'hud/refresh': 'src/hud/refresh.ts',
     'background/refresh-context-lock': 'src/background/refresh-context-lock.ts',
     'cost/hook-cost': 'src/cost/hook-cost.ts',
     'plugin/manifest-build': 'src/plugin/manifest-build.ts',
+    'feature-evidence/read-surface': 'src/feature-evidence/read-surface.ts',
+    'health/heartbeat-files': 'src/health/heartbeat-files.ts',
+    'feature-evidence/housekeeping': 'src/feature-evidence/housekeeping.ts',
   },
   format: ['esm'],
-  dts: true,
   sourcemap: false,
   clean: true,
   target: 'node22',
@@ -71,5 +76,14 @@ export default defineConfig({
   define: {
     __PKG_VERSION__: JSON.stringify(pkg.version),
     __PKG_RELEASE_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
+} satisfies Options;
+
+export default defineConfig({
+  ...options,
+  dts: {
+    entry: Object.fromEntries(
+      Object.entries(options.entry).filter(([name]) => declaredEntries.has(name)),
+    ),
   },
 });

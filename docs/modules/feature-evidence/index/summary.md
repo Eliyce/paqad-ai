@@ -1271,3 +1271,8 @@ If anything here disagrees with the map, the **map wins**.
   Windows CI is slow.
 - `tests/unit/feature-evidence/bundle-integrity.test.ts` — bundle-path classification and
   stray detection (the rigid-only invariant).
+
+## Read surface and housekeeping (S1, S3)
+
+- `src/feature-evidence/read-surface.ts` and `schema.ts` publish the bundle's readable files against the schemas in `runtime/schemas/read-surface/`; bundle folders are named `change-<ULID>`.
+- `src/feature-evidence/housekeeping.ts` applies `housekeeping.session_keep_days` (14), `ledger_keep_days` (90) and `ledger_keep_changes` (50); a bundle is removed only when both the age and the count rule allow it, and an open change is never removed. Liveness of the owning session is judged with the heartbeat rule from `src/health/heartbeat-liveness.ts`, so a live session is never pruned. Checkpoint refs are shared across git worktrees, so housekeeping reads every worktree's ledger: a ref is kept while its change is open or paused in any worktree and removed when the change is closed in some worktree; a ref whose change has no bundle anywhere is kept when the worktrees cannot be listed or read, and otherwise removed only once the later of the change ULID's time and the checkpoint commit time is past `housekeeping.ledger_keep_days`. A lane running in any worktree blocks the whole run. Tests: `tests/unit/feature-evidence/housekeeping.test.ts`, `abandon.test.ts`. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.

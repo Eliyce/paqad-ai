@@ -2,6 +2,7 @@
 
 import { rmSync } from 'node:fs';
 import process from 'node:process';
+import { fileURLToPath } from 'node:url';
 
 import { clearAgentEntryMarkers, sentinelPath } from './lib/agent-entry-sentinel.mjs';
 import {
@@ -67,22 +68,55 @@ async function main(input) {
     }
   } catch {}
 
+  await sessionHeartbeat(projectRoot, sessionIdFromStdin(input));
+  await startHousekeeping(projectRoot);
+
   const missingAgents = await missingStageAgentsOutput(projectRoot);
   await refreshProjectFiles(projectRoot);
 
-  const output = mergeSessionStartOutput(
-    mergeSessionStartOutput(
-      mergeSessionStartOutput(
-        mergeSessionStartOutput(missingAgents, await teamConfigNotice(projectRoot)),
-        await lastUpdateNotice(projectRoot, sourceFromStdin(input)),
-      ),
-      await designSignOffNotice(projectRoot),
-    ),
-    await rulesDriftNotice(projectRoot),
+  let output = mergeSessionStartOutput(missingAgents, await teamConfigNotice(projectRoot));
+  output = mergeSessionStartOutput(
+    output,
+    await lastUpdateNotice(projectRoot, sourceFromStdin(input)),
   );
+  output = mergeSessionStartOutput(output, await designSignOffNotice(projectRoot));
+  output = mergeSessionStartOutput(output, await rulesDriftNotice(projectRoot));
+  output = mergeSessionStartOutput(output, await usageStopNotice(projectRoot));
   if (output) process.stdout.write(output);
 
   return 0;
+}
+
+async function sessionHeartbeat(projectRoot, sessionId) {
+  if (!isProjectOnboarded(projectRoot)) return;
+  try {
+    const url = new URL('../../dist/health/heartbeat-files.js', import.meta.url);
+    const { recordHookHeartbeat, sweepGoneHeartbeats } = await import(url.href);
+    const removed = sweepGoneHeartbeats(projectRoot, sessionId);
+    if (removed.length > 0) {
+      appendHooksLog(projectRoot, `session-start: swept ended heartbeats: ${removed.join(', ')}`);
+    }
+    if (sessionId && process.env.CLAUDE_PROJECT_DIR) {
+      recordHookHeartbeat(projectRoot, sessionId, { force: true });
+    }
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    appendHooksLog(projectRoot, `session-start: heartbeat sweep skipped: ${message}`);
+  }
+}
+
+async function startHousekeeping(projectRoot) {
+  if (!isProjectOnboarded(projectRoot)) return;
+  try {
+    const url = new URL('../../dist/feature-evidence/housekeeping.js', import.meta.url);
+    const { scheduleHousekeeping } = await import(url.href);
+    const cliPath = fileURLToPath(new URL('../../dist/cli/index.js', import.meta.url));
+    const outcome = scheduleHousekeeping(projectRoot, cliPath);
+    if (outcome.started) appendHooksLog(projectRoot, 'session-start: housekeeping started');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    appendHooksLog(projectRoot, `session-start: housekeeping skipped: ${message}`);
+  }
 }
 
 async function refreshProjectFiles(projectRoot) {
@@ -152,6 +186,19 @@ async function designSignOffNotice(projectRoot) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     appendHooksLog(projectRoot, `session-start: design sign-off check skipped: ${message}`);
+    return null;
+  }
+}
+
+async function usageStopNotice(projectRoot) {
+  if (!isProjectOnboarded(projectRoot)) return null;
+  try {
+    const url = new URL('../../dist/stage-evidence/usage-stop.js', import.meta.url);
+    const { usageStopSessionStartText } = await import(url.href);
+    return usageStopSessionStartText(projectRoot);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    appendHooksLog(projectRoot, `session-start: usage-limit stop check skipped: ${message}`);
     return null;
   }
 }

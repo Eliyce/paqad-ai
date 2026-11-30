@@ -12,6 +12,7 @@ import { decodeReceiptStatement } from '@/evidence/receipt/envelope.js';
 import { stampFeatureDocument } from '@/feature-evidence/bundle-document.js';
 import { rowRecordedAt } from '@/feature-evidence/envelope.js';
 import { featureFilePath } from '@/feature-evidence/paths.js';
+import { COST_DOC_TYPE, COST_SCHEMA, COST_SCHEMA_VERSION } from '@/feature-evidence/types.js';
 import { readFeatureReceipt } from '@/feature-evidence/receipt.js';
 import { readFeatureStageUnit } from '@/feature-evidence/stage-ledger.js';
 import { HUD_COST_CACHE_SUFFIX, hudCostCachePath, writeFileAtomic } from '@/hud/files.js';
@@ -49,9 +50,7 @@ import {
   type TokenUsage,
 } from './transcript-usage.js';
 
-export const COST_DOC_TYPE = 'paqad.cost';
-export const COST_SCHEMA_VERSION = 1;
-export const COST_SCHEMA = 'paqad.cost/1';
+export { COST_DOC_TYPE, COST_SCHEMA, COST_SCHEMA_VERSION };
 export const COST_CACHE_SCHEMA = 'paqad.cost-cache/1';
 
 export const ORCHESTRATOR_STAGE = 'orchestrator';

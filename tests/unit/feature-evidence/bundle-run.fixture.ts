@@ -77,7 +77,7 @@ const M1_FILES = [
   'change-metrics.jsonl',
   'report.html',
 ];
-const M2_FILES = [...M1_FILES, 'request.md', 'clarification.json'];
+const M2_FILES = [...M1_FILES, 'request.md', 'clarification.json', 'estimate.json'];
 const M3_FILES = [...M2_FILES, 'experts.json', 'high-table.jsonl'];
 
 export const CASE_FILES: Readonly<Record<OracleCase, readonly string[]>> = {

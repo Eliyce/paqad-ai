@@ -30,6 +30,10 @@ page via `create module documentation`.
 2. Run `create module documentation` in your AI agent (Claude Code, Codex, Cursor, …).
 3. Review the regenerated business + technical pages per feature.
 
+## Liveness and checkpoint checks (S2, S4)
+
+`paqad-ai doctor` now tells a crashed session from a live one: `src/health/heartbeat-liveness.ts` matches the heartbeat's `pid` and `boot_id` (`heartbeat-identity.ts`) against the machine and falls back to the age rule (60 s fresh / 120 s stale) only when they cannot be checked. `heartbeat-files.ts` lists heartbeat files, `hud-attachment.ts` reports whether the band is attached, and `checkpoint-refs-check.ts` reports the local checkpoint refs under `refs/paqad/checkpoints`. Why: the age rule alone called a long tool call a crash. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.
+
 ## Related
 
 - Module registry: [`docs/instructions/registries/modules.md`](../../../instructions/registries/modules.md)

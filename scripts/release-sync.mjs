@@ -6,6 +6,14 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
+import {
+  MARKETPLACE_ENTRY,
+  MARKETPLACE_FILE,
+  entryVersion,
+  marketplaceRepo,
+  readMarketplaceFile,
+} from './lib/marketplace-entry.mjs';
+
 export const PACKAGE_NAME = 'paqad-ai';
 export const PLUGIN_REMOTE = 'https://github.com/Eliyce/paqad-claude-plugin.git';
 export const OPENAI_PLUGIN_REMOTE = 'https://github.com/Eliyce/paqad-openai-plugin.git';
@@ -501,6 +509,30 @@ export function pluginLag(remote = PLUGIN_REMOTE) {
   return { latest, newest: newest ?? null, behind: !newest || compareVersions(latest, newest) > 0 };
 }
 
+export function marketplaceLag(repo, latest, env = process.env) {
+  const version = entryVersion(readMarketplaceFile(repo, env));
+  const known = typeof version === 'string' && RELEASE_VERSION.test(version);
+  return { version, behind: !known || compareVersions(latest, version) > 0 };
+}
+
+function marketplaceCheck(latest) {
+  const repo = marketplaceRepo(process.env);
+  if (!repo) return 0;
+  const entry = marketplaceLag(repo, latest);
+  if (entry.behind) {
+    console.log(
+      `::error::The ${MARKETPLACE_ENTRY} entry in ${repo} ${MARKETPLACE_FILE} is behind npm: ` +
+        `npm latest is ${latest}, the entry is at ${entry.version ?? 'no version'}. ` +
+        'Run the Release workflow on main to update it.',
+    );
+    return 1;
+  }
+  console.log(
+    `The ${MARKETPLACE_ENTRY} entry in ${repo} is at ${entry.version}, matching npm latest ${latest}.`,
+  );
+  return 0;
+}
+
 function marketplaceVersions(dir, rel) {
   try {
     const data = JSON.parse(readFileSync(join(dir, rel), 'utf8'));
@@ -582,16 +614,18 @@ function main(command) {
   }
   if (command === 'check') {
     const lag = pluginLag();
+    let status = 0;
     if (lag.behind) {
       console.log(
         `::error::The Claude Code plugin is behind npm: npm latest is ${lag.latest}, ` +
           `the newest tag in Eliyce/paqad-claude-plugin is ${lag.newest ?? 'none'}. ` +
           'Run the Release workflow on main to publish it.',
       );
-      return 1;
+      status = 1;
+    } else {
+      console.log(`The plugin is at ${lag.newest}, matching npm latest ${lag.latest}.`);
     }
-    console.log(`The plugin is at ${lag.newest}, matching npm latest ${lag.latest}.`);
-    return 0;
+    return Math.max(status, marketplaceCheck(lag.latest));
   }
   if (command === 'openai-check') {
     const lag = pluginLag(OPENAI_PLUGIN_REMOTE);

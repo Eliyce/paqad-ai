@@ -162,6 +162,8 @@ const V3_ROW_PROPERTIES = {
   pid: { type: 'integer', minimum: 1 },
   pgid: { type: 'integer', minimum: 1 },
   holder_pid: { type: 'integer', minimum: 1 },
+  checkpoint: { type: 'string', pattern: '^[0-9a-f]{40}([0-9a-f]{24})?$' },
+  checkpoint_skipped: { type: 'array', items: { type: 'string', minLength: 1 } },
 } as const;
 
 export const STAGE_EVIDENCE_SCHEMA = {

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HealthChecker } from '@/health/checker.js';
 import * as ts from '@/health/hud-attachment.js';
 import { readHudAttachment } from '@/health/hud-attachment.js';
+import * as rule from '@/health/heartbeat-liveness.js';
 import * as mjs from '../../../runtime/hooks/lib/hud-heartbeat.mjs';
 import { CLOUD_HUD_LINE as MOD_CLOUD_LINE } from '../../../runtime/claude-plugin/mod/commands.ts';
 
@@ -18,6 +19,15 @@ function touch(name: string, at: number, body = '{}'): void {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, name), body);
   utimesSync(join(dir, name), new Date(at), new Date(at));
+}
+
+function beatBody(at: number, extra: Record<string, unknown> = {}): string {
+  return JSON.stringify({
+    schema: rule.HEARTBEAT_SCHEMA,
+    session_id: 'ses-a',
+    written_at: new Date(at).toISOString(),
+    ...extra,
+  });
 }
 
 beforeEach(() => {
@@ -57,7 +67,7 @@ describe('the doctor reports a missing HUD (W5)', () => {
 
   it('AC-29: passes when the HUD beat for the latest session, and with no session in the last day', async () => {
     touch('ses-a.json', NOW - 60_000);
-    touch('ses-a.live', NOW - 30_000);
+    touch('ses-a.live', NOW - 30_000, beatBody(NOW - 30_000));
     expect((await hudCheck())?.status).toBe('pass');
     rmSync(join(root, '.paqad'), { recursive: true, force: true });
     touch('ses-old.json', NOW - 2 * 24 * 60 * 60_000);
@@ -74,7 +84,44 @@ describe('the doctor reports a missing HUD (W5)', () => {
     expect(MOD_CLOUD_LINE).toBe(mjs.CLOUD_HUD_LINE);
     expect(ts.HUD_NOT_ATTACHED_NOTE).toBe(mjs.HUD_NOT_ATTACHED_NOTE);
     expect(ts.HUD_NOT_ATTACHED_FIX).toBe(mjs.HUD_NOT_ATTACHED_FIX);
-    expect(ts.HEARTBEAT_WINDOW_MS).toBe(mjs.HEARTBEAT_WINDOW_MS);
+    expect(rule.HEARTBEAT_WINDOW_MS).toBe(120_000);
+    expect(ts).not.toHaveProperty('HEARTBEAT_WINDOW_MS');
+    expect(mjs).not.toHaveProperty('HEARTBEAT_WINDOW_MS');
     expect(ts.SNAPSHOT_FRESH_MS).toBe(mjs.SNAPSHOT_FRESH_MS);
+  });
+});
+
+describe('the doctor judges the heartbeat by the one rule (HB-2, HB-4, SC-1)', () => {
+  const MACHINE = { bootId: 'boot-a', hostId: 'a'.repeat(32) };
+  const SAME = { pid: 4242, boot_id: 'boot-a', host_id: 'a'.repeat(32) };
+
+  it('HB-4: a fresh heartbeat whose agent ended on this machine reads unattached, not attached', () => {
+    touch('ses-a.json', NOW - 60_000);
+    touch('ses-a.live', NOW - 10_000, beatBody(NOW - 10_000, SAME));
+    expect(readHudAttachment(root, {}, NOW, { ...MACHINE, pidAlive: () => true })).toEqual({
+      state: 'attached',
+      sessionId: 'ses-a',
+    });
+    expect(readHudAttachment(root, {}, NOW, { ...MACHINE, pidAlive: () => false })).toEqual({
+      state: 'unattached',
+      sessionId: 'ses-a',
+    });
+  });
+
+  it('HB-4: the age of written_at counts, not the file time, and another boot uses age only', () => {
+    touch('ses-a.json', NOW - 60_000);
+    touch('ses-a.live', NOW - 1_000, beatBody(NOW - 10 * 60_000, SAME));
+    expect(readHudAttachment(root, {}, NOW, MACHINE).state).toBe('unattached');
+    touch('ses-a.live', NOW - 1_000, beatBody(NOW - 10_000, SAME));
+    const otherBoot = { ...MACHINE, bootId: 'boot-b', pidAlive: () => false };
+    expect(readHudAttachment(root, {}, NOW, otherBoot).state).toBe('attached');
+  });
+
+  it('HB-4: a hook-written heartbeat with no written_at yet does not count as attached', () => {
+    touch('ses-a.json', NOW - 60_000);
+    touch('ses-a.live', NOW - 1_000, JSON.stringify({ schema: rule.HEARTBEAT_SCHEMA, ...SAME }));
+    expect(readHudAttachment(root, {}, NOW, { ...MACHINE, pidAlive: () => true }).state).toBe(
+      'unattached',
+    );
   });
 });

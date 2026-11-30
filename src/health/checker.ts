@@ -47,6 +47,7 @@ import type {
 } from '@/core/types/health.js';
 import type { ProjectProfile } from '@/core/types/project-profile.js';
 import { SchemaValidator, type SchemaValidationIssue } from '@/validators/validator.js';
+import { checkpointRefsHealth } from './checkpoint-refs-check.js';
 import { gitWorkflowHealth } from './git-workflow-check.js';
 import { runningVersionHealth } from './running-version-check.js';
 import { homeProjectHealth } from './home-project-check.js';
@@ -70,6 +71,7 @@ export interface HealthCheckerOptions {
   managedSettingsPaths?: string[];
   homeDir?: string;
   now?: () => number;
+  checkRemotes?: boolean;
 }
 
 export class HealthChecker {
@@ -124,6 +126,7 @@ export class HealthChecker {
       ...this.checkVisualEvidence(projectRoot),
       ...this.checkAuthoringConfig(projectRoot),
       ...gitWorkflowHealth(projectRoot),
+      ...(await checkpointRefsHealth(projectRoot, { remotes: this.options.checkRemotes === true })),
       ...runningVersionHealth(projectRoot),
       ...teamConfigHealth(projectRoot),
       ...homeProjectHealth(this.options.homeDir),

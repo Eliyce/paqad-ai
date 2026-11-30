@@ -343,6 +343,39 @@ in [the claude-plugin module doc](modules/claude-plugin/index/summary.md).
   `node scripts/release-sync.mjs discovery-check`, which fails when the discovery repo has no
   `v<latest>` tag, when either marketplace file at that tag carries another version, or when the
   tree carries `hooks/`, `agents/`, `commands/`, `bin/` or an MCP file.
+- Marketplace target (MKT-1 to MKT-4, off by default): the release can also list the Claude
+  Code plugin in a separate marketplace repo. It is switched on by one repository variable,
+  `PAQAD_MARKETPLACE_REPO` (Settings > Secrets and variables > Actions > Variables), set to
+  that repo as `owner/name`. It is a variable, not a secret, and it is validated as
+  `owner/name`; anything else fails the step and writes nothing. While it is unset the
+  `marketplace-entry` job is skipped, `plugin-in-sync` logs one notice, and nothing else runs
+  or reads the network for it, so the release behaves exactly as before.
+  - Setup (owner action, once): add an entry named `paqad` to that repo's
+    `.claude-plugin/marketplace.json` by hand; the release only updates it and refuses a file
+    without one. Create a GitHub environment named `marketplace-release` with required
+    reviewers or a `main`-only deployment branch rule, so pull request workflows can never read
+    its secrets. In it, add the secret `PAQAD_MARKETPLACE_PUSH_TOKEN`: a fine-grained token
+    scoped to that one repository with Contents set to Read and write and nothing else. Never
+    reuse `GH_RELEASE_TOKEN` or `PAQAD_PLUGIN_PUSH_TOKEN` for it.
+  - The `marketplace-entry` job runs after `publish-plugin` succeeds, keeps `contents: read`,
+    and runs `node scripts/marketplace-entry.mjs release`. It clones the marketplace repo, finds
+    paqad's entry by name, and sets only its `source` to
+    `{ "source": "github", "repo": "Eliyce/paqad-claude-plugin", "ref": "v<version>" }` and its
+    `version`. Every byte outside that entry must stay identical, or it refuses to write. A
+    re-run for the same tag commits nothing. If the push is rejected because someone else
+    changed the file, it reads the file again and retries, up to three times. Afterwards it
+    reads the entry back from the default branch; the entry is "live" only when that read shows
+    the released version and tag, otherwise the job fails.
+    `node scripts/marketplace-entry.mjs release --dry-run` prints the new entry without
+    committing or pushing.
+  - `node scripts/release-sync.mjs check` (in `plugin-in-sync` and the daily check) also fails
+    when the variable is set and paqad's entry there is behind npm `latest`.
+  - `Eliyce/paqad-claude-plugin` keeps its own marketplace file, so `paqad@eliyce` installs
+    keep working (MKT-2). Install and update still point new installs at
+    `PLUGIN_MARKETPLACE_REPO` in `src/install/plugin-settings-keys.ts`; moving that is a later
+    release, made only after the sync check has shown the entry live. A project's existing
+    `.claude/settings.json` is never touched until `paqad-ai update` runs (MKT-3).
+  - Rollback: unset the variable. Nothing else changes.
 
 ### Branch protection (`main`)
 
@@ -450,6 +483,8 @@ Why each one works the way it does, for the parts the code does not say.
   fails the step rather than reading as "not published" or "tag missing". Tests in
   `tests/unit/ci/release-sync.*.test.ts` (one file per command, sharing
   `release-sync-harness.ts`) run it against local bare remotes with fake `npm` and `gh`.
+  With `PAQAD_MARKETPLACE_REPO` set, `check` also reads the marketplace entry described under
+  Release above; unset, its output and its calls are unchanged.
   The full command list is `state`, `tags`, `check`, `ci-green`, `prepublish` and `scope`;
   `ci-green` and `prepublish` are described under Release above, and `scope` under CI.
 - **`check-surface-drift.mjs` and `check-surface-orphans.mjs`** mirror the extension-surface

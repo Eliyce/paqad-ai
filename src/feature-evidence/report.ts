@@ -16,6 +16,11 @@ import type {
 import { ZERO_DIGEST } from '@/evidence/digests.js';
 import { DSSE_PAYLOAD_TYPE, pae } from '@/evidence/receipt/dsse.js';
 import { decodeReceiptStatement } from '@/evidence/receipt/project.js';
+import {
+  changeActual,
+  estimateVersusActualLines,
+  type EstimateLineInput,
+} from '@/cost/estimate.js';
 import { BACKSTOP_WRITER } from '@/stage-evidence/agent-identity.js';
 import { isMandatoryStage } from '@/stage-evidence/stages.js';
 import type { FoldedChange, FoldedStage } from '@/stage-evidence/types.js';
@@ -951,6 +956,7 @@ function renderSubmenu(): string {
     ['decisions', 'Decisions'],
     ['checks', 'Checks'],
     ['visual-evidence', 'Visual evidence'],
+    ['estimate', 'Estimate'],
   ];
   return `<nav class="submenu">${items
     .map(([id, label]) => `<a href="#${id}">${escapeHtml(label)}</a>`)
@@ -960,6 +966,29 @@ function renderSubmenu(): string {
 function stepProvenance(step: VisualEvidenceManifest['steps'][number]): string {
   if (step.journey_id !== AGENT_ATTACHED_JOURNEY) return '';
   return step.ac ? ` (agent-attached, ${step.ac})` : ' (agent-attached)';
+}
+
+function estimateInput(value: unknown): EstimateLineInput | null {
+  const doc = value as Partial<EstimateLineInput> | undefined;
+  if (!doc?.total?.low || !doc.total.high || typeof doc.basis?.line !== 'string') return null;
+  return doc as EstimateLineInput;
+}
+
+export function estimateRecordLines(bundle: FeatureBundleExport): string[] | null {
+  const estimate = estimateInput(bundle.files.estimate);
+  if (!estimate) return null;
+  const rows = Array.isArray(bundle.files.stageEvidence) ? bundle.files.stageEvidence : [];
+  return estimateVersusActualLines(estimate, changeActual(rows, bundle.files.cost));
+}
+
+function renderEstimate(bundle: FeatureBundleExport): string {
+  const lines = estimateRecordLines(bundle);
+  return panel(
+    'estimate',
+    'Estimate and actual',
+    lines ? lines.map((line) => `<p>${escapeHtml(line)}</p>`).join('') : '',
+    'No estimate for this change. paqad writes one before the first stage of a full lane.',
+  );
 }
 
 function renderVisualEvidence(bundle: FeatureBundleExport): string {
@@ -1210,6 +1239,7 @@ export function renderFeatureReportHtml(
     renderDecisions(bundle, options.decisions ?? []),
     renderChecks(bundle),
     renderVisualEvidence(bundle),
+    renderEstimate(bundle),
     renderFooter(),
   ].join('\n');
 

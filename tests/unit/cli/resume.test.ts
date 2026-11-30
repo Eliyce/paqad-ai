@@ -79,4 +79,46 @@ describe('paqad-ai resume command', () => {
     expect(lines.some((line) => line.includes('"resumed":true'))).toBe(true);
     expect(currentFeature(root, SES)).toBe(displaced);
   });
+
+  it('AC-28 AC-30: --continue restarts the interrupted stage once and a second continue says already resumed', async () => {
+    await stage('start', 'planning', '--title', 'Stopped feature', '--issue', '777');
+    const first = await resume('--continue', '--json');
+    expect(JSON.parse(first.at(-1)!)).toMatchObject({
+      status: 'continued',
+      stage: 'planning',
+      finished: [],
+      previous: null,
+    });
+    const second = await resume('--continue');
+    expect(second.join('\n')).toContain('already resumed');
+  });
+
+  it('RES-5: --continue with no change in the session exits non-zero; resume alone still needs --feature', async () => {
+    const lines = await resume('--continue', '--json');
+    expect(JSON.parse(lines.at(-1)!)).toMatchObject({ status: 'no-change' });
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
+    const errors: string[] = [];
+    vi.spyOn(console, 'error').mockImplementation((line: string) => errors.push(String(line)));
+    await resume();
+    expect(process.exitCode).toBe(1);
+    expect(errors.join('\n')).toContain('--continue');
+  });
+  it('RES-5: --continue in text names the stage to run again, for a script and for a person at a terminal', async () => {
+    const tty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+    try {
+      await stage('start', 'planning', '--title', 'Stopped in text', '--issue', '778');
+      Object.defineProperty(process.stdout, 'isTTY', { value: false, configurable: true });
+      const script = await resume('--continue');
+      expect(script.at(-1)).toBe('Run the planning stage again now.');
+      await stage('start', 'planning', '--title', 'Stopped at a terminal', '--issue', '779');
+      Object.defineProperty(process.stdout, 'isTTY', { value: true, configurable: true });
+      const person = await resume('--continue');
+      expect(person.at(-1)).toContain('Send any prompt in your AI tool, such as "continue paqad"');
+      expect(person.at(-1)).toContain('runs planning again; paqad starts no agent itself.');
+    } finally {
+      if (tty) Object.defineProperty(process.stdout, 'isTTY', tty);
+      else delete (process.stdout as { isTTY?: boolean }).isTTY;
+    }
+  });
 });

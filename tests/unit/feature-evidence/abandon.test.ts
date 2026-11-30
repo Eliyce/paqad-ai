@@ -99,6 +99,27 @@ describe('closeAbandonedBundles', () => {
     });
   });
 
+  it('AC-25: closing an abandoned change removes its checkpoint refs and no other ref', () => {
+    const root = repoRoot();
+    const dir = goneChange(root);
+    const change = featureChangeKey(dir);
+    const kept = 'refs/paqad/checkpoints/01M8NKSK002DYKK3BMQB1FB287/planning';
+    git(root, 'update-ref', `refs/paqad/checkpoints/${change}/planning`, 'HEAD');
+    git(root, 'update-ref', `refs/paqad/checkpoints/${change}/specification`, 'HEAD');
+    git(root, 'update-ref', kept, 'HEAD');
+    const others = () =>
+      git(root, 'for-each-ref', '--format=%(refname) %(objectname)')
+        .split('\n')
+        .filter((line) => !line.startsWith(`refs/paqad/checkpoints/${change}/`));
+    const before = others();
+
+    closeAbandonedBundles(root, { now: after(24 * HOUR + 60_000) });
+
+    expect(git(root, 'for-each-ref', `refs/paqad/checkpoints/${change}/`)).toBe('');
+    expect(others()).toEqual(before);
+    expect(before.some((line) => line.startsWith(kept))).toBe(true);
+  });
+
   it('is a no-op on a second run', () => {
     const root = repoRoot();
     const dir = goneChange(root);

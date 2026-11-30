@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "doc_type": "paqad.estimate",
+  "change": "01M8NP158A78MTTWFG2TAD45CW",
+  "session_id": "ses-sample",
+  "recorded_at": "2026-11-30T09:00:00.000Z",
+  "content_hash": "5f2c1d3a9b8e7f6a5d4c3b2a19087f6e5d4c3b2a19087f6e5d4c3b2a19087f6e",
+  "basis": {
+    "kind": "guess",
+    "reason": "no-history",
+    "count": 0,
+    "line": "based on paqad's defaults; no history here yet"
+  },
+  "stages": [
+    {
+      "stage": "planning",
+      "low": {
+        "wall_ms": 300000,
+        "tokens": 300000,
+        "usd": 0.44
+      },
+      "high": {
+        "wall_ms": 900000,
+        "tokens": 1200000,
+        "usd": 1.74
+      }
+    },
+    {
+      "stage": "specification",
+      "low": {
+        "wall_ms": 900000,
+        "tokens": 1500000,
+        "usd": 2.18
+      },
+      "high": {
+        "wall_ms": 2700000,
+        "tokens": 5000000,
+        "usd": 7.26
+      }
+    },
+    {
+      "stage": "development",
+      "low": {
+        "wall_ms": 1800000,
+        "tokens": 4000000,
+        "usd": 5.81
+      },
+      "high": {
+        "wall_ms": 7200000,
+        "tokens": 15000000,
+        "usd": 21.78
+      }
+    },
+    {
+      "stage": "review",
+      "low": {
+        "wall_ms": 600000,
+        "tokens": 1000000,
+        "usd": 1.45
+      },
+      "high": {
+        "wall_ms": 1800000,
+        "tokens": 4000000,
+        "usd": 5.81
+      }
+    },
+    {
+      "stage": "checks",
+      "low": {
+        "wall_ms": 300000,
+        "tokens": 500000,
+        "usd": 0.73
+      },
+      "high": {
+        "wall_ms": 1200000,
+        "tokens": 2000000,
+        "usd": 2.9
+      }
+    },
+    {
+      "stage": "documentation_sync",
+      "low": {
+        "wall_ms": 300000,
+        "tokens": 300000,
+        "usd": 0.44
+      },
+      "high": {
+        "wall_ms": 900000,
+        "tokens": 1500000,
+        "usd": 2.18
+      }
+    }
+  ],
+  "total": {
+    "low": {
+      "wall_ms": 4200000,
+      "tokens": -5,
+      "usd": 11.05
+    },
+    "high": {
+      "wall_ms": 14700000,
+      "tokens": 28700000,
+      "usd": 41.67
+    }
+  },
+  "currency": "USD",
+  "price_table": "2026-10-19"
+}

@@ -1,0 +1,40 @@
+{
+  "$id": "paqad://schemas/heartbeat.json",
+  "title": "Session heartbeat (.paqad/session/hud/<session>.live)",
+  "description": "Generated from src/health/heartbeat-liveness.ts HEARTBEAT_JSON_SCHEMA by scripts/build-read-surface-schemas.mjs. Do not edit by hand. Reader rules: READER-RULES.md beside this file.",
+  "type": "object",
+  "required": [
+    "schema",
+    "session_id"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "paqad.heartbeat/1"
+    },
+    "session_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "written_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$",
+      "description": "When the plugin last beat, ISO-8601 UTC. Absent until the first beat; a heartbeat with no written_at is not alive."
+    },
+    "pid": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The coding agent's own process id on the machine and boot named below."
+    },
+    "boot_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The machine's current boot, so a process id reused after a restart is not taken for the old one."
+    },
+    "host_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A stable random id for the machine; it is not derived from any hardware or network name."
+    }
+  }
+}

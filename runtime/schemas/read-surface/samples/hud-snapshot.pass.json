@@ -1,0 +1,646 @@
+{
+  "schema": "paqad.hud/3",
+  "session_id": "ses-sample",
+  "generated_at": "2026-11-30T09:00:00.000Z",
+  "scope": {
+    "qualified": true,
+    "reason": "qualified"
+  },
+  "workflow": null,
+  "active": true,
+  "route": "feature-development",
+  "lane": "full",
+  "lane_stages": [
+    "planning",
+    "specification",
+    "development",
+    "review",
+    "checks",
+    "documentation_sync"
+  ],
+  "lane_reason": "on feature-development",
+  "headline": {
+    "text": "Next: Spec",
+    "tone": "neutral",
+    "row": 19,
+    "word": "Working"
+  },
+  "change": {
+    "dir": "ORD-7-add-csv-export-01M8NP158A78MTTWFG2TAD45CW",
+    "id": "01M8NP158A78MTTWFG2TAD45CW",
+    "issue": "ORD-7",
+    "title": "add-csv-export",
+    "branch": "main",
+    "status": "active"
+  },
+  "paused": [],
+  "stages": [
+    {
+      "stage": "ticket_intake",
+      "state": "missing",
+      "mandatory": false,
+      "started_at": null,
+      "ended_at": null,
+      "first_started_at": null,
+      "last_ended_at": null,
+      "runs": 0,
+      "duration_ms": null,
+      "duration_unreliable": false,
+      "agent": null,
+      "proof_file": null
+    },
+    {
+      "stage": "planning",
+      "state": "inconclusive",
+      "mandatory": true,
+      "started_at": "2026-11-30T07:34:39.839Z",
+      "ended_at": "2026-11-30T07:34:39.844Z",
+      "first_started_at": "2026-11-30T07:34:39.839Z",
+      "last_ended_at": "2026-11-30T07:34:39.844Z",
+      "runs": 1,
+      "duration_ms": 5,
+      "duration_unreliable": false,
+      "agent": "orchestrator",
+      "proof_file": null
+    },
+    {
+      "stage": "specification",
+      "state": "missing",
+      "mandatory": true,
+      "started_at": null,
+      "ended_at": null,
+      "first_started_at": null,
+      "last_ended_at": null,
+      "runs": 0,
+      "duration_ms": null,
+      "duration_unreliable": false,
+      "agent": null,
+      "proof_file": null
+    },
+    {
+      "stage": "development",
+      "state": "missing",
+      "mandatory": true,
+      "started_at": null,
+      "ended_at": null,
+      "first_started_at": null,
+      "last_ended_at": null,
+      "runs": 0,
+      "duration_ms": null,
+      "duration_unreliable": false,
+      "agent": null,
+      "proof_file": null
+    },
+    {
+      "stage": "review",
+      "state": "missing",
+      "mandatory": true,
+      "started_at": null,
+      "ended_at": null,
+      "first_started_at": null,
+      "last_ended_at": null,
+      "runs": 0,
+      "duration_ms": null,
+      "duration_unreliable": false,
+      "agent": null,
+      "proof_file": null
+    },
+    {
+      "stage": "checks",
+      "state": "missing",
+      "mandatory": true,
+      "started_at": null,
+      "ended_at": null,
+      "first_started_at": null,
+      "last_ended_at": null,
+      "runs": 0,
+      "duration_ms": null,
+      "duration_unreliable": false,
+      "agent": null,
+      "proof_file": null
+    },
+    {
+      "stage": "documentation_sync",
+      "state": "missing",
+      "mandatory": true,
+      "started_at": null,
+      "ended_at": null,
+      "first_started_at": null,
+      "last_ended_at": null,
+      "runs": 0,
+      "duration_ms": null,
+      "duration_unreliable": false,
+      "agent": null,
+      "proof_file": null
+    },
+    {
+      "stage": "delivery",
+      "state": "missing",
+      "mandatory": false,
+      "started_at": null,
+      "ended_at": null,
+      "first_started_at": null,
+      "last_ended_at": null,
+      "runs": 0,
+      "duration_ms": null,
+      "duration_unreliable": false,
+      "agent": null,
+      "proof_file": null
+    }
+  ],
+  "timeline": [
+    {
+      "at": "2026-11-30T07:34:39.680Z",
+      "kind": "open",
+      "stage": null,
+      "note": null,
+      "title": "add-csv-export",
+      "issue": "ORD-7",
+      "lane": "full"
+    },
+    {
+      "at": "2026-11-30T07:34:39.839Z",
+      "kind": "stage_start",
+      "stage": "planning",
+      "note": null,
+      "agent": "orchestrator",
+      "own_agent": false
+    },
+    {
+      "at": "2026-11-30T07:34:39.844Z",
+      "kind": "stage_end",
+      "stage": "planning",
+      "note": null,
+      "duration_ms": 5
+    }
+  ],
+  "table": null,
+  "claims": [],
+  "gates": [],
+  "gates_expected": [
+    "change-completeness",
+    "requirement-completeness",
+    "story-quality",
+    "ac-test-mapping",
+    "spec-review",
+    "architecture-compliance",
+    "code-tests-lint",
+    "implementation-review",
+    "behavioral-correctness",
+    "mutation-testing",
+    "quality-ratchet",
+    "database-quality",
+    "module-docs-structure",
+    "instructions-docs-structure",
+    "documentation-freshness",
+    "site-map-freshness",
+    "extension-surface",
+    "duplication"
+  ],
+  "flags": [
+    {
+      "id": "isolation-missing",
+      "text": "No stage ran in its own agent on this lane."
+    }
+  ],
+  "rules": {
+    "recorded": false,
+    "applicable": null,
+    "loaded_at": null
+  },
+  "findings": null,
+  "decisions": {
+    "pending": [],
+    "resolved": 0
+  },
+  "questions": null,
+  "last_block": null,
+  "delivery_plan": {
+    "commit": true,
+    "push": true,
+    "pr": true,
+    "ci": false,
+    "merge": true,
+    "reason": "No CI"
+  },
+  "plan": null,
+  "ship": {
+    "commits": 0,
+    "commit_list": [],
+    "commit_decision": null,
+    "merge_commit": null,
+    "push": null,
+    "push_current": false,
+    "pr": null,
+    "pr_state": null,
+    "pr_title": null,
+    "pr_files": null,
+    "pr_additions": null,
+    "pr_deletions": null,
+    "ci": null,
+    "ci_read_at": null,
+    "all_green": false,
+    "merged": false,
+    "own": {
+      "count": 0,
+      "tickets": [],
+      "merges": 0,
+      "untagged": 0
+    },
+    "inherited": {
+      "count": 0,
+      "tickets": [],
+      "merges": 0,
+      "untagged": 0
+    },
+    "inherited_count": 0,
+    "files_changed": 0,
+    "diff": {
+      "additions": 0,
+      "deletions": 0,
+      "partial": false
+    }
+  },
+  "signoff": null,
+  "verdict": null,
+  "receipt": null,
+  "evidence_expected": [
+    {
+      "file": "feature.json",
+      "expectation": "always",
+      "present": true
+    },
+    {
+      "file": "plan.json",
+      "expectation": "always",
+      "present": false
+    },
+    {
+      "file": "specification.json",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "spec.md",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "request.md",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "clarification.json",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "experts.json",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "high-table.jsonl",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "cost.json",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "decisions.json",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "tech-debt.json",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "rule-overrides.jsonl",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "fix-proof.json",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "hld.json",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "hld.md",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "review.json",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "stage-evidence.jsonl",
+      "expectation": "always",
+      "present": true
+    },
+    {
+      "file": "rule-run.jsonl",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "rules-loaded.json",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "delivery.json",
+      "expectation": "always",
+      "present": true
+    },
+    {
+      "file": "checks.json",
+      "expectation": "if present",
+      "present": false
+    },
+    {
+      "file": "change-metrics.jsonl",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "duplication.jsonl",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "report.html",
+      "expectation": "on here",
+      "present": false
+    },
+    {
+      "file": "rag.jsonl",
+      "expectation": "off here",
+      "present": false
+    },
+    {
+      "file": "receipt.json",
+      "expectation": "off here",
+      "present": false
+    },
+    {
+      "file": "evidence.jsonl",
+      "expectation": "always",
+      "present": false
+    },
+    {
+      "file": "ai-bom.json",
+      "expectation": "off here",
+      "present": false
+    },
+    {
+      "file": "visual-evidence.json",
+      "expectation": "if present",
+      "present": false
+    }
+  ],
+  "isolation": {
+    "status": "expected",
+    "stages": 0,
+    "tokens_not_recarried": 0
+  },
+  "cost": null,
+  "tech_debt": {
+    "raised": []
+  },
+  "rule_overrides": [],
+  "start_point": {
+    "source": "start_commit",
+    "base": null,
+    "files_known": true
+  },
+  "proof": [
+    {
+      "stage": "planning",
+      "words": "Plan",
+      "state": "inconclusive",
+      "steps": [
+        {
+          "id": "plan",
+          "words": "Plan compiled",
+          "detail": null,
+          "state": "not-yet"
+        },
+        {
+          "id": "reuse",
+          "words": "Reuse checked",
+          "detail": null,
+          "state": "not-yet"
+        }
+      ],
+      "gates": [],
+      "run": null
+    },
+    {
+      "stage": "specification",
+      "words": "Spec",
+      "state": "missing",
+      "steps": [
+        {
+          "id": "grounded",
+          "words": "Grounded in the code",
+          "detail": null,
+          "state": "not-yet"
+        },
+        {
+          "id": "experts",
+          "words": "Experts seated",
+          "detail": null,
+          "state": "not-yet"
+        },
+        {
+          "id": "questions",
+          "words": "Questions answered",
+          "detail": null,
+          "state": "not-yet"
+        },
+        {
+          "id": "frozen",
+          "words": "Spec frozen",
+          "detail": null,
+          "state": "not-yet"
+        }
+      ],
+      "gates": [
+        {
+          "code": "spec-review",
+          "words": "The spec was reviewed",
+          "state": "not-judged"
+        }
+      ],
+      "run": null
+    },
+    {
+      "stage": "development",
+      "words": "Build",
+      "state": "missing",
+      "steps": [
+        {
+          "id": "rules",
+          "words": "Rules loaded",
+          "detail": null,
+          "state": "not-yet"
+        },
+        {
+          "id": "edits",
+          "words": "Edits made",
+          "detail": null,
+          "state": "not-yet"
+        }
+      ],
+      "gates": [
+        {
+          "code": "change-completeness",
+          "words": "Nothing left half done",
+          "state": "not-judged"
+        },
+        {
+          "code": "extension-surface",
+          "words": "Public surface stays stable",
+          "state": "not-judged"
+        },
+        {
+          "code": "duplication",
+          "words": "No near-copies added",
+          "state": "not-judged"
+        }
+      ],
+      "run": null
+    },
+    {
+      "stage": "review",
+      "words": "Review",
+      "state": "missing",
+      "steps": [
+        {
+          "id": "review",
+          "words": "Review recorded",
+          "detail": null,
+          "state": "not-yet"
+        }
+      ],
+      "gates": [
+        {
+          "code": "implementation-review",
+          "words": "The code was reviewed",
+          "state": "not-judged"
+        }
+      ],
+      "run": null
+    },
+    {
+      "stage": "checks",
+      "words": "Checks",
+      "state": "missing",
+      "steps": [
+        {
+          "id": "checks",
+          "words": "Checks run",
+          "detail": null,
+          "state": "not-yet"
+        }
+      ],
+      "gates": [
+        {
+          "code": "ac-test-mapping",
+          "words": "Every criterion has a test",
+          "state": "not-judged"
+        },
+        {
+          "code": "code-tests-lint",
+          "words": "Tests, types and lint pass",
+          "state": "not-judged"
+        },
+        {
+          "code": "mutation-testing",
+          "words": "Tests catch real mutations",
+          "state": "not-judged"
+        },
+        {
+          "code": "quality-ratchet",
+          "words": "Quality did not drop",
+          "state": "not-judged"
+        }
+      ],
+      "run": null
+    },
+    {
+      "stage": "documentation_sync",
+      "words": "Docs",
+      "state": "missing",
+      "steps": [
+        {
+          "id": "docs",
+          "words": "Docs updated",
+          "detail": null,
+          "state": "not-yet"
+        }
+      ],
+      "gates": [
+        {
+          "code": "module-docs-structure",
+          "words": "Module docs keep their shape",
+          "state": "not-judged"
+        },
+        {
+          "code": "instructions-docs-structure",
+          "words": "Instruction docs keep their shape",
+          "state": "not-judged"
+        },
+        {
+          "code": "documentation-freshness",
+          "words": "Docs match the code",
+          "state": "not-judged"
+        }
+      ],
+      "run": null
+    }
+  ],
+  "usage_stop": {
+    "error": "rate_limit",
+    "change": "01M8NKSK002DYKK3BMQB1FB286",
+    "stage": "development",
+    "stopped_at": "2026-11-30T12:05:00.000Z",
+    "resets_at": null,
+    "auto_resume": true
+  },
+  "estimate": {
+    "total": {
+      "low": {
+        "wall_ms": 4200000,
+        "tokens": 7600000,
+        "usd": 11.05
+      },
+      "high": {
+        "wall_ms": 14700000,
+        "tokens": 28700000,
+        "usd": 41.67
+      }
+    },
+    "basis_line": "based on paqad's defaults; no history here yet",
+    "lines": [
+      "Estimate: about 1 to 4 h · 7.6M to 28.7M tokens · $11 to $42 · based on paqad's defaults; no history here yet",
+      "Estimate: about 1 to 4 h · $11 to $42 · based on paqad's defaults; no history here yet",
+      "Estimate: about 1 to 4 h · $11 to $42 · paqad defaults",
+      "Est. 1 to 4 h · $11 to $42 · paqad defaults"
+    ]
+  },
+  "later_optional_field": "a reader ignores fields it does not know"
+}

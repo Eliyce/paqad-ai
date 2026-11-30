@@ -159,7 +159,8 @@ function pluginPackage(root, runtimeRoot, distRoot) {
   const paqadEngines = pinnedEngines(root);
   const exports = withoutTypes(repoPackage.exports);
   for (const target of exportTargets(exports)) {
-    const path = join(root, target);
+    const star = target.indexOf('*');
+    const path = join(root, star === -1 ? target : target.slice(0, star).replace(/\/$/, ''));
     const shipped =
       existsSync(path) &&
       isInPluginTree(relative(root, path).split(sep).join('/')) &&

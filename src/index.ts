@@ -39,3 +39,4 @@ export * from './patterns/index.js';
 export * from './project-knowledge/index.js';
 export * from './planning/index.js';
 export * from './workflows/index.js';
+export type { SpecPipelineAdoptionMode } from './core/framework-config.js';

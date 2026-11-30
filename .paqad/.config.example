@@ -1,5 +1,5 @@
 # paqad framework configuration — catalog of every knob (.paqad/.config.example)
-# catalog_version: 3
+# catalog_version: 4
 #
 # The reference for personal overrides: every setting, with its default, a one-line
 # explanation and its PAQAD_* env equivalent, grouped by its team YAML file. This
@@ -34,11 +34,23 @@
 # Package names or patterns (use * for any text) that rules discovery treats as private and never looks up on the web. (env: PAQAD_RULES_DISCOVERY_PRIVATE_PACKAGES)
 # rules_discovery_private_packages=
 # paqad.yaml: hud.band
-# Shows the paqad status band above the prompt in the Claude Code plugin, along with the /paqad command. (env: PAQAD_HUD_VIEW)
+# Shows the paqad status band above the prompt in the Claude Code plugin, along with the /paqad command; false is the supported way to hide it and hides only the band, so paqad still writes its status files, heartbeat and evidence for other tools. (env: PAQAD_HUD_VIEW)
 # hud_view=true
 # paqad.yaml: hud.chime
 # Plays a short chime in the Claude Code plugin once each verdict lands. (env: PAQAD_HUD_CHIME)
 # hud_chime=false
+# paqad.yaml: housekeeping.enabled
+# Cleans old session files and closed change bundles out of .paqad/ in the background, at most once a day at session start; paqad-ai prune does the same on demand. (env: PAQAD_HOUSEKEEPING_ENABLED)
+# housekeeping_enabled=true
+# paqad.yaml: housekeeping.session_keep_days
+# How many days the files of an ended session stay in .paqad/session/ before housekeeping removes them. (env: PAQAD_HOUSEKEEPING_SESSION_KEEP_DAYS)
+# housekeeping_session_keep_days=14
+# paqad.yaml: housekeeping.ledger_keep_days
+# How many days the bundle of a closed change stays; a bundle goes only when it is past both this and ledger_keep_changes, and with the enterprise evidence ledger on, bundles stay unless this or ledger_keep_changes is set. (env: PAQAD_HOUSEKEEPING_LEDGER_KEEP_DAYS)
+# housekeeping_ledger_keep_days=90
+# paqad.yaml: housekeeping.ledger_keep_changes
+# How many of the newest closed change bundles always stay, whatever their age; the newest 5 closed full-lane bundles stay in any case for the estimate. (env: PAQAD_HOUSEKEEPING_LEDGER_KEEP_CHANGES)
+# housekeeping_ledger_keep_changes=50
 # paqad.yaml: claude_code.plugin_migration
 # Moves existing npm Claude Code users to the paqad plugin in the background with npm kept as the fallback, is on by default, and claude_install_mode=settings keeps a project on npm. (env: PAQAD_PLUGIN_MIGRATION)
 # plugin_migration=on

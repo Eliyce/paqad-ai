@@ -22,6 +22,11 @@ export const DECISIONS_DOC_TYPE = 'paqad.decisions';
 export const TECH_DEBT_DOC_TYPE = 'paqad.tech-debt';
 export const RULE_OVERRIDE_DOC_TYPE = 'paqad.rule-override';
 export const FIX_PROOF_DOC_TYPE = 'paqad.fix-proof';
+export const COST_DOC_TYPE = 'paqad.cost';
+export const COST_SCHEMA_VERSION = 1;
+export const COST_SCHEMA = 'paqad.cost/1';
+export const ESTIMATE_DOC_TYPE = 'paqad.estimate';
+export const ESTIMATE_SCHEMA_VERSION = 1;
 
 export const FEATURE_SESSION_DOC_TYPE = 'paqad.feature-session';
 

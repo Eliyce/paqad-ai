@@ -247,7 +247,8 @@ export function layoutBand(
   const active = snapshot?.active === true;
   const route = snapshot?.route ?? FEATURE_DEVELOPMENT;
   const renderer = active ? BAND_BODIES[route] : undefined;
-  const body = snapshot && renderer ? renderer(snapshot, context) : null;
+  const body =
+    snapshot && renderer ? renderer(snapshot, { ...context, columns: size.columns }) : null;
   const header = { ...shellHeader(snapshot, view), unavailable: context.unavailable === true };
   return layoutShell(header, body, size, minimised);
 }

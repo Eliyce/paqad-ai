@@ -367,9 +367,42 @@ jobs:
             git push --quiet origin "refs/tags/v${VERSION}" || fail
           fi
 
+  marketplace-entry:
+    name: Update the marketplace entry
+    needs: [release, publish-plugin]
+    if: needs.publish-plugin.result == 'success' && vars.PAQAD_MARKETPLACE_REPO != ''
+    runs-on: ubuntu-latest
+    environment: marketplace-release
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout the released commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.release.outputs.sha }}
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Point paqad's entry at the released plugin tag and read it back
+        env:
+          PAQAD_MARKETPLACE_REPO: ${{ vars.PAQAD_MARKETPLACE_REPO }}
+          PAQAD_MARKETPLACE_PUSH_TOKEN: ${{ secrets.PAQAD_MARKETPLACE_PUSH_TOKEN }}
+          RELEASED_VERSION: ${{ needs.release.outputs.version }}
+        run: node scripts/marketplace-entry.mjs release
+
   plugin-in-sync:
     name: Plugin matches npm
-    needs: [release, publish-plugin, publish-discovery-plugin, publish-openai-plugin, tags]
+    needs:
+      - release
+      - publish-plugin
+      - publish-discovery-plugin
+      - publish-openai-plugin
+      - tags
+      - marketplace-entry
     if: always() && needs.release.result == 'success'
     runs-on: ubuntu-latest
     permissions:
@@ -384,7 +417,13 @@ jobs:
           node-version: 22
 
       - name: Fail when the plugin is behind npm
+        env:
+          PAQAD_MARKETPLACE_REPO: ${{ vars.PAQAD_MARKETPLACE_REPO }}
         run: node scripts/release-sync.mjs check
+
+      - name: Note that no marketplace repo is set
+        if: vars.PAQAD_MARKETPLACE_REPO == ''
+        run: node scripts/marketplace-entry.mjs release
 
       - name: Fail when the discovery plugin is behind npm
         if: needs.publish-discovery-plugin.result != 'skipped'

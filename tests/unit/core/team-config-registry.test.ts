@@ -60,6 +60,41 @@ describe('team config registry', () => {
     expect(spec('ai_attribution').path).toEqual(['ai_attribution']);
   });
 
+  it('AC-60: the only new settings are the four housekeeping keys, defaulting on, 14, 90 and 50', () => {
+    const housekeeping = FRAMEWORK_CONFIG_SPECS.filter(
+      (row) => row.file === 'paqad.yaml' && row.path[0] === 'housekeeping',
+    );
+    expect(housekeeping.map((row) => [row.key, row.path.join('.'), row.env, row.default])).toEqual([
+      ['housekeeping_enabled', 'housekeeping.enabled', 'PAQAD_HOUSEKEEPING_ENABLED', true],
+      [
+        'housekeeping_session_keep_days',
+        'housekeeping.session_keep_days',
+        'PAQAD_HOUSEKEEPING_SESSION_KEEP_DAYS',
+        14,
+      ],
+      [
+        'housekeeping_ledger_keep_days',
+        'housekeeping.ledger_keep_days',
+        'PAQAD_HOUSEKEEPING_LEDGER_KEEP_DAYS',
+        90,
+      ],
+      [
+        'housekeeping_ledger_keep_changes',
+        'housekeeping.ledger_keep_changes',
+        'PAQAD_HOUSEKEEPING_LEDGER_KEEP_CHANGES',
+        50,
+      ],
+    ]);
+    expect(FRAMEWORK_CONFIG_SPECS).toHaveLength(108 + housekeeping.length);
+  });
+
+  it('AC-52: no setting controls the schema export, any read-file format or the marketplace target', () => {
+    const names = FRAMEWORK_CONFIG_SPECS.flatMap((row) => [row.key, row.path.join('.'), row.env]);
+    expect(
+      names.filter((name) => /schema|format|export|read_surface|marketplace/i.test(name)),
+    ).toEqual([]);
+  });
+
   it('follows the issue table and the owner ruling for the later settings', () => {
     expect(spec('paqad_enable')).toMatchObject({ file: 'paqad.yaml', path: ['enabled'] });
     expect(spec('team_bootstrap_enabled')).toMatchObject({

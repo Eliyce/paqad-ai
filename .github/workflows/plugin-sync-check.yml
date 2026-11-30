@@ -23,6 +23,8 @@ jobs:
           node-version: 22
 
       - name: Fail when the plugin is behind npm
+        env:
+          PAQAD_MARKETPLACE_REPO: ${{ vars.PAQAD_MARKETPLACE_REPO }}
         run: node scripts/release-sync.mjs check
 
       - name: Fail when the OpenAI plugin is behind npm

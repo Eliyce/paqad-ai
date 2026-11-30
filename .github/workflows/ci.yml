@@ -116,6 +116,9 @@ jobs:
       - name: Build
         run: pnpm run build
 
+      - name: Read-surface schemas are current
+        run: pnpm run schemas:check
+
       - name: Assemble the real plugin tree and check it
         run: |
           node scripts/assemble-plugin.mjs "$RUNNER_TEMP/plugin-tree"

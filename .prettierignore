@@ -49,3 +49,5 @@ runtime/claude-plugin/skills/*
 
 # The high-level design template is copied as written into every design, so its markdown stays as the team wrote it.
 runtime/base/skills/high-level-design/assets/hld.template.md
+
+runtime/schemas/read-surface/*.schema.json

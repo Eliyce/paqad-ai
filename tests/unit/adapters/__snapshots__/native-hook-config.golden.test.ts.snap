@@ -179,6 +179,30 @@ exports[`native hook-config byte-identity > renders the Claude settings.json exa
           }
         ]
       }
+    ],
+    "StopFailure": [
+      {
+        "matcher": "rate_limit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/usage-limit-stop.mjs\\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "quota_auto_resume_fired|quota_auto_resume_stale|quota_auto_resume_disabled",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \\"/fake/home/.paqad-ai/current/hooks/usage-limit-stop.mjs\\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

@@ -102,6 +102,7 @@ export interface EndStageInput {
   artifactPaths?: string[];
   subjectDigest?: string | null;
   note?: string | null;
+  checkpoint?: { commit: string; skipped: readonly string[] } | null;
 }
 
 export function endStage(
@@ -131,6 +132,10 @@ export function endStage(
     artifact_digest: artifactDigest,
     subject_digest: subjectDigest,
     note: input.note ?? null,
+    ...(input.checkpoint ? { checkpoint: input.checkpoint.commit } : {}),
+    ...(input.checkpoint && input.checkpoint.skipped.length > 0
+      ? { checkpoint_skipped: [...input.checkpoint.skipped] }
+      : {}),
   });
 }
 

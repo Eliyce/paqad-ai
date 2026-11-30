@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -6,7 +15,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { releaseLock } from '@/background/single-flight-lock.js';
 import type { RefreshJobSpec, WorkerCommand } from '@/background/types.js';
-import { runRefreshJob, triggerRefresh } from '@/background/worker-harness.js';
+import { runRefreshJob, spawnDetachedWorker, triggerRefresh } from '@/background/worker-harness.js';
 
 let dir: string;
 
@@ -118,5 +127,42 @@ describe('runRefreshJob', () => {
       }),
     ).rejects.toThrow('build failed');
     expect(existsSync(spec.lockDir)).toBe(false);
+  });
+});
+
+describe('spawnDetachedWorker', () => {
+  async function cwdOf(worker: (script: string, out: string) => WorkerCommand): Promise<string> {
+    const script = join(dir, 'print-cwd.mjs');
+    const out = join(dir, 'cwd.txt');
+    writeFileSync(
+      script,
+      "import { writeFileSync } from 'node:fs';\nwriteFileSync(process.argv[2] ?? process.env.PAQAD_TEST_OUT, process.cwd());\n",
+    );
+    spawnDetachedWorker(worker(script, out));
+    await vi.waitFor(() => expect(existsSync(out)).toBe(true), { timeout: 10_000, interval: 50 });
+    await vi.waitFor(() => expect(readFileSync(out, 'utf8')).not.toBe(''), { timeout: 5_000 });
+    return realpathSync(readFileSync(out, 'utf8'));
+  }
+
+  it('AC-14: runs the worker in the working directory it names, so it holds no other folder', async () => {
+    const elsewhere = mkdtempSync(join(tmpdir(), 'paqad-bg-cwd-'));
+    try {
+      const cwd = await cwdOf((script, out) => ({
+        modulePath: script,
+        args: [out],
+        cwd: elsewhere,
+      }));
+      expect(cwd).toBe(realpathSync(elsewhere));
+    } finally {
+      rmSync(elsewhere, { recursive: true, force: true });
+    }
+  });
+
+  it('runs the worker with no arguments in the current directory when it names none', async () => {
+    const cwd = await cwdOf((script, out) => ({
+      modulePath: script,
+      env: { PAQAD_TEST_OUT: out },
+    }));
+    expect(cwd).toBe(realpathSync(process.cwd()));
   });
 });

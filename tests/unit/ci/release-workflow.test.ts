@@ -17,6 +17,7 @@ type Step = {
 };
 type Job = {
   'runs-on'?: string;
+  environment?: string;
   needs?: string | string[];
   if?: string;
   outputs?: Record<string, string>;
@@ -202,6 +203,7 @@ describe('the release workflow publishes the plugin', () => {
       'publish-discovery-plugin',
       'publish-openai-plugin',
       'tags',
+      'marketplace-entry',
     ]);
     expect(inSync.if).toBe("always() && needs.release.result == 'success'");
     expect(inSync.steps.map((step) => step.run)).toContain('node scripts/release-sync.mjs check');
@@ -401,6 +403,59 @@ function runDiscoveryPush(workspace: string, remote: string, token = 'a-token') 
     },
   });
 }
+
+describe('the release workflow updates the marketplace entry (MKT-1)', () => {
+  const marketplace = workflow.jobs['marketplace-entry']!;
+  const text = readFileSync('.github/workflows/release.yml', 'utf8');
+
+  it('AC-54: runs only after the plugin push and only when the repository variable is set', () => {
+    expect(marketplace.needs).toEqual(['release', 'publish-plugin']);
+    expect(marketplace.if).toBe(
+      "needs.publish-plugin.result == 'success' && vars.PAQAD_MARKETPLACE_REPO != ''",
+    );
+    const notice = inSync.steps.find(
+      (step) => step.name === 'Note that no marketplace repo is set',
+    )!;
+    expect(notice.if).toBe("vars.PAQAD_MARKETPLACE_REPO == ''");
+    expect(notice.run).toBe('node scripts/marketplace-entry.mjs release');
+    expect(notice.env).toBeUndefined();
+  });
+
+  it('MKT-1: pushes with its own token from a protected environment and keeps contents: read', () => {
+    expect(marketplace.environment).toBe('marketplace-release');
+    expect(marketplace.permissions).toEqual({ contents: 'read' });
+    const step = marketplace.steps.at(-1)!;
+    expect(step.run).toBe('node scripts/marketplace-entry.mjs release');
+    expect(step.env).toEqual({
+      PAQAD_MARKETPLACE_REPO: '${{ vars.PAQAD_MARKETPLACE_REPO }}',
+      PAQAD_MARKETPLACE_PUSH_TOKEN: '${{ secrets.PAQAD_MARKETPLACE_PUSH_TOKEN }}',
+      RELEASED_VERSION: '${{ needs.release.outputs.version }}',
+    });
+    const job = JSON.stringify(marketplace);
+    expect(job).not.toContain('GH_RELEASE_TOKEN');
+    expect(job).not.toContain('PAQAD_PLUGIN_PUSH_TOKEN');
+    expect(job).not.toContain('github.token');
+    expect(marketplace.steps[0]?.with).toEqual({
+      ref: '${{ needs.release.outputs.sha }}',
+      'persist-credentials': false,
+    });
+    expect(text.match(/secrets\.PAQAD_MARKETPLACE_PUSH_TOKEN/g)).toHaveLength(1);
+  });
+
+  it('MKT-4: both sync checks pass the repository variable to release-sync check', () => {
+    const daily = parse(readFileSync('.github/workflows/plugin-sync-check.yml', 'utf8')) as {
+      jobs: Record<string, Job>;
+    };
+    for (const step of [
+      inSync.steps.find((candidate) => candidate.run === 'node scripts/release-sync.mjs check')!,
+      daily.jobs.check!.steps.find(
+        (candidate) => candidate.run === 'node scripts/release-sync.mjs check',
+      )!,
+    ]) {
+      expect(step.env).toEqual({ PAQAD_MARKETPLACE_REPO: '${{ vars.PAQAD_MARKETPLACE_REPO }}' });
+    }
+  });
+});
 
 describe('the release workflow publishes the discovery plugin', () => {
   it('AC-1: runs after release with the publish-plugin guards and the released checkout', () => {

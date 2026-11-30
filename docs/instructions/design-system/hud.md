@@ -343,6 +343,71 @@ in warn, then `PR #<n>` (or `▲ Delivery missing` in warn) and, when commits la
 the band is closed or hidden. `/paqad status` keeps the change and branch lines for a closed change
 and adds `Change closed: <word>, PR #<n>[, new commits after close].`
 
+### Paused by usage limit
+
+When the host reports that a usage limit stopped the lane (Claude Code's `StopFailure` with
+`error: "rate_limit"`), the snapshot carries `usage_stop` and headline row 8 leads: a static
+state in the `caution` signal (tone `warn`), never `fail` and never the `attention` coral,
+with no breathing, no clock and never a countdown. The headline is `Paused by usage limit`; the
+dim note names the stage, an absolute local time and the one action:
+
+| Case                                    | Note                                                                   |
+| --------------------------------------- | ---------------------------------------------------------------------- |
+| reset time known                        | `at <stage> · can continue at 14:05 · say "continue paqad"`             |
+| reset time on another day               | `at <stage> · can continue at Tue 09:05 · say "continue paqad"`         |
+| reset time not reported                 | `at <stage> · reset time not reported · say "continue paqad"`           |
+| the host auto-resumes, reset time known | `at <stage> · continues on its own at 14:05 · or say "continue paqad"`  |
+
+The time is the local 24-hour clock, with the weekday when it is not today; it is never relative.
+After `quota_auto_resume_stale` or `quota_auto_resume_disabled` the note falls back to the
+`can continue at` words. Today no hook payload carries a reset time, so the band says
+`reset time not reported` rather than guess.
+
+- **Desktop band card:** the message row shows the headline and the dim note. The strip's caption
+  row carries the same bordered `Resume` text button as the onboarding band, keyboard-reachable
+  with a visible focus ring and no hotkey. Like `Commit`, it only submits the prompt
+  `continue paqad` and starts no process. The button stays while the host auto-resumes.
+- **Terminal card:** the header reads `Paused by usage limit` in the warn tone followed by the dim
+  note, so the line says `Paused by usage limit at <stage> · can continue at 14:05 · say "continue
+  paqad"`. The minimised row reads `Paused by usage limit` in the same tone.
+- **Alt text:** the message alt says the whole sentence, headline and note together, and the
+  button's name is its word, `Resume`.
+- **Band off:** with `hud.band: false`, the next session start and `paqad-ai status` print the
+  same sentence.
+- **After the continue:** the stop clears when the stage restarts, and the Ledger timeline gains a
+  `continue` entry naming how many files differ from the previous stage's checkpoint.
+- **Hosts with no stop hook:** no band notice appears there. The next session start prints
+  `<change> stopped at <stage> and its session is gone; the last checkpoint is <stage> (<commit>).
+  Say "continue paqad", or run paqad-ai resume --continue --feature <change>.` when a stage was
+  left running and its session's heartbeat is gone.
+
+### Estimate line
+
+When a full lane starts its first stage, paqad writes `estimate.json` and the snapshot carries
+`estimate` (the total range, the basis line and the same sentence at narrower widths). Until a
+stage has finished, the STAGE instrument's note is one dim footnote line, never a headline,
+never a prompt, never a tone of its own:
+
+`Estimate: about 2 to 3 h · 1.2M to 2.0M tokens · $4 to $7 · based on 12 past full-lane changes`
+
+- **Words:** ranges always read `X to Y`, never a dash. Time is in hours to the half hour (minutes
+  under an hour), money in whole dollars from $10, tokens as `1.2M`. The basis is always said:
+  `based on N past full-lane changes`, or `based on paqad's defaults; no history here yet` (also
+  `only N past full-lane changes here yet` below 5, and `this project's history took too long to
+  read` past the 300 ms budget).
+- **Narrow:** when the line does not fit the note's width (the card width less 4 columns; a third
+  of it when the instruments sit in a row), the token range drops first, then the basis shortens
+  to `12 past changes` or `paqad defaults`, then `Estimate: about` becomes `Est.`. The basis is
+  never cut away. At `bodyColumns` 48 docked and 57 in the band the line reads `Est. 1 to 4 h ·
+  $11 to $42 · paqad defaults`.
+- **Desktop band card:** the same sentence, fitted to the card width, as a dim footnote `Text
+  wrap="truncate-end"` under the strip; it counts as one more row when the card decides whether it
+  fits.
+- **Identity row:** the cost slot keeps showing only money spent. The estimate never appears there.
+- **One formatter:** the band, `paqad-ai estimate` and the change report's `Estimate and actual`
+  panel use the same sentence from `src/cost/estimate.ts`; the report adds
+  `Actual: 1.5 h · 1.4M tokens · $5` under it.
+
 ### Record-missing card
 
 When the HUD is bound and `<root>/.paqad/session/hud/<id>.json` still does not exist 30 s after
@@ -475,6 +540,7 @@ stage agent runs. Flags appear only after their stage has ended, never while it 
 | 3   | a question is on screen                                                          | attention       | no   | `Waiting for your answer`                                                                                 |
 | 6   | a decision packet of this change is pending                                      | attention       | no   | `Waiting for your answer`                                                                                 |
 | 7   | a subagent or background task is running                                         | accent          | yes  | a pink `SUBAGENT` pill, then the newest task's description (the alt keeps `Subagent:`), with a dim `N finished`; one dim line in the gap line's slot      |
+| 8   | a usage limit stopped the lane (`usage_stop` is set)                          | caution         | no   | `Paused by usage limit`, with the dim note naming the stage, the reset time and `say "continue paqad"` |
 | 9   | the PR was closed                                                                | caution         | no   | `PR #N was closed`                                                                                        |
 | 10  | CI failed on the open PR's current head                                          | fail            | no   | `CI failed on PR #N`                                                                                      |
 | 11  | the push failed                                                                  | fail            | no   | `The push failed`                                                                                         |

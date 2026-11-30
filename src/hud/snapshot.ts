@@ -111,6 +111,16 @@ import {
   type LadderChecks,
 } from './done-ladder.js';
 import { buildHudCost, type HudCost } from './cost-view.js';
+import { estimateLines, readEstimate } from '@/cost/estimate.js';
+import {
+  USAGE_LIMIT_HEADLINE,
+  continueTimelineNote,
+  shownContinue,
+  shownUsageStop,
+  usageStopNote,
+  type UsageStop,
+} from '@/stage-evidence/usage-stop.js';
+
 import { hudReceiptPath, hudSnapshotPath, writeFileAtomic } from './files.js';
 import { buildHighTableView, type HudHighTable, type HudTrackRecord } from './high-table-view.js';
 import { readRuleStopRecord, type RuleStopRecord } from './last-block.js';
@@ -718,6 +728,32 @@ export interface HudSnapshot {
   proof?: HudStageProof[];
   ledger_note?: string;
   closed_change?: HudClosedChange;
+  usage_stop?: HudUsageStop;
+  estimate?: HudEstimate;
+}
+
+export type HudUsageStop = UsageStop;
+
+export interface HudEstimateFigures {
+  wall_ms: number;
+  tokens: number;
+  usd: number;
+}
+
+export interface HudEstimate {
+  total: { low: HudEstimateFigures; high: HudEstimateFigures };
+  basis_line: string;
+  lines: string[];
+}
+
+export function hudEstimateOf(projectRoot: string, dirName: string): HudEstimate | null {
+  const estimate = readEstimate(projectRoot, dirName);
+  if (!estimate) return null;
+  return {
+    total: estimate.total,
+    basis_line: estimate.basis.line,
+    lines: estimateLines(estimate),
+  };
 }
 
 export interface HudClosedChange {
@@ -1399,6 +1435,8 @@ export interface HudHeadlineInput {
   stageAgentLive?: boolean;
   signoff?: HudSignoff | null;
   rulesDrift?: string | null;
+  usageStop?: UsageStop | null;
+  now?: Date;
 }
 
 export const RUNG_WORDS: Readonly<Record<HudRung, string>> = {
@@ -1665,6 +1703,11 @@ export function computeHudHeadline(input: HudHeadlineInput): HudHeadline {
     return headlineRow(6, 'needs-you', WAITING_FOR_ANSWER, WAITING_FOR_ANSWER);
   }
   if (!input.active) return idleHeadline(input);
+  if (input.usageStop) {
+    return headlineRow(8, 'warn', USAGE_LIMIT_HEADLINE, USAGE_LIMIT_HEADLINE, {
+      note: usageStopNote(input.usageStop, input.now ?? new Date()),
+    });
+  }
   const ship = input.ship ?? null;
   const ladder = input.ladder ?? null;
   const pr = prName(ship);
@@ -1946,6 +1989,9 @@ function buildHudSnapshotForRoute(
   }
   const questions = buildQuestions(projectRoot, dirName);
   const stageRows = readFeatureStageUnit(projectRoot, dirName);
+  const usageStop = shownUsageStop(projectRoot, sessionId, dirName, stageRows);
+  const continued = shownContinue(projectRoot, sessionId, dirName);
+  const estimate = hudEstimateOf(projectRoot, dirName);
   const ledgerHealth = readUnitFileHealth(projectRoot, featureFilePath(dirName, 'stageEvidence'));
   const proof = buildStageProof({
     ...readStageProofEvidence(projectRoot, dirName),
@@ -2009,6 +2055,8 @@ function buildHudSnapshotForRoute(
       verdictEarlier: verdictFromEarlierTurn(verdict, workflow, options.turnRunning === true),
       stageAgentLive: liveStageAgents(readFeatureStageUnit(projectRoot, dirName)).length > 0,
       signoff,
+      usageStop,
+      now: now(),
     }),
     change: {
       dir: dirName,
@@ -2034,7 +2082,18 @@ function buildHudSnapshotForRoute(
         delivery,
         ship,
         commitTimes: changeGit?.commitTimes ?? new Map(),
-      }),
+      }).concat(
+        continued
+          ? [
+              {
+                at: continued.at,
+                kind: 'continue',
+                stage: continued.stage,
+                note: continueTimelineNote(continued),
+              },
+            ]
+          : [],
+      ),
     ),
     table,
     claims: [
@@ -2089,6 +2148,8 @@ function buildHudSnapshotForRoute(
     ...(ladder.rung ? { rung: ladder.rung } : {}),
     ...(reading.stale ? { verdict_stale: true as const } : {}),
     ...(closedChange ? { closed_change: closedChange } : {}),
+    ...(usageStop ? { usage_stop: usageStop } : {}),
+    ...(estimate ? { estimate } : {}),
     start_point: startPoint
       ? {
           source: startPoint.source,

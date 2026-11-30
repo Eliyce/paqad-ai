@@ -1,0 +1,22 @@
+{
+  "schema_version": 3,
+  "doc_type": "paqad.stage-evidence",
+  "change": "01M8NP158A78MTTWFG2TAD45CW",
+  "session_id": "ses-sample",
+  "recorded_at": "2026-11-30T07:34:39.844Z",
+  "content_hash": "032cadd674bb874525272e3c34e0973bef0e0d80547a850c88bcc5453a5855d9",
+  "agent": "orchestrator",
+  "kind": "stage_end",
+  "stage": "planning",
+  "event_status": "completed",
+  "evidence_source": "live-mark",
+  "artifact_paths": null,
+  "artifact_digest": null,
+  "subject_digest": null,
+  "note": null,
+  "checkpoint": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+  "checkpoint_skipped": ["data/large-export.csv"],
+  "idempotency_key": "01M8NP158A78MTTWFG2TAD45CW:ses-sample:planning:stage_end:completed:c1282e7e1b6e59322fcb2e0adf844b553b009ecf76168130ed0331b39edbd49d",
+  "prev_hash": "25952b46a3c0fec105c64eec13f8471f0052ddde4798bd3a5fb78b7f94f52499",
+  "later_optional_field": "a reader ignores fields it does not know"
+}

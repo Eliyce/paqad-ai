@@ -1,0 +1,20 @@
+{
+  "schema_version": 2,
+  "doc_type": "paqad.feature",
+  "change": "01M8NP158A78MTTWFG2TAD45CW",
+  "session_id": "ses-sample",
+  "recorded_at": "2026-11-30T07:34:39.669Z",
+  "content_hash": "a0556801cc3776ffd71fe5af636782b2d890c70f13c9c6d0401752ba07f9d222",
+  "issue": "ORD-7",
+  "title": "add-csv-export",
+  "slug": "add-csv-export",
+  "lane": "full",
+  "status": "active",
+  "spec_id": null,
+  "adapter": "claude-code",
+  "branch": "main",
+  "base_branch": "main",
+  "updated_at": "2026-11-30T07:34:39.669Z",
+  "lane_source": "classifier",
+  "later_optional_field": "a reader ignores fields it does not know"
+}

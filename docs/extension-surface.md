@@ -23,7 +23,8 @@ rather than at integration (PQD-92).
 ## Maintenance contract
 
 - **Public entry points:** `src/index.ts`, `src/cli/index.ts`,
-  `src/rule-scripts/index.ts`. A change to any of these without amending this
+  `src/rule-scripts/index.ts`, plus the file export `paqad-ai/schemas/*` (RS-8),
+  which maps to `runtime/schemas/read-surface/*` and carries no code. A change to any of these without amending this
   document in the same change set is blocked by the `extension-surface`
   verification gate and by `pnpm run check:surface-drift` (AC2/AC3).
 - **Orphans:** `pnpm run check:surface-orphans` reports every entry whose symbol
@@ -547,26 +548,123 @@ backlog queue listed below are the standalone exports.
 | desktop (planned) | src/rag/crs-backlog.ts | `CrsBacklogPersist` | `type CrsBacklogPersist = (collectionId, chunks) => Promise<void>` | beta | 1.10.0 | planned consumer; in-tree at CrsBacklogQueue |
 | desktop (planned) | src/rag/crs-backlog.ts | `DEFAULT_CRS_BACKLOG_CAP` | `const DEFAULT_CRS_BACKLOG_CAP: number` | beta | 1.10.0 | planned consumer; in-tree at CrsBacklogQueue |
 
-## Local file read-surface consumers (planned)
+## Local file read-surface consumers
 
 Files paqad writes on the developer's machine that any local tool may read:
 status lines, editor panels, other plugins. They are read-only for everyone but
 paqad. All stay git-ignored except the committed team settings. The contract is a
 JSON Schema plus conformance samples kept in this repository and shipped in the
-npm package; there is no reader library and no hosted copy. A breaking change
-bumps the file's major and adds a changelog line; an added optional field does
-not. Readers ignore unknown fields and treat an unknown major as "status
+npm package under `runtime/schemas/read-surface/`; there is no reader library and
+no hosted copy. Each schema's `$id` is `paqad://schemas/<name>.json`, an
+identifier and never a web address. The schemas are generated, never hand-written:
+`pnpm run schemas:build` writes them from the writer schemas in
+`src/feature-evidence/schema.ts`, `src/stage-evidence/schema.ts`,
+`src/health/heartbeat-liveness.ts` and `src/hud/snapshot-schema.ts` (which is
+type-checked against `HudSnapshot`), and
+`pnpm run schemas:check` fails CI when a committed file is stale. Each schema has a
+passing and a failing sample in `samples/`, and the reader rules sit beside them in
+`READER-RULES.md`. A breaking change (a field removed, renamed, retyped or given a
+new meaning) bumps the file's major and adds a changelog line naming the file and
+what a reader must change; an added optional field does not. Readers ignore
+unknown fields and treat an unknown major or an unknown enum value as "status
 unknown". Requirements, status and order:
 [`local-status-and-resume/REQUIREMENTS.md`](local-status-and-resume/REQUIREMENTS.md)
 (RS, HB, CFG) and [`local-status-and-resume/PROGRESS.md`](local-status-and-resume/PROGRESS.md).
-Every row is planned until slice S1 (S2 for the heartbeat fields) is done.
+A reader finds a schema without knowing the install path through the package
+export `paqad-ai/schemas/*` (RS-8), for example
+`require.resolve('paqad-ai/schemas/hud-snapshot.schema.json')` or
+`import.meta.resolve('paqad-ai/schemas/estimate.schema.json')`. It is added
+beside `.`, `./cli` and `./rule-scripts`, which are unchanged, and no setting
+turns it on or off or changes any read-file format.
+`<bundle>` is a change folder named `<issue>-<slug>-<ULID>` or `change-<ULID>`.
+A row whose Since is `planned` joins the surface in the slice named in its
+Requirement column.
 
-| File | Path | Format id | Stability | Since | Requirement |
+| File | Path | Format id | Schema | Stability | Since | Requirement |
+| --- | --- | --- | --- | --- | --- | --- |
+| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`); optional `usage_stop` and `estimate{ total{ low, high }, basis_line, lines }` | `hud-snapshot.schema.json` | beta | 1.134.0 | RS-1 to RS-7, EST-4 |
+| Heartbeat | `.paqad/session/hud/<session>.live` | `paqad.heartbeat/1` (field `schema`, with `pid`, `boot_id` and `host_id`) | `heartbeat.schema.json` | beta | 1.134.0 | HB-1 to HB-6 |
+| Change record | `.paqad/ledger/feature-evidence/<bundle>/feature.json` | `doc_type` `paqad.feature` + `schema_version` envelope | `feature.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
+| Stage ledger | `.paqad/ledger/feature-evidence/<bundle>/stage-evidence.jsonl` (one row per line) | `doc_type` `paqad.stage-evidence` + `schema_version` envelope | `stage-evidence.schema.json` (one row) | beta | 1.134.0 | RS-1 to RS-7 |
+| Stage checkpoint | git ref `refs/paqad/checkpoints/<ULID>/<stage>` in the project's own repository; the stage's `stage_end` row names the same commit in `checkpoint` and lists left-out files in `checkpoint_skipped` | a commit object whose parent is `HEAD`, message `paqad checkpoint <ULID> <stage>` | none; the row fields are in `stage-evidence.schema.json` | beta | 1.134.0 | RES-1 to RES-3, RES-7 |
+| Change cost | `.paqad/ledger/feature-evidence/<bundle>/cost.json` | `doc_type` `paqad.cost` + `schema_version` envelope; `schema` `paqad.cost/1` | `cost.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
+| Change estimate | `.paqad/ledger/feature-evidence/<bundle>/estimate.json`, written once when a full lane starts its first stage | `doc_type` `paqad.estimate` + `schema_version` 1 envelope; body `basis{ kind, reason, count, line }`, `stages[{ stage, low, high }]`, `total{ low, high }` (each `{ wall_ms, tokens, usd }`), `currency` `USD`, `price_table` | `estimate.schema.json` | beta | 1.134.0 | EST-1 to EST-8 |
+| Team git settings (committed) | `.paqad/configs/git-workflow/branches.yaml`, `tickets.yaml`, `commits.yaml`, `pull-requests.yaml` | `schema_version: 1` in each file | none; the files' own `schema_version` | beta | 1.134.0 | CFG-1 |
+| Band setting (committed) | `.paqad/configs/paqad.yaml` key `hud.band` | boolean, default `true`; `false` hides only the band | none | beta | 1.134.0 | CFG-1, CFG-2 |
+| Schema export | package export `paqad-ai/schemas/<name>.schema.json`, resolving to `runtime/schemas/read-surface/<name>.schema.json` in the installed package | the schema file itself | every schema in this table | beta | 1.134.0 | RS-8 |
+
+The committed team settings are readable by other tools, read-only, under their
+existing `schema_version`; a breaking change to one bumps it. `enforcement.yaml`,
+`design-sign-off.yaml` and every other setting are not part of this surface.
+
+**Hiding the band (CFG-2).** `hud.band: false` in `.paqad/configs/paqad.yaml` is the
+supported way for a project to hide paqad's band; committed, it applies to the whole
+team. It hides only the band: paqad keeps writing the snapshot, the heartbeat and the
+change evidence for other tools. A person can still override it for themselves with
+`hud_view` in `.paqad/.config` or the `PAQAD_HUD_VIEW` env var.
+
+### Local commands
+
+Commands a person or a local tool may run against these files. Each prints plain
+words by default and the same result as JSON with `--json`.
+
+| Command | What it does | JSON result | Stability | Since | Requirement |
 | --- | --- | --- | --- | --- | --- |
-| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`) | beta | planned | RS-1 to RS-7 |
-| Heartbeat | `.paqad/session/hud/<session>.live` | `paqad.heartbeat/1` (field `schema`, added with `pid`, `boot_id` and `host_id`) | beta | planned | HB-1, HB-2 |
-| Change record | `.paqad/ledger/feature-evidence/<issue>-<slug>-<ULID>/feature.json` | `doc_type` + `schema_version` envelope | beta | planned | RS-1 to RS-7 |
-| Stage ledger | `.paqad/ledger/feature-evidence/<issue>-<slug>-<ULID>/stage-evidence.jsonl` | `doc_type` + `schema_version` envelope | beta | planned | RS-1 to RS-7 |
-| Change cost | `.paqad/ledger/feature-evidence/<issue>-<slug>-<ULID>/cost.json` | `doc_type` + `schema_version` envelope | beta | planned | RS-1 to RS-7 |
-| Team git settings (committed) | `.paqad/configs/git-workflow/branches.yaml`, `tickets.yaml`, `commits.yaml`, `pull-requests.yaml` | `schema_version: 1` | beta | planned | CFG-1 |
-| Band setting (committed) | `.paqad/configs/paqad.yaml` key `hud.band` | boolean, default `true`; `false` hides only the band | beta | planned | CFG-1, CFG-2 |
+| `paqad-ai doctor [--check-remotes]` | Among its checks, `checkpoint-refs` warns, with no network call, when a remote has `mirror = true` or a push or fetch refspec that reaches `refs/paqad/` (such as `refs/*`). `--check-remotes` also runs `git ls-remote` against each remote, with a 10 s limit per remote, and warns naming every `refs/paqad/` ref a remote holds; a remote that cannot be reached is reported as info, never a failure. | `{ overall_status, checks[{ name, status, detail, remediation? }], efficiency }` | beta | 1.134.0 | RES-2 |
+| `paqad-ai resume --continue [--feature <ref>] [--json]` | The one-step continue after a stop, the same on every host. It reads the change's stage rows, skips every finished stage, and names the one interrupted stage to run again on the working tree as it is. It re-reads the frozen `specification.json` and `plan.json`, and lists the files that differ from the previous stage's checkpoint. It never restores, resets, stashes or overwrites a file. A missing or pruned checkpoint is named, and the stage restarts with no diff. A stop in the first stage has no earlier checkpoint. A second continue for the same stop, from the command or the host's own auto-resume, says the stage is already resumed and starts no second run. A continue before the reported reset time warns and goes on. paqad never starts an agent itself: run from a terminal, the continue is handed to the next prompt in your AI tool. | `{ status, dir, change, stage, finished, previous{ stage, ref, checkpoint, missing }, diff[{ status, path }], spec, plan, resets_at, early, lines }` | beta | 1.134.0 | RES-5, RES-6 |
+| `paqad-ai estimate ["<description>"] [--lane fast\|graduated\|full] [--json]` | Prints the low-to-high time, tokens and money a described change would likely take, per stage and in total, without starting anything: it creates no change, bundle or checkpoint. The range comes from this project's closed bundles on the same lane (at most the newest 50, reading only their `stage-evidence.jsonl`, `cost.json` and `feature.json`, never a transcript), weighted by change size when known; with fewer than 5 it uses paqad's shipped defaults, and past 300 ms of reading it falls back to them too. Money uses the price table in `src/cost/prices.ts`. The first line is the same sentence the band shows, with its basis in plain words ("based on 12 past full-lane changes in this project", or "based on paqad's defaults; no history here yet"). It exits 0 with no history. The estimate never blocks, pauses or asks. | `{ description, lane, basis{ kind, reason, count, line }, stages[{ stage, low, high }], total{ low, high }, currency, price_table, line }` | beta | 1.134.0 | EST-1 to EST-3, EST-6 to EST-8 |
+| `paqad-ai prune [--dry-run] [--json]` | Removes the files of ended sessions older than `housekeeping.session_keep_days`, the bundles of closed changes past both `housekeeping.ledger_keep_days` and `housekeeping.ledger_keep_changes` (always keeping the newest 5 closed full-lane bundles), and checkpoint refs under the worktree rule below. Checkpoint refs are shared across git worktrees, so housekeeping reads every worktree's ledger: a ref is kept while its change is open or paused in any worktree and removed when the change is closed in some worktree; a ref whose change has no bundle anywhere is kept when the worktrees cannot be listed or read, and otherwise removed only once the later of the change ULID's time and the checkpoint commit time is past `housekeeping.ledger_keep_days`. `--dry-run` lists exactly what the real run removes and the bytes it frees. It removes nothing while a lane runs in any worktree, and refuses a path outside `.paqad/`, a symlink, a tracked or not-ignored file and the bundle of an open or paused change. Every run appends one line to `.paqad/logs/housekeeping.log` with who started it, counts, bytes and refused paths. | `{ origin, dry_run, status, reason, items[{ kind, path, bytes }], counts, bytes, refused[{ path, reason }], remaining }` | beta | 1.134.0 | HK-1 to HK-5 |
+
+The same pass runs on its own at most once a day at session start, in the
+background, within a 2 s budget, and picks up where it stopped next time;
+`housekeeping.enabled: false` turns that off. With `enterprise_evidence_ledger` on,
+bundles are kept unless `housekeeping.ledger_keep_days` or
+`housekeeping.ledger_keep_changes` is set.
+
+**Stopped by a usage limit (RES-4 to RES-6).** On Claude Code, paqad registers a
+`StopFailure` hook (matcher `rate_limit`) and a `Notification` hook (matchers
+`quota_auto_resume_fired`, `quota_auto_resume_stale`, `quota_auto_resume_disabled`),
+both running `usage-limit-stop.mjs`. Only `error: "rate_limit"` records a stop: any
+other error, a missing field or unreadable input records nothing, and the hook
+always exits 0. The stop is kept once per session, change and stage in
+`.paqad/session/hud/<session>.usage-stop.json`. The snapshot carries it as the
+optional `usage_stop` field (`error`, `change`, `stage`, `stopped_at`, `resets_at`,
+`auto_resume`) until the stage restarts. A stop never holds `last_assistant_message`
+or `error_details`. No hook payload carries a reset time, so `resets_at` is
+`null` and the band says "reset time not reported"; paqad never guesses one. A stop
+event for a run that a continue already cleared is dropped, judged by the stage's
+run count rather than the clock. Continue is single-flight per change across
+sessions: a second continue from another session is refused while one holds it. The band shows
+"Paused by usage limit" with the stage and the one action, `say "continue paqad"`;
+saying it, or running `paqad-ai resume --continue`, continues the lane. When Claude
+Code continues on its own after the reset, `quota_auto_resume_fired` takes the same
+continue path and its next prompt carries the continue. Automatic continue is on
+only through the host's own auto-resume, and the host's setting is its off switch;
+paqad adds no setting for it. A Claude Code release that does not know
+`StopFailure` or the `quota_auto_resume_*` types skips those entries and keeps the
+rest of the settings file, and the one-step continue still works. On every other
+host, including Codex, no hook reports a usage-limit stop, so the band notice
+appears only where the host reports the stop; `paqad-ai resume --continue` and
+"continue paqad" work the same there. Instead, the next session start looks at
+the newest open changes: a stage left running whose session's heartbeat is gone
+(or missing) is named (the sweep skips a heartbeat file modified within the last
+120 s, and one with no `written_at` whose pid is running on this machine and boot) with its last checkpoint, and the same one-step continue is
+offered; "continue paqad" in the new session finds that change on its own.
+
+**Stage checkpoints (RES-1 to RES-3, RES-7, RES-8).** At each stage end paqad
+writes a commit of the whole working tree (tracked and untracked files, minus
+ignored ones) through a temporary index copied from `.git/index`, and points
+`refs/paqad/checkpoints/<ULID>/<stage>` at it. Your index, branches, stash and
+history are never touched, and paqad never adds `refs/paqad/` to a refspec or
+pushes it. An untracked file over 50 MB is left out and listed in the row's
+`checkpoint_skipped`. A stage that runs again overwrites its ref and appends a new
+row; the row whose `checkpoint` matches the ref is the one that counts. With no
+commit yet, a merge or rebase in progress, a held `index.lock`, outside git, or
+past 5 s, the checkpoint is skipped, the stage end goes on, and a line goes to
+`.paqad/logs/checkpoints.log`. A checkpoint keeps every untracked, non-ignored
+file readable in the repository's object store until its ref is removed, even
+after you delete the file, so keep secrets in ignored files. Closing a change
+removes its refs at once, and `paqad-ai prune` and the daily housekeeping remove
+refs by the worktree rule: Checkpoint refs are shared across git worktrees, so housekeeping reads every worktree's ledger: a ref is kept while its change is open or paused in any worktree and removed when the change is closed in some worktree; a ref whose change has no bundle anywhere is kept when the worktrees cannot be listed or read, and otherwise removed only once the later of the change ULID's time and the checkpoint commit time is past `housekeeping.ledger_keep_days`. A lane running in any worktree blocks the
+whole run; paqad never runs `git gc`, so the space
+comes back at your next gc.

@@ -24,6 +24,7 @@ import {
   type ChangeCostRecord,
   type CostHookPayload,
 } from '@/cost/change-cost.js';
+import { validateCostRecord } from '@/feature-evidence/schema.js';
 import { hudCostCachePath } from '@/hud/files.js';
 import { hudCostOf } from '@/hud/cost-view.js';
 import { appendRouteTurn } from '@/pipeline/route-turns.js';
@@ -559,6 +560,21 @@ describe('cost.json', () => {
       session_id: SES,
     });
     expect(readChangeCost(root, DIR)?.tokens).toEqual(cost.tokens);
+  });
+
+  it('RS-3: the written cost.json passes its strict in-code schema and a broken one fails', () => {
+    const root = tempRoot();
+    const { payloads } = fullChange(root);
+    const path = writeChangeCost(root, DIR, run(root, payloads), SES);
+    const doc = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+    expect(validateCostRecord(doc)).toEqual([]);
+    expect(validateCostRecord({ ...doc, surprise: true }).join('\n')).toContain(
+      'must NOT have additional properties',
+    );
+    const withoutModels = { ...doc };
+    delete withoutModels.by_model;
+    expect(validateCostRecord(withoutModels).join('\n')).toContain("'by_model'");
+    expect(validateCostRecord({ ...doc, schema: 'paqad.cost/2' })).not.toEqual([]);
   });
 
   it('reads a missing or foreign file as null', () => {

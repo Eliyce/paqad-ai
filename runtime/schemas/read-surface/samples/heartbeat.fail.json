@@ -1,0 +1,8 @@
+{
+  "schema": "paqad.heartbeat/1",
+  "session_id": "ses-sample",
+  "written_at": "2026-11-30T09:00:00.000Z",
+  "pid": "48213",
+  "boot_id": "3f1c9a52-7d4e-4b8a-9c21-6e0d5f7a8b93",
+  "host_id": "9b2e6f4c1a7d3e8f0b5c2a9d6e1f4b7c"
+}

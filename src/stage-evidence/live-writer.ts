@@ -1,6 +1,8 @@
 import { isAbsolute, relative } from 'pathe';
 
+import { estimateAtFirstStage } from '@/cost/estimate.js';
 import { readChangeConstants } from '@/feature-evidence/feature-record.js';
+import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { titleActiveFeature } from '@/feature-evidence/rename.js';
 import { currentFeature, readFeatureStageUnit } from '@/feature-evidence/stage-ledger.js';
 
@@ -11,6 +13,7 @@ import { resolveSessionId } from '@/rag-ledger/session.js';
 
 import { resolveEffectiveLane } from './effective-lane.js';
 import { agentForWriter } from './agent-identity.js';
+import { writeCheckpoint } from './checkpoint.js';
 import { endStage, openStageEvidence, startStage } from './recorder.js';
 import { liveStageAgents, stageAgentIdentity, startedByAnotherAgent } from './stage-agent-holds.js';
 import { startedAfterLastEnd } from './fold.js';
@@ -249,6 +252,35 @@ function closeOpenStagesForMarkedStart(
   }
 }
 
+function stageEndCheckpoint(
+  projectRoot: string,
+  input: MarkedStageInput,
+): { commit: string; skipped: string[] } | null {
+  try {
+    const dirName = currentFeature(projectRoot, resolveSessionId(projectRoot, input.sessionId));
+    if (!dirName) return null;
+    const made = writeCheckpoint(projectRoot, {
+      change: featureChangeKey(dirName),
+      stage: input.stage,
+    });
+    return made.written ? { commit: made.commit, skipped: made.skipped } : null;
+  } catch {
+    return null;
+  }
+}
+
+function laneEstimate(
+  projectRoot: string,
+  sessionId: string | null | undefined,
+  now: (() => Date) | undefined,
+): void {
+  try {
+    const dirName = currentFeature(projectRoot, resolveSessionId(projectRoot, sessionId));
+    const clock = now ? () => now().getTime() : undefined;
+    if (dirName) estimateAtFirstStage(projectRoot, dirName, sessionId, { clock });
+  } catch {}
+}
+
 export type MarkedStageResult =
   { ok: true } | { ok: false; reason: 'unknown-stage' | 'error'; message: string };
 
@@ -280,8 +312,15 @@ export function recordMarkedStage(projectRoot: string, input: MarkedStageInput):
     if (input.phase === 'start') {
       closeOpenStagesForMarkedStart(projectRoot, input.stage, { ...ctx, agentId });
       startStage(projectRoot, input.stage, { ...ctx, ...(agentId ? { agentId } : {}) });
+      laneEstimate(projectRoot, input.sessionId, input.now);
     } else {
-      endStage(projectRoot, input.stage, { artifactPaths: input.artifactPaths ?? [] }, ctx);
+      const checkpoint = stageEndCheckpoint(projectRoot, input);
+      endStage(
+        projectRoot,
+        input.stage,
+        { artifactPaths: input.artifactPaths ?? [], checkpoint },
+        ctx,
+      );
     }
     return { ok: true };
   } catch (error) {

@@ -25,6 +25,7 @@ import {
   cloudHudLine,
   pluginReloadLine,
   quietNarration,
+  recordAgentHeartbeat,
   recordHudAttachment,
 } from './lib/hud-heartbeat.mjs';
 import { refreshHudFromHook } from './lib/hud-snapshot.mjs';
@@ -156,6 +157,31 @@ async function emitRoute(stdin, projectRoot, sink, afterNarration = '') {
   }
 }
 
+async function continueContext(stdin, projectRoot, sessionId) {
+  if (!sessionId) return '';
+  try {
+    const parsed = JSON.parse(stdin);
+    const prompt = typeof parsed?.prompt === 'string' ? parsed.prompt : '';
+    const url = new URL('../../dist/stage-evidence/usage-stop.js', import.meta.url);
+    const { promptContinueContext } = await import(url.href);
+    const text = promptContinueContext(projectRoot, sessionId, prompt);
+    return text ? `${text}\n` : '';
+  } catch (error) {
+    logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'reading the continue context');
+    return '';
+  }
+}
+
+async function loadHeartbeatLiveness(projectRoot) {
+  try {
+    const url = new URL('../../dist/health/heartbeat-files.js', import.meta.url);
+    return await import(url.href);
+  } catch (error) {
+    logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'loading the heartbeat rule');
+    return null;
+  }
+}
+
 async function main(stdin) {
   const projectRoot = resolveProjectRoot(process.env, parseHookPayload(stdin));
 
@@ -164,13 +190,16 @@ async function main(stdin) {
   }
 
   const sessionId = sessionIdFromStdin(stdin);
+  const liveness = await loadHeartbeatLiveness(projectRoot);
+  recordAgentHeartbeat(projectRoot, sessionId, liveness, ADAPTER);
   const hudNotes = `${cloudHudLine(projectRoot, sessionId, process.env)}${pluginReloadLine(
     projectRoot,
     sessionId,
-  )}${recordHudAttachment(projectRoot, sessionId, { adapter: ADAPTER })}`;
+  )}${recordHudAttachment(projectRoot, sessionId, { adapter: ADAPTER, liveness })}`;
+  const resume = await continueContext(stdin, projectRoot, sessionId);
   const state = sentinelState(projectRoot, process.env, undefined, sessionId);
   if (state !== 'fresh') {
-    let firstRouteBuf = hudNotes;
+    let firstRouteBuf = `${resume}${hudNotes}`;
     await emitRoute(stdin, projectRoot, (text) => (firstRouteBuf += text), `${FIRST_GUESS_LINE}\n`);
     await refreshForHumanPrompt(stdin, projectRoot, sessionId);
     const message = directive(state, entryFile(), sentinelRelative(sessionId));
@@ -182,7 +211,7 @@ async function main(stdin) {
     return 0;
   }
 
-  let routeBuf = '';
+  let routeBuf = resume;
   const route = await emitRoute(stdin, projectRoot, (text) => (routeBuf += text));
   await refreshForHumanPrompt(stdin, projectRoot, sessionId);
   const routed = route?.routed ?? null;
@@ -190,7 +219,7 @@ async function main(stdin) {
   let contextBuf = '';
   emitContext(stdin, projectRoot, (text) => (contextBuf += text), { stripRules });
   const nudge = specPipelineNudge(readLayeredKey, projectRoot, process.env, route);
-  const after = `${hudNotes}${nudge ? `${nudge}\n` : ''}${quietNarration(projectRoot, sessionId, ADAPTER)}`;
+  const after = `${hudNotes}${nudge ? `${nudge}\n` : ''}${quietNarration(projectRoot, sessionId, ADAPTER, Date.now(), liveness)}`;
   emitInjection(fitHookOutput(routeBuf, contextBuf, after));
   return 0;
 }

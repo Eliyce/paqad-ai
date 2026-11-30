@@ -74,7 +74,12 @@ describe('paqad-hooks command builders', () => {
 
   it('AC-11: buildHostHookChain renders SubagentStop after Stop, then the skill and agent delegation PostToolUse entries, then the delegation SubagentStop entry', () => {
     const chain = buildHostHookChain('claude-code', ENV);
-    expect(distinctEvents(chain).slice(-2)).toEqual(['SubagentStop', 'PostToolUse']);
+    expect(distinctEvents(chain).slice(-4)).toEqual([
+      'SubagentStop',
+      'PostToolUse',
+      'StopFailure',
+      'Notification',
+    ]);
     const post = chain.filter((hook) => hook.nativeEvent === 'PostToolUse');
     expect(post.map((hook) => [hook.matcher, hook.onFailure, hook.timeout])).toEqual([
       ['Skill|Read', undefined, undefined],
@@ -86,7 +91,11 @@ describe('paqad-hooks command builders', () => {
     expect(subagent.map((hook) => hook.matcher)).toEqual(['^(paqad:)?paqad-', '.*']);
     expect(subagent[0]?.command).toContain('stage-agent-completion.mjs');
     expect(subagent[1]?.command).toContain('agent-delegation.mjs');
-    expect(chain.at(-1)?.command).toContain('agent-delegation.mjs');
+    expect(chain.at(-3)?.command).toContain('agent-delegation.mjs');
+    expect(chain.slice(-2).map((hook) => hook.command)).toEqual([
+      expect.stringContaining('usage-limit-stop.mjs'),
+      expect.stringContaining('usage-limit-stop.mjs'),
+    ]);
     expect(
       buildHostHookChain('codex-cli', ENV).some((hook) =>
         hook.command.includes('agent-delegation.mjs'),
@@ -134,8 +143,13 @@ describe('paqad-hooks command builders', () => {
     expect(start?.matcher).toBe(PAQAD_SUBAGENT_START_MATCHER);
     expect(start?.timeout).toBe(10);
     expect(start?.command).toContain('stage-agent-start.mjs');
-    expect(distinctEvents(chain).slice(-2)).toEqual(['SubagentStop', 'PostToolUse']);
-    expect(chain.filter((hook) => hook.timeout !== undefined)).toHaveLength(5);
+    expect(distinctEvents(chain).slice(-4)).toEqual([
+      'SubagentStop',
+      'PostToolUse',
+      'StopFailure',
+      'Notification',
+    ]);
+    expect(chain.filter((hook) => hook.timeout !== undefined)).toHaveLength(7);
   });
 
   it('fail-closed hooks keep their block-on-failure entries and the seed hook carries none', () => {

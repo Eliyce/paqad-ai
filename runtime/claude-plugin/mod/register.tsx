@@ -43,6 +43,7 @@ import {
   decideStatus,
   homeOf,
   isChimeOn,
+  keepsHeartbeat,
   nextSessionRoot,
   registersCommand,
 } from './config';
@@ -116,6 +117,7 @@ import {
   editOutcome,
   entrySentinelPath,
   freshRuleStop,
+  heartbeatText,
   isAllowedOnce,
   isDenied,
   isLive,
@@ -315,6 +317,7 @@ interface Live {
 }
 
 let live: Live | null = null;
+let beatOnly: Live | null = null;
 let ticker: Timer | null = null;
 let agentCalls = 0;
 let reading = false;
@@ -668,13 +671,17 @@ async function settledAt(
 }
 
 async function beat($: EngineInterface): Promise<void> {
-  const at = live;
+  const at = live ?? beatOnly;
   if (!at) return;
   try {
     const now = await $.clock.now();
+    const previous = await readText(
+      $,
+      `${at.root}/.paqad/session/hud/${safeSessionId(at.sessionId)}.live`,
+    );
     await $.fs.write(
       `${at.root}/.paqad/session/hud/${safeSessionId(at.sessionId)}.live`,
-      `${JSON.stringify({ session_id: at.sessionId, written_at: new Date(now).toISOString() })}\n`,
+      heartbeatText(previous, at.sessionId, now),
     );
   } catch {}
 }
@@ -743,7 +750,9 @@ function startTicker($: EngineInterface): void {
 async function readStatus(
   $: EngineInterface,
   start: string,
-): Promise<PaqadStatus & { root: string | null; chime: boolean; home: string | null }> {
+): Promise<
+  PaqadStatus & { root: string | null; onboarded: boolean; chime: boolean; home: string | null }
+> {
   const home = homeOf({
     HOME: await $.env.get('HOME'),
     USERPROFILE: await $.env.get('USERPROFILE'),
@@ -797,6 +806,7 @@ async function readStatus(
   return {
     ...status,
     root: root ?? journeyRoot,
+    onboarded: root !== null,
     home,
     chime: isChimeOn({ env, localConfig, teamConfigs, paqadYaml }),
   };
@@ -1437,6 +1447,19 @@ async function bind($: EngineInterface, root: string, chime: boolean): Promise<v
   } catch {}
 }
 
+async function bindHeartbeatOnly($: EngineInterface, root: string): Promise<void> {
+  let sessionId: string | null = null;
+  try {
+    sessionId = await $.session.id();
+  } catch {}
+  if (!sessionId) return;
+  beatOnly = { root: root.replace(/[\\/]+$/, '') || root, sessionId };
+  await beat($);
+  try {
+    heartbeat = $.clock.every(HEARTBEAT_MS, () => void beat($));
+  } catch {}
+}
+
 async function checkRecord($: EngineInterface): Promise<void> {
   missingTimer = null;
   const at = live;
@@ -1519,6 +1542,7 @@ function trayActions($: EngineInterface, state: TrayState): TrayActions {
 
 async function clearBinding($: EngineInterface): Promise<void> {
   live = null;
+  beatOnly = null;
   stopBindWatch();
   await moveLive($, turnEnded);
   lastText = undefined;
@@ -1559,6 +1583,9 @@ async function resolveRoot(
     await logDebug($, `paqad HUD stands down at ${start}: ${status.reason ?? 'not-onboarded'}`);
   }
   if (status?.on && status.root) await bind($, status.root, status.chime);
+  else if (status && status.onboarded && status.root && keepsHeartbeat(status)) {
+    await bindHeartbeatOnly($, status.root);
+  }
   return status;
 }
 

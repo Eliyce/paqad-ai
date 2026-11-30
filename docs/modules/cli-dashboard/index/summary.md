@@ -157,6 +157,14 @@ source paths is
 If anything here disagrees with the map, the **map wins** — update the map first,
 then regenerate this page via `create module documentation`.
 
+## Local status and resume commands
+
+- `paqad-ai status` reads the same published read files as the band, so terminal and band never disagree.
+- `paqad-ai prune [--dry-run] [--json]` removes old session files and ledger bundles under the `housekeeping.*` settings; a daily pass runs the same rule automatically. Checkpoint refs are kept while their change is open or paused in any worktree, removed once closed in some worktree, and an orphan ref is kept when worktrees cannot be read, else removed past `ledger_keep_days` from the later of ULID time and commit time; a lane running in any worktree blocks the run. Why: `.paqad` grew without bound.
+- `paqad-ai estimate [--json]` prints the time and cost range for a full lane from past changes (minimum 5; fewer prints no number rather than a guess).
+- `paqad-ai resume --feature <ref> --continue` continues a lane stopped by a usage limit in one step, restoring from the last stage checkpoint. Continue is single-flight per change across sessions, and a stop event for a run a continue already cleared is dropped (judged by run count, not the clock).
+See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.
+
 ## Related
 
 - Evidence ledger + receipts (the Trust area's data): [`evidence-ledger`](../../evidence-ledger/index/summary.md)

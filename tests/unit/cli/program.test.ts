@@ -59,6 +59,8 @@ describe('createProgram', () => {
       'lane',
       'visual-evidence',
       'resume',
+      'prune',
+      'estimate',
       'route',
       'decision',
       'config',

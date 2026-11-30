@@ -29,6 +29,7 @@ vi.mock('node:fs', async (importOriginal) => {
 const { CLOUD_HUD_LINE, HUD_NOT_ATTACHED_NOTE, cloudHudLine, recordHudAttachment, unattachedPath } =
   await import('../../../runtime/hooks/lib/hud-heartbeat.mjs');
 const { removeTempProject } = await import('./temp-project.js');
+const liveness = await import('@/health/heartbeat-files.js');
 
 const NOW = Date.parse('2026-10-18T09:00:00.000Z');
 const S = 'ses-race';
@@ -61,7 +62,9 @@ afterEach(() => {
 describe('AC-28: the HUD notes are written in one step', () => {
   it('AC-28: says the not-attached line exactly once over repeated prompts', () => {
     freshSnapshot();
-    const lines = [0, 1, 2].map((i) => recordHudAttachment(root, S, { env: LOCAL, now: NOW + i }));
+    const lines = [0, 1, 2].map((i) =>
+      recordHudAttachment(root, S, { env: LOCAL, now: NOW + i, liveness }),
+    );
     expect(lines.filter((line) => line.includes(HUD_NOT_ATTACHED_NOTE))).toHaveLength(1);
     expect(hooksLog().split(HUD_NOT_ATTACHED_NOTE)).toHaveLength(2);
   });
@@ -69,7 +72,7 @@ describe('AC-28: the HUD notes are written in one step', () => {
   it('AC-28: another hook that writes the record first wins, and this one says and logs nothing', () => {
     freshSnapshot();
     race.enabled = true;
-    expect(recordHudAttachment(root, S, { env: LOCAL, now: NOW })).toBe('');
+    expect(recordHudAttachment(root, S, { env: LOCAL, now: NOW, liveness })).toBe('');
     expect(readFileSync(unattachedPath(root, S), 'utf8')).toBe('written by the other hook\n');
     expect(hooksLog()).toBe('');
   });
@@ -90,7 +93,7 @@ describe('AC-28: the HUD notes are written in one step', () => {
     freshSnapshot();
     race.enabled = true;
     race.code = 'EACCES';
-    expect(recordHudAttachment(root, S, { env: LOCAL, now: NOW })).toBe('');
+    expect(recordHudAttachment(root, S, { env: LOCAL, now: NOW, liveness })).toBe('');
     expect(realFs.existsSync(unattachedPath(root, S))).toBe(false);
     expect(hooksLog()).not.toContain(HUD_NOT_ATTACHED_NOTE);
   });
