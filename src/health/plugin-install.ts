@@ -1,3 +1,4 @@
+import { DEFAULT_PLUGIN_ID, pluginIdentity } from '@/bundle/config.js';
 import { existsSync, readdirSync, readFileSync, readlinkSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -16,16 +17,25 @@ export function frameworkLinkHome(env: NodeJS.ProcessEnv = process.env): string 
   return env.PAQAD_FRAMEWORK_HOME ?? join(homedir(), '.paqad-ai', 'current');
 }
 
-export const PLUGIN_ID = 'paqad@eliyce';
+/** paqad's own plugin id; a project's id comes from pluginIdentity() in src/bundle (PID-2). */
+export const PLUGIN_ID = DEFAULT_PLUGIN_ID;
+
+/** The plugin id doctor and install look for in this project (PID-3). */
+export function projectPluginId(projectRoot: string): string {
+  return pluginIdentity(projectRoot).pluginId;
+}
 
 export function installedPluginsPath(): string {
   return join(homedir(), '.claude', 'plugins', 'installed_plugins.json');
 }
 
-export function isPluginInstalled(path: string = installedPluginsPath()): boolean {
+export function isPluginInstalled(
+  path: string = installedPluginsPath(),
+  pluginId: string = PLUGIN_ID,
+): boolean {
   try {
     const parsed: unknown = JSON.parse(readFileSync(path, 'utf8'));
-    return JSON.stringify(parsed).includes(PLUGIN_ID);
+    return JSON.stringify(parsed).includes(`"${pluginId}"`);
   } catch {
     return false;
   }

@@ -4,7 +4,7 @@ import ts from 'typescript';
 export const BARE_PAQAD = /(?<![./\w$-])paqad(?![\w@-])/g;
 
 /** Kept on purpose (NAME-3, DEC-3): the audit detail and the default plugin id. */
-const EXEMPT_PHRASES = [/checks by paqad/g];
+const EXEMPT_PHRASES = [/checks by paqad/g, /a product built on paqad/g];
 
 /** Evidence, ledger and log writers keep the word paqad (NAME-3); they are not counted. */
 export const EXEMPT_PATHS = [

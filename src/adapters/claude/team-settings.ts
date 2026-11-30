@@ -7,8 +7,8 @@ import {
   teamSetsInstallModeSettings,
 } from '@/core/framework-config.js';
 import { isGitTracked } from '@/core/fs/git-tracked.js';
-import { PLUGIN_ID } from '@/health/plugin-install.js';
-import { PLUGIN_MARKETPLACE_KEY, pluginSettingsKeys } from '@/install/plugin-settings-keys.js';
+import { DEFAULT_PLUGIN_IDENTITY, pluginIdentity, type PluginIdentity } from '@/bundle/config.js';
+import { pluginSettingsKeys } from '@/install/plugin-settings-keys.js';
 import { pluginAutoUpdate, resolveUpdatePolicy } from '@/update/update-policy.js';
 
 import type { GeneratedFile } from '../adapter.interface.js';
@@ -142,25 +142,43 @@ function withoutEmptyHooks(settings: Json): Json {
   return rest;
 }
 
-function addTeamKeys(settings: Json, autoUpdate: boolean): Json {
-  const keys = pluginSettingsKeys(autoUpdate);
+function addTeamKeys(settings: Json, autoUpdate: boolean, identity: PluginIdentity): Json {
+  const PLUGIN_MARKETPLACE_KEY = identity.marketplaceKey;
+  const PLUGIN_ID = identity.pluginId;
+  const keys = pluginSettingsKeys(autoUpdate, identity);
   const marketplaces = isRecord(settings.extraKnownMarketplaces)
     ? settings.extraKnownMarketplaces
     : {};
-  const enabled = isRecord(settings.enabledPlugins) ? settings.enabledPlugins : {};
+  const enabled = { ...(isRecord(settings.enabledPlugins) ? settings.enabledPlugins : {}) };
+  // PID-4: a bundled project never keeps paqad's own plugin key.
+  if (PLUGIN_ID !== DEFAULT_PLUGIN_IDENTITY.pluginId)
+    delete enabled[DEFAULT_PLUGIN_IDENTITY.pluginId];
+  const current = marketplaces[PLUGIN_MARKETPLACE_KEY];
+  const sameRepo =
+    isRecord(current) &&
+    isRecord(current.source) &&
+    current.source.repo === identity.marketplaceRepo;
   return {
     ...settings,
     extraKnownMarketplaces: {
-      ...marketplaces,
-      [PLUGIN_MARKETPLACE_KEY]: isRecord(marketplaces[PLUGIN_MARKETPLACE_KEY])
-        ? { ...marketplaces[PLUGIN_MARKETPLACE_KEY], autoUpdate }
+      ...Object.fromEntries(
+        Object.entries(marketplaces).filter(
+          ([key]) =>
+            PLUGIN_ID === DEFAULT_PLUGIN_IDENTITY.pluginId ||
+            key !== DEFAULT_PLUGIN_IDENTITY.marketplaceKey,
+        ),
+      ),
+      [PLUGIN_MARKETPLACE_KEY]: sameRepo
+        ? { ...current, autoUpdate }
         : keys.extraKnownMarketplaces[PLUGIN_MARKETPLACE_KEY],
     },
     enabledPlugins: { ...enabled, [PLUGIN_ID]: enabled[PLUGIN_ID] ?? true },
   };
 }
 
-function withoutTeamKeys(settings: Json): Json {
+function withoutTeamKeys(settings: Json, identity: PluginIdentity = DEFAULT_PLUGIN_IDENTITY): Json {
+  const PLUGIN_MARKETPLACE_KEY = identity.marketplaceKey;
+  const PLUGIN_ID = identity.pluginId;
   const next: Json = { ...settings };
   for (const [key, inner] of [
     ['extraKnownMarketplaces', PLUGIN_MARKETPLACE_KEY],
@@ -175,7 +193,12 @@ function withoutTeamKeys(settings: Json): Json {
   return next;
 }
 
-function splitPersonal(existing: Json): { team: Json; personal: Json } {
+function splitPersonal(
+  existing: Json,
+  identity: PluginIdentity = DEFAULT_PLUGIN_IDENTITY,
+): { team: Json; personal: Json } {
+  const PLUGIN_MARKETPLACE_KEY = identity.marketplaceKey;
+  const PLUGIN_ID = identity.pluginId;
   const team: Json = {};
   const personal: Json = {};
   for (const [key, value] of Object.entries(existing)) {
@@ -262,15 +285,16 @@ export function planClaudeSettings(options: ClaudeSettingsOptions): ClaudeSettin
   }
 
   const autoUpdate = pluginAutoUpdate(resolveUpdatePolicy(projectRoot, env));
+  const identity = pluginIdentity(projectRoot);
   const pluginKeys = teamSetsInstallModeSettings(projectRoot)
-    ? withoutTeamKeys
-    : (settings: Json) => addTeamKeys(settings, autoUpdate);
+    ? (settings: Json) => withoutTeamKeys(settings, identity)
+    : (settings: Json) => addTeamKeys(settings, autoUpdate, identity);
   let shared: Json;
   let personal: Json = {};
   if (tracked) {
     shared = transform(pluginKeys(withoutEmptyHooks(withoutPaqadLines(existing, options))));
   } else {
-    const split = splitPersonal(withoutPaqadLines(existing, options));
+    const split = splitPersonal(withoutPaqadLines(existing, options), identity);
     personal = split.personal;
     shared = transform({ ...pluginKeys({}), ...split.team });
   }
@@ -292,6 +316,7 @@ export function rewriteTeamMarketplaceKeys(
   const path = join(projectRoot, CLAUDE_SETTINGS_FILE);
   const existing = readJson(path);
   if (existing === null || !isRecord(existing.extraKnownMarketplaces)) return false;
+  const PLUGIN_MARKETPLACE_KEY = pluginIdentity(projectRoot).marketplaceKey;
   const marketplace = existing.extraKnownMarketplaces[PLUGIN_MARKETPLACE_KEY];
   if (!isRecord(marketplace)) return false;
   const autoUpdate = pluginAutoUpdate(resolveUpdatePolicy(projectRoot, env));

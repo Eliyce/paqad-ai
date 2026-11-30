@@ -21,6 +21,7 @@ import {
   discoveryPluginClash,
 } from '@/health/plugin-install.js';
 import { describeClaudeInstall } from '@/install/plugin-migration.js';
+import { checkPluginIdentity } from '@/health/plugin-identity-check.js';
 import { RagService } from '@/rag/service.js';
 import { FileVectorIndex } from '@/rag/vector-index.js';
 import { getLegacyCapabilities, getPrimaryStack } from '@/core/stack-profile.js';
@@ -107,6 +108,7 @@ export class HealthChecker {
       this.checkClaudeInstall(projectRoot),
       this.checkHudAttached(projectRoot),
       ...this.checkDiscoveryClash(),
+      ...checkPluginIdentity(projectRoot),
       this.checkSchemaVersion(projectRoot),
       this.checkBrokenScaffold(projectRoot),
       this.checkUiDocs(projectRoot, modules),
