@@ -1,6 +1,6 @@
-# Being bundled by another plugin: requirements (v1.0)
+# Being bundled by another plugin: requirements (v1.1)
 
-**Status:** v1.0, 26 November 2026. Requirements only: nothing here is built yet. Progress lives in [`PROGRESS.md`](PROGRESS.md).
+**Status:** v1.1, 30 November 2026 (owner rulings of section 10 applied). Progress lives in [`PROGRESS.md`](PROGRESS.md). First written as v1.0 on 26 November 2026.
 **Owner:** paqad.
 **Priority:** a launch blocker for any product that bundles paqad. The first two such products cannot ship their single plugin until this work is done.
 **Scope:** what paqad must do so another product can ship a copy of paqad inside its own plugin, under its own name, without paqad's code or behaviour naming that product.
@@ -11,8 +11,8 @@
 
 - **Host product:** a product built on paqad that ships paqad inside its own plugin.
 - **Bundling plugin:** the host product's plugin, holding its own copy of paqad.
-- **Bundle config:** the settings the bundling plugin ships for its paqad copy (display name, plugin id, agent name prefix). Proposed: one file at the root of the bundled paqad copy. Settle the name and place in the build.
-- **Bundled mode:** paqad running from a bundling plugin, known by the bundle config being present.
+- **Bundle config:** the settings the bundling plugin ships for its paqad copy (display name, plugin id, agent name prefix). Settled (owner ruling 30 November 2026): one committed file, `.paqad/configs/bundle.yaml`, that is both the bundle config and the committed marker (HINT-1). Fields: `schema_version: 1`, `display_name`, `plugin_id`, `marketplace` (`key`, `source` with `source: github` and `repo`), `agent_prefix` (default `paqad-`) and `managed_version`. The hook namespace is the part of `plugin_id` before the `@`.
+- **Bundled mode:** paqad running from a bundling plugin, known by `.paqad/configs/bundle.yaml` being present and the running copy being the plugin it names.
 
 ---
 
@@ -43,7 +43,7 @@ Do not reopen these without a material reason. The research design is frozen (re
 
 - **DEC-1.** paqad stays generic. No code, message, setting name or behaviour names a host product. Everything a host product changes, it changes through the bundle config or through settings paqad already has.
 - **DEC-2.** Folders are fixed and never renamed. paqad keeps `.paqad/` and every path inside it, in bundled mode too; a host product adds its own folder next to it (research D130). The roughly 950 hard-coded `.paqad` paths stay as they are (research D131).
-- **DEC-3.** paqad's own name stays where people audit, not where they work: evidence files, logs and one small "checks by Paqad" detail (research D123).
+- **DEC-3.** paqad's own name stays where people audit, not where they work: evidence files, logs and one small "checks by paqad" detail (research D123).
 - **DEC-4.** A host product's bundle never uses the machine-wide install. Two projects on one machine never mix paqad versions (research D131 item 4, corrected by D146).
 - **DEC-5.** Inside a bundle, the host product decides paqad's version. paqad does not update itself there (research D132, brought forward by D146).
 
@@ -55,7 +55,7 @@ Context that no longer applies, recorded so nobody builds it:
 
 ## 4. What success looks like
 
-- **SUC-1.** In a host product's project, a person never sees the word paqad while working: not in a message, prompt, stage line, hook stop, skill or agent label. They can still find it in the evidence, the logs and the "checks by Paqad" detail.
+- **SUC-1.** In a host product's project, a person never sees the word paqad while working: not in a message, prompt, stage line, hook stop, skill or agent label. They can still find it in the evidence, the logs and the "checks by paqad" detail.
 - **SUC-2.** A teammate who clones the project gets the host product's plugin turned on, and paqad's checks run from that plugin's own copy, on any machine, with no hand step.
 - **SUC-3.** When the bundled paqad cannot be found, the person is told that checks are off. Nothing switches off silently.
 - **SUC-4.** The plugin, CI and the npm route all run the exact paqad version the host product tested.
@@ -72,12 +72,12 @@ Context that no longer applies, recorded so nobody builds it:
 **How it makes paqad solid.** One name source means no message is left behind when a product renames paqad, and the default keeps paqad's own output as it is.
 
 - **NAME-1 MUST.** Every message, prompt, stage line, hook stop message, skill label and agent label takes its product name from one display name setting.
-- **NAME-2 MUST.** The display name comes from the bundle config. Without a bundle config it is "Paqad", so paqad used alone keeps its own name.
-- **NAME-3 MUST.** paqad's own name stays in evidence files, logs and one small "checks by Paqad" detail (DEC-3), whatever the display name.
+- **NAME-2 MUST.** The display name comes from the bundle config. Without a bundle config it is "paqad" (lowercase, owner ruling 30 November 2026), so paqad used alone keeps its own name.
+- **NAME-3 MUST.** paqad's own name stays in evidence files, logs and one small "checks by paqad" detail (DEC-3), whatever the display name.
 - **NAME-4 MUST.** A test fails the build when a person-facing string names paqad directly instead of using the display name. Evidence and log writers are exempt.
 - **NAME-5 MUST NOT.** Ship a host product's name anywhere in paqad's code or defaults (DEC-1).
 
-**Done when.** With a bundle config that sets a test display name, a full lane and a blocked hook show only that name to the person; the evidence and logs still say paqad; without a bundle config, output reads "Paqad" as before.
+**Done when.** With a bundle config that sets a test display name, a full lane and a blocked hook show only that name to the person; the evidence and logs still say paqad; without a bundle config, output reads "paqad" as before.
 **Test approach.** Unit tests over the message catalogue with a test display name; a snapshot test of a hook stop message; the NAME-4 guard test.
 **Ref.** Research D123, D131 item 1.
 
@@ -123,8 +123,8 @@ Context that no longer applies, recorded so nobody builds it:
 - **FW-1 MUST.** In bundled mode, paqad uses the bundling plugin's own copy of paqad, never the machine-wide `~/.paqad-ai/current` (DEC-4).
 - **FW-2 MUST.** The path is resolved at session start on each machine, from where the bundling plugin is installed there.
 - **FW-3 MUST NOT.** Write an unexpanded placeholder such as the literal `$PAQAD_FRAMEWORK_HOME`, or a path that is only true on one machine, into a committed file.
-- **FW-4 MUST.** In bundled mode, when the framework cannot be resolved, paqad gives a loud warning instead of the silent fallback: "Checks are off: <display name> missing", shown at session start and in the agent's first reply, with the one action that fixes it.
-- **FW-5 MUST.** The agent entry files paqad writes keep pointing to `.paqad/framework-path.txt` (DEC-2), and their fallback wording in bundled mode says to warn, not to carry on quietly.
+- **FW-4 MUST.** In every project (owner ruling 30 November 2026: paqad used alone too), when the framework cannot be resolved, paqad gives a loud warning instead of the silent fallback: "Checks are off: <display name> missing", shown at session start and in the agent's first reply, with the one action that fixes it.
+- **FW-5 MUST.** The agent entry files paqad writes keep pointing to `.paqad/framework-path.txt` (DEC-2), and their fallback wording says to warn (in every project, by the same ruling), not to carry on quietly.
 
 **Done when.** Two clones of one project on two machines, with the bundling plugin installed in different places, both run the bundled paqad; no committed file changes between them; with the plugin removed, the session opens with the warning.
 **Test approach.** Unit tests of path resolution with a fake plugin root and no machine-wide link; a test that the committed files hold no placeholder; a snapshot test of the warning and of the bundled fallback clause.
@@ -183,9 +183,9 @@ Context that no longer applies, recorded so nobody builds it:
 **Why.** With two plugins installed, only the one that matches the project may act (research D143 item 5), and paqad must find this out without knowing any host product (DEC-1).
 **How it makes paqad solid.** One committed marker inside paqad's own folder replaces any guess about other products' folders.
 
-- **HINT-1 MUST.** A host product writes a committed marker inside `.paqad/` that says a product built on paqad manages the project. Proposed: `.paqad/configs/bundle.yaml`, with the bundling plugin's id and display name. Settle the name in the build.
+- **HINT-1 MUST.** A host product writes a committed marker inside `.paqad/` that says a product built on paqad manages the project. Settled: `.paqad/configs/bundle.yaml`, the same file as the bundle config.
 - **HINT-2 MUST.** paqad's managed ignore rules keep that marker in git. Leftover git-ignored files never count as a marker (research D144).
-- **HINT-3 MUST.** paqad on its own (its own plugin, its npm install) that finds the marker stays silent except for one line: "This project is managed by a product built on Paqad; use its plugin." It MAY add the bundling plugin's id from the marker.
+- **HINT-3 MUST.** paqad on its own (its own plugin, its npm install) that finds the marker stays silent except for one line: "This project is managed by a product built on paqad; use its plugin." It MAY add the bundling plugin's id from the marker.
 - **HINT-4 MUST NOT.** Detect a host product by reading any folder other than `.paqad/`, or by any product name.
 
 **Done when.** In a project with the marker, paqad's own plugin shows the one line and nothing else; without it, paqad behaves as today; a fresh clone sees the marker.
@@ -250,8 +250,8 @@ Every slice reads the bundle config, so it comes first.
 - **U-2.** Whether Codex gives a plugin's hooks a stable root folder like Claude Code does, and how its plugin folders are versioned.
 - **U-3.** Which person-facing strings live outside `src/` (runtime hooks, plugin skills and agents, entry-file templates), so NAME-4's guard covers them all.
 
-## 10. Open for the owner
+## 10. Owner rulings (answered 30 November 2026)
 
-- Whether paqad used alone also replaces the silent fallback with the FW-4 warning.
-- The casing of the default name: the requirement says "Paqad", while many of today's messages write "paqad".
-- The final name and place of the bundle config and of the committed marker.
+- paqad used alone also replaces the silent fallback with the FW-4 warning. When paqad is disabled the agent still acts as a normal assistant.
+- The default name is lowercase "paqad", as today's messages already write it.
+- The bundle config and the committed marker are one committed file, `.paqad/configs/bundle.yaml`.

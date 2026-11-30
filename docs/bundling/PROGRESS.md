@@ -2,7 +2,7 @@
 
 The one place that says how far the work in [`REQUIREMENTS.md`](REQUIREMENTS.md) has got. Update it in the same pull request as the work it describes. The next slice to build is the first row of the Slices table, in delivery order, whose status is not **Done** and whose dependencies are all **Done**.
 
-**Last updated:** 26 November 2026 (requirements written; nothing built).
+**Last updated:** 30 November 2026 (B0 answered; B1 to B6 being built on `feat/bundling-b0-b6`, this PR).
 **Priority:** a launch blocker for any product that bundles paqad (research D131). The research design is frozen (research D163), so build from these rulings without reopening them.
 
 ## Status words
@@ -16,43 +16,45 @@ The one place that says how far the work in [`REQUIREMENTS.md`](REQUIREMENTS.md)
 
 | # | Requirement | IDs | Owner | Status | Research ref | Pull request | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Display name for every person-facing word | NAME-1 to NAME-5 | paqad | Not started | D123, D131 item 1 | | |
-| 2 | Bundling plugin's id in the project's host settings | PID-1 to PID-4 | paqad | Not started | D131 item 2 | | |
-| 3 | Agent name prefix from a setting | AGT-1 to AGT-4 | paqad | Not started | D131 item 3 | | |
-| 4 | Framework path resolved on every machine; loud warning when missing | FW-1 to FW-5 | paqad | Not started | D131 item 4, D146 | | |
-| 5 | Codex hooks point into the bundle's own folder | CDX-1 to CDX-3 | paqad | Not started | D131 item 5 | | |
-| 6 | Self-update off inside a bundle | UPD-1 to UPD-3 | paqad | Not started | D132, D146 | | |
-| 7 | Version managed by the host product | VER-1 to VER-4 | paqad | Not started | D146 | | |
-| 8 | Generic hint when another product manages the project | HINT-1 to HINT-4 | paqad | Not started | D131, D144 | | |
-| 9 | Release notes say when a release is major | REL-1 to REL-3 | paqad | Not started | D162 | | |
+| 1 | Display name for every person-facing word | NAME-1 to NAME-5 | paqad | In progress | D123, D131 item 1 | this PR | |
+| 2 | Bundling plugin's id in the project's host settings | PID-1 to PID-4 | paqad | In progress | D131 item 2 | this PR | |
+| 3 | Agent name prefix from a setting | AGT-1 to AGT-4 | paqad | In progress | D131 item 3 | this PR | |
+| 4 | Framework path resolved on every machine; loud warning when missing | FW-1 to FW-5 | paqad | In progress | D131 item 4, D146 | this PR | |
+| 5 | Codex hooks point into the bundle's own folder | CDX-1 to CDX-3 | paqad | In progress | D131 item 5 | this PR | |
+| 6 | Self-update off inside a bundle | UPD-1 to UPD-3 | paqad | In progress | D132, D146 | this PR | |
+| 7 | Version managed by the host product | VER-1 to VER-4 | paqad | In progress | D146 | this PR | |
+| 8 | Generic hint when another product manages the project | HINT-1 to HINT-4 | paqad | In progress | D131, D144 | this PR | |
+| 9 | Release notes say when a release is major | REL-1 to REL-3 | paqad | In progress | D162 | this PR | |
 
 ## Slices
 
 | Slice | What it delivers | Requirements | Depends on | Status |
 | --- | --- | --- | --- | --- |
-| B0 | Answers to the unknowns; the bundle config settled | U-1 to U-3 | none | Not started |
-| B1 | Display name | NAME-1 to NAME-5 | B0 | Not started |
-| B2 | Plugin id and agent prefix | PID-1 to PID-4, AGT-1 to AGT-4 | B0 | Not started |
-| B3 | Framework path and Codex hooks | FW-1 to FW-5, CDX-1 to CDX-3 | B0, U-1, U-2 | Not started |
-| B4 | Self-update off and managed version | UPD-1 to UPD-3, VER-1 to VER-4 | B0 | Not started |
-| B5 | Hint and committed marker | HINT-1 to HINT-4 | B2 | Not started |
-| B6 | Major releases marked in the notes | REL-1 to REL-3 | none | Not started |
+| B0 | Answers to the unknowns; the bundle config settled | U-1 to U-3 | none | Done (answers below; the bundle config is `.paqad/configs/bundle.yaml` with `schema_version: 1`, `display_name`, `plugin_id`, `marketplace` with `key` and `source` (`source: github`, `repo`), `agent_prefix` defaulting to `paqad-`, and `managed_version`) |
+| B1 | Display name | NAME-1 to NAME-5 | B0 | In progress, this PR |
+| B2 | Plugin id and agent prefix | PID-1 to PID-4, AGT-1 to AGT-4 | B0 | In progress, this PR |
+| B3 | Framework path and Codex hooks | FW-1 to FW-5, CDX-1 to CDX-3 | B0, U-1, U-2 | In progress, this PR |
+| B4 | Self-update off and managed version | UPD-1 to UPD-3, VER-1 to VER-4 | B0 | In progress, this PR |
+| B5 | Hint and committed marker | HINT-1 to HINT-4 | B2 | In progress, this PR |
+| B6 | Major releases marked in the notes | REL-1 to REL-3 | none | In progress, this PR |
 
 ## Unknowns
 
 | ID | Question | Status | Answer and source |
 | --- | --- | --- | --- |
-| U-1 | How hooks and the agent entry file learn where the bundling plugin is installed on each host | Open | |
-| U-2 | Whether Codex gives plugin hooks a stable, versioned root folder | Open | |
-| U-3 | Which person-facing strings live outside `src/` | Open | |
+| U-1 | How hooks and the agent entry file learn where the bundling plugin is installed on each host | Answered | Claude Code gives hooks `${CLAUDE_PLUGIN_ROOT}` (substituted in `hooks.json` and exported to the hook) and `${CLAUDE_PLUGIN_DATA}`. The install root is versioned (`~/.claude/plugins/cache/<marketplace>/<plugin>/<version>/`) and changes with every version; the stable per-plugin folder is `~/.claude/plugins/data/<plugin>-<marketplace>/`, which is `CLAUDE_PLUGIN_DATA`. The variables are not visible to Bash tool commands, so the agent cannot read them. Design: the committed `.paqad/framework-path.txt` holds `~/.paqad-ai/bundles/<plugin-id-slug>/current`, the same text on every machine, and the bundling plugin's session start repoints that link at its stable data copy. Sources: [plugins reference, environment variables](https://code.claude.com/docs/en/plugins-reference), [finding plugins on disk](https://code.claude.com/docs/en/plugins/loading.md); `runtime/hooks/plugin-session-start.mjs` already copies the plugin into `CLAUDE_PLUGIN_DATA` and repoints a link at it. |
+| U-2 | Whether Codex gives plugin hooks a stable, versioned root folder | Answered | Codex gives plugin hooks `PLUGIN_ROOT` and `PLUGIN_DATA`, and also `CLAUDE_PLUGIN_ROOT` and `CLAUDE_PLUGIN_DATA` for compatibility. Commands run through `$SHELL`. The install root is versioned (`~/.codex/plugins/cache/<marketplace>/<plugin>/<version>/`); the stable data folder is `$CODEX_HOME/plugins/data/<plugin>-<marketplace>`. So, as on Claude Code, there is no stable install root, only a stable data folder. Codex hooks in bundled mode run through the bundle link, which follows each update at session start. Still unproven: when Codex removes old version folders. Sources: [Codex plugins, build](https://developers.openai.com/codex/plugins/build), [hooks](https://learn.chatgpt.com/docs/hooks), `openai/codex` `codex-rs/hooks/src/engine/discovery.rs`. |
+| U-3 | Which person-facing strings live outside `src/` | Answered | Counted on this branch: about 55 lines in about 19 files under `runtime/hooks/` (stop reasons, `systemMessage`, `additionalContext`), 2 in `runtime/hooks/*.sh`, about 40 HUD labels in `runtime/claude-plugin/mod/`, 13 generated plugin agents (from `src/stage-isolation/agent-writer.ts`), about 17 hand-written and about 160 generated discovery skills, about 17 narration templates and 21 front matter lines in `runtime/base/`, 10 narration templates in the generated router and bootstrap files, 11 entry file templates in `runtime/templates/agent-configs/`, 5 lines in `runtime/scripts/`, and the plugin manifest's display name. In `src/` there are about 430 string literals with a bare "paqad" in about 200 files. Two strings were duplicated: the task list text (`agent-entry-prompt-gate.mjs` and `mod/desktop-view.ts`) and the cloud band line (`hud-heartbeat.mjs` and `mod/commands.ts`). Source: a search of this repository. |
 
-## Owner rulings still open
+## Owner rulings
 
-| Question | Status |
-| --- | --- |
-| Does paqad used alone also get the loud warning instead of the silent fallback | Open |
-| Casing of the default name ("Paqad" or today's "paqad") | Open |
-| Name and place of the bundle config and the committed marker | Open |
+| Question | Status | Ruling |
+| --- | --- | --- |
+| Does paqad used alone also get the loud warning instead of the silent fallback | Answered 30 November 2026 | Yes. Every project's entry file now says "Checks are off: <display name> missing" with the fix. When paqad is disabled the agent still acts as a normal assistant. |
+| Casing of the default name ("Paqad" or today's "paqad") | Answered 30 November 2026 | Lowercase "paqad". NAME-2 and HINT-3 in REQUIREMENTS.md now say so. |
+| Name and place of the bundle config and the committed marker | Answered 30 November 2026 | One committed file, `.paqad/configs/bundle.yaml`, is both. The hook namespace is the part of `plugin_id` before the `@`. |
+| How NAME-1 lands | Answered 30 November 2026 | As a ratchet. The surfaces NAME-1 names are fully converted and a guard allows no bare "paqad" there; every other string in `src/` is held by a baseline count that can only go down; any new bare literal fails the build. NAME-1 stays In progress until the count reaches zero. |
+| Release type for this work | Answered 30 November 2026 | Minor. |
 
 ## Context, not to build
 
@@ -64,3 +66,4 @@ The one place that says how far the work in [`REQUIREMENTS.md`](REQUIREMENTS.md)
 ## Log
 
 - 26 November 2026: requirements v1.0 and this tracker added.
+- 30 November 2026: B0 answered (U-1 to U-3, with sources); the owner rulings recorded; REQUIREMENTS.md v1.1 (lowercase default name, `.paqad/configs/bundle.yaml` settled, the warning for every project); B1 to B6 started in this PR.
