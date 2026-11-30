@@ -6,6 +6,8 @@ import { PATHS } from '@/core/constants/paths.js';
 import { releaseLock, tryAcquireLock } from './single-flight-lock.js';
 import type { LockOutcome } from './types.js';
 
+export type { LockOutcome };
+
 export const REFRESH_CONTEXT_LOCK_STALE_MS = 10 * 60 * 1000;
 export const REFRESH_CONTEXT_LOCK_RENEW_MS = 60 * 1000;
 export const REFRESH_CONTEXT_LOCK_HELD_ENV = 'PAQAD_REFRESH_CONTEXT_LOCK_HELD';

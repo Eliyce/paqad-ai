@@ -29,6 +29,8 @@ import {
   type LivenessContext,
 } from './heartbeat-liveness.js';
 
+export type { HeartbeatRecord, HeartbeatVerdict, LivenessContext };
+
 const SWEEPABLE_NAME = /^[A-Za-z0-9_-][A-Za-z0-9._-]*\.live$/;
 
 function validPid(value: unknown): value is number {

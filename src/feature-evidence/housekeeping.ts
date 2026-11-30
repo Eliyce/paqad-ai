@@ -25,6 +25,8 @@ import { featureChangeKey, isFeatureDirName } from './paths.js';
 import { readSessionControl } from './session-control.js';
 import { readFeatureStageUnit } from './stage-ledger.js';
 
+export type { HousekeepingSettings, LivenessContext, WorkerCommand };
+
 export const HOUSEKEEPING_BUDGET_MS = 2_000;
 export const HOUSEKEEPING_INTERVAL_MS = 24 * 60 * 60 * 1000;
 export const KEEP_FULL_LANE_BUNDLES_MIN = 5;
