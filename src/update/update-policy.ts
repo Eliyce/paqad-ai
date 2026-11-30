@@ -1,3 +1,4 @@
+import { managedVersion } from '@/bundle/config.js';
 import { readDotConfig } from '@/core/framework-config.js';
 import { readTeamConfig } from '@/core/team-config.js';
 import { VERSION } from '@/index.js';
@@ -48,7 +49,8 @@ export function resolveUpdatePolicy(
     if (invalid !== undefined) return offAndPinned(invalid.message, installed);
     const local = readDotConfig(projectRoot);
     const teamAutomatic = flag(team.merged.get('auto_update')) ?? true;
-    const teamPin = pinOf(team.merged.get('minimum_version'));
+    // VER-4: CI and the cloud command follow bundle.yaml's managed_version when it is set.
+    const teamPin = pinOf(managedVersion(projectRoot) ?? team.merged.get('minimum_version'));
     if (teamPin === 'malformed') {
       return offAndPinned('updates.minimum_version is not an exact version', installed);
     }

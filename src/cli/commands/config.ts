@@ -1,3 +1,4 @@
+import { displayName, managedVersion } from '@/bundle/config.js';
 import { join, relative } from 'node:path';
 
 import { Command } from 'commander';
@@ -216,7 +217,27 @@ export interface ConfigSetResult {
   error?: string;
 }
 
+/** config set, plus the VER-2 warning when bundle.yaml manages the version. */
 export function setUpdateSetting(
+  projectRoot: string,
+  rawKey: string,
+  rawValue: string,
+  env: NodeJS.ProcessEnv = process.env,
+): ConfigSetResult {
+  const result = setUpdateSettingUnmanaged(projectRoot, rawKey, rawValue, env);
+  const managed = managedVersion(projectRoot);
+  if (managed === undefined || SETTABLE_KEYS[rawKey] !== 'minimum_version') return result;
+  const name = displayName(projectRoot);
+  return {
+    ...result,
+    lines: [
+      `Warning: ${name} manages this version (${managed}); the next session start resets updates.minimum_version to it.`,
+      ...result.lines,
+    ],
+  };
+}
+
+function setUpdateSettingUnmanaged(
   projectRoot: string,
   rawKey: string,
   rawValue: string,
