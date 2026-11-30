@@ -28,6 +28,9 @@ describe('agent entry files take the display name (AC-6, AC-7)', () => {
       const text = await entry(adapter, root);
       expect(text).toContain('resolve the reference inside it to the Acme install directory');
       expect(text).toContain('write `▸ Acme` instead');
+      expect(text).toContain(
+        "dispatch this project's name instead, for example `acme:acme-planning`",
+      );
       expect(text).not.toMatch(BARE_PAQAD);
     }
   });
@@ -36,5 +39,6 @@ describe('agent entry files take the display name (AC-6, AC-7)', () => {
     const text = await entry(new ClaudeCodeAdapter(), tempRoot());
     expect(text).toContain('resolve the reference inside it to the paqad install directory');
     expect(text).not.toContain('**Name:**');
+    expect(text).not.toContain('**Stage agents:**');
   });
 });

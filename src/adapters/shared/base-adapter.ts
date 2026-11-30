@@ -6,7 +6,7 @@ import type { ResolvedArtifact } from '@/core/types/resolution.js';
 import { getRuntimeTemplatesRoot } from '@/core/runtime-paths.js';
 import { TemplateEngine } from '@/templates/engine.js';
 
-import { displayName } from '@/bundle/config.js';
+import { agentPrefix, displayName, pluginNamespace } from '@/bundle/config.js';
 
 import { buildDisplayNameNote, buildFrameworkFallbackClause } from './framework-fallback-clause.js';
 
@@ -66,7 +66,10 @@ export abstract class BaseAdapter implements AdapterInterface {
             frameworkPath: context.frameworkPath,
             displayName: name,
             frameworkFallback: buildFrameworkFallbackClause(name),
-            displayNameNote: buildDisplayNameNote(name),
+            displayNameNote: buildDisplayNameNote(name, {
+              namespace: pluginNamespace(context.projectRoot),
+              prefix: agentPrefix(context.projectRoot),
+            }),
           },
         ),
         autoUpdate: true,
