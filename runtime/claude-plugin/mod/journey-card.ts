@@ -13,7 +13,7 @@ import {
 } from './journey-model';
 import type { SegmentState } from './model';
 import {
-  BRAND,
+  brand,
   ROW_LAYOUT_COLUMNS,
   registerBandBody,
   type BandBlock,
@@ -195,7 +195,7 @@ export function journeyHeader(
 export function journeyLine(view: JourneyView, stalled: boolean): BandRow {
   const tone = journeyCardTone(view, stalled);
   return [
-    { text: BRAND, tone, opens: 'trust', key: 'paqad-brand' },
+    { text: brand(), tone, opens: 'trust', key: 'paqad-brand' },
     { text: `  ${journeyWord(view)} · ${journeyStepWords(view)}  `, dim: true },
     ...journeyStateLine(view, stalled),
   ];

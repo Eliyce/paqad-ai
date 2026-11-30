@@ -97,6 +97,17 @@ export const CARD_BORDER_ROWS = 2;
 export const SVG_ROWS = 2;
 
 export const BRAND = 'paqad';
+
+let brandName: string = BRAND;
+
+/** The band's product name: the snapshot's display_name, else the default (NAME-1). */
+export function brand(): string {
+  return brandName;
+}
+
+export function setBrandName(name: string | undefined): void {
+  brandName = typeof name === 'string' && name.trim() !== '' && name.length <= 40 ? name : BRAND;
+}
 export const PROOF = 'Proof';
 export const MINIMISE = '– Minimise';
 export const RESTORE = '+ Restore';
@@ -111,7 +122,7 @@ export const CONTROL_HOTKEYS: Readonly<Record<BandAction, string>> = {
 };
 
 export function brandSegment(tone: PaqadTone): BandSegment {
-  return { text: BRAND, tone, opens: 'trust', key: 'paqad-brand' };
+  return { text: brand(), tone, opens: 'trust', key: 'paqad-brand' };
 }
 
 export function controlSegment(action: 'minimise' | 'restore' | 'close'): BandSegment {

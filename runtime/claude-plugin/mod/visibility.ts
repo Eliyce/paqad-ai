@@ -3,7 +3,7 @@ import { formatTokens } from './cost';
 import { stageStatus, STAGE_MARK, tableStatus } from './instruments';
 import { stageSegments, type BandView } from './model';
 import { shipRail } from './ship';
-import { BRAND, CONTROL_HOTKEYS, controlSegment, flagChip, type BandRow } from './shell';
+import { brand, CONTROL_HOTKEYS, controlSegment, flagChip, type BandRow } from './shell';
 import { showsTable } from './table';
 import type { PaqadHudSnapshot, PaqadTone } from './types';
 
@@ -75,7 +75,7 @@ export function visibilityMode(visibility: BandVisibility): VisibilityMode {
 export function needsYouLine(): BandRow {
   return [
     {
-      text: `${BRAND} · ${NEEDS_YOU} ▸`,
+      text: `${brand()} · ${NEEDS_YOU} ▸`,
       tone: 'needs-you',
       action: 'show',
       hotkey: CONTROL_HOTKEYS.show,
@@ -87,7 +87,7 @@ export function needsYouLine(): BandRow {
 export function closedLine(mode: 'closed' | 'hidden', view: BandView): BandRow {
   return [
     {
-      text: `${BRAND} · ${view.state} ▸`,
+      text: `${brand()} · ${view.state} ▸`,
       action: 'reopen',
       hotkey: CONTROL_HOTKEYS.reopen,
       key: 'paqad-reopen',
@@ -113,7 +113,7 @@ export function minimisedLine(
   now: number,
 ): BandRow {
   const tone: PaqadTone = view.tone;
-  const head: BandRow = [{ text: BRAND, tone, opens: 'trust', key: 'paqad-brand' }];
+  const head: BandRow = [{ text: brand(), tone, opens: 'trust', key: 'paqad-brand' }];
   const change = snapshot?.active ? snapshot.change : null;
   const chip = change?.issue
     ? /^\d+$/.test(change.issue)

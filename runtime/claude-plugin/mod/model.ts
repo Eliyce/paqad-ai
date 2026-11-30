@@ -1,3 +1,4 @@
+import { setBrandName } from './shell';
 import { verdictFromEarlierTurn, waitingOnHuman } from './attention';
 import { costPill, formatClock } from './cost';
 import { NO_RECORD, SUBAGENT_ROW, judgedHeadline, snapshotHeadline } from './headline';
@@ -863,7 +864,10 @@ export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot
   const writtenAt = str(verdict?.written_at);
   const receiptFile = str(rec(snap.receipt)?.path);
   const scope = readScope(snap.scope);
+  const displayName = str(snap.display_name) ?? undefined;
+  setBrandName(displayName);
   const parsed: PaqadHudSnapshot = {
+    ...(displayName === undefined ? {} : { display_name: displayName }),
     session_id: str(snap.session_id) ?? '',
     generated_at: str(snap.generated_at) ?? '',
     scope,

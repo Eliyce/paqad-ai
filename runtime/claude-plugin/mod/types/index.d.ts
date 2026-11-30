@@ -347,6 +347,8 @@ export type PaqadSignoff = {
 };
 
 export type PaqadHudSnapshot = {
+  /** Set only when the project names another product (bundle.yaml display_name). */
+  display_name?: string;
   session_id: string;
   generated_at: string;
   scope: PaqadScope;
