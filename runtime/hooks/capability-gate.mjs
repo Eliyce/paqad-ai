@@ -23,6 +23,9 @@ import {
 } from './lib/paqad-disabled.mjs';
 import { stopHookActiveFromStdin } from './lib/loop-guard.mjs';
 import { refreshHudFromHook } from './lib/hud-snapshot.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 const RULE_SCRIPT_MAP_REL = 'docs/instructions/rules/rule-script-map.yml';
 const RULE_COMPLIANCE_MODES = ['off', 'warn', 'strict'];
@@ -31,8 +34,7 @@ const STAGES_MODES = ['off', 'warn', 'strict'];
 const SEAM = process.argv[2] === 'completion' ? 'completion' : 'pre-mutation';
 const ADAPTER = process.argv[3] || undefined;
 
-const ASK_OFF_ROUTE =
-  '[paqad] You allowed this edit once in the paqad HUD, but only Claude Code can ask you to approve it, so it stays blocked.';
+const ASK_OFF_ROUTE = `[${DISPLAY_NAME}] You allowed this edit once in the ${DISPLAY_NAME} HUD, but only Claude Code can ask you to approve it, so it stays blocked.`;
 
 export function preToolUseAsk(result, seam = SEAM, adapter = ADAPTER) {
   if (seam !== 'pre-mutation' || adapter !== undefined) return null;
@@ -164,7 +166,7 @@ export async function main(input, seam = SEAM) {
       process.stderr.write(managed ? `${body}\n${MANAGED_BLOCK_LINE}\n` : `${body}\n`);
       if (seam === 'completion' && stopHookActiveFromStdin(input)) {
         process.stderr.write(
-          '[paqad] already surfaced this turn — not blocking again so the session can end (git/CI remains the hard gate).\n',
+          `[${DISPLAY_NAME}] already surfaced this turn — not blocking again so the session can end (git/CI remains the hard gate).\n`,
         );
         return 0;
       }
@@ -190,6 +192,7 @@ export async function main(input, seam = SEAM) {
   } catch (error) {
     if (isSchemaVersionError(error)) {
       try {
+        // A hooks.log line: it keeps the word paqad (NAME-3).
         appendHooksLog(
           resolveProjectRoot(process.env, parseHookPayload(input)),
           'capability-gate skipped: .paqad layout written by a newer paqad; run `claude plugin update paqad@eliyce`',

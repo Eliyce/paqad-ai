@@ -1,3 +1,5 @@
+import { DEFAULT_AGENT_PREFIX } from '@/bundle/config.js';
+import { canonicalAgentName } from '@/bundle/current.js';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { basename, isAbsolute, join, relative, resolve } from 'node:path';
 
@@ -774,7 +776,9 @@ function checkDoNot(
   const denied = new Set(
     (listOf(ctx.data.disallowedTools) ?? []).map((tool) => parseTool(tool).base),
   );
-  const paqadOwned = String(ctx.data.name ?? '').startsWith('paqad-');
+  const paqadOwned = canonicalAgentName(String(ctx.data.name ?? '')).startsWith(
+    DEFAULT_AGENT_PREFIX,
+  );
   section.lines.forEach((text, index) => {
     if (!/^\s*(?:[-*+]|\d+[.)])\s+/u.test(text)) return;
     const named = CLAUDE_CODE_AGENT_FIELDS.tools.filter((tool) =>

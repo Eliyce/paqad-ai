@@ -2,6 +2,9 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync }
 import { dirname, join, relative, sep } from 'node:path';
 
 import { resolveProjectRoot } from './paqad-disabled.mjs';
+import { hookDisplayName } from './display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 export const LOADED_INSTRUCTION_DIRS = Object.freeze(['stack', 'design-system']);
 
@@ -228,7 +231,7 @@ export function filesNewer(dir, mtime, skipDir) {
 export const CHANGED_FILES_SHOWN = 10;
 
 export function changedFilesLines(files, cap = CHANGED_FILES_SHOWN) {
-  const shown = files.slice(0, cap).map((file) => `[paqad]   ${file}`);
+  const shown = files.slice(0, cap).map((file) => `[${DISPLAY_NAME}]   ${file}`);
   const hidden = files.length - shown.length;
-  return hidden > 0 ? [...shown, `[paqad]   and ${hidden} more`] : shown;
+  return hidden > 0 ? [...shown, `[${DISPLAY_NAME}]   and ${hidden} more`] : shown;
 }

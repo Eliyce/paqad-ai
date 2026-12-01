@@ -4,23 +4,30 @@ import { join } from 'node:path';
 
 import { appendHookLog, logHookFailure } from './hook-log.mjs';
 import { isProjectOnboarded } from './paqad-disabled.mjs';
+import { pluginId } from './bundle-config.mjs';
+import { hookDisplayName } from './display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
+
+function projectRootGuess() {
+  return process.env.CLAUDE_PROJECT_DIR || process.env.PAQAD_PROJECT_ROOT || process.cwd();
+}
 
 export const SNAPSHOT_FRESH_MS = 15 * 60_000;
 
-export const CLOUD_HUD_LINE =
-  "The paqad HUD cannot draw in a cloud session: Claude Code shows no plugin view there. paqad's checks still run.";
+export const CLOUD_HUD_LINE = `The ${DISPLAY_NAME} HUD cannot draw in a cloud session: Claude Code shows no plugin view there. ${DISPLAY_NAME}'s checks still run.`;
 
-export const HUD_NOT_ATTACHED_NOTE =
+export const HUD_NOT_ATTACHED_NOTE = `HUD not attached: this Claude Code session has a fresh ${DISPLAY_NAME} snapshot, but the ${DISPLAY_NAME} HUD has not drawn it.`;
+
+// The hooks.log copy keeps the word paqad whatever the display name (NAME-3).
+const HUD_NOT_ATTACHED_LOG =
   'HUD not attached: this Claude Code session has a fresh paqad snapshot, but the paqad HUD has not drawn it.';
 
-export const HUD_NOT_ATTACHED_FIX =
-  'Install or turn on the paqad plugin (`claude plugin install paqad@eliyce --scope user`), then type /reload-plugins.';
+export const HUD_NOT_ATTACHED_FIX = `Install or turn on the ${DISPLAY_NAME} plugin (\`claude plugin install ${pluginId(projectRootGuess())} --scope user\`), then type /reload-plugins.`;
 
-export const PLUGIN_RELOAD_LINE =
-  'paqad installed its Claude Code plugin: type /reload-plugins to see the HUD now, or it shows next session.';
+export const PLUGIN_RELOAD_LINE = `${DISPLAY_NAME} installed its Claude Code plugin: type /reload-plugins to see the HUD now, or it shows next session.`;
 
-export const QUIET_NARRATION_LINE =
-  '[paqad] The paqad HUD is live in this session and shows each stage as it runs, so skip the per-stage ▸ paqad lines. Keep the route line and the receipt.';
+export const QUIET_NARRATION_LINE = `[${DISPLAY_NAME}] The ${DISPLAY_NAME} HUD is live in this session and shows each stage as it runs, so skip the per-stage ▸ ${DISPLAY_NAME} lines. Keep the route line and the receipt.`;
 
 const HUD_DIR = join('.paqad', 'session', 'hud');
 
@@ -164,7 +171,9 @@ function noteOnce(projectRoot, sessionId, what, now) {
 export function cloudHudLine(projectRoot, sessionId, env = process.env, now = Date.now()) {
   if (!isCloudSession(env) || typeof sessionId !== 'string' || sessionId.trim() === '') return '';
   try {
-    return noteOnce(projectRoot, sessionId, 'cloud', now) ? `[paqad] ${CLOUD_HUD_LINE}\n` : '';
+    return noteOnce(projectRoot, sessionId, 'cloud', now)
+      ? `[${DISPLAY_NAME}] ${CLOUD_HUD_LINE}\n`
+      : '';
   } catch (error) {
     logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'noting the cloud HUD line');
     return '';
@@ -193,8 +202,8 @@ export function recordHudAttachment(projectRoot, sessionId, options = {}) {
       `${JSON.stringify({ session_id: sessionId, at, note: HUD_NOT_ATTACHED_NOTE, fix: HUD_NOT_ATTACHED_FIX })}\n`,
     );
     if (!created) return '';
-    appendHookLog(projectRoot, `hud: ${HUD_NOT_ATTACHED_NOTE} (session ${sessionId})`);
-    return `[paqad] ${HUD_NOT_ATTACHED_NOTE} ${HUD_NOT_ATTACHED_FIX}\n`;
+    appendHookLog(projectRoot, `hud: ${HUD_NOT_ATTACHED_LOG} (session ${sessionId})`);
+    return `[${DISPLAY_NAME}] ${HUD_NOT_ATTACHED_NOTE} ${HUD_NOT_ATTACHED_FIX}\n`;
   } catch (error) {
     logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'recording the HUD attachment');
     return '';
@@ -228,7 +237,9 @@ export function pluginReloadLine(projectRoot, sessionId, options = {}) {
     if (started === null || pluginHasBeaten(projectRoot, sessionId)) return '';
     const installedAt = migrationInstalledAt(home);
     if (installedAt === null || installedAt < started - 1000) return '';
-    return noteOnce(projectRoot, sessionId, 'reload', now) ? `[paqad] ${PLUGIN_RELOAD_LINE}\n` : '';
+    return noteOnce(projectRoot, sessionId, 'reload', now)
+      ? `[${DISPLAY_NAME}] ${PLUGIN_RELOAD_LINE}\n`
+      : '';
   } catch (error) {
     logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'noting the plugin reload line');
     return '';

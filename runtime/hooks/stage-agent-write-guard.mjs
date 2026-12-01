@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { canonicalAgentName } from './lib/bundle-config.mjs';
 import process from 'node:process';
 
 import { isDirectEntry } from './lib/direct-entry.mjs';
@@ -10,6 +11,9 @@ import {
   parseHookPayload,
   resolveProjectRoot,
 } from './lib/paqad-disabled.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 const PAQAD_AGENT = /^(?:paqad:)?paqad-/;
 const STAGE_END_DEVELOPMENT = /\bstage\s+end\s+development\b/;
@@ -34,12 +38,12 @@ async function sliceEndRefusal(payload) {
     });
     if (message === null) return 0;
     appendHooksLog(projectRoot, `stage-agent-write-guard: refused stage end agent=${agentId}`);
-    process.stderr.write(`**▸ paqad** · ${message}\n`);
+    process.stderr.write(`**▸ ${DISPLAY_NAME}** · ${message}\n`);
     return 2;
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     process.stderr.write(
-      `[paqad] the slice check for stage end development could not run (${reason}), so the command is blocked.\n`,
+      `[${DISPLAY_NAME}] the slice check for stage end development could not run (${reason}), so the command is blocked.\n`,
     );
     return 2;
   }
@@ -50,7 +54,7 @@ export async function main(input) {
   const refused = await sliceEndRefusal(payload);
   if (refused !== 0) return refused;
   const agentType = typeof payload?.agent_type === 'string' ? payload.agent_type.trim() : '';
-  if (!PAQAD_AGENT.test(agentType)) return 0;
+  if (!PAQAD_AGENT.test(canonicalAgentName(agentType, resolveProjectRoot(process.env)))) return 0;
   let projectRoot;
   try {
     projectRoot = resolveProjectRoot(process.env, payload);
@@ -79,7 +83,7 @@ export async function main(input) {
         appendHooksLog(projectRoot, `stage-agent-write-guard: failed closed: ${reason}`);
     } catch {}
     process.stderr.write(
-      `[paqad] write check for ${agentType} could not run (${reason}), so the command is blocked.\n`,
+      `[${DISPLAY_NAME}] write check for ${agentType} could not run (${reason}), so the command is blocked.\n`,
     );
     return 2;
   }

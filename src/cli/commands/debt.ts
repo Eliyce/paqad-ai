@@ -14,6 +14,7 @@ import {
   type DebtStatus,
   type TechDebtItem,
 } from '@/tech-debt/index.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface CommonOptions {
   projectRoot: string;
@@ -115,7 +116,7 @@ export function createDebtCommand(): Command {
         existing: `${result.id} already records this finding; nothing written`,
         reopened: `reopened ${result.id}; the same finding came back`,
       }[result.outcome];
-      console.log(`**▸ paqad** · ${said}.`);
+      console.log(`**▸ ${currentDisplayName()}** · ${said}.`);
       console.log(
         JSON.stringify({ id: result.id, outcome: result.outcome, path: itemPath(result.item) }),
       );
@@ -176,7 +177,7 @@ export function createDebtCommand(): Command {
   ).action((id: string, options: CommonOptions & { issue: string }) => {
     guarded(() => {
       const item = promoteTechDebt(options.projectRoot, id, options.issue, activeBundle(options));
-      console.log(`**▸ paqad** · ${item.id} promoted to ${item.issue}.`);
+      console.log(`**▸ ${currentDisplayName()}** · ${item.id} promoted to ${item.issue}.`);
       console.log(JSON.stringify({ id: item.id, status: item.status, issue: item.issue }));
     });
   });
@@ -190,7 +191,7 @@ export function createDebtCommand(): Command {
   ).action((id: string, options: CommonOptions & { reason: string }) => {
     guarded(() => {
       const item = closeTechDebt(options.projectRoot, id, options.reason, activeBundle(options));
-      console.log(`**▸ paqad** · ${item.id} closed.`);
+      console.log(`**▸ ${currentDisplayName()}** · ${item.id} closed.`);
       console.log(
         JSON.stringify({ id: item.id, status: item.status, closed_reason: item.closed_reason }),
       );

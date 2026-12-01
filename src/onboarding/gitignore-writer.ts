@@ -1,3 +1,4 @@
+import { DEFAULT_AGENT_PREFIX } from '@/bundle/config.js';
 import { execFileSync } from 'node:child_process';
 import { lstatSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join } from 'node:path';
@@ -87,15 +88,37 @@ const DEPRECATED_ARTIFACTS = [
   '.paqad/hooks/silent-update.sh',
 ];
 
-export const AGENTS_IGNORE_LINES: readonly string[] = [
-  '# paqad writes and refreshes these files itself. Never commit them.',
-  'paqad-*',
-];
+/**
+ * The agents ignore block for a prefix (AGT-2). While files with the old paqad- prefix are
+ * still there, its line stays too (AGT-4). The default gives today's lines.
+ */
+export function agentsIgnoreLines(
+  prefix: string = DEFAULT_AGENT_PREFIX,
+  keepOld = false,
+): string[] {
+  const lines = [
+    '# paqad writes and refreshes these files itself. Never commit them.',
+    `${prefix}*`,
+  ];
+  if (keepOld && prefix !== DEFAULT_AGENT_PREFIX) lines.push(`${DEFAULT_AGENT_PREFIX}*`);
+  return lines;
+}
 
-export const SKILLS_IGNORE_LINES: readonly string[] = [
-  '# paqad writes and refreshes these folders itself. Never commit them.',
-  'paqad-*/',
-];
+export function skillsIgnoreLines(
+  prefix: string = DEFAULT_AGENT_PREFIX,
+  keepOld = false,
+): string[] {
+  const lines = [
+    '# paqad writes and refreshes these folders itself. Never commit them.',
+    `${prefix}*/`,
+  ];
+  if (keepOld && prefix !== DEFAULT_AGENT_PREFIX) lines.push(`${DEFAULT_AGENT_PREFIX}*/`);
+  return lines;
+}
+
+export const AGENTS_IGNORE_LINES: readonly string[] = agentsIgnoreLines();
+
+export const SKILLS_IGNORE_LINES: readonly string[] = skillsIgnoreLines();
 
 const OLD_RECIPE_BLOCK_BEGIN = '# paqad recipes:';
 const OLD_RECIPE_BLOCK_END = '# end paqad recipes';

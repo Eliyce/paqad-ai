@@ -13,6 +13,9 @@ import {
   parseHookPayload,
   resolveProjectRoot,
 } from './lib/paqad-disabled.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 const UNRESOLVED = Symbol('unresolved');
 
@@ -103,9 +106,9 @@ export async function evaluateDecisionPauseGate(input, { loadResolver = loadDist
 
   process.stderr.write(
     [
-      '[paqad] Blocked: a decision pause is open. Resolve it before editing.',
-      `[paqad] Pending decision packet(s): ${blocking.map((packet) => packet.id).join(', ')}`,
-      '[paqad] Answer the packet (AskUserQuestion / decision UI), then continue.',
+      `[${DISPLAY_NAME}] Blocked: a decision pause is open. Resolve it before editing.`,
+      `[${DISPLAY_NAME}] Pending decision packet(s): ${blocking.map((packet) => packet.id).join(', ')}`,
+      `[${DISPLAY_NAME}] Answer the packet (AskUserQuestion / decision UI), then continue.`,
       '',
     ].join('\n'),
   );

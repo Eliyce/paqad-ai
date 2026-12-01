@@ -25,6 +25,14 @@ import {
   type StageAgentDef,
 } from './stage-agents.js';
 import { recipeNameForStage } from './recipes.js';
+import {
+  agentPrefix,
+  DEFAULT_AGENT_PREFIX,
+  DEFAULT_DISPLAY_NAME,
+  DEFAULT_NAMESPACE,
+  displayName,
+  pluginNamespace,
+} from '@/bundle/config.js';
 
 type HostTarget = AgentHostTarget;
 
@@ -97,6 +105,62 @@ const ONBOARDING_AGENT_ADAPTERS: ReadonlySet<string> = new Set([
 
 export interface RenderStageAgentOptions {
   paqadCommand?: string;
+  /** The project's names; absent for the shipped plugin copy, which keeps paqad's own. */
+  branding?: AgentBranding;
+}
+
+export interface AgentBranding {
+  displayName: string;
+  agentPrefix: string;
+  namespace: string;
+}
+
+export const DEFAULT_AGENT_BRANDING: AgentBranding = Object.freeze({
+  displayName: DEFAULT_DISPLAY_NAME,
+  agentPrefix: DEFAULT_AGENT_PREFIX,
+  namespace: DEFAULT_NAMESPACE,
+});
+
+/** The names a project's generated agents carry, from its bundle.yaml (NAME-1, AGT-1). */
+export function agentBranding(projectRoot: string): AgentBranding {
+  return {
+    displayName: displayName(projectRoot),
+    agentPrefix: agentPrefix(projectRoot),
+    namespace: pluginNamespace(projectRoot),
+  };
+}
+
+function isDefaultBranding(branding: AgentBranding | undefined): boolean {
+  return (
+    branding === undefined ||
+    (branding.displayName === DEFAULT_DISPLAY_NAME &&
+      branding.agentPrefix === DEFAULT_AGENT_PREFIX &&
+      branding.namespace === DEFAULT_NAMESPACE)
+  );
+}
+
+const DEFAULT_NAME_WORD = new RegExp(`(?<![./\\w$-])${DEFAULT_DISPLAY_NAME}(?![\\w@:-])`, 'g');
+const DEFAULT_NAMESPACE_REF = new RegExp(`(?<![./\\w$-])${DEFAULT_NAMESPACE}:(?=[a-z])`, 'g');
+const DEFAULT_PREFIX_REF = new RegExp(
+  `(?<![./\\w$-])${DEFAULT_AGENT_PREFIX}(?!ai\\b)(?=[a-z])`,
+  'g',
+);
+
+/** Rewrites generated agent text for a project's names. Paths, the command name and PAQAD_ stay. */
+export function brandAgentText(text: string, branding: AgentBranding | undefined): string {
+  if (branding === undefined || isDefaultBranding(branding)) return text;
+  return (
+    text
+      // Function replacers keep a dollar sign in a name literal.
+      .replace(DEFAULT_NAMESPACE_REF, () => `${branding.namespace}:`)
+      .replace(DEFAULT_PREFIX_REF, () => branding.agentPrefix)
+      .replace(DEFAULT_NAME_WORD, () => branding.displayName)
+  );
+}
+
+export function brandAgentFileName(name: string, branding: AgentBranding | undefined): string {
+  if (branding === undefined || !name.startsWith(DEFAULT_AGENT_PREFIX)) return name;
+  return `${branding.agentPrefix}${name.slice(DEFAULT_AGENT_PREFIX.length)}`;
 }
 
 export function tomlMultilineSafe(value: string): string {
@@ -147,8 +211,11 @@ function renderHostAgents(
   options: RenderStageAgentOptions = {},
 ): { name: string; content: string }[] {
   return allAgentContexts(host.adapter, settings, options).map(({ agentName, context }) => ({
-    name: `${agentName}.${host.extension}`,
-    content: renderAgentTemplate(host, withTurnLimit(host, context)),
+    name: brandAgentFileName(`${agentName}.${host.extension}`, options.branding),
+    content: brandAgentText(
+      renderAgentTemplate(host, withTurnLimit(host, context)),
+      options.branding,
+    ),
   }));
 }
 

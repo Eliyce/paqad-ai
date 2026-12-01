@@ -12,7 +12,7 @@ import {
 import { buildBandView, type BandView } from './model';
 import {
   BAND_BODIES,
-  BRAND,
+  brand,
   CONTROL_HOTKEYS,
   layoutShell,
   type BandLayout,
@@ -47,7 +47,9 @@ const ELLIPSIS = '…';
 
 export const FEATURE_DEVELOPMENT = 'feature-development';
 export const IDLE_HEADLINE = IDLE_WORDS;
-export const READY_FEATURE_LINE = `paqad  ${FEATURE_WORDS} · ${IDLE_WORDS}`;
+export function readyFeatureLine(): string {
+  return `${brand()}  ${FEATURE_WORDS} · ${IDLE_WORDS}`;
+}
 
 export function rowText(row: BandRow): string {
   return row.map((segment) => segment.text).join('');
@@ -114,7 +116,7 @@ export function closedChangeRow(snapshot: PaqadHudSnapshot, columns: number): Ba
       ? { text: `  PR #${number}` }
       : { text: `  ${CAUTION_MARK} ${DELIVERY_MISSING}`, tone: 'warn' };
   const row: BandRow = [
-    { text: 'paqad' },
+    { text: brand() },
     { text: `  ${CHANGE_CLOSED} · `, dim: true },
     verdict,
     pr,
@@ -128,10 +130,10 @@ export function closedChangeRow(snapshot: PaqadHudSnapshot, columns: number): Ba
 export function featureScopeLine(snapshot: PaqadHudSnapshot, columns: number): BandRow {
   const row = featureScopeRow(snapshot);
   if (row.kind === 'band' || row.kind === 'ready') {
-    return truncateRow([{ text: READY_FEATURE_LINE }], columns);
+    return truncateRow([{ text: readyFeatureLine() }], columns);
   }
   const { word, words } = scopeRowWords(row);
-  const line: BandRow = [{ text: 'paqad' }, { text: `  ${word}` }];
+  const line: BandRow = [{ text: brand() }, { text: `  ${word}` }];
   if (words) line.push({ text: ` · ${words}`, dim: true });
   return truncateRow(line, columns);
 }
@@ -186,7 +188,7 @@ export function layoutJourney(
   if (mode === 'closed' || mode === 'hidden') {
     const hint = closedLine(mode, buildBandView(snapshot, context.now, context.live)).slice(1);
     const reopen: BandSegment = {
-      text: `${BRAND} · ${journeyWord(journey)} ▸`,
+      text: `${brand()} · ${journeyWord(journey)} ▸`,
       action: 'reopen',
       hotkey: CONTROL_HOTKEYS.reopen,
       key: 'paqad-reopen',
@@ -271,5 +273,5 @@ export function spinnerWord(snapshot: PaqadHudSnapshot | null): string | null {
 }
 
 export function laneMode(snapshot: PaqadHudSnapshot | null): string | null {
-  return snapshot?.active && snapshot.lane ? `paqad ${snapshot.lane} lane` : null;
+  return snapshot?.active && snapshot.lane ? `${brand()} ${snapshot.lane} lane` : null;
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_DISPLAY_NAME, displayName } from '@/bundle/config.js';
 import { readEvents as readJourneyEvents } from '@/onboarding/journey/events.js';
 import { readRun as readJourneyRun } from '@/onboarding/journey/run-store.js';
 import { buildView as buildJourneyView } from '@/onboarding/journey/view.js';
@@ -668,6 +669,8 @@ export interface HudReview {
 }
 
 export interface HudSnapshot {
+  /** The product name the band shows; set only when bundle.yaml names another one (NAME-1). */
+  display_name?: string;
   onboarding?: HudOnboarding | null;
   review?: HudReview | null;
   schema: typeof HUD_SNAPSHOT_SCHEMA;
@@ -1843,7 +1846,9 @@ export function buildHudSnapshot(
   options: BuildHudSnapshotOptions = {},
 ): HudSnapshot {
   const now = options.now ?? (() => new Date());
-  const snapshot = buildHudSnapshotForRoute(projectRoot, sessionHint, options);
+  const name = displayName(projectRoot);
+  const routed = buildHudSnapshotForRoute(projectRoot, sessionHint, options);
+  const snapshot = name === DEFAULT_DISPLAY_NAME ? routed : { ...routed, display_name: name };
   const onboarding = hudOnboarding(projectRoot, now);
   if (onboarding !== null) return { ...snapshot, route: 'onboarding', onboarding };
   const review = hudReview(projectRoot, now);

@@ -1,3 +1,4 @@
+import { DEFAULT_AGENT_PREFIX } from '@/bundle/config.js';
 import { onboardingAgent } from '@/onboarding/journey/agents.js';
 import {
   MANDATORY_STAGE_AGENTS,
@@ -5,6 +6,7 @@ import {
   stageForAgentName,
   stripPluginAgentNamespace,
 } from './stage-agents.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const MUST_NOT_VIOLATIONS = ['asked_human', 'bundle_write', 'out_of_stage_edit'] as const;
 export type MustNotViolation = (typeof MUST_NOT_VIOLATIONS)[number];
@@ -92,7 +94,7 @@ export function judgeMustNot(
 export function unresolvedStageAgent(agentType: unknown): string | null {
   if (typeof agentType !== 'string') return null;
   const name = stripPluginAgentNamespace(agentType.trim());
-  if (!name.startsWith('paqad-')) return null;
+  if (!name.startsWith(DEFAULT_AGENT_PREFIX)) return null;
   if (isHighTableAgent(name) || stageForAgentName(name) !== null) return null;
   if (onboardingAgent(name) !== null) return null;
   return name;
@@ -100,7 +102,7 @@ export function unresolvedStageAgent(agentType: unknown): string | null {
 
 export function formatUnresolvedStageSummary(agentName: string): string {
   return (
-    `**▸ paqad** · edit blocked: no active stage for \`${agentName}\`\n` +
+    `**▸ ${currentDisplayName()}** · edit blocked: no active stage for \`${agentName}\`\n` +
     `> 🔴 Needs your attention — \`${agentName}\` is a paqad agent, but no paqad stage matches ` +
     `it, so the stage this edit belongs to cannot be resolved and the edit is denied. Dispatch ` +
     `the stage to its own agent (\`paqad-<stage>\`, for example \`paqad-development\`).`

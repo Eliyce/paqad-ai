@@ -1,16 +1,18 @@
 import { LOADED_INSTRUCTION_DIRS } from './agent-entry-sentinel.mjs';
+import { hookDisplayName } from './display-name.mjs';
 
-export const ENABLEMENT_VERIFIED_LINE =
-  '[paqad] Enablement: ON — verified by this gate. The bootstrap enablement step is already done; do not re-check it.';
+const DISPLAY_NAME = hookDisplayName();
+
+export const ENABLEMENT_VERIFIED_LINE = `[${DISPLAY_NAME}] Enablement: ON — verified by this gate. The bootstrap enablement step is already done; do not re-check it.`;
 
 export function loadSteps(entryFile, sentinelRel = '.paqad/.agent-entry-loaded') {
   return [
-    '[paqad]   1. Enablement — ON, already resolved by this gate; do not re-probe it.',
-    `[paqad]   2. Read ${entryFile} with your file-read tool (not a shell command)`,
-    '[paqad]   3. Resolve .paqad/framework-path.txt and read the framework gate (AGENT-BOOTSTRAP.md in the install) with your file-read tool; its enablement step is already satisfied (step 1)',
-    '[paqad]   4. Since paqad is ON, read AGENT-ROUTER.md (same install directory) with your file-read tool and route the message to one paqad workflow, ' +
+    `[${DISPLAY_NAME}]   1. Enablement — ON, already resolved by this gate; do not re-probe it.`,
+    `[${DISPLAY_NAME}]   2. Read ${entryFile} with your file-read tool (not a shell command)`,
+    `[${DISPLAY_NAME}]   3. Resolve .paqad/framework-path.txt and read the framework gate (AGENT-BOOTSTRAP.md in the install) with your file-read tool; its enablement step is already satisfied (step 1)`,
+    `[${DISPLAY_NAME}]   4. Since ${DISPLAY_NAME} is ON, read AGENT-ROUTER.md (same install directory) with your file-read tool and route the message to one ${DISPLAY_NAME} workflow, ` +
       `then read docs/instructions/{${LOADED_INSTRUCTION_DIRS.join(',')}}; read the rule contract (.paqad/context/session-context.md, else docs/instructions/rules) ONLY for feature-development`,
-    `[paqad]   5. Write ${sentinelRel} with timestamp + entry-file path`,
+    `[${DISPLAY_NAME}]   5. Write ${sentinelRel} with timestamp + entry-file path`,
   ];
 }
 
@@ -54,7 +56,7 @@ export function specPipelineNudge(readKey, projectRoot, env = process.env, route
       ? adoptionRaw
       : defaults.spec_pipeline_adoption;
   return (
-    `[paqad] Spec pipeline: ON (experts: ${expertsOn ? 'ON' : 'OFF'}, adoption: ${adoption}). ` +
+    `[${DISPLAY_NAME}] Spec pipeline: ON (experts: ${expertsOn ? 'ON' : 'OFF'}, adoption: ${adoption}). ` +
     'For a code change, the specification stage runs `paqad-ai spec pipeline start`, not a hand-written spec.'
   );
 }

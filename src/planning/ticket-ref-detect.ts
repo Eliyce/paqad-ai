@@ -1,5 +1,6 @@
 import type { TicketProviderKind } from '@/core/types/project-profile.js';
 import { DEFAULT_TRACKER_PATTERNS } from '@/git-workflow/defaults.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 const JIRA_REF = /\b[A-Z][A-Z0-9]+-\d+\b/g;
 const GITHUB_REF = /(?<![\w/])#(\d+)\b/g;
@@ -117,7 +118,7 @@ export function armIntakeNarration(refs: readonly string[]): string {
   const first = refs[0];
   const list = refs.join(', ');
   return (
-    `**▸ paqad** · detected a ticket reference (${list})\n` +
+    `**▸ ${currentDisplayName()}** · detected a ticket reference (${list})\n` +
     `> Ground the work in the real ticket: run \`paqad-ai intake fetch ${first}\` ` +
     `so I build what it actually says, not a guess from the id.`
   );

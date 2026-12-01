@@ -10,6 +10,7 @@ import {
 } from '@/rule-scripts/runner.js';
 import { resolveRuleGateConfig } from '@/core/framework-config.js';
 import { isPaqadArtifactPath, loadChangeEvidence } from '@/pipeline/change-evidence.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export interface RuleViolation {
   rule_id: string;
@@ -92,7 +93,7 @@ export async function enforceRuleScripts(options: EnforceOptions): Promise<Enfor
       blocking: false,
       violations: [],
       armed,
-      summary: '**▸ paqad** · ⚪ scripted rules: skipped (no files changed this turn)',
+      summary: `**▸ ${currentDisplayName()}** · ⚪ scripted rules: skipped (no files changed this turn)`,
     };
   }
 
@@ -142,7 +143,7 @@ export function formatEnforcementSummary(result: {
   violations: RuleViolation[];
 }): string {
   if (result.violations.length === 0) {
-    return '**▸ paqad** · scripted rules: 🟢 all clear';
+    return `**▸ ${currentDisplayName()}** · scripted rules: 🟢 all clear`;
   }
   const verb = result.blocking ? 'Needs your attention' : 'Heads up';
   const glyph = result.blocking ? '🔴' : '🟡';
@@ -156,5 +157,5 @@ export function formatEnforcementSummary(result: {
   const header = result.blocking
     ? 'I caught scripted-rule violations before this could ship — enforced even though their text was not loaded.'
     : 'Scripted-rule findings (warn mode, not blocking):';
-  return `**▸ paqad** · ${verb}\n> ${header}\n${lines.join('\n')}\n${more}`.trimEnd();
+  return `**▸ ${currentDisplayName()}** · ${verb}\n> ${header}\n${lines.join('\n')}\n${more}`.trimEnd();
 }

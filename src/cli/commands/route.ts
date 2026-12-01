@@ -9,6 +9,7 @@ import { writeRouteCorrection } from '@/pipeline/route-switch.js';
 import { editedDevelopmentThisTurn } from '@/pipeline/session-ownership.js';
 import { readWorkflowState } from '@/pipeline/workflow-state.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface RouteSetOptions {
   projectRoot: string;
@@ -86,7 +87,7 @@ export function createRouteCommand(): Command {
         ...(reasons.length === 0 ? {} : { reason: reasons.join('; ') }),
       });
 
-      console.log(`**▸ paqad** · route set to ${target}`);
+      console.log(`**▸ ${currentDisplayName()}** · route set to ${target}`);
       console.log(JSON.stringify({ routed: target, was: hookLabel, source: 'agent-override' }));
     });
 

@@ -1080,6 +1080,7 @@ export const HUD_SNAPSHOT_JSON_SCHEMA: JSONSchemaType<HudSnapshot> = {
     'rule_overrides',
   ]),
   properties: {
+    display_name: { type: 'string', nullable: true, maxLength: 40 },
     onboarding: maybeNull(onboarding),
     review: maybeNull(review),
     schema: { type: 'string', const: HUD_SNAPSHOT_FORMAT },

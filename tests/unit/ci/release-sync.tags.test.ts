@@ -28,8 +28,18 @@ describe.skipIf(process.platform === 'win32')('release-sync tags', () => {
     );
     const releases = JSON.parse(readFileSync(f.releases, 'utf8'));
     expect(releases.slice(1)).toEqual([
-      { tag: 'v1.1.0', latest: '--latest=false', notes: '- Notes for 1.1.0.', generated: false },
-      { tag: 'v1.2.0', latest: '--latest=true', notes: '- Notes for 1.2.0.', generated: false },
+      {
+        tag: 'v1.1.0',
+        latest: '--latest=false',
+        notes: 'Release type: patch\n\n- Notes for 1.1.0.',
+        generated: false,
+      },
+      {
+        tag: 'v1.2.0',
+        latest: '--latest=true',
+        notes: 'Release type: patch\n\n- Notes for 1.2.0.',
+        generated: false,
+      },
     ]);
 
     const again = run(f, 'tags', env);

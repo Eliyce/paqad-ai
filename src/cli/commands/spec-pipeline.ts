@@ -116,6 +116,7 @@ import type {
   PipelineStep,
   QuestionsArtifact,
 } from '@/spec-pipeline/types.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface CommonOptions {
   projectRoot: string;
@@ -929,7 +930,7 @@ function createExpertsCommand(): Command {
         recordStep(options.projectRoot, resolved.dirName, 'experts', 'skipped', resolved.store);
         if (!standingSits) {
           console.log(
-            `**▸ paqad** · skipped the High Table: no on-call expert is needed on the ${lane} lane`,
+            `**▸ ${currentDisplayName()}** · skipped the High Table: no on-call expert is needed on the ${lane} lane`,
           );
         }
       }

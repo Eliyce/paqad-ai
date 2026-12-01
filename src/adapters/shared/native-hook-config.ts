@@ -2,7 +2,12 @@ import { readFileSync } from 'node:fs';
 import { join } from 'pathe';
 
 import type { GeneratedFile } from '../adapter.interface.js';
-import { buildHostHookChain, completionRecordCommand, type RenderedHook } from './paqad-hooks.js';
+import {
+  buildHostHookChain,
+  type HostHookChainOptions,
+  completionRecordCommand,
+  type RenderedHook,
+} from './paqad-hooks.js';
 
 interface HookEntry {
   type: string;
@@ -138,8 +143,9 @@ export function buildNativeCompletionHookFile(options: NativeCompletionHookOptio
 export function buildFullHookChain(
   adapterType: string,
   env: NodeJS.ProcessEnv = process.env,
+  options: HostHookChainOptions = {},
 ): RenderedHook[] {
-  return buildHostHookChain(adapterType, env);
+  return buildHostHookChain(adapterType, env, options);
 }
 
 function readJsonObject(path: string): Record<string, unknown> {

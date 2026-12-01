@@ -1,4 +1,5 @@
 import { STAGE_IDS, type StageDefinition, type StageId } from './types.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const ONBOARDING_STAGES: readonly StageDefinition[] = [
   {
@@ -137,5 +138,5 @@ export function statusLine(id: StageId, detail?: string): string {
   const stage = stageDefinition(id);
   const parts = [`Step ${stage.index} of ${STAGE_COUNT}`, stage.running];
   if (detail) parts.push(detail);
-  return `**▸ paqad** · ${parts.join(' · ')}`;
+  return `**▸ ${currentDisplayName()}** · ${parts.join(' · ')}`;
 }

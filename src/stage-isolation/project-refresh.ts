@@ -3,7 +3,7 @@ import { join, relative, isAbsolute } from 'node:path';
 
 import { enabledAdapters } from '@/authoring/paths.js';
 import {
-  AGENTS_IGNORE_LINES,
+  agentsIgnoreLines,
   folderIgnoreIsSymlink,
   writeFolderIgnoreBlock,
 } from '@/onboarding/gitignore-writer.js';
@@ -17,7 +17,7 @@ import { resolveStageAgentSettings } from '@/core/framework-config.js';
 import { readFileNoFollow } from '@/core/fs/read-no-follow.js';
 import { isOnPath } from '@/rule-scripts/execute.js';
 
-import { renderStageAgentFiles } from './agent-writer.js';
+import { agentBranding, DEFAULT_AGENT_BRANDING, renderStageAgentFiles } from './agent-writer.js';
 import { syncCodexRecipes } from './recipe-install.js';
 import { recipeRoot } from './recipes.js';
 
@@ -26,8 +26,8 @@ const CLAUDE_ADAPTER = 'claude-code';
 export function refreshProjectAgents(projectRoot: string): ProjectAgentSync {
   const folder = join(projectRoot, PROJECT_AGENTS_DIR);
   const ignoreIsLink = folderIgnoreIsSymlink(folder);
-  writeFolderIgnoreBlock(folder, AGENTS_IGNORE_LINES);
   const sync = syncProjectStageAgents(projectRoot);
+  writeFolderIgnoreBlock(folder, projectAgentsIgnoreLines(projectRoot, folder, '.md'));
   return ignoreIsLink
     ? { ...sync, symlinks: [...sync.symlinks, `${PROJECT_AGENTS_DIR}/.gitignore`] }
     : sync;
@@ -57,8 +57,27 @@ const CODEX_ADAPTER = 'codex-cli';
 
 const CODEX_AGENT_FILE = /^paqad-[a-z0-9-]+\.toml$/u;
 
-export function isCodexAgentFile(name: string): boolean {
-  return CODEX_AGENT_FILE.test(name);
+export function isCodexAgentFile(name: string, prefix?: string): boolean {
+  if (CODEX_AGENT_FILE.test(name)) return true;
+  return prefix !== undefined && name.startsWith(prefix) && /^[a-z0-9-]+\.toml$/u.test(name);
+}
+
+/** The agents ignore block, keeping the old paqad- line while such files remain (AGT-4). */
+export function projectAgentsIgnoreLines(
+  projectRoot: string,
+  folder: string,
+  extension: string,
+): string[] {
+  const prefix = agentBranding(projectRoot).agentPrefix;
+  let oldRemain: boolean;
+  try {
+    oldRemain = readdirSync(folder).some(
+      (name) => name.startsWith(DEFAULT_AGENT_BRANDING.agentPrefix) && name.endsWith(extension),
+    );
+  } catch {
+    oldRemain = false;
+  }
+  return agentsIgnoreLines(prefix, oldRemain);
 }
 
 export type OnPath = (bin: string) => boolean;
@@ -200,7 +219,7 @@ export function refreshCodexPluginProjectFiles(
   if (folder !== null) {
     try {
       if (folderIgnoreIsSymlink(folder)) result.symlinks.push(`${CODEX_AGENTS_DIR}/.gitignore`);
-      else writeFolderIgnoreBlock(folder, AGENTS_IGNORE_LINES);
+      else writeFolderIgnoreBlock(folder, projectAgentsIgnoreLines(projectRoot, folder, '.toml'));
     } catch {
       result.failed.push(`${CODEX_AGENTS_DIR}/.gitignore`);
     }
@@ -209,11 +228,12 @@ export function refreshCodexPluginProjectFiles(
       options.pluginRoot !== undefined && !onPath('paqad-ai')
         ? codexCliCommand(options.pluginRoot)
         : undefined;
+    const branding = agentBranding(projectRoot);
     const rendered = renderStageAgentFiles(
       CODEX_ADAPTER,
       resolveStageAgentSettings(projectRoot),
-      paqadCommand === undefined ? {} : { paqadCommand },
-    ).filter((agent) => isCodexAgentFile(agent.name));
+      paqadCommand === undefined ? { branding } : { paqadCommand, branding },
+    ).filter((agent) => isCodexAgentFile(agent.name, branding.agentPrefix));
     for (const agent of rendered) writeCodexAgent(folder, agent.name, agent.content, result);
     removeStaleCodexAgents(folder, new Set(rendered.map((agent) => agent.name)), result);
   }

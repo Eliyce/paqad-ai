@@ -1,3 +1,4 @@
+import { bundleMode, displayName, runningCopyFromEnv, type RunningCopy } from '@/bundle/index.js';
 import { Command, Option } from 'commander';
 
 import { maybeMigrateToPlugin, runClaudeInstallWith } from '@/install/plugin-migration.js';
@@ -101,6 +102,16 @@ function printLastUpdate(projectRoot: string, json: boolean): void {
   }
 }
 
+/** UPD-3: inside a bundle, updates come with the bundling plugin; nothing changes here. */
+export function bundledUpdateMessage(
+  projectRoot: string,
+  running: RunningCopy = runningCopyFromEnv(),
+): string | null {
+  if (bundleMode(projectRoot, running) !== 'bundled') return null;
+  const name = displayName(projectRoot);
+  return `Updates come with the ${name} plugin. Update the ${name} plugin to change this version; nothing was downloaded or changed.`;
+}
+
 export function createUpdateCommand(): Command {
   return new Command('update')
     .description('Update framework-managed artifacts')
@@ -112,6 +123,11 @@ export function createUpdateCommand(): Command {
       new Option('--codex-plugin', 'Leave .codex/hooks.json to the OpenAI plugin').hideHelp(),
     )
     .action(async (options: UpdateOptions) => {
+      const bundled = bundledUpdateMessage(options.projectRoot);
+      if (bundled !== null) {
+        console.log(bundled);
+        return;
+      }
       if (options.last) {
         printLastUpdate(options.projectRoot, options.json === true);
         return;

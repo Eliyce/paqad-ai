@@ -6,7 +6,9 @@ import type { ResolvedArtifact } from '@/core/types/resolution.js';
 import { getRuntimeTemplatesRoot } from '@/core/runtime-paths.js';
 import { TemplateEngine } from '@/templates/engine.js';
 
-import { buildFrameworkFallbackClause } from './framework-fallback-clause.js';
+import { agentPrefix, displayName, pluginNamespace } from '@/bundle/config.js';
+
+import { buildDisplayNameNote, buildFrameworkFallbackClause } from './framework-fallback-clause.js';
 
 import type {
   AdapterCapabilities,
@@ -53,6 +55,7 @@ export abstract class BaseAdapter implements AdapterInterface {
   }
 
   async generateConfig(context: AdapterContext): Promise<GeneratedFile[]> {
+    const name = displayName(context.projectRoot);
     const files: GeneratedFile[] = [
       {
         path: this.configOutputPath(),
@@ -61,7 +64,12 @@ export abstract class BaseAdapter implements AdapterInterface {
           {
             adapter: this.type,
             frameworkPath: context.frameworkPath,
-            frameworkFallback: buildFrameworkFallbackClause(),
+            displayName: name,
+            frameworkFallback: buildFrameworkFallbackClause(name),
+            displayNameNote: buildDisplayNameNote(name, {
+              namespace: pluginNamespace(context.projectRoot),
+              prefix: agentPrefix(context.projectRoot),
+            }),
           },
         ),
         autoUpdate: true,

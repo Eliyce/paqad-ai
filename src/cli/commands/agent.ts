@@ -47,6 +47,7 @@ import {
   withCommon,
   type VerbOptions,
 } from './authoring-cli.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const AGENT_OFF_LINE =
   'The Agent Orchestrator is off (agent_orchestrator_enabled=false), so the agent pipeline does not run.';
@@ -73,8 +74,8 @@ function printLint(result: AgentLintResult): void {
   }
   console.log(
     result.blocking === 0
-      ? `**▸ paqad** · ${result.agent}: no blocking findings (${plural(result.warnings, 'warning')}).`
-      : `**▸ paqad** · ${result.agent}: ${plural(result.blocking, 'blocking finding')}, ${plural(result.warnings, 'warning')}.`,
+      ? `**▸ ${currentDisplayName()}** · ${result.agent}: no blocking findings (${plural(result.warnings, 'warning')}).`
+      : `**▸ ${currentDisplayName()}** · ${result.agent}: ${plural(result.blocking, 'blocking finding')}, ${plural(result.warnings, 'warning')}.`,
   );
 }
 

@@ -29,18 +29,18 @@ import {
   recordHudAttachment,
 } from './lib/hud-heartbeat.mjs';
 import { refreshHudFromHook } from './lib/hud-snapshot.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+import { taskListSentences } from './lib/task-list.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 const ADAPTER = process.argv[2] || undefined;
 
-const TASK_LIST_SENTENCES = {
-  full: 'paqad task list: Plan, Spec, Build, Review, Checks, Docs. Start each item with that word, in this order. Items before Plan (read the ticket) and after Docs (open the PR) are fine.',
-  fast: 'paqad task list: Plan, Build, Checks. Start each item with that word, in this order. Items before Plan and after Checks are fine.',
-};
+const TASK_LIST_SENTENCES = taskListSentences(DISPLAY_NAME);
 
-const FIRST_GUESS_LINE =
-  "[paqad] This is the hook's first guess. If you route this message to a different workflow, run paqad-ai route set <workflow> before any other paqad-ai call.";
+const FIRST_GUESS_LINE = `[${DISPLAY_NAME}] This is the hook's first guess. If you route this message to a different workflow, run paqad-ai route set <workflow> before any other paqad-ai call.`;
 
 function taskListSentence(lane) {
   return lane === 'fast' ? TASK_LIST_SENTENCES.fast : TASK_LIST_SENTENCES.full;
@@ -64,11 +64,11 @@ function reasonFor(state, ef, sentinelRel) {
 function directive(state, ef, sentinelRel) {
   return [
     ENABLEMENT_VERIFIED_LINE,
-    '[paqad] You MUST load the paqad framework before responding.',
-    `[paqad] Reason: ${reasonFor(state, ef, sentinelRel)}.`,
-    '[paqad] Required steps, in order, before any other tool call or response:',
+    `[${DISPLAY_NAME}] You MUST load the ${DISPLAY_NAME} framework before responding.`,
+    `[${DISPLAY_NAME}] Reason: ${reasonFor(state, ef, sentinelRel)}.`,
+    `[${DISPLAY_NAME}] Required steps, in order, before any other tool call or response:`,
     ...loadSteps(ef, sentinelRel),
-    '[paqad] Only after the final step may you address the prompt.',
+    `[${DISPLAY_NAME}] Only after the final step may you address the prompt.`,
     '',
   ].join('\n');
 }
@@ -145,7 +145,9 @@ async function emitRoute(stdin, projectRoot, sink, afterNarration = '') {
       sink(`${narration}\n${afterNarration}`);
     }
     if (sessionId) {
-      sink(`[paqad] session ${sessionId}: prefix paqad-ai commands with SE_SESSION=${sessionId}\n`);
+      sink(
+        `[${DISPLAY_NAME}] session ${sessionId}: prefix paqad-ai commands with SE_SESSION=${sessionId}\n`,
+      );
     }
     if (routed === 'feature-development') {
       sink(`${taskListSentence(lane ?? null)}\n`);

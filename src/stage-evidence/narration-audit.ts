@@ -1,9 +1,14 @@
+import { DEFAULT_DISPLAY_NAME } from '@/bundle/config.js';
+import { currentDisplayName } from '@/bundle/current.js';
+
 import { extractAssistantText } from './marker-parse.js';
 import { STAGE_NARRATION } from './narration.js';
 import { STAGE_EVIDENCE_STAGES, isKnownStage, type StageId } from './stages.js';
 import { type StageEvidenceSource } from './types.js';
 
-const NARRATION_PREFIX = '▸ paqad';
+function narrationPrefix(): string {
+  return `▸ ${currentDisplayName()}`;
+}
 
 export function isAgentNarratableStage(evidenceSource: StageEvidenceSource): boolean {
   return evidenceSource === 'live-mark' || evidenceSource === 'redo';
@@ -33,10 +38,10 @@ export function unnarratedAdvisory(stages: readonly StageId[]): string {
   if (stages.length === 0) return '';
   const names = stages.join(', ');
   return (
-    `${NARRATION_PREFIX} · you recorded ${stages.length === 1 ? 'a stage' : 'stages'} you never ` +
+    `${narrationPrefix()} · you recorded ${stages.length === 1 ? 'a stage' : 'stages'} you never ` +
     `said out loud: ${names}.\n` +
     'The hook narration does not render on Claude Code Desktop, so the developer saw nothing. ' +
-    'Include the end-of-change receipt and one `▸ paqad` line per stage above in your VISIBLE ' +
+    `Include the end-of-change receipt and one \`${narrationPrefix()}\` line per stage above in your VISIBLE ` +
     'reply, in the final message of this turn — text emitted between tool calls is not ' +
     'reliably rendered.'
   );
@@ -46,7 +51,9 @@ function paqadLines(text: string): string[] {
   return text
     .split('\n')
     .map((line) => line.trim())
-    .filter((line) => line.includes(NARRATION_PREFIX));
+    .filter(
+      (line) => line.includes(narrationPrefix()) || line.includes(`▸ ${DEFAULT_DISPLAY_NAME}`),
+    );
 }
 
 function mentionsStage(line: string, stage: StageId): boolean {

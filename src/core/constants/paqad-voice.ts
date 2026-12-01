@@ -1,3 +1,6 @@
+import { DEFAULT_DISPLAY_NAME } from '@/bundle/config.js';
+import { currentDisplayName } from '@/bundle/current.js';
+
 export const PAQAD_STATUS_GLYPH = {
   good: '🟢',
   failed: '🔴',
@@ -20,11 +23,17 @@ export const PAQAD_VERDICT = {
   inconclusive: 'Inconclusive',
 } as const;
 
-export const PAQAD_FRAME_LEAD = '**▸ paqad**';
+/** The frame lead for the default name; frameLead() gives the one for this project. */
+export const PAQAD_FRAME_LEAD = `**▸ ${DEFAULT_DISPLAY_NAME}**`;
 export const PAQAD_FRAME_SEP = '·';
 
-export function paqadFrameLead(label: string): string {
-  return `${PAQAD_FRAME_LEAD} ${PAQAD_FRAME_SEP} ${label}`;
+/** The bold stage-line lead with the project's display name (NAME-1). */
+export function frameLead(name: string = currentDisplayName()): string {
+  return `**▸ ${name}**`;
+}
+
+export function paqadFrameLead(label: string, name: string = currentDisplayName()): string {
+  return `${frameLead(name)} ${PAQAD_FRAME_SEP} ${label}`;
 }
 
 export function paqadGlyphLegend(): string {

@@ -1,3 +1,4 @@
+import { DEFAULT_AGENT_PREFIX, DEFAULT_NAMESPACE } from '@/bundle/config.js';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -57,16 +58,51 @@ const PLUGIN_EXCLUDED_HOOK_FILES: ReadonlySet<string> = new Set(['silent-update.
 
 export const PAQAD_MUTATING_TOOL_MATCHER = 'Edit|Write|NotebookEdit';
 
-export const PAQAD_STAGE_AGENT_MATCHER = '^(paqad:)?paqad-';
+export interface AgentNaming {
+  /** The plugin namespace, the part of plugin_id before the @. */
+  namespace: string;
+  /** The agent and skill file prefix, for example paqad-. */
+  prefix: string;
+}
 
-export const PAQAD_STAGE_HELPER_MATCHER =
-  '^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync)$';
+export const DEFAULT_AGENT_NAMING: AgentNaming = Object.freeze({
+  namespace: DEFAULT_NAMESPACE,
+  prefix: DEFAULT_AGENT_PREFIX,
+});
 
-export const PAQAD_ONBOARDING_AGENT_MATCHER =
-  '^(paqad:)?paqad-onboarding-(docs|modules|rules|analyze|scripts)$';
+function escapeRegex(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
-export const PAQAD_SUBAGENT_START_MATCHER =
-  '^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|onboarding-(docs|modules|rules|analyze|scripts))$';
+const STAGE_HELPERS = 'planning|specification|development|review|checks|documentation-sync';
+const ONBOARDING_AGENTS = 'onboarding-(docs|modules|rules|analyze|scripts)';
+
+/**
+ * The one builder for every stage-agent hook matcher (AGT-3, FR-10). The default naming
+ * gives today's strings byte for byte.
+ */
+export function stageAgentMatchers(naming: AgentNaming = DEFAULT_AGENT_NAMING): {
+  stageAgent: string;
+  stageHelper: string;
+  onboardingAgent: string;
+  subagentStart: string;
+} {
+  const lead = `^(${escapeRegex(naming.namespace)}:)?${escapeRegex(naming.prefix)}`;
+  return {
+    stageAgent: lead,
+    stageHelper: `${lead}(${STAGE_HELPERS})$`,
+    onboardingAgent: `${lead}${ONBOARDING_AGENTS}$`,
+    subagentStart: `${lead}(${STAGE_HELPERS}|${ONBOARDING_AGENTS})$`,
+  };
+}
+
+export const PAQAD_STAGE_AGENT_MATCHER = stageAgentMatchers().stageAgent;
+
+export const PAQAD_STAGE_HELPER_MATCHER = stageAgentMatchers().stageHelper;
+
+export const PAQAD_ONBOARDING_AGENT_MATCHER = stageAgentMatchers().onboardingAgent;
+
+export const PAQAD_SUBAGENT_START_MATCHER = stageAgentMatchers().subagentStart;
 
 export const PAQAD_SKILL_READ_MATCHER = 'Skill|Read';
 
@@ -352,14 +388,32 @@ export function renderHookCommand(
   return argv ? `${base} ${argv}` : base;
 }
 
+export interface HostHookChainOptions {
+  /** The project's agent naming; matchers follow it (AGT-3). */
+  naming?: AgentNaming;
+  /** The runtime root hook commands run from, for example the bundle link (CDX-1). */
+  root?: string;
+}
+
 export function buildHostHookChain(
   adapterType: string,
   env: NodeJS.ProcessEnv = process.env,
+  options: HostHookChainOptions = {},
 ): RenderedHook[] {
-  const host = NATIVE_HOOK_EVENTS[adapterType];
-  if (!host) {
+  const base = NATIVE_HOOK_EVENTS[adapterType];
+  if (!base) {
     throw new Error(`no native hook event map for adapter "${adapterType}"`);
   }
+  const matchers = options.naming ? stageAgentMatchers(options.naming) : undefined;
+  const host: HostHookEventMap = matchers
+    ? {
+        ...base,
+        subagentMatcher: matchers.stageAgent,
+        ...(base.subagentStartMatcher === undefined
+          ? {}
+          : { subagentStartMatcher: matchers.subagentStart }),
+      }
+    : base;
   const chain: RenderedHook[] = [];
   for (const event of PAQAD_HOOK_EVENT_ORDER) {
     const nativeEvent = host.nativeEvent[event];
@@ -375,7 +429,7 @@ export function buildHostHookChain(
       chain.push({
         nativeEvent,
         matcher: matcherForEvent(event, host),
-        command: renderHookCommand(spec, adapterType, env),
+        command: renderHookCommand(spec, adapterType, env, options.root),
         ...(failClosed ? { onFailure: 'block' as const } : {}),
         ...(timed && spec.timeoutSec !== undefined ? { timeout: spec.timeoutSec } : {}),
       });

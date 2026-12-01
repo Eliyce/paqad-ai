@@ -4,6 +4,7 @@ import { currentFeature } from '@/feature-evidence/stage-ledger.js';
 import type { FixProofPhase } from '@/fix-protocol/fix-proof-record.js';
 import { DEFAULT_PROOF_TIMEOUT_MS, proveFix } from '@/fix-protocol/fix-prove.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 const PHASES: readonly FixProofPhase[] = ['red', 'green'];
 
@@ -84,7 +85,7 @@ export function createFixCommand(): Command {
         command: options.command,
         timeoutMs: limit,
       });
-      console.log(`**▸ paqad** · fix proof ${phase}`);
+      console.log(`**▸ ${currentDisplayName()}** · fix proof ${phase}`);
       console.log(`> ${OUTCOME_LINE[row.outcome]}`);
       console.log(`> ${row.reason}`);
       if (row.outcome === 'error') process.exitCode = 1;

@@ -12,6 +12,7 @@ import {
   type DecisionPacket,
 } from '@/planning/decision-packet.js';
 import { readExperts } from '@/spec-pipeline/run-store.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export interface FixProofMethodInput {
   decision_id: string;
@@ -140,12 +141,12 @@ export function raiseFixProofMethodDecision(
 export function fixProofMethodLine(id: string, options: { deferred?: boolean } = {}): string {
   if (options.deferred) {
     return (
-      `**▸ paqad** · This is a fix, so I need to know how to prove it. I raised ${id} and will ask ` +
+      `**▸ ${currentDisplayName()}** · This is a fix, so I need to know how to prove it. I raised ${id} and will ask ` +
       `it with the rest of this change's questions at the spec questions step. Nothing to answer yet.`
     );
   }
   return (
-    `**▸ paqad** · This is a fix, so I need to know how to prove it. Answer ${id} ` +
+    `**▸ ${currentDisplayName()}** · This is a fix, so I need to know how to prove it. Answer ${id} ` +
     `(\`paqad-ai decision resolve ${id} failing-test\` is my pick), then I'll continue.`
   );
 }

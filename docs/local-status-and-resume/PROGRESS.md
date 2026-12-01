@@ -2,7 +2,7 @@
 
 The one place that says how far the work in [`REQUIREMENTS.md`](REQUIREMENTS.md) has got. Update it in the same pull request as the work it describes. The next slice to build is the first row, in delivery order, whose status is not **Done** and whose dependencies are all **Done**; [`prompts/build-next.md`](prompts/build-next.md) picks it for you.
 
-**Last updated:** 30 November 2026 (all slices S0 to S7 built on `feat/local-status-and-resume`; pull request open).
+**Last updated:** 30 November 2026 (all slices S0 to S7 merged to `main` in #929).
 
 ## Status words
 
@@ -15,14 +15,14 @@ The one place that says how far the work in [`REQUIREMENTS.md`](REQUIREMENTS.md)
 
 | Slice | What it delivers | Requirements | Depends on | Status | Pull request | Evidence |
 | --- | --- | --- | --- | --- | --- | --- |
-| S0 | Answers to the four unknowns | U-1 to U-4 | none | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | Unknowns table below; U-4 measured on this repository |
-| S1 | Read surface: schemas, samples, declaration, reader rules; readable settings | RS-1 to RS-7, RS-9, CFG-1, CFG-2 | none | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | b679fb2a; `tests/unit/read-surface/schemas.test.ts`, `tarball.test.ts`, `tests/unit/core/team-config-registry.test.ts`, `framework-config.test.ts`; schemas and pass/fail samples in `runtime/schemas/read-surface/` |
-| S2 | Heartbeat with process and boot id, written while the band is hidden | HB-1 to HB-6 | S1 | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | 02e66286; `tests/integration/heartbeat-liveness.test.ts`, `tests/unit/health/heartbeat-liveness.test.ts`, `heartbeat-files.test.ts`, `checker-hud-attached.test.ts`, `tests/unit/runtime/hud-heartbeat.test.ts`, `hud-heartbeat-race.test.ts`, `tests/unit/hooks/session-start-heartbeat.test.ts` |
-| S3 | Housekeeping and `paqad-ai prune` | HK-1 to HK-5 | S2 | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | 8cfac60f; `tests/unit/feature-evidence/housekeeping.test.ts`, `abandon.test.ts`, `tests/unit/cli/prune.test.ts` |
-| S4 | Stage checkpoints in local refs | RES-1 to RES-3, RES-7, RES-8 | S1 | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | 2f38525e; `tests/integration/checkpoint.test.ts`, `tests/unit/health/checkpoint-refs-check.test.ts` |
-| S5 | Continue after a usage limit | RES-4 to RES-6 | S4, U-1, U-2 | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | 6ef9435f; `tests/integration/usage-limit-continue.test.ts`, `tests/unit/runtime/usage-limit-stop.test.ts`, `tests/unit/cli/resume.test.ts`, `tests/unit/adapters/shared/native-hook-config.test.ts` |
-| S6 | Estimate before a full lane and `paqad-ai estimate` | EST-1 to EST-8 | S1 | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | b5f5bb73; `tests/unit/cost/estimate.test.ts`, `change-cost.test.ts`, `tests/unit/cli/estimate.test.ts`, `tests/unit/plugin/mod/estimate-band.test.ts` |
-| S7 | Schema export and marketplace target (SHOULD) | RS-8, MKT-1 to MKT-4 | S1 | In progress | [pull request](https://github.com/Eliyce/paqad-ai/pull/929) | 84ee06d0; `tests/unit/read-surface/schema-export.test.ts`, `tests/unit/scripts/marketplace-entry.test.ts`, `tests/unit/ci/release-sync-marketplace.test.ts`, `release-workflow.test.ts` |
+| S0 | Answers to the four unknowns | U-1 to U-4 | none | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | Unknowns table below; U-4 measured on this repository |
+| S1 | Read surface: schemas, samples, declaration, reader rules; readable settings | RS-1 to RS-7, RS-9, CFG-1, CFG-2 | none | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | b679fb2a; `tests/unit/read-surface/schemas.test.ts`, `tarball.test.ts`, `tests/unit/core/team-config-registry.test.ts`, `framework-config.test.ts`; schemas and pass/fail samples in `runtime/schemas/read-surface/` |
+| S2 | Heartbeat with process and boot id, written while the band is hidden | HB-1 to HB-6 | S1 | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | 02e66286; `tests/integration/heartbeat-liveness.test.ts`, `tests/unit/health/heartbeat-liveness.test.ts`, `heartbeat-files.test.ts`, `checker-hud-attached.test.ts`, `tests/unit/runtime/hud-heartbeat.test.ts`, `hud-heartbeat-race.test.ts`, `tests/unit/hooks/session-start-heartbeat.test.ts` |
+| S3 | Housekeeping and `paqad-ai prune` | HK-1 to HK-5 | S2 | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | 8cfac60f; `tests/unit/feature-evidence/housekeeping.test.ts`, `abandon.test.ts`, `tests/unit/cli/prune.test.ts` |
+| S4 | Stage checkpoints in local refs | RES-1 to RES-3, RES-7, RES-8 | S1 | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | 2f38525e; `tests/integration/checkpoint.test.ts`, `tests/unit/health/checkpoint-refs-check.test.ts` |
+| S5 | Continue after a usage limit | RES-4 to RES-6 | S4, U-1, U-2 | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | 6ef9435f; `tests/integration/usage-limit-continue.test.ts`, `tests/unit/runtime/usage-limit-stop.test.ts`, `tests/unit/cli/resume.test.ts`, `tests/unit/adapters/shared/native-hook-config.test.ts` |
+| S6 | Estimate before a full lane and `paqad-ai estimate` | EST-1 to EST-8 | S1 | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | b5f5bb73; `tests/unit/cost/estimate.test.ts`, `change-cost.test.ts`, `tests/unit/cli/estimate.test.ts`, `tests/unit/plugin/mod/estimate-band.test.ts` |
+| S7 | Schema export and marketplace target (SHOULD) | RS-8, MKT-1 to MKT-4 | S1 | Done | [#929](https://github.com/Eliyce/paqad-ai/pull/929) | 84ee06d0; `tests/unit/read-surface/schema-export.test.ts`, `tests/unit/scripts/marketplace-entry.test.ts`, `tests/unit/ci/release-sync-marketplace.test.ts`, `release-workflow.test.ts` |
 
 ## Unknowns
 
@@ -65,3 +65,4 @@ Made by the High Table chief on the developer's delegation, judged on scalabilit
 
 - 25 November 2026: requirements v1.0, this tracker and the build prompt added.
 - 30 November 2026: S0 answered; S1 to S7 built in seven commits (b679fb2a, 02e66286, 8cfac60f, 2f38525e, 6ef9435f, b5f5bb73, 84ee06d0); owner rulings recorded; all slices In progress pending merge.
+- 30 November 2026: #929 merged; S0 to S7 marked Done.

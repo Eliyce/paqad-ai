@@ -1,3 +1,5 @@
+import { DEFAULT_AGENT_PREFIX } from '@/bundle/config.js';
+import { canonicalAgentName } from '@/bundle/current.js';
 import {
   appendEvent as appendJourneyEvent,
   readEvents as readJourneyEvents,
@@ -82,7 +84,9 @@ function runningTasks(tasks: readonly unknown[]): unknown[] {
 }
 
 export function stageAgentTaskCount(tasks: readonly unknown[]): number {
-  return runningTasks(tasks).filter((task) => agentTypeOf(task)?.startsWith('paqad-')).length;
+  return runningTasks(tasks).filter((task) =>
+    canonicalAgentName(agentTypeOf(task) ?? '').startsWith(DEFAULT_AGENT_PREFIX),
+  ).length;
 }
 
 export function tasksCarryAgentType(tasks: readonly unknown[]): boolean {

@@ -41,6 +41,7 @@ import {
   resolvePackageEcosystem,
   upsertStackDocCommandRow,
 } from '@/checks/testing-record.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 const TESTING_RECORDED_NOTE =
   'recorded the test runner in .paqad/project-profile.yaml (once per lockfile change)';
@@ -153,7 +154,7 @@ export function createChecksCommand(): Command {
         );
         return;
       }
-      console.log('**▸ paqad** · checks plan');
+      console.log(`**▸ ${currentDisplayName()}** · checks plan`);
       console.log(`> stage 1 (serial): ${stage1.join(', ') || '—'}`);
       console.log(`> stage 2 (concurrent): ${stage2.join(', ') || '—'}`);
       console.log(`> test: ${describeTestMode(plan.mode, plan.processes, plan.reason)}`);
@@ -249,7 +250,7 @@ async function runAndRecordChecks(
   if (result.testing_recorded) console.error(TESTING_RECORDED_NOTE);
 
   if (!result.ran) {
-    console.log('**▸ paqad** · no checks mapped: Inconclusive');
+    console.log(`**▸ ${currentDisplayName()}** · no checks mapped: Inconclusive`);
     console.log('> ⚪ No format/test/build command is mapped in the project profile.');
     if (!options.silent) console.log(JSON.stringify({ ran: false, passed: null }));
     return;
@@ -303,10 +304,10 @@ export function renderReceipt(
 ): string[] {
   const lines: string[] = [];
   const header = !result.passed
-    ? `**▸ paqad** · checks failed: Needs your attention (${fmtSecs(result.duration_ms)})`
+    ? `**▸ ${currentDisplayName()}** · checks failed: Needs your attention (${fmtSecs(result.duration_ms)})`
     : testUnreadable(result)
-      ? `**▸ paqad** · checks ran, but no test results could be read: Inconclusive (${fmtSecs(result.duration_ms)})`
-      : `**▸ paqad** · checks green (${fmtSecs(result.duration_ms)})`;
+      ? `**▸ ${currentDisplayName()}** · checks ran, but no test results could be read: Inconclusive (${fmtSecs(result.duration_ms)})`
+      : `**▸ ${currentDisplayName()}** · checks green (${fmtSecs(result.duration_ms)})`;
   lines.push(header);
 
   for (const command of result.commands) {

@@ -114,9 +114,9 @@
     "plugin:test": "node scripts/test-plugin.mjs",
     "ci": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run test:coverage && pnpm run graph-ui:test && pnpm run build && pnpm run plugin:validate && pnpm run plugin:test",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "version-packages": "changeset version && node scripts/release-sync.mjs mark",
     "release": "pnpm run build && changeset publish",
-    "prepublishOnly": "node scripts/release-sync.mjs prepublish"
+    "prepublishOnly": "node scripts/release-sync.mjs release-type && node scripts/release-sync.mjs prepublish"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",

@@ -24,6 +24,9 @@ import {
   parseHookPayload,
   resolveProjectRoot,
 } from './lib/paqad-disabled.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 export function isSentinelWrite(input) {
   try {
@@ -50,8 +53,8 @@ function logId(id) {
 function changedFilesBlock(files, writeRel) {
   const noun = files.length === 1 ? 'file' : 'files';
   return [
-    `[paqad] Blocked: ${files.length} instruction ${noun} changed since you loaded them.`,
-    `[paqad] Read them, then write ${writeRel} and retry:`,
+    `[${DISPLAY_NAME}] Blocked: ${files.length} instruction ${noun} changed since you loaded them.`,
+    `[${DISPLAY_NAME}] Read them, then write ${writeRel} and retry:`,
     ...changedFilesLines(files),
     '',
   ].join('\n');
@@ -94,16 +97,16 @@ function evaluateEntryGate(input) {
   }
   const subagentLine = markerRel
     ? [
-        `[paqad] You are a paqad stage subagent. After loading, record THIS agent's own load by ` +
+        `[${DISPLAY_NAME}] You are a ${DISPLAY_NAME} stage subagent. After loading, record THIS agent's own load by ` +
           `creating ${markerRel} (Write it, or \`mkdir -p .paqad/session/agent-entry && touch ${markerRel}\`); ` +
           'then retry your edit. Writing .paqad/.agent-entry-loaded with the Write tool clears it too.',
       ]
     : [];
   process.stderr.write(
     [
-      '[paqad] Blocked: load the paqad framework before editing.',
+      `[${DISPLAY_NAME}] Blocked: load the ${DISPLAY_NAME} framework before editing.`,
       ENABLEMENT_VERIFIED_LINE,
-      '[paqad] Required steps:',
+      `[${DISPLAY_NAME}] Required steps:`,
       ...loadSteps(ef, sentinelRel),
       ...subagentLine,
       '',

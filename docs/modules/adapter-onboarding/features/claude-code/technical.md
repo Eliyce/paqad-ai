@@ -228,6 +228,30 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   catch `/paqad:onboard`. With none of the three, onboarding is the npm onboarding, byte for
   byte (pinned by `tests/unit/adapters/native-hook-config.golden.test.ts`).
 
+## Bundled by another plugin
+
+- A committed `.paqad/configs/bundle.yaml` (schema_version 1: display_name, plugin_id,
+  marketplace, agent_prefix, managed_version) means another plugin ships paqad. The display
+  name replaces "paqad" in stage lines, hook messages, session start, agent and skill labels,
+  entry files and the HUD band. Host settings, ignore blocks and hook matchers read the plugin
+  id and marketplace key, and agent files use the agent prefix (default `paqad-`).
+- The committed `framework-path.txt` holds `~/.paqad-ai/bundles/<slug>/current`, where the slug
+  comes from the plugin id before "@". Session start repoints that link at the bundling
+  plugin's stable data copy. A missing target gives a warning instead of a silent fallback.
+- No self-update runs in a bundle on either route; messages point to the bundling plugin.
+  managed_version pins `updates.minimum_version`; a hand edit warns and is reset at the next
+  session start.
+- When bundle.yaml is present but the running copy is paqad's own plugin or the npm install,
+  paqad prints one hint line and its own hooks stand down. Explicit CLI calls still run.
+- Every entry file's fallback now warns "Checks are off: <display name> missing" with the fix,
+  also when paqad runs alone. When paqad is disabled the agent still acts as a normal assistant.
+- With a non-default agent prefix or namespace, entry files gain a "Stage agents" line telling
+  the agent to dispatch `<namespace>:<prefix><stage>` wherever the router names `paqad:paqad-<stage>`.
+- When bundle.yaml changes the plugin id or marketplace repo, the Claude settings write prints
+  "plugin id / marketplace repo changes from X to Y, applying the new value" before applying it.
+- display_name refuses `$` and control characters.
+- Full details: `docs/bundling/REQUIREMENTS.md`.
+
 ## The plugin runtime copy
 
 - `~/.paqad-ai/current` must survive Claude Code deleting an old plugin cache folder. The

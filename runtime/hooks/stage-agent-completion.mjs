@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { canonicalAgentName } from './lib/bundle-config.mjs';
 import process from 'node:process';
 
 import {
@@ -93,7 +94,12 @@ async function main(input) {
 
 async function recordOnboardingStop(projectRoot, payload) {
   const agentType = typeof payload?.agent_type === 'string' ? payload.agent_type : '';
-  if (!/^(paqad:)?paqad-onboarding-/u.test(agentType)) return false;
+  if (
+    !/^(paqad:)?paqad-onboarding-/u.test(
+      canonicalAgentName(agentType, process.env.CLAUDE_PROJECT_DIR || process.cwd()),
+    )
+  )
+    return false;
   try {
     const url = new URL('../../dist/onboarding/journey/agents.js', import.meta.url);
     const { recordOnboardingAgentStop } = await import(url.href);

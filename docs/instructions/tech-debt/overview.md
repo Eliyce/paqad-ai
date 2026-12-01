@@ -26,6 +26,13 @@ Open items captured during the foundation documentation pass. Promote to issues 
 Each open `TD-<ULID>` item recorded with `paqad-ai debt add` is listed here, newest first. paqad rewrites the lines between the markers; edit the item files, not this list.
 
 <!-- paqad:tech-debt:start -->
+- [TD-01M8Q25F13ZWX258H6C5MXPWN9](TD-01M8Q25F13ZWX258H6C5MXPWN9.md) (bug, medium): display_name: refuse $ and control characters; use a replacer function in brandAgentText
+- [TD-01M8Q25E2JJ2MZ4BYBT6PNQCZC](TD-01M8Q25E2JJ2MZ4BYBT6PNQCZC.md) (bug, low): managed_version write: scope the minimum_version edit to the updates block
+- [TD-01M8Q25D44DBV8896A4RSMAJD4](TD-01M8Q25D44DBV8896A4RSMAJD4.md) (bug, medium): Bundle link repoint: rename over an existing junction fails on Windows
+- [TD-01M8Q252Z826C1C3Y0T71HQ7MG](TD-01M8Q252Z826C1C3Y0T71HQ7MG.md) (debt, low): Fold the duplicated cloud HUD line into one source
+- [TD-01M8Q251Y5FA7ATJJHRMFTAPSD](TD-01M8Q251Y5FA7ATJJHRMFTAPSD.md) (gap, low): Docs: codex-cli technical.md bundle link and stored journeys for the checks-off warning (FR-18)
+- [TD-01M8Q250YPFJXA4DEMT2RSPRSJ](TD-01M8Q250YPFJXA4DEMT2RSPRSJ.md) (gap, low): Run the release-type check on the Version Packages PR (FR-17)
+- [TD-01M8Q24ZS99QCA2P8DV75EE5WJ](TD-01M8Q24ZS99QCA2P8DV75EE5WJ.md) (debt, medium): NAME-4 guard: fold into quality-ratchet, close the (NAME-3) comment escape, cover all FR-5 surfaces
 - [TD-01M8NXT3RDES6W8DQNR97JMAFK](TD-01M8NXT3RDES6W8DQNR97JMAFK.md) (follow-up, low): AC-35 usage-limit band has no screenshot evidence yet
 - [TD-01M8NXT30E7ZZDED457GK3V282](TD-01M8NXT30E7ZZDED457GK3V282.md) (gap, medium): Spec-review defect rows are dropped at freeze, so review cannot check them
 - [TD-01M8GQQFEMNJNBEWYY3KT4ZFR6](TD-01M8GQQFEMNJNBEWYY3KT4ZFR6.md) (gap, medium): Plugin repair advice names claude plugin commands inside Codex

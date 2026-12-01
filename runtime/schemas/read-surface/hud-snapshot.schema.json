@@ -41,6 +41,13 @@
     "rule_overrides"
   ],
   "properties": {
+    "display_name": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 40
+    },
     "onboarding": {
       "type": [
         "object",

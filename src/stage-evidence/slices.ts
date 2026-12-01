@@ -31,6 +31,7 @@ import {
   SLICE_GATE_KIND,
   SLICE_START_KIND,
 } from './types.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const DEAD_SLICE_MS = 60 * 60 * 1000;
 
@@ -520,7 +521,7 @@ export function sliceWriteRefusal(input: {
 
 export function formatSliceWriteRefusal(refusal: SliceWriteRefusal): string {
   return (
-    `**▸ paqad** · write blocked: slice \`${refusal.workstream}\` writes only its own files\n` +
+    `**▸ ${currentDisplayName()}** · write blocked: slice \`${refusal.workstream}\` writes only its own files\n` +
     `> 🔴 Needs your attention: \`${refusal.target}\` is outside the owned files of slice ` +
     `\`${refusal.workstream}\` in plan.json. A slice agent edits only its workstream's owned files ` +
     `and its progress file under \`${SLICE_SCRATCH_ROOT}\`; lead-owned files belong to the lead.`

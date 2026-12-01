@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -491,7 +491,7 @@ export function syncTags({ remote = 'origin' } = {}) {
         '--title',
         tag,
         `--latest=${version === current}`,
-        ...(notes ? ['--notes', notes] : ['--generate-notes']),
+        ...(notes ? ['--notes', releaseBody(notes)] : ['--generate-notes']),
       ]);
       actions.push(`released ${tag}`);
     }
@@ -575,6 +575,76 @@ function isDirectRun() {
   );
 }
 
+// REL-1 to REL-3: every CHANGELOG section and GitHub Release starts with its bump level.
+export const RELEASE_TYPE_LINE = /^Release type: (major|minor|patch)$/;
+const BUMP_HEADINGS = [
+  ['major', '### Major Changes'],
+  ['minor', '### Minor Changes'],
+  ['patch', '### Patch Changes'],
+];
+
+export function releaseTypeOf(section) {
+  for (const [type, heading] of BUMP_HEADINGS) {
+    if (section.split('\n').some((line) => line.trim() === heading)) return type;
+  }
+  return null;
+}
+
+/** Major entries whose summary does not start with BREAKING (REL-3). */
+export function majorsWithoutBreaking(section) {
+  const lines = section.split('\n');
+  const start = lines.findIndex((line) => line.trim() === '### Major Changes');
+  if (start === -1) return [];
+  const out = [];
+  for (let i = start + 1; i < lines.length && !lines[i].startsWith('### '); i += 1) {
+    const match = /^- (?:[0-9a-f]{7,40}: )?(.*)$/.exec(lines[i]);
+    if (match && !match[1].startsWith('BREAKING')) out.push(match[1]);
+  }
+  return out;
+}
+
+/** Write the Release type line into the newest CHANGELOG section that lacks one. */
+export function markChangelog(text) {
+  const lines = text.split('\n');
+  const head = lines.findIndex((line) => /^## \d/.test(line));
+  if (head === -1) return text;
+  const end = lines.findIndex((line, index) => index > head && line.startsWith('## '));
+  const section = lines.slice(head + 1, end === -1 ? undefined : end).join('\n');
+  const first = section.split('\n').find((line) => line.trim() !== '');
+  if (first !== undefined && RELEASE_TYPE_LINE.test(first.trim())) return text;
+  const type = releaseTypeOf(section);
+  if (type === null) return text;
+  const missing = majorsWithoutBreaking(section);
+  if (missing.length > 0) {
+    throw new Error(`a major changeset needs a BREAKING summary: ${missing.join('; ')}`);
+  }
+  lines.splice(head + 1, 0, '', `Release type: ${type}`);
+  return lines.join('\n');
+}
+
+/** Null when the section starts with a correct Release type line, else the problem. */
+export function releaseTypeProblem(section) {
+  const first = section.split('\n').find((line) => line.trim() !== '');
+  const match = first === undefined ? null : RELEASE_TYPE_LINE.exec(first.trim());
+  if (match === null)
+    return 'the CHANGELOG section does not start with "Release type: major|minor|patch"';
+  const derived = releaseTypeOf(section);
+  if (derived !== null && derived !== match[1])
+    return `Release type says ${match[1]} but the changes are ${derived}`;
+  if (match[1] === 'major' && majorsWithoutBreaking(section).length > 0) {
+    return 'a major release needs a BREAKING summary';
+  }
+  return null;
+}
+
+/** The GitHub Release body: the section, its first line the Release type line. */
+export function releaseBody(section) {
+  const first = section.split('\n').find((line) => line.trim() !== '');
+  if (first !== undefined && RELEASE_TYPE_LINE.test(first.trim())) return section;
+  const type = releaseTypeOf(section) ?? 'patch';
+  return `Release type: ${type}\n\n${section}`;
+}
+
 function npmPoll() {
   return {
     waitSeconds: Number(process.env.RELEASE_SYNC_NPM_WAIT_SECONDS ?? 10),
@@ -596,6 +666,23 @@ function main(command) {
   if (command === 'ci-green') return ciGreen();
   if (command === 'scope') return scope();
   if (command === 'prepublish') return prepublish();
+  if (command === 'release-type') {
+    const problem = releaseTypeProblem(changelogSection(releaseRef(), packageVersion()));
+    if (problem !== null) {
+      console.error(`[release] ${problem}; nothing was published, tagged or released.`);
+      return 1;
+    }
+    return 0;
+  }
+  if (command === 'mark') {
+    try {
+      writeFileSync('CHANGELOG.md', markChangelog(readFileSync('CHANGELOG.md', 'utf8')));
+      return 0;
+    } catch (error) {
+      console.error(`[release] ${error.message}`);
+      return 1;
+    }
+  }
   if (command === 'tags') {
     const version = packageVersion();
     if (!waitForNpm(version, npmPoll())) {

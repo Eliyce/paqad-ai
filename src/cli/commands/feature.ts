@@ -8,6 +8,7 @@ import { titleActiveFeature } from '@/feature-evidence/rename.js';
 import { resolveReportFeatureRef, writeFeatureReport } from '@/feature-evidence/report-writer.js';
 import { currentFeature, resolveFeatureRef } from '@/feature-evidence/stage-ledger.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export function createFeatureCommand(): Command {
   const command = new Command('feature').description(
@@ -36,7 +37,7 @@ export function createFeatureCommand(): Command {
       if (bundle.strays.length > 0) {
         const one = bundle.strays.length === 1;
         console.error(
-          `**▸ paqad** · 🟡 this bundle carries ${bundle.strays.length} ${one ? 'file that does' : 'files that do'} ` +
+          `**▸ ${currentDisplayName()}** · 🟡 this bundle carries ${bundle.strays.length} ${one ? 'file that does' : 'files that do'} ` +
             `not belong in it: ${bundle.strays.join(', ')}`,
         );
       }
@@ -98,7 +99,7 @@ export function createFeatureCommand(): Command {
           const url = pathToFileURL(result.path).href;
           const ESC = String.fromCharCode(27);
           const link = `${ESC}]8;;${url}${ESC}\\report.html${ESC}]8;;${ESC}\\`;
-          console.log(`**▸ paqad** · report: ${link}`);
+          console.log(`**▸ ${currentDisplayName()}** · report: ${link}`);
           console.log(result.path);
         }
         console.log(JSON.stringify({ rendered: true, feature: dirName, path: result.path }));
@@ -131,7 +132,7 @@ export function createFeatureCommand(): Command {
         process.exitCode = 1;
         return;
       }
-      console.log(`**▸ paqad** · titled this change: ${titled}`);
+      console.log(`**▸ ${currentDisplayName()}** · titled this change: ${titled}`);
       console.log(JSON.stringify({ titled: true, feature: titled }));
     });
 
@@ -150,7 +151,7 @@ export function createFeatureCommand(): Command {
       }
       const result = pruneFeatureBundles(options.projectRoot, keep);
       console.log(
-        `**▸ paqad** · pruned ${result.removed.length} old feature bundle${result.removed.length === 1 ? '' : 's'}`,
+        `**▸ ${currentDisplayName()}** · pruned ${result.removed.length} old feature bundle${result.removed.length === 1 ? '' : 's'}`,
       );
       console.log(JSON.stringify({ removed: result.removed.length, kept: result.kept.length }));
     });

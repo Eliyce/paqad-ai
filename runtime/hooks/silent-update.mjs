@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { validBundleConfig } from './lib/bundle-config.mjs';
 import { execFileSync, spawn } from 'node:child_process';
 import {
   appendFileSync,
@@ -31,6 +32,10 @@ async function main() {
     process.env.CLAUDE_PROJECT_DIR || process.env.PAQAD_PROJECT_ROOT || process.cwd();
 
   if (isPaqadDisabled(projectRoot)) {
+    return;
+  }
+  // UPD-1: inside a bundle (or beside one) the bundling plugin owns the version.
+  if (validBundleConfig(projectRoot)) {
     return;
   }
   if (process.env.CLAUDE_PROJECT_DIR) {

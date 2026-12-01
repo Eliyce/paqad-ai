@@ -21,6 +21,7 @@ import { installGitHooks } from '@/feature-evidence/git-hooks.js';
 import { featureReportEnabled, writeFeatureReport } from '@/feature-evidence/report-writer.js';
 import { currentFeature } from '@/feature-evidence/stage-ledger.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface LinkOptions {
   projectRoot: string;
@@ -211,7 +212,7 @@ export function createDeliveryLinkCommand(deps: DeliveryLinkDeps = {}): Command 
         return;
       }
       console.log(
-        `**▸ paqad** · git linkage hooks ready (${result.installed.join(', ') || 'up to date'})`,
+        `**▸ ${currentDisplayName()}** · git linkage hooks ready (${result.installed.join(', ') || 'up to date'})`,
       );
       console.log(JSON.stringify({ installed: result.installed, skipped: result.skipped }));
     });

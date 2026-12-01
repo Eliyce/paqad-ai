@@ -5,6 +5,7 @@ import { resolveSessionId } from '@/rag-ledger/session.js';
 import { resolveEffectiveLane } from './effective-lane.js';
 import { classifyStage, liveStageToStart } from './live-writer.js';
 import { type StageId } from './stages.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export const STAGE_NARRATION: Record<StageId, string> = {
   ticket_intake: 'picking up the ticket and reading what it needs',
@@ -19,7 +20,7 @@ export const STAGE_NARRATION: Record<StageId, string> = {
 
 export function stageNarrationLine(stage: string): string {
   const text = STAGE_NARRATION[stage as StageId];
-  return text ? `**▸ paqad** · ${text}` : '';
+  return text ? `**▸ ${currentDisplayName()}** · ${text}` : '';
 }
 
 export interface NarrateStageInput {

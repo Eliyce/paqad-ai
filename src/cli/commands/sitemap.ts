@@ -39,6 +39,7 @@ import {
   buildUnresolvedLinksCheck,
   resolveTransitions,
 } from '@/site-map/transitions.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface RunFlags {
   projectRoot: string;
@@ -62,10 +63,9 @@ export function createSitemapCommand(): Command {
           gatherer: createSiteMapGatherer(options.projectRoot),
         });
         const verdictLine: Record<SiteMapVerdict, string> = {
-          safe: '**▸ paqad** · site map — the map matches the code. Safe to merge.',
-          attention: `**▸ paqad** · site map — found ${result.finding_count} thing(s) worth a look. Needs your attention.`,
-          inconclusive:
-            '**▸ paqad** · site map — could not confirm the map against the code. Inconclusive.',
+          safe: `**▸ ${currentDisplayName()}** · site map — the map matches the code. Safe to merge.`,
+          attention: `**▸ ${currentDisplayName()}** · site map — found ${result.finding_count} thing(s) worth a look. Needs your attention.`,
+          inconclusive: `**▸ ${currentDisplayName()}** · site map — could not confirm the map against the code. Inconclusive.`,
         };
         console.log(verdictLine[result.verdict]);
         const linkNoun = result.transition_count === 1 ? 'link' : 'links';
@@ -93,7 +93,9 @@ export function createSitemapCommand(): Command {
           );
         }
       } catch (error) {
-        console.error(`**▸ paqad** · sitemap run failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · sitemap run failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });
@@ -108,7 +110,7 @@ export function createSitemapCommand(): Command {
         const existing = readCanonicalSiteMap(root);
         if (existing === null && existsSync(canonicalAppMapPath(root))) {
           console.error(
-            '**▸ paqad** · sitemap draft refused: docs/site-map/app-map.yaml exists but is not a readable, schema-valid map, and drafting over it would destroy authored content. Fix or remove the file, then re-run.',
+            `**▸ ${currentDisplayName()}** · sitemap draft refused: docs/site-map/app-map.yaml exists but is not a readable, schema-valid map, and drafting over it would destroy authored content. Fix or remove the file, then re-run.`,
           );
           process.exitCode = 2;
           return;
@@ -179,20 +181,24 @@ export function createSitemapCommand(): Command {
         const kept = existing === null ? 0 : existing.surfaces.length;
         if (mapPath === null) {
           console.log(
-            `**▸ paqad** · site map — nothing to redraw: ${skipped.length} unchanged group(s), the map at ${canonicalAppMapPath(root)} is already up to date (kept ${kept} existing surface(s)).`,
+            `**▸ ${currentDisplayName()}** · site map — nothing to redraw: ${skipped.length} unchanged group(s), the map at ${canonicalAppMapPath(root)} is already up to date (kept ${kept} existing surface(s)).`,
           );
         } else {
           console.log(
-            `**▸ paqad** · site map — drafted ${appended} new surface(s) into ${mapPath} (kept ${kept} existing, skipped ${skipped.length} unchanged group(s)). Add the meaning the code does not carry, then run \`sitemap run\` to prove it.`,
+            `**▸ ${currentDisplayName()}** · site map — drafted ${appended} new surface(s) into ${mapPath} (kept ${kept} existing, skipped ${skipped.length} unchanged group(s)). Add the meaning the code does not carry, then run \`sitemap run\` to prove it.`,
           );
         }
         const unresolved = buildUnresolvedLinksCheck(resolution.dropped);
         if (unresolved !== null) {
-          console.log(`**▸ paqad** · site map — ${unresolved.reason} ${unresolved.install_hint}`);
+          console.log(
+            `**▸ ${currentDisplayName()}** · site map — ${unresolved.reason} ${unresolved.install_hint}`,
+          );
         }
         process.exitCode = 0;
       } catch (error) {
-        console.error(`**▸ paqad** · sitemap draft failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · sitemap draft failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });
@@ -213,13 +219,17 @@ export function createSitemapCommand(): Command {
           now: new Date(),
         });
         const inventory = deriveSiteMapInventory(gathered.extraction);
-        console.log(`**▸ paqad** · site map — ${describeSiteMapInventory(inventory)}`);
+        console.log(
+          `**▸ ${currentDisplayName()}** · site map — ${describeSiteMapInventory(inventory)}`,
+        );
         process.exitCode = 0;
         if (!options.quiet) {
           console.log(JSON.stringify(inventory));
         }
       } catch (error) {
-        console.error(`**▸ paqad** · sitemap inventory failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · sitemap inventory failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });
@@ -232,7 +242,7 @@ export function createSitemapCommand(): Command {
       const progress = await readProgress(options.projectRoot);
       if (progress === null) {
         console.log(
-          '**▸ paqad** · site map — no progress recorded yet, so a run would start from the beginning.',
+          `**▸ ${currentDisplayName()}** · site map — no progress recorded yet, so a run would start from the beginning.`,
         );
         console.log(JSON.stringify({ status: 'none' }));
         process.exitCode = 0;
@@ -244,7 +254,7 @@ export function createSitemapCommand(): Command {
           ? 'Nothing left to do.'
           : `Next up: ${summary.next.id} (${summary.next.label}).`;
       console.log(
-        `**▸ paqad** · site map — ${summary.done} of ${summary.total} done, ${summary.writing} writing, ${summary.failed} failed, ${summary.remaining} to go. ${nextLine}`,
+        `**▸ ${currentDisplayName()}** · site map — ${summary.done} of ${summary.total} done, ${summary.writing} writing, ${summary.failed} failed, ${summary.remaining} to go. ${nextLine}`,
       );
       console.log(JSON.stringify({ status: 'ready', ...summary }));
       process.exitCode = 0;
@@ -259,24 +269,28 @@ export function createSitemapCommand(): Command {
         const result = deriveCreationQuestions(options.projectRoot);
         if (result.status === 'no-map') {
           console.log(
-            '**▸ paqad** · site map — no authored map yet, so there is nothing to ask. Write docs/site-map/app-map.yaml first.',
+            `**▸ ${currentDisplayName()}** · site map — no authored map yet, so there is nothing to ask. Write docs/site-map/app-map.yaml first.`,
           );
           console.log(JSON.stringify({ status: 'no-map', to_ask: [] }));
           return;
         }
         const { to_ask, reused, reopened } = result.reconciliation;
         if (to_ask.length === 0) {
-          console.log('**▸ paqad** · site map — the map is fully decided. Nothing left to ask.');
+          console.log(
+            `**▸ ${currentDisplayName()}** · site map — the map is fully decided. Nothing left to ask.`,
+          );
         } else {
           console.log(
-            `**▸ paqad** · site map — ${to_ask.length} question(s) need your call before the map is settled.`,
+            `**▸ ${currentDisplayName()}** · site map — ${to_ask.length} question(s) need your call before the map is settled.`,
           );
         }
         console.log(
           JSON.stringify({ status: 'ready', to_ask, reused_count: reused.length, reopened }),
         );
       } catch (error) {
-        console.error(`**▸ paqad** · sitemap questions failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · sitemap questions failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });
@@ -293,13 +307,13 @@ export function createSitemapCommand(): Command {
         const result = recordCreationAnswers(options.projectRoot, decisions);
         if (result.status === 'no-map') {
           console.error(
-            '**▸ paqad** · site map — no authored map to record answers against. Write docs/site-map/app-map.yaml first.',
+            `**▸ ${currentDisplayName()}** · site map — no authored map to record answers against. Write docs/site-map/app-map.yaml first.`,
           );
           process.exitCode = 1;
           return;
         }
         console.log(
-          `**▸ paqad** · site map — recorded ${result.recorded} answer(s) to the map's creation questions.`,
+          `**▸ ${currentDisplayName()}** · site map — recorded ${result.recorded} answer(s) to the map's creation questions.`,
         );
         if (result.unknown.length > 0) {
           console.log(
@@ -311,7 +325,9 @@ export function createSitemapCommand(): Command {
         }
         process.exitCode = 0;
       } catch (error) {
-        console.error(`**▸ paqad** · sitemap answer failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · sitemap answer failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });
@@ -334,19 +350,21 @@ export function createSitemapCommand(): Command {
         try {
           const result = runJourneyCuration({ projectRoot: options.projectRoot, id, action });
           if (!result.ok) {
-            console.error(`**▸ paqad** · sitemap journey ${action}: ${result.reason}`);
+            console.error(
+              `**▸ ${currentDisplayName()}** · sitemap journey ${action}: ${result.reason}`,
+            );
             process.exitCode = 1;
             return;
           }
           console.log(
             result.status === 'confirmed'
-              ? `**▸ paqad** · journey "${id}" confirmed — it is now part of the map.`
-              : `**▸ paqad** · journey "${id}" rejected — removed from the map.`,
+              ? `**▸ ${currentDisplayName()}** · journey "${id}" confirmed — it is now part of the map.`
+              : `**▸ ${currentDisplayName()}** · journey "${id}" rejected — removed from the map.`,
           );
           process.exitCode = 0;
         } catch (error) {
           console.error(
-            `**▸ paqad** · sitemap journey ${action} failed: ${(error as Error).message}`,
+            `**▸ ${currentDisplayName()}** · sitemap journey ${action} failed: ${(error as Error).message}`,
           );
           process.exitCode = 2;
         }

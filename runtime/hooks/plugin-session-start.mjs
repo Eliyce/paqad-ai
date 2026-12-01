@@ -40,6 +40,22 @@ import {
 } from './lib/paqad-disabled.mjs';
 import { isDirectEntry } from './lib/direct-entry.mjs';
 import { maybeSpawnMigrationTick } from './lib/plugin-migration-tick.mjs';
+import { hookDisplayName } from './lib/display-name.mjs';
+import {
+  bundleConfigWarning,
+  bundleMode,
+  displayName as bundleDisplayName,
+  pluginId as bundlePluginId,
+  runningCopyFromEnv,
+} from './lib/bundle-config.mjs';
+import {
+  checksOffWarning,
+  hintLine,
+  keepManagedVersion,
+  repointBundleLink,
+} from './lib/bundle-session.mjs';
+
+const DISPLAY_NAME = hookDisplayName();
 
 function frameworkHome(env = process.env) {
   return env.PAQAD_FRAMEWORK_HOME || join(homedir(), '.paqad-ai', 'current');
@@ -401,13 +417,53 @@ function runtimeVersion(projectRoot, env) {
   return readPackageVersion(resolved) ?? readPackageVersion(dirname(resolved));
 }
 
-function reportVersionMismatch(pluginRoot, projectRoot, env, deps) {
+function reportVersionMismatch(pluginRoot, projectRoot, env, deps, bundled = false) {
   const plugin = readPackageVersion(pluginRoot);
   const runtime = runtimeVersion(projectRoot, env);
   if (!plugin || !runtime || plugin === runtime) return;
-  const line = `paqad: plugin ${plugin} and runtime ${runtime} differ; run \`paqad-ai update\``;
-  appendHooksLog(projectRoot, line);
+  const logLine = `paqad: plugin ${plugin} and runtime ${runtime} differ; run \`paqad-ai update\``;
+  appendHooksLog(projectRoot, logLine);
+  const name = bundleDisplayName(projectRoot);
+  // UPD-2: inside a bundle the fix is the bundling plugin's own update.
+  const line = bundled
+    ? `${name}: plugin ${plugin} and runtime ${runtime} differ; update the ${name} plugin`
+    : logLine;
   (deps.print ?? ((text) => process.stdout.write(`${text}\n`)))(line);
+}
+
+/**
+ * The bundle.yaml part of a session start (B3 to B5). Returns 'stop' in hint mode after
+ * the one hint line, else the mode. Bundled mode repoints the bundle's own link and never
+ * the machine-wide one (DEC-4).
+ */
+export function bundleSessionStart(pluginRoot, env, payload, deps = {}) {
+  const print = deps.print ?? ((text) => process.stdout.write(`${text}\n`));
+  const projectRoot = resolveProjectRoot(env, payload);
+  const mode = bundleMode(projectRoot, deps.running ?? runningCopyFromEnv(env));
+  if (mode === 'hint') {
+    if (!isPaqadDisabled(projectRoot, env)) print(hintLine(bundlePluginId(projectRoot)));
+    return 'stop';
+  }
+  const refused = bundleConfigWarning(projectRoot);
+  if (refused) print(refused);
+  if (mode === 'bundled') {
+    const stable = ensureStablePluginRuntime(join(pluginRoot, 'runtime'), env);
+    repointBundleLink(bundlePluginId(projectRoot), stable, env.HOME ?? homedir());
+  }
+  return mode;
+}
+
+function bundleAfterOnboarded(pluginRoot, projectRoot, env, payload, deps, mode) {
+  const print = deps.print ?? ((text) => process.stdout.write(`${text}\n`));
+  if (isPaqadDisabled(projectRoot, env)) return;
+  const warning = checksOffWarning(projectRoot, sessionIdFrom(payload, env), env.HOME ?? homedir());
+  if (warning) print(warning);
+  for (const line of keepManagedVersion(
+    projectRoot,
+    mode === 'bundled' ? readPackageVersion(pluginRoot) : null,
+  )) {
+    print(line);
+  }
 }
 
 export function runPluginSessionStart(env = process.env, payload = undefined, deps = {}) {
@@ -417,13 +473,15 @@ export function runPluginSessionStart(env = process.env, payload = undefined, de
   }
   const pluginRuntime = join(pluginRoot, 'runtime');
   writePluginSeen(pluginRoot, env);
+  const mode = bundleSessionStart(pluginRoot, env, payload, deps);
+  if (mode === 'stop') return;
   (deps.tick ?? maybeSpawnMigrationTick)({
     source: 'plugin',
     sessionId: sessionIdFrom(payload, env),
     cliPath: join(pluginRoot, 'dist', 'cli', 'index.js'),
     env,
   });
-  repointFrameworkLink(pluginRuntime, env);
+  if (mode !== 'bundled') repointFrameworkLink(pluginRuntime, env);
 
   const projectRoot = resolveProjectRoot(env, payload);
   if (!isProjectOnboarded(projectRoot)) {
@@ -441,20 +499,20 @@ export function runPluginSessionStart(env = process.env, payload = undefined, de
   ensureBinOnPath(pluginRuntime, env);
   removeDeadNpmHookLines(claudeSettingsPath(env));
   removeHomeStageAgents(claudeAgentsDir(env));
-  maybeRefreshVersion(pluginRoot, projectRoot);
-  reportVersionMismatch(pluginRoot, projectRoot, env, deps);
+  bundleAfterOnboarded(pluginRoot, projectRoot, env, payload, deps, mode);
+  // UPD-1: no self-update inside a bundle.
+  if (mode !== 'bundled') maybeRefreshVersion(pluginRoot, projectRoot, deps);
+  reportVersionMismatch(pluginRoot, projectRoot, env, deps, mode === 'bundled');
 }
 
 export const CODEX_HOST = 'codex-cli';
 
-export const CODEX_NOT_SET_UP_LINE =
-  "paqad is installed but this project isn't set up for paqad yet. Run paqad-ai onboard to set it up.";
+export const CODEX_NOT_SET_UP_LINE = `${DISPLAY_NAME} is installed but this project isn't set up for ${DISPLAY_NAME} yet. Run paqad-ai onboard to set it up.`;
 
-export const CODEX_RESTART_LINE =
-  'paqad just wrote its Codex agents into .codex/agents. Tell the developer to restart Codex before the first change, so Codex loads them.';
+export const CODEX_RESTART_LINE = `${DISPLAY_NAME} just wrote its Codex agents into .codex/agents. Tell the developer to restart Codex before the first change, so Codex loads them.`;
 
 export function codexActiveLine(version) {
-  return `paqad ${version ?? 'unknown'} hooks are active in this Codex session.`;
+  return `${DISPLAY_NAME} ${version ?? 'unknown'} hooks are active in this Codex session.`;
 }
 
 function codexPluginRoot(env = process.env) {
@@ -565,7 +623,9 @@ export async function runCodexPluginSessionStart(
   }
   const pluginRuntime = join(pluginRoot, 'runtime');
   writePluginSeen(pluginRoot, env);
-  repointFrameworkLink(pluginRuntime, env, { keepLiveSameVersion: true });
+  const mode = bundleSessionStart(pluginRoot, env, payload, { ...deps, print });
+  if (mode === 'stop') return;
+  if (mode !== 'bundled') repointFrameworkLink(pluginRuntime, env, { keepLiveSameVersion: true });
 
   const projectRoot = resolveProjectRoot(env, payload);
   if (isPaqadDisabled(projectRoot, env)) {
@@ -620,8 +680,9 @@ export async function runCodexPluginSessionStart(
     print(notice);
   }
   if (onboarded) {
-    maybeRefreshVersion(pluginRoot, projectRoot, deps, CODEX_UPDATE_ARGS);
-    reportVersionMismatch(pluginRoot, projectRoot, env, deps);
+    bundleAfterOnboarded(pluginRoot, projectRoot, env, payload, { ...deps, print }, mode);
+    if (mode !== 'bundled') maybeRefreshVersion(pluginRoot, projectRoot, deps, CODEX_UPDATE_ARGS);
+    reportVersionMismatch(pluginRoot, projectRoot, env, { ...deps, print }, mode === 'bundled');
   }
 }
 

@@ -34,6 +34,7 @@ import {
   prFindings,
   type WorkflowFindingCode,
 } from './workflow-findings.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export interface CommandRun {
   stdout: string;
@@ -568,7 +569,9 @@ export function formatDeliverySummary(result: DeliveryCheckResult, blocking = fa
   const lead = blocking
     ? `> 🔴 Needs your attention: this team's git workflow (agents: block) holds this turn until these are fixed:\n`
     : `> Heads up — a delivery convention to tidy before you push (not blocking):\n`;
-  return `**▸ paqad** · checked how this change would ship\n` + lead + lines.join('\n');
+  return (
+    `**▸ ${currentDisplayName()}** · checked how this change would ship\n` + lead + lines.join('\n')
+  );
 }
 
 export async function runDeliveryCapability(

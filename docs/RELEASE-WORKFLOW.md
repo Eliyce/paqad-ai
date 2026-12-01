@@ -297,7 +297,12 @@ in [the claude-plugin module doc](modules/claude-plugin/index/summary.md).
   attempt is written to the log. It refuses on any doubt: a lookup error, a check that is not
   finished or not green, no PR or several PRs, or a tree mismatch. On success it writes the
   tree hash (bare hex) to `PAQAD_RELEASE_VERIFIED_TREE` in `GITHUB_ENV`.
-- `prepublishOnly` is `node scripts/release-sync.mjs prepublish`. It skips the suite only inside
+- `version-packages` is `changeset version && node scripts/release-sync.mjs mark`. The mark step
+  puts a `Release type: major|minor|patch` line first in each new `CHANGELOG.md` section, so every
+  GitHub Release body made from that section starts with it too.
+- `prepublishOnly` first runs `node scripts/release-sync.mjs release-type`, which fails when the
+  current section has no `Release type:` line, or when a major release has no BREAKING summary.
+  Then it runs `node scripts/release-sync.mjs prepublish`. It skips the suite only inside
   GitHub Actions on the verified tree. Anywhere else, a laptop for example, it runs
   `pnpm run ci` exactly as before. The real control on who can publish is still npm trusted
   publishing, which only accepts `release.yml`.
@@ -539,3 +544,7 @@ gh run watch $(gh run list --repo Eliyce/paqad-ai --workflow=release.yml --limit
 
 The release workflow on `main` with no pending changesets just runs the
 publish command, which is idempotent (skips if the version is already on npm).
+
+## Release type line
+
+Every CHANGELOG section and GitHub Release starts with `Release type: major`, `minor` or `patch`. `pnpm version-packages` runs `changeset version` and then `node scripts/release-sync.mjs mark`, which writes the line from the highest changeset bump and fails when a major changeset has no BREAKING summary. `prepublishOnly` runs `release-sync.mjs release-type` first, so a missing or misspelled line stops the release before anything is published, tagged or released. The GitHub Release body copies the line unchanged.

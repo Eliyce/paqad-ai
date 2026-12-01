@@ -14,6 +14,7 @@ import { collectMachineFindings, scopeFindingsToChange } from '@/review-digest/s
 import { stageLedgerEra } from '@/stage-evidence/ledger-era.js';
 import { checkRecipe } from '@/stage-isolation/recipe-check.js';
 import { currentFeature, readFeatureStageUnit } from '@/feature-evidence/stage-ledger.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 interface ReviewRecordOptions {
   projectRoot: string;
@@ -54,7 +55,7 @@ function judgmentOnlyRefusal(
   );
   return cited
     ? null
-    : '**▸ paqad** · every finding is judgment, but the digest has machine rows. Confirm or contest them: cite a row by its file or source.';
+    : `**▸ ${currentDisplayName()}** · every finding is judgment, but the digest has machine rows. Confirm or contest them: cite a row by its file or source.`;
 }
 
 export function createReviewCommand(): Command {
@@ -84,7 +85,7 @@ export function createReviewCommand(): Command {
         return;
       }
       console.log(
-        `**▸ paqad** · ${result.path} — ${result.findings} machine finding(s) for the review to confirm or contest`,
+        `**▸ ${currentDisplayName()}** · ${result.path} — ${result.findings} machine finding(s) for the review to confirm or contest`,
       );
       console.log(JSON.stringify({ written: true, path: result.path, findings: result.findings }));
     });
@@ -163,7 +164,7 @@ export function createReviewCommand(): Command {
         } catch {}
       }
       recipeCheck.record();
-      console.log(`**▸ paqad** · recorded ${result.path}`);
+      console.log(`**▸ ${currentDisplayName()}** · recorded ${result.path}`);
       console.log(JSON.stringify({ recorded: true, path: result.path }));
     });
 

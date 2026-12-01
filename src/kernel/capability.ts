@@ -69,6 +69,7 @@ import {
   type CapabilityPayload,
   type CapabilitySeam,
 } from './registry.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export interface CapabilityContext {
   projectRoot: string;
@@ -133,7 +134,7 @@ function formatTamperSummary(mode: RuleComplianceMode): string {
   const glyph = blocking ? '🔴' : '🟡';
   const tail = blocking ? '' : ' (warn mode, not blocking)';
   return (
-    `**▸ paqad** · scripted-rule bindings changed outside the engine\n` +
+    `**▸ ${currentDisplayName()}** · scripted-rule bindings changed outside the engine\n` +
     `> ${glyph} ${verb} — your rule-script bindings were edited outside paqad, so I can't trust ` +
     `this check; a binding may have been weakened. Re-bless them with \`analyze rules\` / ` +
     `\`generate rule scripts\`, then commit the updated lock.${tail}`
@@ -142,7 +143,7 @@ function formatTamperSummary(mode: RuleComplianceMode): string {
 
 function formatNoneArmedSummary(): string {
   return (
-    `**▸ paqad** · scripted rules: ⚪ none armed\n` +
+    `**▸ ${currentDisplayName()}** · scripted rules: ⚪ none armed\n` +
     `> No rule-scripts are registered for this repo, so I ran no scripted enforcement. Your ` +
     `checks passed on the toolchain (format/tests/build), not on the team's rule-scripts — ` +
     `arm them with \`generate rule scripts\` to enforce the rules deterministically.`
@@ -151,7 +152,7 @@ function formatNoneArmedSummary(): string {
 
 function formatUnverifiedSummary(): string {
   return (
-    `**▸ paqad** · scripted-rule bindings not yet attested\n` +
+    `**▸ ${currentDisplayName()}** · scripted-rule bindings not yet attested\n` +
     `> 🟡 Heads up — your rule-script bindings have no integrity lock yet, so I can't attest ` +
     `they are unchanged. Re-run \`generate rule scripts\` to bless them. (advisory, not blocking)`
   );
@@ -159,7 +160,7 @@ function formatUnverifiedSummary(): string {
 
 function formatCompatRefusalSummary(): string {
   return (
-    `**▸ paqad** · scripted-rule enforcement paused — framework update pending\n` +
+    `**▸ ${currentDisplayName()}** · scripted-rule enforcement paused — framework update pending\n` +
     `> 🟡 Heads up — this project's rule-script bindings were blessed by a newer paqad than ` +
     `the one installed here, so I'm holding off enforcing them rather than risk misreading a ` +
     `newer format. The framework self-heals on update, then I'll resume. (advisory, not blocking)`
@@ -181,7 +182,7 @@ const PRE_EDIT_FILTER = {
 
 function formatPendingUnwritableSummary(): string {
   return (
-    `**▸ paqad** · blocking rule checks could not be deferred\n` +
+    `**▸ ${currentDisplayName()}** · blocking rule checks could not be deferred\n` +
     `> 🔴 Needs your attention — the blocking rule checks did not finish in time for this edit, ` +
     `and I could not record that they still have to run at the end of this turn, so I stopped ` +
     `the edit. Check that \`.paqad/scripts/rules/.cache/\` is writable, then re-try the edit.`
@@ -424,7 +425,7 @@ function formatMissingStageSummary(stage: string, mode: StagesMode): string {
     ? `\`paqad-ai stage end ${stage} --artifact <artifact-path>\``
     : `\`paqad-ai stage end ${stage}\``;
   return (
-    `**▸ paqad** · run ${stage} before you change code\n` +
+    `**▸ ${currentDisplayName()}** · run ${stage} before you change code\n` +
     `> ${glyph} ${verb} — the feature-development workflow needs the **${stage}** stage recorded ` +
     `before this edit. Mark it: emit \`paqad:stage ${stage} start\` and ${endMarker} ` +
     `each on its own line (parsed before the next edit, so they clear this block in the same turn), ` +
@@ -465,7 +466,7 @@ function formatBundleWriteSummary(relPath: string, writer: string | null): strin
     : `No verb writes this file, so it does not belong in the bundle. Keep your notes outside ` +
       `\`.paqad/ledger/feature-evidence/\`.`;
   return (
-    `**▸ paqad** · bundle files are written by paqad, not by hand\n` +
+    `**▸ ${currentDisplayName()}** · bundle files are written by ${currentDisplayName()}, not by hand\n` +
     `> 🔴 Needs your attention — \`${relPath}\` sits inside a feature evidence bundle, and ` +
     `every file there is created by a paqad verb so the record can be trusted. ${remedy}`
   );
@@ -509,7 +510,7 @@ function firstChecksRecordTarget(targets: string[]): string | null {
 
 function formatChecksRecordWriteSummary(relPath: string): string {
   return (
-    `**▸ paqad** · checks records are written by paqad, not by hand\n` +
+    `**▸ ${currentDisplayName()}** · checks records are written by ${currentDisplayName()}, not by hand\n` +
     `> 🔴 Needs your attention — \`${relPath}\` is part of the checks record (the run history, ` +
     `the run snapshots and the last report). Only \`paqad-ai checks run\` writes it, so a green ` +
     `result there can be trusted. Run \`paqad-ai checks run\` instead.`
@@ -525,7 +526,7 @@ function firstGitWorkflowTarget(targets: string[]): string | null {
 
 export function formatGitWorkflowWriteSummary(relPath: string): string {
   return (
-    `**▸ paqad** · the git workflow rules are changed by the git-workflow skill\n` +
+    `**▸ ${currentDisplayName()}** · the git workflow rules are changed by the git-workflow skill\n` +
     `> 🔴 Needs your attention: \`${relPath}\` holds this team's git workflow rules. Only the ` +
     `git-workflow skill changes them, so every change is checked, explained and recorded. Use ` +
     `the git-workflow skill instead.`
@@ -625,7 +626,7 @@ const stagesCapability: Capability = {
 
 function formatRulesNotLoadedSummary(): string {
   return (
-    `**▸ paqad** · rules not loaded for this change\n` +
+    `**▸ ${currentDisplayName()}** · rules not loaded for this change\n` +
     `> 🔴 Needs your attention — you are editing code but I have no record that the ` +
     `applicable project rules were loaded. Read them and record it: run \`paqad-ai rules ` +
     `load\` (it prints the rules that apply to your changed files and writes the evidence), ` +
@@ -635,7 +636,7 @@ function formatRulesNotLoadedSummary(): string {
 
 function formatRulesChangedSummary(changed: readonly string[]): string {
   return (
-    `**▸ paqad** · rules changed since you loaded them\n` +
+    `**▸ ${currentDisplayName()}** · rules changed since you loaded them\n` +
     `> 🔴 Needs your attention — the text of ${changed.length} rule${changed.length === 1 ? '' : 's'} ` +
     `you loaded for this change has changed since: ${changed.join(', ')}. Read the new text: ` +
     `run \`paqad-ai rules load\`, then re-try the edit.`

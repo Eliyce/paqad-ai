@@ -37,6 +37,7 @@ import {
 import { GIT_WORKFLOW_FILES } from '@/git-workflow/types.js';
 import type { DeliveryShell } from '@/delivery/runner.js';
 import type { ResolvedGitWorkflow } from '@/git-workflow/types.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export interface HookCheckResult {
   exitCode: number;
@@ -77,7 +78,7 @@ function hookReport(
   if (findings.length === 0) return NONE;
   const glyph = block ? '🔴' : '🟡';
   const lines = [
-    `**▸ paqad** · this ${what} doesn't follow the team's git workflow`,
+    `**▸ ${currentDisplayName()}** · this ${what} doesn't follow the team's git workflow`,
     ...findings.map((finding) => `> - ${glyph} ${finding.message}`),
     block
       ? `> The ${what} was stopped. Fix it, or skip this check once with --no-verify.`

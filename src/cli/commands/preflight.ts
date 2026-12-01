@@ -1,6 +1,7 @@
 import { Command } from 'commander';
 
 import { runPreflight } from '@/workflow-preflight/run.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 export function createPreflightCommand(): Command {
   const command = new Command('preflight')
@@ -13,11 +14,11 @@ export function createPreflightCommand(): Command {
         const result = await runPreflight(options.projectRoot, workflow);
         if (result.ok) {
           console.log(
-            `**▸ paqad** · preflight — everything ${workflow} needs is ready. Nothing to ask.`,
+            `**▸ ${currentDisplayName()}** · preflight — everything ${workflow} needs is ready. Nothing to ask.`,
           );
         } else {
           console.log(
-            `**▸ paqad** · preflight — ${result.questions.length} thing(s) to settle before ${workflow} can run:`,
+            `**▸ ${currentDisplayName()}** · preflight — ${result.questions.length} thing(s) to settle before ${workflow} can run:`,
           );
           for (const question of result.questions) {
             const glyph = question.outcome === 'unavailable' ? '🔴' : '🟡';
@@ -39,7 +40,9 @@ export function createPreflightCommand(): Command {
         }
         process.exitCode = result.ok ? 0 : 1;
       } catch (error) {
-        console.error(`**▸ paqad** · preflight failed: ${(error as Error).message}`);
+        console.error(
+          `**▸ ${currentDisplayName()}** · preflight failed: ${(error as Error).message}`,
+        );
         process.exitCode = 2;
       }
     });

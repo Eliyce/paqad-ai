@@ -6,6 +6,7 @@ import { currentFeature, recordChangeConstants } from '@/feature-evidence/stage-
 import type { FeatureLane } from '@/feature-evidence/types.js';
 import { announceRouteSwitchFor, routeSwitchSession } from '@/pipeline/route-switch.js';
 import { explicitSessionHint, resolveSessionId } from '@/rag-ledger/session.js';
+import { currentDisplayName } from '@/bundle/current.js';
 
 const SETTABLE_LANES: readonly Exclude<FeatureLane, null>[] = ['fast', 'graduated', 'full'];
 
@@ -53,14 +54,16 @@ export function createLaneCommand(): Command {
       const changed = after !== before;
       const refusedDowngrade = !changed && laneRank(requested) < laneRank(before);
       if (changed) {
-        console.log(`**▸ paqad** · lane raised to ${after} — the isolation check reads this now.`);
+        console.log(
+          `**▸ ${currentDisplayName()}** · lane raised to ${after} — the isolation check reads this now.`,
+        );
       } else if (refusedDowngrade) {
         console.log(
-          `**▸ paqad** · kept the lane at ${before} — a change's lane only ever rises, so it ` +
+          `**▸ ${currentDisplayName()}** · kept the lane at ${before} — a change's lane only ever rises, so it ` +
             `won't be downgraded to ${requested}.`,
         );
       } else {
-        console.log(`**▸ paqad** · lane already ${after} — nothing to change.`);
+        console.log(`**▸ ${currentDisplayName()}** · lane already ${after} — nothing to change.`);
       }
       announceRouteSwitchFor(root, sessionId, routeSession, 'lane-set');
       console.log(
