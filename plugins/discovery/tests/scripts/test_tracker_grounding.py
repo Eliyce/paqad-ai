@@ -646,8 +646,8 @@ class ExistingEpicWordingTest(BuiltCopies):
     def test_ac_21_a_typed_key_is_checked_and_nothing_is_recorded_until_it_passes(self):
         self.assert_both_hold("decide-together", ("SKILL.md",), [
             ("A typed key must look like a tracker key and its project part must equal "
-             "`setup.project_key` before any read."),
-            "Refuse a key from another project without opening the issue or showing its title.",
+             "`setup.project_key` or be one of `setup.project_keys` before any read."),
+            "Refuse a key from any other project without opening the issue or showing its title.",
             "say which check failed and ask the same question again",
             "Record nothing until a key passes.",
         ])
