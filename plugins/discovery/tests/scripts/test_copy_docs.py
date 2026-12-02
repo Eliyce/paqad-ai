@@ -107,6 +107,48 @@ class CopyDocsTest(unittest.TestCase):
         self.assertIn("returns: Overview", titles)
         self.assertEqual(len(titles), len(set(titles)))
 
+    def test_ac_24_same_first_headings_in_one_module_get_unique_titles(self):
+        extra = os.path.join(self.root, "docs", "modules", "returns", "overview.md")
+        with open(extra, "w", encoding="utf-8") as handle:
+            handle.write("# returns\n\nThe same heading as the summary, in another case.\n")
+        planned = self.plan()
+        titles = [page["title"] for page in planned["pages"]]
+        self.assertIn("returns: Returns (index/summary.md)", titles)
+        self.assertIn("returns: returns (overview.md)", titles)
+        self.assertIn("returns: Overview", titles)
+        self.assertEqual(len({t.casefold() for t in titles}), len(titles))
+        self.assertIn("| returns | returns: returns (overview.md) | new |", planned["table"])
+        self.assertIn("- returns: Returns (index/summary.md)", planned["pages"][2]["body"])
+        again = self.plan(self.store(planned))
+        self.assertEqual(again["counts"]["blocked"], 0)
+        self.assertEqual(self.plan()["pages"], planned["pages"])
+
+    def test_ac_21_a_blocked_module_page_blocks_its_new_children(self):
+        existing = [{"id": "9", "title": "returns", "url": "https://w/9",
+                     "first_line": "A page somebody wrote by hand"}]
+        planned = self.plan(existing)
+        actions = {page["title"]: (page["action"], page.get("reason")) for page in planned["pages"]}
+        self.assertEqual(actions["returns"], ("blocked", None))
+        self.assertEqual(actions["returns: Overview"],
+                         ("blocked", "blocked: its module page is blocked"))
+        self.assertEqual(actions["returns: Returns"][0], "blocked")
+        self.assertEqual(actions["members: Overview"], ("new", None))
+        self.assertEqual(planned["counts"], {"new": 2, "update": 0, "edited": 0, "blocked": 3})
+        self.assertEqual(planned["table"].count("blocked: a page with this title has no copy line"),
+                         1)
+        self.assertEqual(planned["table"].count("blocked: its module page is blocked"), 2)
+        report = plan_copy.readback(planned, [])
+        self.assertEqual([row["result"] for row in report["rows"]],
+                         ["failed", "failed", "blocked", "blocked", "blocked"])
+
+    def test_ac_21_a_child_already_copied_is_still_updated_under_a_blocked_module_page(self):
+        first = self.plan()
+        store = [page for page in self.store(first) if page["title"] != "returns"]
+        store.append({"id": "9", "title": "returns", "first_line": "hand page"})
+        actions = {page["title"]: page["action"] for page in self.plan(store)["pages"]}
+        self.assertEqual(actions["returns"], "blocked")
+        self.assertEqual(actions["returns: Returns"], "update")
+
     def test_ac_21_a_same_titled_page_without_the_copy_line_is_blocked(self):
         existing = [{"id": "9", "title": "Returns: returns", "url": "https://w/9",
                      "first_line": "Somebody removed the line"},
@@ -128,6 +170,29 @@ class CopyDocsTest(unittest.TestCase):
         self.assertEqual(second["pages"][0]["action"], "edited")
         self.assertIn("edited in the store (will be replaced)", second["table"])
         self.assertEqual(second["pages"][1]["action"], "update")
+        self.assertIn("update, edits cannot be checked", second["table"])
+
+    def test_ac_22_store_times_are_compared_as_real_times(self):
+        state = plan_copy.change_state
+        self.assertEqual(state("2026-11-02T00:00:01Z", DATE), "edited")
+        self.assertEqual(state("2026-11-01T23:30:00-05:00", DATE), "edited")
+        self.assertEqual(state(1793750400, DATE), "edited")
+        self.assertEqual(state(1793750400000, DATE), "edited")
+        self.assertEqual(state("2026-11-01T16:45:00.123Z", DATE), "same-day")
+        self.assertEqual(state("2026-11-01", DATE), "same-day")
+        self.assertEqual(state("2026-10-31T23:59:59Z", DATE), "unchanged")
+        for unreadable in ("yesterday", "", None, True, "2026-13-40", [1]):
+            self.assertEqual(state(unreadable, DATE), "unknown", unreadable)
+
+    def test_ac_22_a_same_day_change_is_named_not_passed_over(self):
+        first = self.plan()
+        store = self.store(first, last_modified="2026-11-01T18:00:00Z")
+        store[1]["last_modified"] = "not a time"
+        second = self.plan(store)
+        self.assertEqual([page["action"] for page in second["pages"]][:2], ["update", "update"])
+        self.assertEqual(second["pages"][0]["note"], plan_copy.SAME_DAY)
+        self.assertIn("update, changed on its copy day, so edits made that day cannot be checked",
+                      second["table"])
         self.assertIn("update, edits cannot be checked", second["table"])
 
     def test_ac_23_a_rerun_after_failures_updates_what_was_written_and_adds_the_rest(self):
@@ -171,9 +236,25 @@ class CopyDocsTest(unittest.TestCase):
         self.assertEqual(read_bytes(out), first)
 
     def test_ac_20_unsafe_names_are_refused(self):
-        for path in ("/docs/modules/x.md", "docs/modules/../x.md", "other/x.md"):
-            with self.assertRaises(plan_copy.UsageError):
+        for path in ("/docs/modules/x.md", "docs/modules/../x.md", "other/x.md",
+                     "docs/modules/a\\..\\..\\x.md", "docs/modules/a/..\\x.md",
+                     "docs/modules/C:/x.md", "docs/modules/a/c:x.md", "docs/modules//x.md",
+                     "docs/modules/./x.md", "docs/modules/a/", "docs/modules/a\x00.md", None):
+            with self.assertRaises(plan_copy.UsageError, msg=repr(path)):
                 plan_copy.safe_name(path)
+        self.assertEqual(plan_copy.safe_name("docs/modules/a/b.md"), "a/b.md")
+
+    def test_ac_20_a_doc_with_a_backslash_name_is_left_out_of_the_zip(self):
+        bad = os.path.join(self.root, "docs", "modules", "members", "..\\..\\evil.md")
+        with open(bad, "w", encoding="utf-8") as handle:
+            handle.write("# Evil\n")
+        out = os.path.join(self.tmp, "pages.zip")
+        result = plan_copy.write_zip(self.root, REPO, DATE, COMMIT, out)
+        self.assertEqual(result["left_out"], ["docs/modules/members/..\\..\\evil.md"])
+        with zipfile.ZipFile(out) as archive:
+            for name in archive.namelist():
+                self.assertNotIn("\\", name)
+                self.assertNotIn("..", name.split("/"))
 
     def test_ac_19_no_docs_modules_folder_stops_before_any_page(self):
         with self.assertRaises(plan_copy.UsageError):
