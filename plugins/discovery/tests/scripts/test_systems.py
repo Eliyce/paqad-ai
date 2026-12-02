@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The Systems list (#930, Part A and Part D): shared/scripts/systems.py and docs_stamp.py.
+"""The Systems list (Part A and Part D): shared/scripts/systems.py and docs_stamp.py.
 
 Standard library only (Python 3.9+). No network. Writes only under a temporary folder. The test
-names carry the spec criterion they prove as ac_<n> (issue #930, criteria AC-1 to AC-31).
+names carry the spec criterion they prove as ac_<n> (criteria AC-1 to AC-31).
 """
 
 import io

@@ -487,7 +487,7 @@ class ListingManifestTest(unittest.TestCase):
         self.assertEqual(root_plugin, claude_plugin)
 
     def test_ac_9_only_the_claude_plugin_manifests_carry_the_systems_option(self):
-        """Issue #930 AC-9: the one systems option, from skills.yml, in the Claude manifests only."""
+        """AC-9: the one systems option, from skills.yml, in the Claude manifests only."""
         plugin_rel = ("plugins", PLUGIN_NAME, ".claude-plugin", "plugin.json")
         for root in ((), ("hosts", "claude")):
             self.assertEqual(self.manifest(*(root + plugin_rel))["userConfig"],

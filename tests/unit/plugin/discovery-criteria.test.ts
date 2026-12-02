@@ -123,7 +123,7 @@ describe('discovery plugin tests that prove the tracker grounding and existing e
 
 const systems = (n: number): void => expectProven(n, SYSTEMS_MODULES);
 
-describe('discovery plugin tests that prove the Systems list, doc-store grounding and copy-docs criteria (#930)', () => {
+describe('discovery plugin tests that prove the Systems list, doc-store grounding and copy-docs criteria', () => {
   it('AC-1: a repository in the list matches one system and no source question is asked', () =>
     systems(1));
   it('AC-2: different matches ask once with only those names; an unknown link is named once', () =>

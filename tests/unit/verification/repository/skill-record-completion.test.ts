@@ -140,7 +140,7 @@ describe('AC-50 no plugin decision-pause skill, and one record for the base deci
     ).toEqual([]);
   });
 
-  it('the plugin ships no decision-pause skill and lists 18 skills, copy-docs included (#930 AC-25)', () => {
+  it('the plugin ships no decision-pause skill and lists 18 skills, copy-docs included (AC-25)', () => {
     expect(existsSync(join(PLUGIN_SKILLS, 'decision-pause'))).toBe(false);
     expect(readdirSync(PLUGIN_SKILLS)).toHaveLength(18);
     expect(HAND_WRITTEN_SKILLS).toEqual(['onboard', 'join', 'dashboard']);

@@ -1,4 +1,4 @@
-# Systems and doc-store scenarios (#930, V-31): discovery reads the Systems list, matches the
+# Systems and doc-store scenarios (V-31): discovery reads the Systems list, matches the
 # system from the repository link or the Jira project, reads every Jira project and doc store it
 # lists inside the run totals, asks nothing about sources once the system is known, and grounds on
 # copied module docs when no repository is readable (SYS-1 to SYS-6, GRD-23 to GRD-26). They are

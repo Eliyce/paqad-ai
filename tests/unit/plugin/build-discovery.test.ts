@@ -238,7 +238,6 @@ describe('discovery build configuration', () => {
     'compatibility: "claude.ai chat, Cowork or Claude Code; reads project docs and code through a connector, uploaded files or the open folder"\n';
   const withoutLabels = (text: string) =>
     text.replace(chatCompatibility, '').replace(`description: "${chatPrefix}`, 'description: "');
-  // The one owner-worded sentence that names a host on purpose (#930, C1).
   const hostSentence =
     'I need the repository open to copy its docs. Run this from Claude Code in the project folder.';
 
@@ -343,7 +342,7 @@ describe('generated discovery skills after tracker grounding', () => {
     );
   });
 
-  it('AC-15: each generated copy of the tracker reference holds the limits and the never-read list (#930 AC-10: every listed project)', () => {
+  it('AC-15: each generated copy of the tracker reference holds the limits and the never-read list (AC-10: every listed project)', () => {
     const holders = generated.filter((skill) =>
       existsSync(join(SKILLS_DIR, skill, 'references', 'ground-from-tracker.md')),
     );
@@ -379,7 +378,7 @@ describe('generated discovery skills after tracker grounding', () => {
   });
 });
 
-describe('generated discovery skills after the Systems list and copy-docs (#930)', () => {
+describe('generated discovery skills after the Systems list and copy-docs', () => {
   const flat = (path: string): string => readFileSync(path, 'utf8').split(/\s+/u).join(' ');
   const A2 =
     "I can't read the {kind} links for {system} because no {kind} connector is switched on. Switch it on and I'll include them.";

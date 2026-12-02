@@ -285,7 +285,7 @@ class ComparisonTest(unittest.TestCase):
 
 
 class SystemLinksTest(unittest.TestCase):
-    """Issue #930 AC-16: the system fields are optional and hold clean links only."""
+    """AC-16: the system fields are optional and hold clean links only."""
 
     def _record(self, **setup):
         rec = record.new_record(run_id="DR-20261005-7K2Q", mode="build")

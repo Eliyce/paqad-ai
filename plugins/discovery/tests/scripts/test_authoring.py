@@ -79,7 +79,7 @@ HOST_LABEL_COMPATIBILITY = (
     'compatibility: "claude.ai chat, Cowork or Claude Code; reads project docs and code through a '
     'connector, uploaded files or the open folder"\n'
 )
-# The one owner-worded sentence that names a host on purpose (#930, C1): copy-docs needs the
+# The one owner-worded sentence that names a host on purpose (C1): copy-docs needs the
 # repository open, and the sentence tells the person where to run it. It is removed before the
 # neutral-wording scan, like the two host labels, and nothing else is.
 HOST_SENTENCES = (

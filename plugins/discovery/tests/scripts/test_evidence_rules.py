@@ -475,7 +475,7 @@ class BusinessDocsFirstTest(unittest.TestCase):
         self.assertEqual(maps, ["paqad-docs-map.md"])
 
 class CopiedDocsLevelTest(unittest.TestCase):
-    """Issue #930 (GRD-25): evidence-levels.md and ground-from-tracker.md change together. The
+    """GRD-25: evidence-levels.md and ground-from-tracker.md change together. The
     copied-docs level ranks below the three repository levels and above tracker-only, and the
     repository wins a conflict with copied docs."""
 

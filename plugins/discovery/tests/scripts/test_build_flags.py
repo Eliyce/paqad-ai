@@ -50,7 +50,7 @@ FORMER_NAMES = (
 )
 LEGACY_HOSTS = ("chatgpt", "chatgpt-directory", "codex")
 VENDOR_NAMES = ("Claude", "Anthropic", "ChatGPT", "OpenAI", "Codex", "Cowork")
-# The one owner-worded sentence that names a host on purpose (#930, C1): copy-docs runs only where
+# The one owner-worded sentence that names a host on purpose (C1): copy-docs runs only where
 # the repository is open, and the sentence tells the person where that is, on every host.
 HOST_SENTENCES = (
     "I need the repository open to copy its docs. Run this from Claude Code in the project folder.",

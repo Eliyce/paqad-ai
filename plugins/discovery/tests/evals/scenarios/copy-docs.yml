@@ -1,4 +1,4 @@
-# copy-docs scenarios (#930, V-31): the module docs are copied to a doc store the person picks, one
+# copy-docs scenarios (V-31): the module docs are copied to a doc store the person picks, one
 # stamped page per doc under one page per module, nothing written before "copy it", a second run
 # updates the same pages, and a zip when no connector can write (CPY-1 to CPY-9). They are
 # declarative, like s1.yml, and are NOT run in CI; the host eval runner executes them against the
