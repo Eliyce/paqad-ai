@@ -38,8 +38,8 @@ CHAT_COMPATIBILITY = (
     'connector, uploaded files or the open folder"\n'
 )
 SHORT_NAMES = (
-    "ask", "check-tickets", "decide-together", "discover", "get-connected", "ground-in-project",
-    "plan-sprint", "post-tickets", "refine-ticket", "shape-idea", "size-work", "start",
+    "ask", "check-tickets", "copy-docs", "decide-together", "discover", "get-connected",
+    "ground-in-project", "plan-sprint", "post-tickets", "refine-ticket", "shape-idea", "size-work", "start",
     "understand-idea", "write-tickets",
 )
 FORMER_NAMES = (
@@ -50,6 +50,11 @@ FORMER_NAMES = (
 )
 LEGACY_HOSTS = ("chatgpt", "chatgpt-directory", "codex")
 VENDOR_NAMES = ("Claude", "Anthropic", "ChatGPT", "OpenAI", "Codex", "Cowork")
+# The one owner-worded sentence that names a host on purpose (#930, C1): copy-docs runs only where
+# the repository is open, and the sentence tells the person where that is, on every host.
+HOST_SENTENCES = (
+    "I need the repository open to copy its docs. Run this from Claude Code in the project folder.",
+)
 
 
 def read_text(path):
@@ -181,6 +186,8 @@ class HostLabelsTest(LabelledSourceCase):
                 self.assertNotIn(CHAT_PREFIX, front, (host, name))
                 self.assertNotIn("Claude Code: ", front, (host, name))
                 self.assertNotIn("compatibility:", front, (host, name))
+                for sentence in HOST_SENTENCES:
+                    text = text.replace(sentence, "")
                 for vendor in VENDOR_NAMES:
                     self.assertIsNone(re.search(r"\b" + vendor + r"\b", text), (host, name, vendor))
 
@@ -198,7 +205,7 @@ class ShortNamesTest(unittest.TestCase):
         shutil.rmtree(cls.tmp, ignore_errors=True)
 
     def test_ac4_every_host_publishes_the_short_names(self):
-        """AC-4: the ChatGPT, ChatGPT directory and Codex packages carry the 14 short names with
+        """AC-4: the ChatGPT, ChatGPT directory and Codex packages carry the 15 short names with
         the front door as start, and each SKILL.md name equals its folder."""
         self.assertEqual(sorted(build.published_name(s) for s in self.config["skills"]),
                          sorted(SHORT_NAMES))
@@ -264,14 +271,15 @@ class ShortNamesTest(unittest.TestCase):
 
 
 DISCOVERY_NAMES = (
-    "ask", "check-tickets", "decide-together", "discover", "get-connected", "ground-in-project",
-    "post-tickets", "shape-idea", "start", "understand-idea", "write-tickets",
+    "ask", "check-tickets", "copy-docs", "decide-together", "discover", "get-connected",
+    "ground-in-project", "post-tickets", "shape-idea", "start", "understand-idea", "write-tickets",
 )
 PAQAD_ONLY = ("refine-ticket", "size-work", "plan-sprint")
 FRONT_DOOR_SENTENCE = "Refining, sizing and sprint planning are in the paqad plugin, not this one."
 TODAY_ROUTES = (
     "| Ask about the product: what it is, what it does, how something works today | ask |\n"
     "| Shape an idea, a problem or a change into tickets or another sensible outcome | discover |\n"
+    "| Copy the module docs to a doc store (Confluence, SharePoint or Google Drive) | copy-docs |\n"
     "| Refine a single existing ticket so it is ready | refine-ticket |\n"
     "| Size work: estimate the effort on existing tickets | size-work |\n"
     "| Plan a sprint from ready, sized tickets | plan-sprint |\n"
@@ -336,7 +344,7 @@ class TargetBuildTest(unittest.TestCase):
         """@obligation AC-9"""
         start = read_text(os.path.join(skills_root(self.discovery), "start", "SKILL.md"))
         rows = re.findall(r"(?m)^\| [^|]+ \| ([\w-]+) \|$", start)
-        self.assertEqual(rows, ["ask", "discover"])
+        self.assertEqual(rows, ["ask", "discover", "copy-docs"])
         after = start[start.index(FRONT_DOOR_SENTENCE):]
         self.assertIn("offer ask or discover as the next step", after)
         self.assertIn("route nowhere else", start)
