@@ -1,5 +1,9 @@
 # ask
 
+## 1.5.0
+
+- evals: 20 points over the baseline; trigger validation score 1
+
 ## 1.4.0
 
 - evals: 6.66 points over the baseline; trigger validation score 1
