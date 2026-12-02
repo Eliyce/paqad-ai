@@ -1,6 +1,6 @@
 # Evidence levels
 
-verified: 2026-11-02
+verified: 2026-12-02
 
 The plugin answers on any repository, at the best level it can reach. The level is honest and
 visible. A level is never a reason to refuse: only one thing stops an answer, and that is nothing
@@ -89,3 +89,11 @@ in `setup.evidence_level`. A record at that level is read with the lowest confid
 no claim about what is built. The nudge in such a run says that connecting the repository would
 let answers rest on what is built, not only on what was planned, with the same link and the same
 once per conversation rule.
+
+## A run with copied docs
+
+With no readable repository, pages copied from `docs/modules` to a doc store, found by their copy
+line, give the level id `copied-docs` (the reference titled "Grounding from doc stores"). It ranks
+below project-docs, docs-and-code and code-only and above `tracker-only`. Its source line is
+"paqad, from docs copied to {store}". The pages are a copy claim, not proof: the repository wins
+on any conflict with copied docs whenever it is readable, and the difference is shown.
