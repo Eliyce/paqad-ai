@@ -244,7 +244,7 @@ class TrackerReferenceTest(BuiltCopies):
             '"paqad, from code only and the tracker"',
         ]), [])
         self.assert_both_hold("ground-in-project", ("SKILL.md",), [
-            "When the tracker is a source, read it second",
+            "When the tracker is a source, read it after",
             "A ticket line never replaces a repository line.",
         ])
 

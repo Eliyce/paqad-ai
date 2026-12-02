@@ -15,10 +15,27 @@ Step 0: get connected. Fills the `setup` block.
 
 Directed by the product-discovery journey; not started directly.
 
+## The system
+
+The systems setting, as the host filled it in: ${user_config.systems}
+
+As soon as the repository link or the Jira project is known, and before any tracker or doc read,
+find the system as in `references/systems.md`. Write the setting above and the `paqad systems:`
+block of the Project instructions to files, then run `scripts/systems.py match` with the
+repository link, the Jira project and the link kinds a switched-on connector serves. Say each
+sentence it returns once. One match: use it without asking. Several or none: ask once with the
+names it gives (plus "A new system" when none matched); for a new system run
+`scripts/systems.py add` with the links given, show its `hand_back` text and carry on with them.
+Record its `setup` fields: `setup.system`, `setup.system_links` (URL only), and, from the Jira
+links, `setup.project_key`, `setup.project_keys` and `setup.project_key_source` `system`. Doc links
+are read as in `references/ground-from-doc-stores.md`. Once the system is known, ask nothing about
+systems, boards, spaces or links.
+
 ## What it does
 
-Work out which sources can be read, the repository first and the tracker second, and record them in
-order in `setup.grounding_sources` (`references/ground-from-tracker.md`).
+Work out which sources can be read, the repository first, then copied docs and other doc pages,
+then the tracker, and record them in order in `setup.grounding_sources`
+(`references/ground-from-tracker.md`).
 
 1. Choose and reach the repository by capability (`references/connect-repository.md`), then detect
    its evidence level (`references/evidence-levels.md`) with `scripts/check_onboarded.py`. project-docs (ready): carry on from project docs.
@@ -31,8 +48,8 @@ order in `setup.grounding_sources` (`references/ground-from-tracker.md`).
    "GitHub is connected, but I can't read any repositories through it from here. I'll work from the tickets for now. To use the code and docs, attach the repository or its docs folder."
    A read that fails on sign-in or a rate limit is not this case and never gets that sentence. With
    no readable tracker either, say nothing can be read, as in step 3, and stop.
-2. Find the Jira project from the repository, before any tracker read. With no readable repository
-   skip this and ask which project to use. With the repository connector's list actions, resolved by
+2. Find the Jira project from the repository, before any tracker read. Skip this step when the
+   system set `setup.project_key`. With no readable repository skip this and ask which project to use. With the repository connector's list actions, resolved by
    capability, read up to 100 branch names and the subjects of the last 50 commits on the default
    branch, newest first, and pipe them one per line to `scripts/find_ticket_keys.py`. Store only its
    counts in `setup.ticket_key_scan`: `lines_read`, each prefix with its count, and `github_refs`.
@@ -56,8 +73,11 @@ order in `setup.grounding_sources` (`references/ground-from-tracker.md`).
    project once and let the person choose: connect Jira now, or carry on with GitHub and export
    the tickets. Record `setup.project_key_source` as `repository` when the person takes the
    recommended project, and `asked` otherwise. Never search the tracker broadly to pick a project.
-3. With no readable repository, skip `scripts/check_onboarded.py` and check the tracker next. If the
-   tracker is readable, set `setup.evidence_level` to `tracker-only` and say once:
+3. With no readable repository, skip `scripts/check_onboarded.py`. First look on the system's doc
+   links for copied pages and run `scripts/docs_stamp.py scan` on their first lines. Any found: set
+   `setup.evidence_level` to `copied-docs` and say once, with the store and the newest copy date:
+   "No repository is connected, so I'll work from the docs copied to {store} on {date}. They may be behind the code."
+   Otherwise check the tracker next. If the tracker is readable, set `setup.evidence_level` to `tracker-only` and say once:
    "No repository is connected, so I'll work from the tickets in your tracker. Tickets show what was planned or asked for, not what is built."
    If neither is readable, say this, invent nothing and stop:
    "I can't read a repository or the tracker from here, so there is nothing to ground this on. Attach the repository or its docs folder, or switch on the tracker connector, and I'll carry on."
@@ -93,7 +113,11 @@ Do the onboarded check by hand:
   names as what the code suggests, never stopping a readable-code repository. Record the level in
   `setup.evidence_level`.
 
-With no readable repository, skip the onboarded check: follow `references/ground-from-tracker.md`
+Find the system by hand as in `references/systems.md`: sort each link by the kind table, match the
+repository link or the Jira project, and record only links without query string or fragment.
+
+With no readable repository, skip the onboarded check: look for copied pages by their first line
+(`references/ground-from-doc-stores.md`), else follow `references/ground-from-tracker.md`
 for the tracker-only sentence, or the stop sentence when the tracker cannot be read either.
 
 Pick the Jira project by hand as in `references/connect-tracker.md`: count the ticket key prefixes
@@ -112,8 +136,9 @@ Then do the tracker checks by hand (PUB-1 and PUB-7):
 
 The `setup` block: the readable sources in order (`setup.grounding_sources`), the chosen repository
 (`setup.repository`), its state (`setup.repository_state`, ready or partly-ready) and its evidence
-level (`setup.evidence_level`, project-docs, docs-and-code or code-only, or tracker-only with no
-repository), whether the tracker can be read (`setup.tracker_readable`), tracker kind, project key, epic and story types,
+level (`setup.evidence_level`, project-docs, docs-and-code or code-only, or copied-docs or
+tracker-only with no repository), the system and its links (`setup.system`, `setup.system_links`,
+`setup.project_keys`), whether the tracker can be read (`setup.tracker_readable`), tracker kind, project key, epic and story types,
 issue types, required fields, link types, size and sprint field ids, whether the user can create
 issues, the run label (the run id in lowercase), where the project key came from
 (`setup.project_key_source`) and the ticket key counts (`setup.ticket_key_scan`).

@@ -1,6 +1,6 @@
 # Connecting the tracker
 
-verified: 2026-11-02
+verified: 2026-12-02
 
 Confirm whether the tracker can be read and whether it can be written to, as two separate checks,
 and read the project's setup, by capability (PLG-7). Resolve
@@ -8,6 +8,9 @@ each action from what the connector exposes; do not hard-code a tool name. This 
 credentials and no connector authorization: those stay with the user or their admin.
 
 ## Choose the Jira project from the repository
+
+Skip this when the system's Jira links already set `setup.project_key` and `setup.project_keys`
+(`setup.project_key_source` `system`): ask no project question.
 
 Before any tracker read, read up to 100 branch names and the last 50 commit subjects on the default
 branch through the repository connector's list actions, and count the ticket key prefixes (keys
@@ -29,7 +32,9 @@ refuses a scan that holds example keys, branch names or commit text.
 
 Run one read-only search in the target project. If it answers, the tracker is readable: store
 `setup.tracker_readable` as true and add the tracker to `setup.grounding_sources`. If the read is
-refused or the connector is off, store false and try no other route. Never create, edit or delete
+refused or the connector is off, store false and try no other route. With a system, run the one read-only search in each listed
+project; a project that refuses or times out is tried once more, then skipped and named once in
+the sources line, and the rest are still read. Posting still goes to `setup.project_key`. Never create, edit or delete
 an issue to test access. A tracker that answers the read but refuses the write still grounds the
 idea; say once, before grounding starts, that the tickets will leave by export.
 

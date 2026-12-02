@@ -1,6 +1,6 @@
 # The idea journey
 
-verified: 2026-11-02
+verified: 2026-12-02
 
 Six steps, in order. Each step has a purpose, a step skill that does the work, and an exit
 condition: the record block that must be present and not stale before the journey moves on. Show
@@ -9,12 +9,14 @@ whether to carry on, and never mention the record.
 
 ## Step 0. Get connected (get-connected)
 
-Purpose: work out which sources can be read, the repository first and the tracker second, and
-whether the tracker can be written to. Read the tracker project's setup. With only the tracker
-readable the journey carries on from existing epics and tickets; with neither it stops.
+Purpose: find the system from the Systems list, then work out which sources can be read, the
+repository first, then copied docs and other doc pages, then the tracker, and whether the tracker
+can be written to. Read the tracker project's setup. With only copied docs or only the tracker
+readable the journey carries on from those; with nothing readable it stops. Once the system is
+known, step 0 asks nothing about systems, boards, spaces or links.
 
-Exit condition: the `setup` block is filled (the readable sources in order, tracker kind, project
-key, issue types, required fields, link types, size and sprint field ids, tracker-readable,
+Exit condition: the `setup` block is filled (the system and its links when one is known, the
+readable sources in order, tracker kind, project key and any other listed project keys, issue types, required fields, link types, size and sprint field ids, tracker-readable,
 can-create, run label).
 
 ## Step 1. Your idea (understand-idea)

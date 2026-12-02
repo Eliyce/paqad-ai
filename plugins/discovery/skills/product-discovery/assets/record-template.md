@@ -22,10 +22,14 @@ Each block below shows its fields. A block is empty until the step that owns it 
     "repository_state": "",
     "evidence_level": "",
     "grounding_sources": ["repository"],
+    "system": "B2BG",
+    "system_links": { "jira": ["https://acme.atlassian.net/jira/software/projects/ABC/boards/12"], "confluence": ["https://acme.atlassian.net/wiki/spaces/ABC"] },
+    "doc_reads": { "pages_opened": 0 },
     "tracker_readable": false,
     "tracker_reads": { "results_looked_at": 0, "issues_opened": 0 },
     "tracker_kind": "jira",
     "project_key": "ABC",
+    "project_keys": [],
     "project_key_source": "repository",
     "ticket_key_scan": { "lines_read": 0, "jira_prefixes": [{ "prefix": "ABC", "count": 0 }], "github_refs": 0 },
     "epic_type": "Epic",
@@ -51,6 +55,7 @@ Each block below shows its fields. A block is empty until the step that owns it 
     { "area": "", "source_path": "", "evidence_level": "project-docs", "section_status": { "roles": "real", "rules": "template" } },
     { "area": "", "source_path": "", "evidence_level": "code-only", "section_status": { "summary": "missing" }, "code_suggests": "", "code_source_path": "" },
     { "area": "", "evidence_level": "tracker-only", "tickets_say": "", "ticket_keys": [] },
+    { "area": "", "evidence_level": "copied-docs", "doc_title": "", "doc_url": "" },
     { "area": "", "source_path": "", "evidence_level": "project-docs", "tickets_say": "", "ticket_keys": [], "comparison": "differ" }
   ],
   "playback": {
@@ -134,6 +139,13 @@ Each block below shows its fields. A block is empty until the step that owns it 
   one. setup.ticket_key_scan holds counts only: lines_read, each Jira prefix with its count, and
   github_refs. It never holds examples, branch names or commit text; check_record.py refuses a
   scan that does. Both are left out when no repository was read. A record without them is valid.
+- setup.system is the system name as written in the Systems list, and setup.system_links its
+  links by kind (jira, confluence, sharepoint, google-drive, github), each an https link with no
+  query string or fragment; check_record.py refuses anything else. setup.project_key is the first
+  Jira project of the system and setup.project_keys the others; setup.project_key_source is system
+  when they came from the list. setup.doc_reads notes how many doc pages were opened in the run.
+  With no readable repository and copied pages found, setup.evidence_level is copied-docs and
+  setup.grounding_sources starts with copied-docs. All are optional: a record without them is valid.
 - idea is the step 1 output. glossary pairs the user's term with the project's term (GRD-6).
   term_source says where the other term came from, docs or tickets; a pair without it is read as
   from the docs.
@@ -151,6 +163,8 @@ Each block below shows its fields. A block is empty until the step that owns it 
   tickets say", and ticket_keys, the list of issue keys it rests on (GRD-18). The line never copies
   a description word for word and never holds a person's name, a contact detail, a link or a
   secret-looking value. A tracker-only entry has evidence_level tracker-only and no source_path.
+  An entry from a doc page adds doc_title and doc_url; one from copied pages has evidence_level
+  copied-docs.
   When the repository and the tickets disagree, the entry adds disagreement, the one-line finding
   that names the issue key and ends "I'm going with the code and docs." When both the repository
   and the tickets were read, comparison marks the entry agree, tickets_only, repository_only or
