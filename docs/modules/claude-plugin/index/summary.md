@@ -15,7 +15,7 @@ clones the plugin repo. A cloud session uses the npm package from its setup comm
 
 ## What the plugin ships
 
-17 skills, all under `runtime/claude-plugin/skills/`, each invoked as `/paqad:<name>`.
+18 skills, all under `runtime/claude-plugin/skills/`, each invoked as `/paqad:<name>`.
 
 - Developer skills, written by hand: `onboard`, `join`, `dashboard`. `onboard` runs the
   staged onboarding journey (`paqad-ai onboarding next` in a loop) and the HUD mod shows its
@@ -23,7 +23,7 @@ clones the plugin repo. A cloud session uses the npm package from its setup comm
 - Product-owner discovery skills, generated from `plugins/discovery`: `start`, `discover`,
   `ask`, `refine-ticket`, `size-work`, `plan-sprint`, `get-connected`, `understand-idea`,
   `ground-in-project`, `shape-idea`, `decide-together`, `write-tickets`, `check-tickets`,
-  `post-tickets`.
+  `post-tickets`, `copy-docs`.
 
 Inside this plugin the discovery skills use short names (`ask`, not `paqad-ask`), because the
 plugin already puts them under `paqad:`. The source folders in `plugins/discovery/skills/` keep
@@ -36,6 +36,11 @@ reads stay inside tight limits on epics and tickets. It can post new tickets und
 Jira epic, which it never changes. The glossary also learns terms from the tickets it reads, and
 replies follow the language the person writes in. `ask`, `refine-ticket`, `size-work` and
 `plan-sprint` do not read Jira this way.
+
+The Systems setting (or a `paqad systems:` block in the Project instructions) lists each
+system's Jira, Confluence, SharePoint, Google Drive and GitHub links; paqad never stores or
+writes it. Anyone with both this plugin and the discovery plugin pastes the same Systems list in
+each. `copy-docs` copies `docs/modules` to a doc store the person picks, one stamped page per doc.
 
 The discovery skills ship only in the plugin. The npm package leaves them out (the `files`
 list in `package.json` excludes each generated skill folder), so npm users get the three
@@ -74,7 +79,7 @@ The source is `plugins/discovery`. Its builder is `plugins/discovery/build/build
   for the other hosts.
 - `--version` sets the version. Without it the build reads the version from the repository
   `package.json`.
-- `--target paqad|discovery` picks the skill set. `paqad` builds all 14 skills, including
+- `--target paqad|discovery` picks the skill set. `paqad` builds all 15 skills, including
   `refine-ticket`, `size-work` and `plan-sprint`, for this plugin. `discovery` (the default) builds
   the separately published discovery plugin with only discover, its step skills, ask and `start`,
   whose front door then routes only to ask and discover.
