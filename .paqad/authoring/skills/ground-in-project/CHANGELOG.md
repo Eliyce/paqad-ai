@@ -1,5 +1,9 @@
 # ground-in-project
 
+## 1.5.0
+
+- evals: 43.33 points over the baseline; trigger validation score 1
+
 ## 1.4.0
 
 - evals: 31.18 points over the baseline; trigger validation score 1
