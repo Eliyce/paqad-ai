@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "shape-idea",
-  "version": "1.2.0",
-  "host": "codex-cli",
-  "folder_hash": "sha256:23a25e8fec35daf0eadfce90b9832a4106ec486c9c44bafca1ac0fd7c31335fc",
+  "version": "1.3.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:06a2a9e47db9b3a26a5f3bc371d59cd7203703f7b433116d4d264b5fc0636c89",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 15,
-    "non_model": 15,
+    "count": 6,
+    "non_model": 6,
     "kind": "repo"
   },
   "lint": {
@@ -25,11 +25,11 @@
     "skipped": 0
   },
   "benchmark": {
-    "iterations": 2,
-    "pass_rate_with": 0.9653,
-    "pass_rate_without": 0.6667,
-    "delta_points": 29.86,
-    "token_multiple": 1.062,
+    "iterations": 1,
+    "pass_rate_with": 0.9861,
+    "pass_rate_without": 0.8611,
+    "delta_points": 12.5,
+    "token_multiple": 1.4,
     "models": [
       "claude-haiku-5-5",
       "claude-sonnet-5-5"
@@ -49,7 +49,7 @@
   },
   "creation_cost": {
     "S5": "unavailable",
-    "S6": 4.009103,
+    "S6": 0,
     "source": "host-usage"
   },
   "overrides": [],
