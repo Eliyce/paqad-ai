@@ -3298,6 +3298,9 @@ exports[`skill metadata parse parity (AC-3) > parses every paqad skill to the sa
   "runtime/claude-plugin/skills/check-tickets": {
     "error": "SKILL.md frontmatter field "model_tier" must be one of fast, medium, reasoning",
   },
+  "runtime/claude-plugin/skills/copy-docs": {
+    "error": "SKILL.md frontmatter field "model_tier" must be one of fast, medium, reasoning",
+  },
   "runtime/claude-plugin/skills/dashboard": {
     "error": "SKILL.md frontmatter field "model_tier" must be one of fast, medium, reasoning",
   },

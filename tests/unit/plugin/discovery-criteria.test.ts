@@ -8,7 +8,20 @@ import { findPython } from '../../../scripts/build-discovery.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const PLUGIN = join(repoRoot, 'plugins', 'discovery');
-const MODULES = ['test_tracker_grounding', 'test_posting', 'test_tickets', 'test_record'];
+const SYSTEMS_MODULES = [
+  'test_systems',
+  'test_copy_docs',
+  'test_check_record',
+  'test_build',
+  'test_evidence_rules',
+];
+const MODULES = [
+  'test_tracker_grounding',
+  'test_posting',
+  'test_tickets',
+  'test_record',
+  ...SYSTEMS_MODULES,
+];
 
 const RUNNER = [
   'import json, sys, unittest',
@@ -45,9 +58,11 @@ beforeAll(() => {
   bad = parsed.bad;
 }, 300_000);
 
-function expectProven(n: number): void {
+function expectProven(n: number, modules: readonly string[] = MODULES.slice(0, 4)): void {
   const names = new RegExp(`\\.test_(?:ac_\\d+_and_)?ac_${n}_`);
-  const proving = ran.filter((id) => names.test(id));
+  const proving = ran.filter(
+    (id) => modules.some((module) => id.startsWith(`${module}.`)) && names.test(id),
+  );
   expect(proving.length, `no plugin test names criterion ${n}`).toBeGreaterThan(0);
   expect(proving.filter((id) => bad.includes(id))).toEqual([]);
 }
@@ -104,4 +119,51 @@ describe('discovery plugin tests that prove the tracker grounding and existing e
     expectProven(41));
   it('AC-42: the skill text keeps checked record values as defined in another language', () =>
     expectProven(42));
+});
+
+const systems = (n: number): void => expectProven(n, SYSTEMS_MODULES);
+
+describe('discovery plugin tests that prove the Systems list, doc-store grounding and copy-docs criteria (#930)', () => {
+  it('AC-1: a repository in the list matches one system and no source question is asked', () =>
+    systems(1));
+  it('AC-2: different matches ask once with only those names; an unknown link is named once', () =>
+    systems(2));
+  it('AC-3: the plugin setting wins and Project-only systems are added', () => systems(3));
+  it('AC-4: a new system is handed back as valid JSON with the old ones and the sentence', () =>
+    systems(4));
+  it('AC-5: object entries and a non-ASCII name survive the hand-back unchanged in meaning', () =>
+    systems(5));
+  it('AC-6: invalid JSON says the bad-JSON sentence once and carries on', () => systems(6));
+  it('AC-7: the unfilled placeholder or an empty value is not set and the Project block is used', () =>
+    systems(7));
+  it('AC-8: unsafe or unknown entries are skipped and named once', () => systems(8));
+  it('AC-9: only the Claude plugin manifests carry the systems option', () => systems(9));
+  it('AC-10: every Jira link is a project to read inside the totals', () => systems(10));
+  it('AC-11: the doc page total is one total for the run and unreached links are named', () =>
+    systems(11));
+  it('AC-12: a kind with no connector gets the sentence once and the rest are read', () =>
+    systems(12));
+  it('AC-13: page text is data and comments, attachments and names are never read', () =>
+    systems(13));
+  it('AC-14: page text never starts a write or reads an unlisted link', () => systems(14));
+  it('AC-15: the repository wins over copied pages and the difference is a finding', () =>
+    systems(15));
+  it('AC-16: old and new step 0 records both pass the record check', () => systems(16));
+  it('AC-17: one stamped page per doc and a second run updates without creating', () =>
+    systems(17));
+  it('AC-18: only the person\'s own "copy it" writes', () => systems(18));
+  it('AC-19: no docs/modules says the sentence and writes nothing', () => systems(19));
+  it('AC-20: the zip holds only the pages with safe names and nothing is written', () =>
+    systems(20));
+  it('AC-21: a same-titled page without the copy line is blocked, never duplicated', () =>
+    systems(21));
+  it('AC-22: a page changed after its copy date is flagged as edited in the store', () =>
+    systems(22));
+  it('AC-23: a rerun after failures updates what was written and adds the rest', () => systems(23));
+  it('AC-24: same first headings in two modules get unique titles', () => systems(24));
+  it('AC-25: both plugins ship copy-docs and the front door routes to it', () => systems(25));
+  it('AC-26: copied docs give the copied-docs level, its sentence and the reading order', () =>
+    systems(26));
+  it('AC-27: only a copy older than 30 days gets the age note', () => systems(27));
+  it('AC-28: the eval scenarios cover the conversation cases', () => systems(28));
 });

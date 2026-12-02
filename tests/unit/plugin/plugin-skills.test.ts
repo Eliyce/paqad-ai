@@ -55,7 +55,7 @@ describe('tooling around the generated skills', () => {
     const generated = readdirSync(skillsDir).filter(
       (name) => !(CLAUDE_CODE_SKILLS as readonly string[]).includes(name),
     );
-    expect(generated).toHaveLength(14);
+    expect(generated).toHaveLength(15);
     for (const name of generated) {
       expect(await ignored(`runtime/claude-plugin/skills/${name}/SKILL.md`), name).toBe(true);
     }
