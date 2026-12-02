@@ -1,5 +1,9 @@
 # discover
 
+## 1.3.0
+
+- evals: 80 points over the baseline; trigger validation score 1
+
 ## 1.2.0
 
 - evals: 27.9 points over the baseline; trigger validation score 1
