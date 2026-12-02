@@ -18,6 +18,7 @@ Run with --help to print the usage.
 import argparse
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import canonical
 import record
@@ -38,6 +39,14 @@ SCAN_MESSAGE = (
     "The ticket key scan holds counts only: lines_read, each prefix with its count, and "
     "github_refs, never examples, branch names or commit text."
 )
+LINK_KINDS = {"jira", "confluence", "sharepoint", "google-drive", "github"}
+LINKS_PATH = "setup -> system_links"
+LINKS_MESSAGE = (
+    "system_links holds each link kind (jira, confluence, sharepoint, google-drive or github) "
+    "with a list of https links only, with no user name, password, query string or fragment."
+)
+KEYS_PATH = "setup -> project_keys"
+KEYS_MESSAGE = "project_keys is a list of Jira project keys."
 
 
 def is_count(value):
@@ -86,6 +95,44 @@ def scan_issues(rec):
     return [] if valid else [canonical.issue("SCAN", SCAN_PATH, SCAN_MESSAGE)]
 
 
+def clean_url(value):
+    if not isinstance(value, str):
+        return False
+    parts = urlsplit(value)
+    return (
+        parts.scheme == "https"
+        and bool(parts.hostname)
+        and parts.username is None
+        and parts.password is None
+        and not parts.query
+        and not parts.fragment
+        and "?" not in value
+        and "#" not in value
+    )
+
+
+def system_issues(rec):
+    """Refuse system_links that hold anything but clean links under a known kind; old records pass."""
+    setup = rec.get("setup")
+    if not isinstance(setup, dict):
+        return []
+    issues = []
+    links = setup.get("system_links")
+    if links is not None:
+        valid = isinstance(links, dict) and all(
+            kind in LINK_KINDS and isinstance(urls, list) and all(clean_url(url) for url in urls)
+            for kind, urls in links.items()
+        )
+        if not valid:
+            issues.append(canonical.issue("SYSTEM", LINKS_PATH, LINKS_MESSAGE))
+    keys = setup.get("project_keys")
+    if keys is not None and not (
+        isinstance(keys, list) and all(isinstance(key, str) and key for key in keys)
+    ):
+        issues.append(canonical.issue("SYSTEM", KEYS_PATH, KEYS_MESSAGE))
+    return issues
+
+
 def check(rec, step=None):
     """Return the list of issues for the given step (run.step by default)."""
     issues = []
@@ -105,7 +152,7 @@ def check(rec, step=None):
             issues.append(canonical.issue("MISSING", path, "Required block is missing or empty."))
         elif block in stale:
             issues.append(canonical.issue("STALE", path, "Required block is stale and must be redone."))
-    return issues + scan_issues(rec) + comparison_issues(rec)
+    return issues + scan_issues(rec) + comparison_issues(rec) + system_issues(rec)
 
 
 def main(argv=None):

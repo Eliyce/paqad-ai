@@ -283,5 +283,49 @@ class ComparisonTest(unittest.TestCase):
         rec["today"] = "not a list"
         self.assertEqual(check_record.comparison_issues(rec), [])
 
+
+class SystemLinksTest(unittest.TestCase):
+    """Issue #930 AC-16: the system fields are optional and hold clean links only."""
+
+    def _record(self, **setup):
+        rec = record.new_record(run_id="DR-20261005-7K2Q", mode="build")
+        rec["setup"] = dict({"tracker_kind": "jira", "can_create": True}, **setup)
+        return rec
+
+    def test_ac_16_an_old_record_without_the_system_fields_passes(self):
+        self.assertEqual(check_record.check(self._record(), step=0), [])
+        rec = self._record()
+        rec["setup"] = "not a block"
+        self.assertEqual(check_record.system_issues(rec), [])
+
+    def test_ac_16_a_new_record_with_the_system_fields_passes(self):
+        rec = self._record(
+            system="B2BG", project_key="B2BG", project_keys=["B2BO"], project_key_source="system",
+            system_links={"jira": ["https://acme.atlassian.net/jira/software/projects/B2BG/boards/12"],
+                          "confluence": ["https://acme.atlassian.net/wiki/spaces/B2BG"]},
+            doc_reads={"pages_opened": 3})
+        self.assertEqual(check_record.check(rec, step=0), [])
+
+    def test_ac_24_links_with_a_query_secret_or_unknown_kind_are_refused(self):
+        for links in (
+            {"google-drive": ["https://drive.google.com/drive/folders/a?usp=sharing"]},
+            {"confluence": ["https://acme.atlassian.net/wiki/spaces/B2BG#top"]},
+            {"confluence": ["https://bob:pw@acme.atlassian.net/wiki"]},
+            {"confluence": ["http://acme.atlassian.net/wiki"]},
+            {"notion": ["https://notion.so/x"]},
+            {"jira": "https://acme.atlassian.net/browse/B2BG-1"},
+            {"jira": [{"url": "https://acme.atlassian.net/browse/B2BG-1"}]},
+            ["https://acme.atlassian.net/wiki"],
+        ):
+            issues = check_record.check(self._record(system_links=links), step=0)
+            self.assertEqual([(i["code"], i["path"]) for i in issues],
+                             [("SYSTEM", "setup -> system_links")], links)
+
+    def test_ac_16_project_keys_must_be_a_list_of_keys(self):
+        for keys in ("B2BO", [""], [7]):
+            issues = check_record.check(self._record(project_keys=keys), step=0)
+            self.assertEqual([i["path"] for i in issues], ["setup -> project_keys"], keys)
+
+
 if __name__ == "__main__":
     unittest.main()
