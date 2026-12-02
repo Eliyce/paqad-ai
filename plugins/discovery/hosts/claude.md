@@ -55,7 +55,8 @@ the directory takes it only on the first save or submit, so push it before savin
 
 ## Unknowns that apply to claude.ai
 
-Applies here: U-1, U-3, U-5, U-6, U-8, U-9, U-14, U-15, U-16, U-20. Shared across more than one
+Applies here: U-1, U-3, U-5, U-6, U-8, U-9, U-14, U-15, U-16, U-20, U-21, U-22, U-23, U-24,
+U-25. Shared across more than one
 host: U-1, U-3, U-8, U-9, U-14, U-15, U-16, U-20.
 
 | Unknown | What to check | How to check on this host | Verdict | Evidence | If it fails |
@@ -70,3 +71,8 @@ host: U-1, U-3, U-8, U-9, U-14, U-15, U-16, U-20.
 | U-15 (shared) | Can sprint IDs, the size field and past sprint totals be found through search and field metadata alone? | Query search and field metadata with no board tools; see what is reachable. | pending |  | Ask the user for the sprint name and capacity; skip derived capacity. |
 | U-16 (shared) | Does an edit in the Jira document format keep images and panels intact? | Edit a rich issue description and check whether images and panels survive. | pending |  | Never replace rich descriptions; always append a marked section or comment (EDT-7). |
 | U-20 (shared) | Can the connector list a project's epics and tickets, by a natural language search or a JQL search, with a field list? | Add the Atlassian connector, search one project for its epics and then its stories, and note whether a field list is accepted. | pending |  | The idea journey grounds from the repository alone and drafts a new epic; the user can still name an epic key to check (GRD-17, PUB-9). |
+| U-21 | Does a one-line systems JSON of 4 KB pasted into the plugin Settings come back whole through `${user_config.systems}`? | In Claude Code (terminal, VS Code and the desktop Code tab), paste a 4 KB one-line systems JSON into the plugin's Systems setting, run `get-connected` and compare the value the skill text shows with what was pasted. | pending |  | Keep the list in the `paqad systems:` block of the Project instructions (SYS-3). |
+| U-22 | In claude.ai web, does discovery find the `paqad systems:` block in the Project instructions and ask no source question? | Paste the fixture systems JSON after `paqad systems:` in a Project's instructions, start `discover` in that Project with the fixture repository and check that no question about systems, boards, spaces or links is asked. | pending |  | Paste the list into the chat at step 0; discovery asks once (SYS-5). |
+| U-23 | Does the same hold in Claude desktop chat and in Cowork? | Repeat U-22 in the Claude desktop chat and in Cowork. | pending |  | As U-22. |
+| U-24 | Does the Atlassian connector create and update a Confluence page? | Run `copy-docs` on the fixture repository with one writable Confluence space, say "copy it", then run it again and check the same pages were updated and none created. | pending |  | `copy-docs` uses the zip path for Confluence (CPY-8). |
+| U-25 | Can the SharePoint and Google Drive connectors create and update pages or files? Record yes or no for each. | With each connector switched on, run `copy-docs` against a listed SharePoint site and a listed Google Drive folder and note whether a page or file can be created and then updated. | pending |  | No means the zip path for that store by default (CPY-8). |
