@@ -1,6 +1,6 @@
 ---
 name: decide-together
-description: "Chat and Claude Code: Step 4 of the discover journey: settles each open choice with the user, weighing the options, and records every decision and assumption. Use when the journey directs it to step 4, not directly."
+description: "Chat and Claude Code: Step 4 of the discover journey: settles each open choice with the user, weighing the options, and records every decision and assumption, confirms the direction (build, experiment, already exists, process change, defer or stop) and asks which epic the tickets go under. Use when the journey directs it to step 4, not directly."
 compatibility: "claude.ai chat, Cowork or Claude Code; reads project docs and code through a connector, uploaded files or the open folder"
 ---
 
