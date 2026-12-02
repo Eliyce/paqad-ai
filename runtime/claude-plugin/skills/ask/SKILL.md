@@ -10,7 +10,8 @@ How to talk: follow `references/voice.md`, and `references/consulting.md` when a
 Short, answer first, plain business words, no narration, one short sources line. Those rules win.
 
 Answers a business question at the best evidence level reachable (`references/evidence-levels.md`):
-project docs, docs and code, or code only. Never writes to the tracker.
+project docs, docs and code, or code only; with no repository, docs copied to a doc store
+(`references/ground-from-doc-stores.md`). Never writes to the tracker.
 
 ## When this runs
 

@@ -90,6 +90,7 @@ skills:
       - references/template-markers.md
       - references/connect-repository.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - scripts/check_onboarded.py
       - scripts/find_related.py
       - scripts/detect_placeholder.py
@@ -134,6 +135,7 @@ skills:
       - references/voice.md
       - references/paqad-docs-map.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - references/ground-from-tracker.md
   - name: decide-together
     publish: decide-together
@@ -176,6 +178,7 @@ skills:
       - references/paqad-docs-map.md
       - references/connect-repository.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - scripts/canonical.py
       - scripts/record.py
       - scripts/check_record.py
@@ -191,6 +194,7 @@ skills:
       - references/paqad-docs-map.md
       - references/connect-repository.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - scripts/canonical.py
       - scripts/record.py
       - scripts/check_record.py
