@@ -1,0 +1,14 @@
+{
+  "Shop": [
+    "https://github.com/acme/shop",
+    "https://acme.atlassian.net/jira/software/projects/SUB/boards/3",
+    "https://acme.atlassian.net/jira/software/projects/OPS/boards/7",
+    "https://acme.atlassian.net/wiki/spaces/SHOP",
+    "https://acme.atlassian.net/wiki/spaces/SHOPARCH",
+    "https://acme.sharepoint.com/sites/Shop",
+    "https://wiki.acme.internal/shop"
+  ],
+  "Shop Ops": [
+    "https://acme.atlassian.net/browse/OPS-1"
+  ]
+}
