@@ -317,9 +317,9 @@ def write_zip(root, repo, date, commit, out):
 # --------------------------------------------------------------------------- read back
 
 
-def readback(planned, read):
+def readback(planned, read_pages):
     by_path = {}
-    for page in read:
+    for page in read_pages:
         if not isinstance(page, dict):
             continue
         stamp = docs_stamp.parse(page.get("first_line", ""))
@@ -392,10 +392,10 @@ def run(args):
     if args.command == "zip":
         return write_zip(args.root, args.repo, args.date, args.commit, args.out), 0
     planned = load_json(args.plan, "--plan")
-    read = load_json(args.read, "--read")
-    if not isinstance(planned, dict) or not isinstance(read, list):
+    read_pages = load_json(args.read, "--read")
+    if not isinstance(planned, dict) or not isinstance(read_pages, list):
         raise UsageError("--plan holds the plan object and --read a list of pages")
-    out = readback(planned, read)
+    out = readback(planned, read_pages)
     return out, 0 if out["ok"] else 1
 
 
