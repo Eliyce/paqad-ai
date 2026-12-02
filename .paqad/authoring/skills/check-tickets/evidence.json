@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "check-tickets",
-  "version": "1.2.0",
-  "host": "codex-cli",
-  "folder_hash": "sha256:d82dfad6b1555f98d09e1159be0de55e8ba91135fd65a78f448ff19e3307f3a7",
+  "version": "1.3.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:7dd7d38fe5a934651b112f1438c8943c7317518044397ea6cb204c735816f975",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 9,
-    "non_model": 9,
+    "count": 6,
+    "non_model": 6,
     "kind": "repo"
   },
   "lint": {
@@ -25,13 +25,14 @@
     "skipped": 0
   },
   "benchmark": {
-    "iterations": 1,
-    "pass_rate_with": 1,
-    "pass_rate_without": 0.8083,
-    "delta_points": 19.17,
-    "token_multiple": 1.209,
+    "iterations": 2,
+    "pass_rate_with": 0.9667,
+    "pass_rate_without": 0.7,
+    "delta_points": 26.67,
+    "token_multiple": 1.312,
     "models": [
-      "claude-haiku-5-5"
+      "claude-haiku",
+      "claude-sonnet"
     ],
     "claude_version": null,
     "checks_not_measured": [],
@@ -39,7 +40,7 @@
   },
   "trigger": {
     "validation_score": 1,
-    "description_chars": 230,
+    "description_chars": 239,
     "batch": "not-offered"
   },
   "performance": {
@@ -48,28 +49,10 @@
   },
   "creation_cost": {
     "S5": "unavailable",
-    "S6": 3.084596,
+    "S6": 0,
     "source": "host-usage"
   },
-  "overrides": [
-    {
-      "gate": "S5",
-      "reason": "Owner in chat 2026-11-12: Full rerun for 5, override 6 (only the shared reading-guide text changed)",
-      "by": "human",
-      "at": "2026-11-12T15:40:22.270Z"
-    },
-    {
-      "gate": "S6",
-      "reason": "Owner in chat 2026-11-12: Full rerun for 5, override 6 (only the shared reading-guide text changed)",
-      "by": "human",
-      "at": "2026-11-12T15:40:35.504Z"
-    }
-  ],
-  "decisions": [
-    "D-01M786N434JHAZ4V44GQFPRWZ8",
-    "D-01M786NZ7HW2E27M58HX0YE02D"
-  ],
-  "labels": [
-    "unverified"
-  ]
+  "overrides": [],
+  "decisions": [],
+  "labels": []
 }
