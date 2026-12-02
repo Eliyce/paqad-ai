@@ -32,14 +32,20 @@ So the behaviour is disclosed and never a surprise under directory policy:
 - The plugin only reads: it reads the project documents and the code by names, honours a never-read
   list (secrets, environment files, `.paqad/` contents, `docs/instructions/rules/`, `.git/`,
   `vendor/`, `node_modules/`), and never edits, runs or installs anything.
-- The idea journey may also read existing epics and tickets in the one tracker project you point it
-  at, repository first and tickets second, or the tickets alone when no repository is readable. It
+- The idea journey may also read existing epics and tickets in each tracker project listed for your
+  system, and up to 10 pages in its listed doc stores, repository first and tickets second, or the tickets alone when no repository is readable. It
   looks at no more than 25 search results and opens no more than 10 tickets in a run, uses only the
   key, type, summary, description, status, parent, labels and last updated date, and never reads
-  comments, attachments, work logs, people's names or other projects. A line that rests on tickets
+  comments, attachments, work logs, people's names or projects not listed for the system. A line that rests on tickets
   says "the tickets say" and names the keys, and its source line is "paqad, from the tracker" or
   the repository's line plus " and the tracker". Tickets can be posted under an epic that already
   exists; that epic is read to check it and is never changed.
+- The Systems setting (or a `paqad systems:` block in the Project instructions) lists each system's
+  Jira, Confluence, SharePoint, Google Drive and GitHub links. paqad never stores or writes it; a
+  person with both the discovery and the paqad plugin pastes the same list in each.
+- `copy-docs` copies `docs/modules` to a doc store the person picks, one stamped page per doc,
+  only after the person says "copy it". It never deletes, moves or re-shares a page; with no
+  writable connector it offers a zip instead.
 
 ## Status
 

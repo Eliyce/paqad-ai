@@ -48,10 +48,16 @@ directly:
 - It only reads. It never edits, runs or installs anything in your repository.
 - It reads the project documents and the code by names, and opens only a few files per answer. It
   never reads secrets, environment files or dependency folders.
-- When you shape an idea, it may also read existing epics and tickets in the one tracker project
-  you point it at: no more than 25 search results and 10 opened tickets in a run. It never reads
-  comments, attachments or people's names, and it never reads other projects.
-- It writes nothing outside its own working folder. Tickets reach your tracker only through the
+- When you shape an idea, it may also read existing epics and tickets in each tracker project
+  listed for your system, and pages in its Confluence, SharePoint or Google Drive locations: no
+  more than 25 search results, 10 opened tickets and 10 opened pages in a run. It never reads
+  comments, attachments or people's names, and it never reads projects not listed for your system.
+- Your systems list lives in the plugin's Systems setting or in a `paqad systems:` block in your
+  Project instructions. The plugin never stores or writes it. If you use both paqad plugins, paste
+  the same list in each.
+- It writes nothing outside its own working folder, except the doc pages copy-docs writes after
+  you approve the page list by saying "copy it"; those are only created or updated, never deleted.
+  Tickets reach your tracker only through the
   tracker connector, and only after you approve them. You can put them under a new epic or under
   an epic that already exists; an existing epic is never changed.
 - The publisher runs no server and collects nothing. Your AI host processes what the plugin reads,
