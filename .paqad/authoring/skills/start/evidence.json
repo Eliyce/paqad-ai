@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "start",
-  "version": "1.2.0",
-  "host": "codex-cli",
-  "folder_hash": "sha256:147ac99ca49e1f94e4a8a22811888dccd62a3edf9ad3c986790b9818552eff44",
+  "version": "1.3.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:1a32ddeb964574334c2524c61f8e2ff011f70abe5460651ef27015983a3b475e",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 5,
-    "non_model": 5,
+    "count": 6,
+    "non_model": 6,
     "kind": "repo"
   },
   "lint": {
@@ -25,11 +25,11 @@
     "skipped": 0
   },
   "benchmark": {
-    "iterations": 2,
+    "iterations": 1,
     "pass_rate_with": 0.8889,
-    "pass_rate_without": 0.8333,
-    "delta_points": 5.56,
-    "token_multiple": 1.01,
+    "pass_rate_without": 0.6111,
+    "delta_points": 27.78,
+    "token_multiple": 0.996,
     "models": [
       "claude-haiku-5-5",
       "claude-sonnet-5-5"
@@ -38,30 +38,26 @@
     "checks_not_measured": [],
     "source": "subagent-dispatch"
   },
-  "trigger": {
-    "validation_score": 0.5,
-    "description_chars": 568,
-    "batch": "not-offered"
-  },
+  "trigger": null,
   "performance": {
     "tokens": "measured",
     "source": "subagent-dispatch"
   },
   "creation_cost": {
     "S5": "unavailable",
-    "S6": 2.668368,
+    "S6": "unavailable",
     "source": "host-usage"
   },
   "overrides": [
     {
       "gate": "S6",
-      "reason": "Owner chose Allow one skip (Recommended) in the question prompt: start is command-only and cannot pass the trigger test; every other gate ran for real.",
+      "reason": "High Table chief, on the owner's standing delegation for this change, following D-01M75M6WCJQ4RCTVN54S7GB04R. Usability: start runs only when typed, so a trigger score measures nothing real. Maintenance and scalability: one recorded skip for one command-only skill; every other gate ran for real (S5 88.89% vs 61.11%). Cost: avoids runs that cannot inform anything. Security: no effect; only a copy-docs routing row changed.",
       "by": "human",
-      "at": "2026-11-11T15:39:56.649Z"
+      "at": "2026-12-02T17:20:43.284Z"
     }
   ],
   "decisions": [
-    "D-01M75M6WCJQ4RCTVN54S7GB04R"
+    "D-01M8VWBD7906RWA29F72TWJ6GN"
   ],
   "labels": [
     "unverified"

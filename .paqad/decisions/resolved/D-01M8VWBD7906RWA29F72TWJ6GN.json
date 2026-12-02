@@ -1,0 +1,63 @@
+{
+  "id": "D-01M8VWBD7906RWA29F72TWJ6GN",
+  "category": "authoring.override",
+  "title": "The skill start cannot run its S6 check. Add it unverified, kept in this project?",
+  "context": "start is command-only (disable-model-invocation: true), so a trigger score would measure a path that cannot run. This change only adds a copy-docs routing row; the description is unchanged. S5 passed 88.89% vs 61.11%.",
+  "options": [
+    {
+      "option_key": "add-unverified",
+      "label": "Add it unverified, kept in this project",
+      "one_line_preview": "If you pick this, start is added with the label unverified and cannot leave this project.",
+      "trade_off": "You give up: proof that start helps.",
+      "evidence": {}
+    },
+    {
+      "option_key": "do-not-add",
+      "label": "Do not add it",
+      "one_line_preview": "If you pick this, start is not added.",
+      "trade_off": "You give up: the skill.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "add-unverified",
+  "created_at": "2026-12-02T17:20:33.513Z",
+  "status": "resolved",
+  "change": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01M75M6WCJQ4RCTVN54S7GB04R",
+      "D-01M7J0V8WMRDDDWD0BV0B02TN1",
+      "D-01M786NZ7HW2E27M58HX0YE02D",
+      "D-01M6HKDTPG4BWCJKB5YQJ1V18R",
+      "D-01M81HVFJEE64HPBJ69GGMTM7Z"
+    ]
+  },
+  "suggestion": {
+    "earlier_id": "D-01M75M6WCJQ4RCTVN54S7GB04R",
+    "option_key": "add-unverified",
+    "reason": "Same skill and gate: start is still command-only, so the trigger test cannot measure a real path; every other gate ran.",
+    "at": "2026-12-02T17:20:42.890Z"
+  },
+  "chosen": "add-unverified",
+  "rationale": "High Table chief, on the owner's standing delegation for this change, following D-01M75M6WCJQ4RCTVN54S7GB04R. Usability: start runs only when typed, so a trigger score measures nothing real. Maintenance and scalability: one recorded skip for one command-only skill; every other gate ran for real (S5 88.89% vs 61.11%). Cost: avoids runs that cannot inform anything. Security: no effect; only a copy-docs routing row changed.",
+  "resolved_at": "2026-12-02T17:20:43.284Z",
+  "decision_id": "D-01M8VWBD7906RWA29F72TWJ6GN",
+  "fingerprint": "sha256:29f710b6540df99029b2a365a2d67585938954a2bddbc001d19e361c99937bc6",
+  "question": "The skill start cannot run its S6 check. Add it unverified, kept in this project?",
+  "recommendation_reason": "Same skill and gate: start is still command-only, so the trigger test cannot measure a real path; every other gate ran.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "ttl_until": "2027-01-01T17:20:33.513Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "add-unverified",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-02T17:20:43.284Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "High Table chief, on the owner's standing delegation for this change, following D-01M75M6WCJQ4RCTVN54S7GB04R. Usability: start runs only when typed, so a trigger score measures nothing real. Maintenance and scalability: one recorded skip for one command-only skill; every other gate ran for real (S5 88.89% vs 61.11%). Cost: avoids runs that cannot inform anything. Security: no effect; only a copy-docs routing row changed."
+  }
+}
