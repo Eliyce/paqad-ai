@@ -167,6 +167,10 @@ LISTING_SCALARS = (
     "keywords",
 )
 
+# The plugin setting scalars (PLG-11): the title and description of the one systems option the
+# Claude branch plugin manifest declares under userConfig. Each must be non-empty.
+SETTING_SCALARS = ("systems_title", "systems_description")
+
 # Listing scalars that are links and must use https.
 LISTING_URL_SCALARS = (
     "repository",
@@ -618,6 +622,9 @@ def load_config(skills_yml_path, version=None):
         if not config.get(field):
             raise BuildError("skills.yml is missing a non-empty '{0}'".format(field))
     check_listing_scalars(config)
+    for field in SETTING_SCALARS:
+        if not config.get(field):
+            raise BuildError("skills.yml is missing a non-empty '{0}'".format(field))
     config["keywords"] = parse_keywords(config["keywords"])
     check_chatgpt_directory_scalars(config)
     if not config.get("skills"):
@@ -733,9 +740,23 @@ def build_manifests(config):
     return marketplace, plugin_manifest, openai_manifest
 
 
+def build_user_config(config):
+    """Return the plugin options: the one non-sensitive, optional systems string (PLG-11)."""
+    return {
+        "systems": {
+            "type": "string",
+            "title": config["systems_title"],
+            "description": config["systems_description"],
+            "sensitive": False,
+            "required": False,
+        }
+    }
+
+
 def build_claude_listing_manifests(config):
     """Return (marketplace, plugin_manifest) for the Claude branch: the base manifests plus only
-    the documented directory listing fields, every value read from skills.yml (PLG-11)."""
+    the documented directory listing fields and the systems option, every value read from
+    skills.yml (PLG-11). The other hosts' manifests never carry the option."""
     base_marketplace, base_plugin, _ = build_manifests(config)
     author = {"name": config["author"], "email": config["author_email"]}
     plugin_manifest = dict(base_plugin)
@@ -750,6 +771,7 @@ def build_claude_listing_manifests(config):
             "supportUrl": config["support_url"],
             "privacyPolicyUrl": config["privacy_policy_url"],
             "termsOfServiceUrl": config["terms_of_service_url"],
+            "userConfig": build_user_config(config),
         }
     )
     marketplace = dict(base_marketplace)

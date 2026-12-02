@@ -62,6 +62,14 @@ export function buildPluginManifest(packageVersion: string): Record<string, unkn
         sensitive: true,
         required: false,
       },
+      systems: {
+        type: 'string',
+        title: 'Systems',
+        description:
+          'Paste your systems JSON: each system name with the list of its Jira, Confluence, SharePoint, Google Drive and GitHub links.',
+        sensitive: false,
+        required: false,
+      },
     },
   };
 }

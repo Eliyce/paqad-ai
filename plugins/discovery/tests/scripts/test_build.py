@@ -41,7 +41,16 @@ LISTING_PLUGIN_KEYS = (
     "supportUrl",
     "privacyPolicyUrl",
     "termsOfServiceUrl",
+    "userConfig",
 )
+SYSTEMS_OPTION = {
+    "type": "string",
+    "title": "Systems",
+    "description": "Paste your systems JSON: each system name with the list of its Jira, "
+    "Confluence, SharePoint, Google Drive and GitHub links.",
+    "sensitive": False,
+    "required": False,
+}
 # Every per-host branch under dist/hosts/ (PLG-12).
 HOSTS = ("claude", "chatgpt", "codex", "chatgpt-directory")
 # Every source tree a temp-source build needs (the build reads publish/ too).
@@ -336,7 +345,7 @@ class HostBranchTest(unittest.TestCase):
                 rel,
             )
         skills = os.listdir(os.path.join(branch, "plugins", PLUGIN_NAME, "skills"))
-        self.assertEqual(len(skills), 14)
+        self.assertEqual(len(skills), 15)
         for name in ("refine-ticket", "size-work", "plan-sprint"):
             self.assertIn(name, skills)
 
@@ -476,6 +485,20 @@ class ListingManifestTest(unittest.TestCase):
         claude_mp, claude_plugin = build.build_claude_listing_manifests(self.config)
         self.assertEqual(self.manifest(".claude-plugin", "marketplace.json"), claude_mp)
         self.assertEqual(root_plugin, claude_plugin)
+
+    def test_ac_9_only_the_claude_plugin_manifests_carry_the_systems_option(self):
+        """Issue #930 AC-9: the one systems option, from skills.yml, in the Claude manifests only."""
+        plugin_rel = ("plugins", PLUGIN_NAME, ".claude-plugin", "plugin.json")
+        for root in ((), ("hosts", "claude")):
+            self.assertEqual(self.manifest(*(root + plugin_rel))["userConfig"],
+                             {"systems": SYSTEMS_OPTION}, root)
+        for parts in (("hosts", "chatgpt") + plugin_rel,
+                      ("plugins", PLUGIN_NAME, "plugin.json"),
+                      ("hosts", "codex", "plugins", PLUGIN_NAME, "plugin.json"),
+                      ("hosts", "chatgpt-directory", "plugins", PLUGIN_NAME, "plugin.json")):
+            self.assertNotIn("userConfig", self.manifest(*parts), parts)
+        self.assertEqual(self.config["systems_title"], SYSTEMS_OPTION["title"])
+        self.assertEqual(self.config["systems_description"], SYSTEMS_OPTION["description"])
 
     def test_ac48_directory_package_keeps_its_manifest_name(self):
         """@obligation AC-48"""
@@ -728,6 +751,14 @@ class ListingFailureTest(unittest.TestCase):
     def test_each_missing_listing_scalar_fails(self):
         original = read_text(self.skills_yml)
         for key in build.LISTING_SCALARS:
+            with open(self.skills_yml, "w", encoding="utf-8") as handle:
+                handle.write(original)
+            self.set_scalar(key, "")
+            self.assert_build_fails("'{0}'".format(key))
+
+    def test_ac_9_each_missing_systems_scalar_fails(self):
+        original = read_text(self.skills_yml)
+        for key in build.SETTING_SCALARS:
             with open(self.skills_yml, "w", encoding="utf-8") as handle:
                 handle.write(original)
             self.set_scalar(key, "")
