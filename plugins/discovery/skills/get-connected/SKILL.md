@@ -114,7 +114,7 @@ Do the onboarded check by hand:
   `setup.evidence_level`.
 
 Find the system by hand as in `references/systems.md`: sort each link by the kind table, match the
-repository link or the Jira project, and record only links without query string or fragment.
+repository link or the Jira project, and record only links without fragment or any query parameter but the location ones it names.
 
 With no readable repository, skip the onboarded check: look for copied pages by their first line
 (`references/ground-from-doc-stores.md`), else follow `references/ground-from-tracker.md`

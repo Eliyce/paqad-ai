@@ -37,7 +37,7 @@ import argparse
 import json
 import re
 import sys
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 TYPES = ("jira", "confluence", "sharepoint", "google-drive", "github")
 KIND_NAMES = {
@@ -60,6 +60,9 @@ JIRA_PATHS = (
     re.compile(r"/browse/" + KEY + r"-\d+(?:/|$)"),
     re.compile(r"/browse/" + KEY + r"(?:/|$)"),
 )
+# Query parameters that name a place (a SharePoint library folder, a Confluence page or space, a
+# Drive file) and carry no secret. Every other parameter (sharing keys, tokens) is dropped.
+LOCATION_PARAMS = ("id", "RootFolder", "pageId", "spaceKey")
 GIT_SSH = re.compile(r"^(?:ssh://)?git@([^:/]+)[:/](.+)$")
 
 BAD_JSON_SENTENCE = (
@@ -154,9 +157,28 @@ def kind_from_url(parts):
 
 
 def strip_url(url):
-    """Drop the query string and fragment, so no sharing key or token is ever kept."""
+    """Drop the fragment and every query parameter but the location ones, so no sharing key or
+    token is ever kept while a folder or page named in the query still points at that place."""
     parts = urlsplit(url)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+    kept = [(name, value) for name, value in parse_qsl(parts.query, keep_blank_values=False)
+            if name in LOCATION_PARAMS]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(kept), ""))
+
+
+def redact(text):
+    """Name a link by scheme, host and path only: never a user name, password, query or fragment."""
+    text = text.strip()
+    try:
+        parts = urlsplit(text)
+        host = parts.hostname or ""
+        port = parts.port
+    except ValueError:
+        return "an unreadable link"
+    if port:
+        host = "{0}:{1}".format(host, port)
+    if "@" in parts.path or (not host and "@" in text):
+        return "a link that carries a user name or password"
+    return urlunsplit((parts.scheme, host, parts.path, "", ""))
 
 
 def classify(entry):
@@ -188,9 +210,19 @@ def classify(entry):
 
 
 def describe(entry):
+    """Name a skipped entry for the person without any credential, query or fragment it holds."""
     if isinstance(entry, str):
-        return entry
-    return json.dumps(entry, sort_keys=True, ensure_ascii=False)
+        return redact(entry)
+    if isinstance(entry, dict):
+        shown = {}
+        if isinstance(entry.get("url"), str):
+            shown["url"] = redact(entry["url"])
+        if isinstance(entry.get("type"), str):
+            shown["type"] = entry["type"]
+        return json.dumps(shown, sort_keys=True, ensure_ascii=False)
+    if isinstance(entry, list):
+        return "a list"
+    return json.dumps(entry, ensure_ascii=False)
 
 
 def sort_links(systems):

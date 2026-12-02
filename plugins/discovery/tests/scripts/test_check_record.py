@@ -321,6 +321,18 @@ class SystemLinksTest(unittest.TestCase):
             self.assertEqual([(i["code"], i["path"]) for i in issues],
                              [("SYSTEM", "setup -> system_links")], links)
 
+    def test_ac_24_location_query_parameters_pass_and_match_systems_py(self):
+        rec = self._record(system_links={
+            "confluence": ["https://acme.atlassian.net/wiki/pages/viewpage.action?pageId=123"],
+            "sharepoint": ["https://acme.sharepoint.com/sites/x/Forms/AllItems.aspx?id=%2Fsites%2Fx"]})
+        self.assertEqual(check_record.check(rec, step=0), [])
+        for url in ("https://acme.atlassian.net/wiki/x?pageId=1&token=t",
+                    "https://acme.atlassian.net/wiki/x?"):
+            issues = check_record.check(self._record(system_links={"confluence": [url]}), step=0)
+            self.assertEqual(len(issues), 1, url)
+        import systems
+        self.assertEqual(check_record.LOCATION_PARAMS, systems.LOCATION_PARAMS)
+
     def test_ac_16_project_keys_must_be_a_list_of_keys(self):
         for keys in ("B2BO", [""], [7]):
             issues = check_record.check(self._record(project_keys=keys), step=0)

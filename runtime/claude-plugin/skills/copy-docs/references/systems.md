@@ -15,7 +15,12 @@ name maps to a list of links. paqad never writes or stores it; it lives in the h
 - A link is an https URL, or `{ "url", "type" }` for a self-hosted or custom domain, with type one
   of `jira`, `confluence`, `sharepoint`, `google-drive`, `github`.
 - Any other entry (javascript:, file:, http, a user name or password in the link, an unknown type,
-  not text) is skipped and named once. The valid links are still read.
+  not text) is skipped and named once. The valid links are still read. A skipped link is named by
+  its scheme, host and path only, never its user name, password, query or fragment.
+- A link is kept without its fragment and without any query parameter except the ones that only
+  name a place: `id` (a SharePoint library folder or a Drive file), `RootFolder` (a SharePoint
+  folder), `pageId` (a Confluence page) and `spaceKey` (a Confluence space). Sharing keys and
+  tokens are always dropped.
 
 ## Which connector reads a link
 
@@ -76,7 +81,7 @@ when scripts run. Write each source to a file first, then:
 - `systems.py match --setting-file <setting> --project-file <instructions> --repository <link>
   --jira-project <KEY> --connected <kinds with a switched-on connector>` prints `result` (one,
   several or none), the matched names, the sentences to say, the skipped entries and, for one
-  match, the `setup` fields (`system`, `system_links` by kind without query or fragment,
+  match, the `setup` fields (`system`, `system_links` by kind with only location query parameters,
   `project_key`, `project_keys`, `project_key_source` `system`).
 - `systems.py add --setting-file <setting> --project-file <instructions> --name <name> --link <link>
   ...` prints `hand_back` (the line and the code block) and the `setup` for the new system.

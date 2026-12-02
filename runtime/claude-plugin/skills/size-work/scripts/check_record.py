@@ -18,7 +18,7 @@ Run with --help to print the usage.
 import argparse
 import sys
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlsplit
 
 import canonical
 import record
@@ -40,10 +40,13 @@ SCAN_MESSAGE = (
     "github_refs, never examples, branch names or commit text."
 )
 LINK_KINDS = {"jira", "confluence", "sharepoint", "google-drive", "github"}
+# The query parameters that only name a place; systems.py keeps these and drops every other one.
+LOCATION_PARAMS = ("id", "RootFolder", "pageId", "spaceKey")
 LINKS_PATH = "setup -> system_links"
 LINKS_MESSAGE = (
     "system_links holds each link kind (jira, confluence, sharepoint, google-drive or github) "
-    "with a list of https links only, with no user name, password, query string or fragment."
+    "with a list of https links only, with no user name, password or fragment, and no query "
+    "parameter but a location one (id, RootFolder, pageId or spaceKey)."
 )
 KEYS_PATH = "setup -> project_keys"
 KEYS_MESSAGE = "project_keys is a list of Jira project keys."
@@ -99,14 +102,15 @@ def clean_url(value):
     if not isinstance(value, str):
         return False
     parts = urlsplit(value)
+    query = parse_qsl(parts.query, keep_blank_values=True)
     return (
         parts.scheme == "https"
         and bool(parts.hostname)
         and parts.username is None
         and parts.password is None
-        and not parts.query
+        and all(name in LOCATION_PARAMS for name, _ in query)
+        and (bool(query) or "?" not in value)
         and not parts.fragment
-        and "?" not in value
         and "#" not in value
     )
 

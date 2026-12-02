@@ -141,7 +141,8 @@ Each block below shows its fields. A block is empty until the step that owns it 
   scan that does. Both are left out when no repository was read. A record without them is valid.
 - setup.system is the system name as written in the Systems list, and setup.system_links its
   links by kind (jira, confluence, sharepoint, google-drive, github), each an https link with no
-  query string or fragment; check_record.py refuses anything else. setup.project_key is the first
+  fragment and no query parameter but id, RootFolder, pageId or spaceKey; check_record.py refuses
+  anything else. setup.project_key is the first
   Jira project of the system and setup.project_keys the others; setup.project_key_source is system
   when they came from the list. setup.doc_reads notes how many doc pages were opened in the run.
   With no readable repository and copied pages found, setup.evidence_level is copied-docs and

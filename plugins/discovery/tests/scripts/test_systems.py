@@ -106,6 +106,26 @@ class ClassifyTest(unittest.TestCase):
         link, _ = systems.classify("https://drive.google.com/drive/folders/abc?usp=sharing&key=s#top")
         self.assertEqual(link["url"], "https://drive.google.com/drive/folders/abc")
 
+    def test_ac_24_location_query_parameters_are_kept_and_secrets_dropped(self):
+        cases = {
+            "https://acme.sharepoint.com/sites/x/Shared%20Documents/Forms/AllItems.aspx"
+            "?id=%2Fsites%2Fx%2FShared%20Documents%2FSpecs&p=true&share=TOKEN#v":
+                "https://acme.sharepoint.com/sites/x/Shared%20Documents/Forms/AllItems.aspx"
+                "?id=%2Fsites%2Fx%2FShared+Documents%2FSpecs",
+            "https://acme.atlassian.net/wiki/pages/viewpage.action?pageId=123&token=abc":
+                "https://acme.atlassian.net/wiki/pages/viewpage.action?pageId=123",
+            "https://acme.atlassian.net/wiki/display?spaceKey=B2BG&access_token=t":
+                "https://acme.atlassian.net/wiki/display?spaceKey=B2BG",
+            "https://drive.google.com/open?id=abc&resourcekey=SECRET":
+                "https://drive.google.com/open?id=abc",
+        }
+        for given, kept in cases.items():
+            link, reason = systems.classify(given)
+            self.assertIsNone(reason, given)
+            self.assertEqual(link["url"], kept)
+            for secret in ("TOKEN", "abc&", "token", "SECRET", "access_token", "#"):
+                self.assertNotIn(secret, link["url"])
+
 
 class LoadTest(unittest.TestCase):
     def test_ac_7_placeholder_or_empty_counts_as_not_set(self):
@@ -146,6 +166,27 @@ class LoadTest(unittest.TestCase):
                           "https://github.com/acme/odd"])
         self.assertEqual(len(loaded["systems"]["B2BG"]), 1)
         self.assertNotIn("Odd", loaded["systems"])
+
+    def test_ac_8_a_skipped_link_never_shows_its_password_or_query(self):
+        setting = json.dumps({"B2BG": [
+            "https://bob:s3cret@acme.atlassian.net/wiki/spaces/X?token=abc#frag",
+            "http://acme.atlassian.net/wiki/spaces/Y?sig=zzz",
+            {"url": "https://amy:hunter2@x.example/y?key=k", "type": "notion"},
+            "https://x.example/unknown?access_token=qqq",
+            "bob:pw@acme.atlassian.net/wiki",
+        ], "Odd": "https://eve:pw2@github.com/acme/odd?t=1"})
+        loaded = systems.load(setting, "")
+        named = [entry["entry"] for entry in loaded["skipped"]]
+        self.assertEqual(named[:2], ["https://acme.atlassian.net/wiki/spaces/X",
+                                     "http://acme.atlassian.net/wiki/spaces/Y"])
+        self.assertEqual(json.loads(named[2]), {"url": "https://x.example/y", "type": "notion"})
+        text = json.dumps(loaded["skipped"])
+        for secret in ("bob", "s3cret", "token", "abc", "frag", "sig", "zzz", "amy", "hunter2",
+                       "key=", "access_token", "qqq", "pw", "eve", "t=1"):
+            self.assertNotIn(secret, text)
+        code, out, _ = run_cli(["load", "--setting-file", "-"], setting)
+        self.assertEqual(code, 0)
+        self.assertNotIn("s3cret", json.dumps(json.loads(out)["skipped"]))
 
     def test_ac_8_duplicate_links_are_kept_once(self):
         loaded = systems.load(json.dumps({"S": ["https://github.com/a/b", "https://github.com/a/b"]}), "")
