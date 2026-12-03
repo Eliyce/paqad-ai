@@ -1,0 +1,55 @@
+{
+  "decision_id": "D-01M8YCS9M8GYNY70PBA26V3V2B",
+  "fingerprint": "sha256:56bc201e7cea20ccec11527f3fcbd302420b3339d2467dbb0f9a1fe4383aa93d",
+  "category": "create-vs-reuse",
+  "question": "Use what exists or make new?",
+  "context": "This looks like a reuse-or-create choice that affects /private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/plan-template.json. Pick the path before more is built on it.",
+  "options": [
+    {
+      "option_key": "reuse-existing",
+      "label": "Reuse what exists",
+      "one_line_preview": "If you pick this, we will update /private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/plan-template.json.",
+      "trade_off": "You give up: a blank-slate implementation.",
+      "technical_detail": "Reusing /private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/plan-template.json keeps behavior aligned with the existing project structure.",
+      "evidence": {
+        "file": "/private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/plan-template.json",
+        "callers": 0,
+        "similarity": 0.91,
+        "rule_match": "RULE-1",
+        "evidence_partial": true
+      }
+    },
+    {
+      "option_key": "make-new",
+      "label": "Make a new one",
+      "one_line_preview": "If you pick this, we will create /private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/new-plan-template.json.",
+      "trade_off": "You give up: the shared path that already exists.",
+      "technical_detail": "Creating /private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/new-plan-template.json gives isolation but increases maintenance and consistency risk.",
+      "evidence": {
+        "file": "/private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/new-plan-template.json",
+        "callers": 0,
+        "similarity": 0.42,
+        "rule_match": "RULE-1",
+        "evidence_partial": true
+      }
+    }
+  ],
+  "confidence": 0.92,
+  "requested_by": "paqad",
+  "task_session_id": "c046d0df-757f-4187-bfd9-70ac3f17487f",
+  "created_at": "2026-12-03T16:46:14.664Z",
+  "status": "resolved",
+  "ttl_until": "2027-01-02T16:46:14.664Z",
+  "invalidation_watch": [
+    "/private/tmp/claude-501/-Users-haider-lasani--claude-spares-spare-1l20Bo/c046d0df-757f-4187-bfd9-70ac3f17487f/scratchpad/plan-template.json"
+  ],
+  "human_response": {
+    "chosen_option_key": "reuse-existing",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-03T16:47:33.988Z",
+    "responded_by": "paqad-decision-cli",
+    "carry_over_scope": "session",
+    "note": "Owner chose reuse: the packet fired on the transient scratchpad plan input, not project code"
+  }
+}

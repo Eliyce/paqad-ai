@@ -348,6 +348,21 @@ in [the claude-plugin module doc](modules/claude-plugin/index/summary.md).
   `node scripts/release-sync.mjs discovery-check`, which fails when the discovery repo has no
   `v<latest>` tag, when either marketplace file at that tag carries another version, or when the
   tree carries `hooks/`, `agents/`, `commands/`, `bin/` or an MCP file.
+- Baori: `notify-baori` tells Baori (`baori-ai/baori`, which bundles paqad in its plugin) that
+  a version was published, so Baori's `paqad-chain.yml` moves its pin and opens a pull request on
+  its own. It runs after `release` and `tags`, only when `release` published a version (the same
+  `published` output the plugin jobs use). It reads the notes of the GitHub Release `v<version>`
+  with `GH_RELEASE_TOKEN`, then sends `POST /repos/baori-ai/baori/dispatches` with
+  `{"event_type":"paqad-release","client_payload":{"version":"<version>","notes":"<notes>"}}`.
+  Baori reads the `Release type:` line from those notes. The job keeps `contents: read`; the
+  cross-repository write uses only the repository secret `BAORI_DISPATCH_TOKEN`: a fine-grained
+  token or GitHub App limited to `baori-ai/baori` with Contents set to Read and write (what the
+  dispatches endpoint needs) and nothing else. Never reuse `GH_RELEASE_TOKEN` or
+  `PAQAD_PLUGIN_PUSH_TOKEN` for it. Without the secret the job logs a warning that Baori was not
+  told and stays green. When Baori answers anything but 204, only this job fails, with the HTTP
+  status in the error; npm and the plugins are already published and no other job waits on it.
+  Fix the token and re-run the job. Baori also needs Settings > Actions > General > "Allow GitHub
+  Actions to create and approve pull requests" turned on to open its pull request.
 - Marketplace target (MKT-1 to MKT-4, off by default): the release can also list the Claude
   Code plugin in a separate marketplace repo. It is switched on by one repository variable,
   `PAQAD_MARKETPLACE_REPO` (Settings > Secrets and variables > Actions > Variables), set to
@@ -530,6 +545,8 @@ Why each one works the way it does, for the parts the code does not say.
 | Need to undo a published version (> 72 h) | Cannot unpublish | `npm deprecate paqad-ai@x.y.z "Use x.y.z+1 instead — this version has <bug>"` then ship a fix |
 | Need to re-run a stuck release | `package.json` bumped but never published to npm | `gh workflow run release.yml --repo Eliyce/paqad-ai --ref main` |
 | `Plugin matches npm` fails: the plugin is behind npm | npm has a version the plugin repo has no tag for | `gh workflow run release.yml --repo Eliyce/paqad-ai --ref main`; the `published` gate sees the missing tag and ships the plugin |
+| `Tell Baori a version was published` warns that Baori was not told | The `BAORI_DISPATCH_TOKEN` secret is not set | Add it (a fine-grained token or GitHub App limited to `baori-ai/baori`, Contents: Read and write), then re-run the job |
+| `Tell Baori a version was published` fails with `answered HTTP 401`, `403` or `404` | `BAORI_DISPATCH_TOKEN` is expired or cannot write to `baori-ai/baori` | Replace the token with one that has Contents: Read and write on `baori-ai/baori`, then re-run the job; npm and the plugins are already published |
 | `Read what npm and the plugin repo have` fails | npm or the plugin repo could not be reached | Re-run the job; the gate never guesses "not published" on a failed lookup |
 
 ### Manual recovery: re-fire a stuck release
