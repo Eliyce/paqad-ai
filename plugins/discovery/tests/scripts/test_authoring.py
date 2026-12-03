@@ -42,6 +42,7 @@ import check_onboarded  # noqa: E402
 # paqad) is the sixth entry skill, so the set is six (FR-7). Source folders keep their unprefixed
 # names, so the front door appears here as "front-door".
 ENTRY_SKILLS = {
+    "copy-docs",
     "product-discovery",
     "ask-project",
     "refine-ticket",
@@ -57,6 +58,7 @@ STEP_PHRASE = "journey directs it"
 # The script-bearing skills that must carry a checklist fallback (PLG-6). S1b adds refine-ticket,
 # size-work and plan-sprint: each ships its own scripts/*.py and declares shared scripts/*.py.
 SCRIPT_BEARING_SKILLS = {
+    "copy-docs",
     "product-discovery",
     "ask-project",
     "get-connected",
@@ -76,6 +78,12 @@ HOST_LABEL_PREFIX = "Chat and Claude Code: "
 HOST_LABEL_COMPATIBILITY = (
     'compatibility: "claude.ai chat, Cowork or Claude Code; reads project docs and code through a '
     'connector, uploaded files or the open folder"\n'
+)
+# The one owner-worded sentence that names a host on purpose (C1): copy-docs needs the
+# repository open, and the sentence tells the person where to run it. It is removed before the
+# neutral-wording scan, like the two host labels, and nothing else is.
+HOST_SENTENCES = (
+    "I need the repository open to copy its docs. Run this from Claude Code in the project folder.",
 )
 # Built with chr() so this source file itself stays ASCII and does not trip its own CI-5 check.
 EM_DASH = chr(0x2014)
@@ -128,10 +136,13 @@ def skill_dirs():
 
 
 def without_host_labels(text):
-    """Return text with exactly the two host label strings removed."""
-    return text.replace(HOST_LABEL_COMPATIBILITY, "", 1).replace(
+    """Return text with exactly the two host label strings and the host sentences removed."""
+    text = text.replace(HOST_LABEL_COMPATIBILITY, "", 1).replace(
         'description: "' + HOST_LABEL_PREFIX, 'description: "', 1
     )
+    for sentence in HOST_SENTENCES:
+        text = text.replace(sentence, "")
+    return text
 
 
 def read_unlabelled(path):
@@ -272,7 +283,8 @@ class HostLabelTest(unittest.TestCase):
             self.assertIn('\ndescription: "' + HOST_LABEL_PREFIX, text, skill)
             unlabelled = without_host_labels(text)
             self.assertIsNone(VENDOR_PATTERN.search(unlabelled), skill)
-            self.assertEqual(len(text) - len(unlabelled),
+            sentences = sum(len(s) * text.count(s) for s in HOST_SENTENCES)
+            self.assertEqual(len(text) - len(unlabelled) - sentences,
                              len(HOST_LABEL_PREFIX) + len(HOST_LABEL_COMPATIBILITY), skill)
 
     def test_ac32_the_helper_removes_only_the_two_labels(self):

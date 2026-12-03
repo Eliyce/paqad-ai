@@ -767,6 +767,11 @@
       "name": "check-tickets"
     },
     {
+      "path": "runtime/claude-plugin/skills/copy-docs/SKILL.md",
+      "folder": "copy-docs",
+      "name": "copy-docs"
+    },
+    {
       "path": "runtime/claude-plugin/skills/dashboard/SKILL.md",
       "folder": "dashboard",
       "name": "dashboard"

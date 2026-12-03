@@ -37,6 +37,7 @@ without asking again.
 |---|---|
 | Ask about the product: what it is, what it does, how something works today | ask |
 | Shape an idea, a problem or a change into tickets or another sensible outcome | discover |
+| Copy the module docs to a doc store (Confluence, SharePoint or Google Drive) | copy-docs |
 | Refine a single existing ticket so it is ready | refine-ticket |
 | Size work: estimate the effort on existing tickets | size-work |
 | Plan a sprint from ready, sized tickets | plan-sprint |

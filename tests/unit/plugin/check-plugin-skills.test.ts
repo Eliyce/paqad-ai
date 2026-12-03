@@ -206,8 +206,8 @@ describe('the real repository', () => {
     const discovery = readdirSync(runtimeSkills).filter(
       (name) => !['onboard', 'join', 'dashboard'].includes(name),
     );
-    expect(discovery).toHaveLength(14);
-    expect(readdirSync(sourceSkills)).toHaveLength(14);
+    expect(discovery).toHaveLength(15);
+    expect(readdirSync(sourceSkills)).toHaveLength(15);
     for (const path of [
       ...discovery.map((name) => join(runtimeSkills, name, 'SKILL.md')),
       ...readdirSync(sourceSkills).map((name) => join(sourceSkills, name, 'SKILL.md')),

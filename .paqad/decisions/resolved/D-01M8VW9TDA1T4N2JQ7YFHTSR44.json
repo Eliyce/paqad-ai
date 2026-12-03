@@ -1,0 +1,57 @@
+{
+  "id": "D-01M8VW9TDA1T4N2JQ7YFHTSR44",
+  "category": "authoring.override",
+  "title": "Skip the S6 trigger gate for the start skill",
+  "context": "start is command-only (disable-model-invocation: true), so the model never auto-selects it from its description and a trigger score would measure a path that cannot run. This change only added a copy-docs routing row; the description is unchanged. S5 passed 88.89% vs 61.11%. The 1.2.0 record skipped S6 the same way (D-01M75M6WCJQ4RCTVN54S7GB04R).",
+  "options": [
+    {
+      "option_key": "override",
+      "label": "Override S6 for start",
+      "one_line_preview": "Override S6 for start",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "run",
+      "label": "Run S6 anyway",
+      "one_line_preview": "Run S6 anyway",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "override",
+  "created_at": "2026-12-02T17:19:41.483Z",
+  "status": "resolved",
+  "change": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles"
+  },
+  "suggestion": {
+    "earlier_id": "D-01M75M658YG77E8XWVFX0BJ79B",
+    "option_key": "override",
+    "reason": "Same skill, same gate, same reason: start is still command-only, so a trigger score cannot measure anything real.",
+    "at": "2026-12-02T17:19:58.504Z"
+  },
+  "chosen": "override",
+  "rationale": "High Table chief, owner-delegated, following D-01M75M658YG77E8XWVFX0BJ79B. Usability: start runs only when typed (disable-model-invocation: true), so no description wording changes who reaches it; a trigger score would measure a path that does not exist. Scalability and maintenance: one recorded skip for one command-only skill; every other gate ran for real (S5 88.89% vs 61.11%). Cost: avoids runs that cannot inform anything. Security: no effect; the change only adds a copy-docs routing row.",
+  "resolved_at": "2026-12-02T17:19:58.897Z",
+  "decision_id": "D-01M8VW9TDA1T4N2JQ7YFHTSR44",
+  "fingerprint": "sha256:f9e2eab3b8ce0c9a9cef9cbbf22739650c814e7397aeda9c868b99c705544362",
+  "question": "Skip the S6 trigger gate for the start skill",
+  "recommendation_reason": "Same skill, same gate, same reason: start is still command-only, so a trigger score cannot measure anything real.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "ttl_until": "2027-01-01T17:19:41.483Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "override",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-02T17:19:58.897Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "High Table chief, owner-delegated, following D-01M75M658YG77E8XWVFX0BJ79B. Usability: start runs only when typed (disable-model-invocation: true), so no description wording changes who reaches it; a trigger score would measure a path that does not exist. Scalability and maintenance: one recorded skip for one command-only skill; every other gate ran for real (S5 88.89% vs 61.11%). Cost: avoids runs that cannot inform anything. Security: no effect; the change only adds a copy-docs routing row."
+  }
+}

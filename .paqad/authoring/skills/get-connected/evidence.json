@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "get-connected",
-  "version": "1.3.0",
-  "host": "codex-cli",
-  "folder_hash": "sha256:dc87bab1865ad776f62eabb4570940fea500d8bea99d1d29bec9e81cb4f78482",
+  "version": "1.4.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:875571a653a182828acbaf9e74bf8061cf1652b83aaccd5bc1e547253c18ba92",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 15,
-    "non_model": 15,
+    "count": 16,
+    "non_model": 16,
     "kind": "repo"
   },
   "lint": {
@@ -20,16 +20,16 @@
   },
   "script_tests": {
     "command": "pnpm test --reporter=tap tests/unit/skills/get-connected",
-    "tests": 14,
-    "passed": 14,
+    "tests": 28,
+    "passed": 28,
     "skipped": 0
   },
   "benchmark": {
-    "iterations": 3,
-    "pass_rate_with": 0.9643,
-    "pass_rate_without": 0.6399,
-    "delta_points": 32.44,
-    "token_multiple": 1.051,
+    "iterations": 1,
+    "pass_rate_with": 0.9792,
+    "pass_rate_without": 0.225,
+    "delta_points": 75.42,
+    "token_multiple": 1.244,
     "models": [
       "claude-haiku-5-5",
       "claude-sonnet-5-5"
@@ -49,10 +49,12 @@
   },
   "creation_cost": {
     "S5": "unavailable",
-    "S6": 1.98519,
+    "S6": "unavailable",
     "source": "host-usage"
   },
   "overrides": [],
-  "decisions": [],
+  "decisions": [
+    "D-01M8TVVKX6VYYCRFN5CHZSR6XW"
+  ],
   "labels": []
 }

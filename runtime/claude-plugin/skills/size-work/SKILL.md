@@ -18,8 +18,8 @@ this?"). You may invite direct use. A size is always a suggestion; the team owns
 
 Suggest a size from finished work. Method: `references/sizing-guide.md`; Jira fields:
 `references/tracker-profiles-jira.md`. Area documents come as in `references/connect-repository.md`
-at the best evidence level (`references/evidence-levels.md`); missing documents only lower
-confidence, never a driver.
+at the best evidence level (`references/evidence-levels.md`; copied docs as in
+`references/ground-from-doc-stores.md`); missing documents only lower confidence, never a driver.
 
 1. Find the team scale (EST-1). At first use, find how the project sizes work: story points and which
    field holds them, T-shirt sizes, or nothing. Ask once if not found; remember it in the record.

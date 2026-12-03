@@ -71,7 +71,8 @@ EXPORT_NOTE = (
     "parent with a bulk edit after the import."
 )
 FIELDS_READ = "key, type, summary, description, status, parent, labels, last updated"
-NEVER_READ = "comments, attachments, work logs, people's names (assignee, reporter), other projects"
+NEVER_READ = ("comments, attachments, work logs, people's names (assignee, reporter), projects not "
+              "listed for the system")
 VENDOR_PATTERN = re.compile(r"claude|chatgpt|codex|anthropic|openai|rovo", re.IGNORECASE)
 EM_DASH, EN_DASH = chr(0x2014), chr(0x2013)
 MAX_REFERENCE_LINES = 100
@@ -185,7 +186,8 @@ class TrackerReferenceTest(BuiltCopies):
 
     def test_ac_15_limits_fields_never_read_list_and_cut_line(self):
         phrases = ["at most 25", "at most 10", FIELDS_READ, NEVER_READ, CUT_LINE,
-                   "one, `setup.project_key`", "epics first, then stories and tasks"]
+                   "`setup.project_key`, then each of `setup.project_keys`",
+                   "epics first, then stories and tasks"]
         for skill in sorted(DECLARERS):
             self.assert_both_hold(skill, ("references", "ground-from-tracker.md"), phrases)
 
@@ -234,14 +236,15 @@ class TrackerReferenceTest(BuiltCopies):
     def test_ac_2_repository_first_then_tickets_and_one_combined_source_line(self):
         self.assertEqual(missing(self.text, [
             '| yes | yes | `["repository", "tracker"]` | the repository\'s level |',
-            ("The repository is always read first. Tracker lines are added second and never replace "
-             "a repository line."),
+            ("The repository is always read first, then copied docs and other doc pages (the "
+             "reference titled \"Grounding from doc stores\"), then the tracker. Tracker lines never "
+             "replace a repository line."),
             "Still exactly one short source line per answer.",
             "the repository line plus {0}".format(COMBINED_SUFFIX),
             '"paqad, from code only and the tracker"',
         ]), [])
         self.assert_both_hold("ground-in-project", ("SKILL.md",), [
-            "When the tracker is a source, read it second",
+            "When the tracker is a source, read it after",
             "A ticket line never replaces a repository line.",
         ])
 
@@ -543,7 +546,7 @@ class TermsAndLanguageTest(BuiltCopies):
         self.assertNotIn(EN_DASH, voice)
         self.assertIsNone(VENDOR_PATTERN.search(voice))
         built = sorted(os.listdir(self.built_skills))
-        self.assertEqual(len(built), 14)
+        self.assertEqual(len(built), 15)
         for skill in built:
             copy = os.path.join(self.built_skills, skill, "references", "voice.md")
             self.assertEqual(read_bytes(copy), voice.encode("utf-8"), skill)
@@ -643,8 +646,8 @@ class ExistingEpicWordingTest(BuiltCopies):
     def test_ac_21_a_typed_key_is_checked_and_nothing_is_recorded_until_it_passes(self):
         self.assert_both_hold("decide-together", ("SKILL.md",), [
             ("A typed key must look like a tracker key and its project part must equal "
-             "`setup.project_key` before any read."),
-            "Refuse a key from another project without opening the issue or showing its title.",
+             "`setup.project_key` or be one of `setup.project_keys` before any read."),
+            "Refuse a key from any other project without opening the issue or showing its title.",
             "say which check failed and ask the same question again",
             "Record nothing until a key passes.",
         ])
@@ -774,7 +777,7 @@ class PublishedTextTest(unittest.TestCase):
     def test_every_text_says_what_is_read_and_what_never_is(self):
         for parts in self.FILES:
             flat = normalised(read_text(REPO_ROOT, *parts))
-            self.assertIn("existing epics and tickets in the one tracker project you point it at",
+            self.assertIn("existing epics and tickets in each tracker project listed for",
                           flat, parts)
             self.assertRegex(flat, r"never (reads )?(their )?comments, attachments", parts)
             self.assertIn("people's names", flat, parts)

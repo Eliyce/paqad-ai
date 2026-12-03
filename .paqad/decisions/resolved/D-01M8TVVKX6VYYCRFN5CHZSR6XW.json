@@ -1,0 +1,61 @@
+{
+  "id": "D-01M8TVVKX6VYYCRFN5CHZSR6XW",
+  "category": "authoring.risky_script",
+  "title": "The script scripts/systems.py in get-connected does network. Allow it?",
+  "context": "A static scan found network in scripts/systems.py: line 40 (urllib). Nothing in it has run yet.",
+  "options": [
+    {
+      "option_key": "allow",
+      "label": "Allow it",
+      "one_line_preview": "If you pick this, scripts/systems.py keeps that behaviour; any later edit to it asks again.",
+      "trade_off": "You give up: a skill whose scripts cannot touch the network, packages or files.",
+      "evidence": {}
+    },
+    {
+      "option_key": "remove",
+      "label": "Remove that part",
+      "one_line_preview": "If you pick this, the risky part of scripts/systems.py is taken out before its tests run.",
+      "trade_off": "You give up: whatever that part did.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "allow",
+  "created_at": "2026-12-02T07:52:41.638Z",
+  "status": "resolved",
+  "change": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01M8TVT86J8ZVA9KSY646M0AKB",
+      "D-01M8TVT282Z641MMP5KP3ZSMKA",
+      "D-01M8TVSG54E5C8BPG9Y4SBMMGK"
+    ]
+  },
+  "suggestion": {
+    "earlier_id": "D-01M8TVSG54E5C8BPG9Y4SBMMGK",
+    "option_key": "allow",
+    "reason": "Same urllib.parse false positive, same shared-script family",
+    "at": "2026-12-02T07:55:16.153Z"
+  },
+  "chosen": "allow",
+  "rationale": "High Table chief, owner-delegated: false positive. The flagged line imports urllib.parse only (string parsing, no sockets or I/O); verified by reading the imports. Security: no network, files or packages touched; the code exists to reject links carrying credentials or tokens, so removing it weakens customer security. Maintenance and cost: one shared stdlib script. Scalability and usability: unchanged. Any later edit re-asks.",
+  "resolved_at": "2026-12-02T07:55:17.348Z",
+  "decision_id": "D-01M8TVVKX6VYYCRFN5CHZSR6XW",
+  "fingerprint": "sha256:063235f17b0005db541db3071efeeac97f2352774bf5420812d128e2c260c115",
+  "question": "The script scripts/systems.py in get-connected does network. Allow it?",
+  "recommendation_reason": "Same urllib.parse false positive, same shared-script family",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "ttl_until": "2027-01-01T07:52:41.638Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "allow",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-02T07:55:17.348Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "High Table chief, owner-delegated: false positive. The flagged line imports urllib.parse only (string parsing, no sockets or I/O); verified by reading the imports. Security: no network, files or packages touched; the code exists to reject links carrying credentials or tokens, so removing it weakens customer security. Maintenance and cost: one shared stdlib script. Scalability and usability: unchanged. Any later edit re-asks."
+  }
+}

@@ -39,6 +39,7 @@ const PLUGIN_SKILLS = [
   'refine-ticket',
   'size-work',
   'plan-sprint',
+  'copy-docs',
 ];
 
 function read(rel: string): string {
@@ -111,8 +112,9 @@ describe('plugin manifest and marketplace', () => {
       string,
       Record<string, unknown>
     >;
-    expect(Object.keys(userConfig).sort()).toEqual(['cohere_api_key', 'openai_api_key']);
-    for (const option of Object.values(userConfig)) {
+    expect(Object.keys(userConfig).sort()).toEqual(['cohere_api_key', 'openai_api_key', 'systems']);
+    for (const [name, option] of Object.entries(userConfig)) {
+      if (name === 'systems') continue;
       expect(option).toMatchObject({ type: 'string', sensitive: true, required: false });
       expect(typeof option.title).toBe('string');
       expect(typeof option.description).toBe('string');
@@ -123,6 +125,39 @@ describe('plugin manifest and marketplace', () => {
         'title',
         'type',
       ]);
+    }
+  });
+
+  it('AC-9: declares the systems option as a non-sensitive optional string, the same as the discovery plugin', () => {
+    const userConfig = buildPluginManifest('1.0.0').userConfig as Record<
+      string,
+      Record<string, unknown>
+    >;
+    const systems = {
+      type: 'string',
+      title: 'Systems',
+      description:
+        'Paste your systems JSON: each system name with the list of its Jira, Confluence, SharePoint, Google Drive and GitHub links.',
+      sensitive: false,
+      required: false,
+    };
+    expect(userConfig.systems).toEqual(systems);
+    const skillsYml = read('plugins/discovery/build/skills.yml');
+    expect(skillsYml).toContain(`systems_title: "${systems.title}"`);
+    expect(skillsYml).toContain(`systems_description: "${systems.description}"`);
+  });
+
+  it('AC-29: every userConfig option has the shape plugin validation accepts', () => {
+    const allowed = ['default', 'description', 'required', 'sensitive', 'title', 'type'];
+    for (const option of Object.values(
+      buildPluginManifest('1.0.0').userConfig as Record<string, Record<string, unknown>>,
+    )) {
+      expect(Object.keys(option).every((key) => allowed.includes(key))).toBe(true);
+      expect(option.type).toBe('string');
+      expect(typeof option.title).toBe('string');
+      expect(typeof option.description).toBe('string');
+      expect(typeof option.sensitive).toBe('boolean');
+      expect(typeof option.required).toBe('boolean');
     }
   });
 
@@ -143,7 +178,7 @@ describe('plugin manifest and marketplace', () => {
     }
   });
 
-  it('AC-3: ships exactly the 17 plugin skills under the declared skills dir', () => {
+  it('AC-3: ships exactly the 18 plugin skills under the declared skills dir, copy-docs included (AC-25)', () => {
     const manifest = JSON.parse(read('.claude-plugin/plugin.json')) as { skills: string };
     expect(manifest.skills).toBe('./runtime/claude-plugin/skills');
     const folders = readdirSync(join(repoRoot, 'runtime', 'claude-plugin', 'skills')).sort();

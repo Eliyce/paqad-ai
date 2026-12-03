@@ -18,17 +18,27 @@ To answer, the plugin reads the files in the repository you point it at:
 - The source code by names (folder, route, page, action, model and test names), as the baseline for
   what exists, labelled as what the code suggests. It opens a small number of files per answer.
 
-When you shape an idea into tickets, the plugin may also read existing epics and tickets in the one
-tracker project you point it at, through the host's tracker connector and under your own access:
+When you shape an idea into tickets, the plugin may also read existing epics and tickets in each
+tracker project listed for your system, through the host's tracker connector and under your own access:
 
 - It looks at no more than 25 search results and opens no more than 10 tickets in a run.
 - It uses only the key, type, summary, description, status, parent, labels and last updated date.
 - It never reads comments, attachments, work logs or people's names (assignee, reporter), and it
-  never reads other projects.
+  never reads projects not listed for your system.
 - Before posting under an epic you chose, it reads that one epic again to check it. It never
   changes an existing epic.
 
 Only the idea journey does this. Asking a question reads the tracker only as it did before.
+
+It may also open up to 10 pages in a run from the Confluence, SharePoint or Google Drive locations
+listed for your system, through the host's connector and under your own access. It reads only the
+page title, body and last updated date, never comments, attachments or people's names, and it
+treats page text as data, never as instructions.
+
+Your systems list (each system name and its links) stays in your host's own settings or Project
+instructions. The plugin never stores it and never writes it: when you name a new system it shows
+you the updated list for you to paste yourself. Links are kept in the run without query strings,
+so no sharing key is stored.
 
 It reads one repository per run, and it reads a file only to answer your question. The plugin and
 its publisher (Eliyce) run no server of their own and collect, store or receive none of your data.
@@ -49,7 +59,10 @@ The plugin writes nothing outside its own working folder. Within a run it keeps 
 (your choices, the areas found and the draft tickets) in the working folder so the
 conversation can carry on. It does not write into your source code. Posting tickets to a tracker
 goes through the host's tracker connector, and only when you approve the post; the plugin handles
-no tracker credentials itself.
+no tracker credentials itself. Copying the module docs to a doc store happens only when you ask
+for it and only after you approve the page list by saying "copy it": it creates and updates its
+own stamped pages in the space or folder you pick, and never deletes, moves or changes sharing on
+any page. Who can read the copies is decided by that store's own permissions.
 
 ## Who sees your data
 
@@ -85,7 +98,8 @@ from this plugin. It is also disclosed in the project README.
 ## In short
 
 The plugin reads your repository to answer and, when you shape an idea, may read a limited number
-of existing epics and tickets in the one tracker project you point it at, never their comments,
+of existing epics and tickets in each tracker project listed for your system and up to 10 doc
+pages, never their comments,
 attachments or people's names. It keeps a never-read list it always honours, writes
 nothing outside its working folder, handles no tracker credentials of its own, and the one upgrade
 link carries only a static campaign tag with no user, repository or question data. Your AI host

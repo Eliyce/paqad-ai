@@ -28,7 +28,8 @@ said. Raise conflicts kindly (`references/challenge-guide.md`).
    an area the documents do not cover not documented; never say or imply it is not built. Code
    lines keep "the code suggests" ("What the documents prove" in `references/paqad-docs-map.md`).
    Ticket lines keep "the tickets say" and their issue keys (`references/ground-from-tracker.md`). Evidence stays at its level, with
-   the run's one source line (`references/evidence-levels.md`). End with the sources line, then the
+   the run's one source line (`references/evidence-levels.md`; copied docs as in
+   `references/ground-from-doc-stores.md`). End with the sources line, then the
    closing question through the choice prompt.
 2. Look through the expert lenses (`references/expert-lenses.md`): customer value and experience,
    business and cost, operations and support, data and privacy, security and access, and rollout

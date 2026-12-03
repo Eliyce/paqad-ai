@@ -89,3 +89,21 @@ wording: answer-first, one Sources line, no narration, tables for lists, a sourc
 sentence, approval before any write, one question at a time, and the rest of the conversation
 contract. The property vocabulary and the per-scenario schema are documented in the header of
 `s1.yml`.
+
+`systems-sources.yml` holds the scenarios for the Systems list and the doc stores (SYS-1 to SYS-6,
+GRD-23 to GRD-26): the system matched from the repository link or the Jira project with no source
+question, the matched names asked once, a new system handed back as JSON, bad JSON and the unfilled
+setting placeholder, two Jira projects and the run totals, a kind with no connector, planted page
+text, the repository winning over a copied page, and the copied-docs level with no repository. Each
+maps to a conversation-shape acceptance scenario in REQUIREMENTS.md section 13 (AC-134, AC-135,
+AC-137, AC-139, AC-140, AC-143 to AC-148 and AC-159). They read the invented doc store under
+`tests/evals/fixture-repo/doc-store/`. The script-proven rows are checked by `test_systems.py`,
+`test_check_record.py` and `test_build.py`.
+
+`copy-docs.yml` holds the scenarios for copying the module docs to a doc store (CPY-1 to CPY-9):
+one writable Confluence link with "copy it" and a second run, a changed page list that writes
+nothing, no repository open, and the zip when no connector can write. Each maps to a
+conversation-shape acceptance scenario in REQUIREMENTS.md section 13 (AC-150 to AC-153). The
+script-proven rows (AC-154 to AC-158) are checked by `test_copy_docs.py`, `test_build_flags.py` and
+`test_authoring.py`.
+

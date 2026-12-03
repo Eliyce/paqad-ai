@@ -474,5 +474,26 @@ class BusinessDocsFirstTest(unittest.TestCase):
                 if "docs-map" in name]
         self.assertEqual(maps, ["paqad-docs-map.md"])
 
+class CopiedDocsLevelTest(unittest.TestCase):
+    """GRD-25: evidence-levels.md and ground-from-tracker.md change together. The
+    copied-docs level ranks below the three repository levels and above tracker-only, and the
+    repository wins a conflict with copied docs."""
+
+    def read(self, name):
+        with open(os.path.join(SHARED_ROOT, "references", name), "r", encoding="utf-8") as handle:
+            return " ".join(handle.read().split())
+
+    def test_ac_15_copied_docs_ranks_below_the_repository_which_wins(self):
+        levels = self.read("evidence-levels.md")
+        for phrase in ("`copied-docs`",
+                       "below project-docs, docs-and-code and code-only and above `tracker-only`",
+                       "the repository wins on any conflict with copied docs whenever it is readable",
+                       '"paqad, from docs copied to {store}"'):
+            self.assertIn(phrase, levels)
+        tracker = self.read("ground-from-tracker.md")
+        self.assertIn("then copied docs and other doc pages", tracker)
+        self.assertIn("then the tracker", tracker)
+
+
 if __name__ == "__main__":
     unittest.main()

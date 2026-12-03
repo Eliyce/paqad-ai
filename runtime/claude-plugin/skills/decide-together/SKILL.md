@@ -1,6 +1,6 @@
 ---
 name: decide-together
-description: "Chat and Claude Code: Step 4 of the discover journey: settles each open choice with the user, weighing the options, and records every decision and assumption. Use when the journey directs it to step 4, not directly."
+description: "Chat and Claude Code: Step 4 of the discover journey: settles each open choice with the user, weighing the options, and records every decision and assumption, confirms the direction (build, experiment, already exists, process change, defer or stop) and asks which epic the tickets go under. Use when the journey directs it to step 4, not directly."
 compatibility: "claude.ai chat, Cowork or Claude Code; reads project docs and code through a connector, uploaded files or the open folder"
 ---
 
@@ -45,17 +45,18 @@ Settle the choices left open by the shaping, one at a time, and record each as i
 ## Where the tickets go
 
 - Take the epics from step 2 when the tracker was a source. Otherwise run one search for the epic
-  type in `setup.project_key`, inside the run's read total (`references/ground-from-tracker.md`).
+  type in `setup.project_key` and in each key of `setup.project_keys` when it is set, inside the
+  run's read total (`references/ground-from-tracker.md`).
   When the total is used up, reuse what was read and say so in one line.
 - Any other outcome (already exists, check with the team first, do not build) ends the step
   without the question. A tracker with no epics, such as GitHub Issues, never gets it.
 - Mark an epic that is done or closed as such in its option, and confirm it when it is chosen.
 - When no existing epic matches the idea, skip the question and say in one line that a new epic
   will be drafted and that an epic key can still be named.
-- A typed key must look like a tracker key and its project part must equal `setup.project_key`
-  before any read. Refuse a key from another project without opening the issue or showing its
-  title. Then read the key now: when it does not exist, is not of `setup.epic_type` or sits outside
-  the project, say which check failed and ask the same question again. Record nothing until a key
+- A typed key must look like a tracker key and its project part must equal `setup.project_key` or
+  be one of `setup.project_keys` before any read. Refuse a key from any other project without
+  opening the issue or showing its title. Then read the key now: when it does not exist, is not of
+  `setup.epic_type` or sits outside the listed projects, say which check failed and ask the same question again. Record nothing until a key
   passes.
 - When the tracker cannot be read, a key cannot be checked. Say this and draft a new epic:
   "I can't read the tracker from here, so I can't check that epic. I'll draft a new epic instead, or you can connect the tracker and pick one."

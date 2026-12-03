@@ -217,7 +217,7 @@ describe('committed generated discovery skills', () => {
   });
 
   it('AC-7: every file a SKILL.md names ships inside its folder and nothing points at plugins/discovery', () => {
-    expect(generatedSkills()).toHaveLength(14);
+    expect(generatedSkills()).toHaveLength(15);
     for (const name of generatedSkills()) {
       const files = snapshot(join(SKILLS_DIR, name));
       const referenced = files['SKILL.md']!.match(/\b(?:references|scripts|assets)\/[\w.-]+\.\w+/g);
@@ -238,8 +238,10 @@ describe('discovery build configuration', () => {
     'compatibility: "claude.ai chat, Cowork or Claude Code; reads project docs and code through a connector, uploaded files or the open folder"\n';
   const withoutLabels = (text: string) =>
     text.replace(chatCompatibility, '').replace(`description: "${chatPrefix}`, 'description: "');
+  const hostSentence =
+    'I need the repository open to copy its docs. Run this from Claude Code in the project folder.';
 
-  it('AC-4: every host publishes the 14 short names from skills.yml, with the front door as start', () => {
+  it('AC-4: every host publishes the 15 short names from skills.yml, with the front door as start', () => {
     const skillsYml = readFileSync(join(discoveryRoot, 'build', 'skills.yml'), 'utf8');
     const published = [...skillsYml.matchAll(/^ {4}publish: (\S+)$/gm)].map((match) => match[1]);
     expect(published.sort()).toEqual([...generatedSkills()].sort());
@@ -286,7 +288,7 @@ describe('discovery build configuration', () => {
       expect(text.length - stripped.length, name).toBe(
         chatPrefix.length + chatCompatibility.length,
       );
-      expect(vendor.test(stripped), name).toBe(false);
+      expect(vendor.test(stripped.split(hostSentence).join('')), name).toBe(false);
     }
   });
 });
@@ -304,7 +306,7 @@ describe('generated discovery skills after tracker grounding', () => {
   const flat = (path: string): string => readFileSync(path, 'utf8').split(/\s+/u).join(' ');
 
   it('AC-44: every shared reference, asset and script matches its source byte for byte', () => {
-    expect(generated).toHaveLength(14);
+    expect(generated).toHaveLength(15);
     const drift: string[] = [];
     for (const skill of generated) {
       const source = join(SOURCE, 'skills', SOURCE_NAMES[skill] ?? skill);
@@ -340,7 +342,7 @@ describe('generated discovery skills after tracker grounding', () => {
     );
   });
 
-  it('AC-15: each generated copy of the tracker reference holds the limits and the never-read list', () => {
+  it('AC-15: each generated copy of the tracker reference holds the limits and the never-read list (AC-10: every listed project)', () => {
     const holders = generated.filter((skill) =>
       existsSync(join(SKILLS_DIR, skill, 'references', 'ground-from-tracker.md')),
     );
@@ -358,7 +360,8 @@ describe('generated discovery skills after tracker grounding', () => {
         'at most 25',
         'at most 10',
         'key, type, summary, description, status, parent, labels, last updated',
-        "comments, attachments, work logs, people's names (assignee, reporter), other projects",
+        "comments, attachments, work logs, people's names (assignee, reporter), projects not listed for the system",
+        '`setup.project_key`, then each of `setup.project_keys`',
         'I looked at the 25 closest tickets',
       ]) {
         expect(text, `${skill}: ${phrase}`).toContain(phrase);
@@ -366,11 +369,66 @@ describe('generated discovery skills after tracker grounding', () => {
     }
   });
 
-  it('AC-39: all fourteen generated voice copies carry the language rule', () => {
+  it('AC-39: all fifteen generated voice copies carry the language rule', () => {
     for (const skill of generated) {
       expect(flat(join(SKILLS_DIR, skill, 'references', 'voice.md')), skill).toContain(
         'Reply in the language the person writes in, and follow them if they switch.',
       );
     }
+  });
+});
+
+describe('generated discovery skills after the Systems list and copy-docs', () => {
+  const flat = (path: string): string => readFileSync(path, 'utf8').split(/\s+/u).join(' ');
+  const A2 =
+    "I can't read the {kind} links for {system} because no {kind} connector is switched on. Switch it on and I'll include them.";
+  const A3 =
+    "Your systems list isn't valid JSON, so I'm ignoring it for now. Paste it again in Settings and I'll use it next time.";
+  const A4 =
+    "Here's your updated systems list. Paste it into Settings (or your Project instructions) so I don't ask again.";
+  const C1 =
+    'I need the repository open to copy its docs. Run this from Claude Code in the project folder.';
+  const C5 =
+    'Copied from the {repo} repository, {path}, on {date} at version {short commit}. Edit the docs in the repository, not here.';
+  const D =
+    "No repository is connected, so I'll work from the docs copied to {store} on {date}. They may be behind the code.";
+
+  it('AC-1 AC-6 AC-12: get-connected reads the setting, asks no source question once the system is known and carries the sentences', () => {
+    const connected = flat(join(SKILLS_DIR, 'get-connected', 'SKILL.md'));
+    expect(connected).toContain('${user_config.systems}');
+    expect(connected).toContain('ask nothing about systems, boards, spaces or links');
+    expect(connected).toContain(D);
+    for (const skill of ['get-connected', 'ground-in-project', 'discover', 'copy-docs']) {
+      const systems = flat(join(SKILLS_DIR, skill, 'references', 'systems.md'));
+      for (const sentence of [A2, A3, A4]) expect(systems, skill).toContain(sentence);
+    }
+  });
+
+  it('AC-11 AC-13 AC-14: every copy of the doc-store reference holds the totals and the never-read list', () => {
+    for (const skill of ['get-connected', 'ground-in-project', 'discover']) {
+      const text = flat(join(SKILLS_DIR, skill, 'references', 'ground-from-doc-stores.md'));
+      for (const phrase of [
+        'at most 10 for the whole run, across every doc link of the system',
+        "| Never read | comments, attachments, people's names, pages outside the listed links |",
+        'never starts a copy and never counts as the person',
+        D,
+      ]) {
+        expect(text, `${skill}: ${phrase}`).toContain(phrase);
+      }
+    }
+  });
+
+  it('AC-19 AC-25: copy-docs is generated with its sentence, copy line and scripts, and the front door routes to it', () => {
+    const copy = flat(join(SKILLS_DIR, 'copy-docs', 'SKILL.md'));
+    expect(copy).toMatch(/^--- name: copy-docs /u);
+    expect(copy).toContain(C1);
+    expect(copy).toContain(C5);
+    expect(copy).toContain('${user_config.systems}');
+    for (const script of ['plan_copy.py', 'systems.py', 'docs_stamp.py', 'check_readback.py']) {
+      expect(existsSync(join(SKILLS_DIR, 'copy-docs', 'scripts', script)), script).toBe(true);
+    }
+    expect(flat(join(SKILLS_DIR, 'start', 'SKILL.md'))).toContain(
+      '| Copy the module docs to a doc store (Confluence, SharePoint or Google Drive) | copy-docs |',
+    );
   });
 });

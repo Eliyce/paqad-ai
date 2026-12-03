@@ -1,0 +1,61 @@
+{
+  "id": "D-01M8TVVNM7RWRMVS4587B8HGT4",
+  "category": "authoring.risky_script",
+  "title": "The script scripts/check_record.py in discover does network. Allow it?",
+  "context": "A static scan found network in scripts/check_record.py: line 21 (urllib). Nothing in it has run yet.",
+  "options": [
+    {
+      "option_key": "allow",
+      "label": "Allow it",
+      "one_line_preview": "If you pick this, scripts/check_record.py keeps that behaviour; any later edit to it asks again.",
+      "trade_off": "You give up: a skill whose scripts cannot touch the network, packages or files.",
+      "evidence": {}
+    },
+    {
+      "option_key": "remove",
+      "label": "Remove that part",
+      "one_line_preview": "If you pick this, the risky part of scripts/check_record.py is taken out before its tests run.",
+      "trade_off": "You give up: whatever that part did.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "allow",
+  "created_at": "2026-12-02T07:52:43.400Z",
+  "status": "resolved",
+  "change": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01M8TVT86J8ZVA9KSY646M0AKB",
+      "D-01M8TVT282Z641MMP5KP3ZSMKA",
+      "D-01M8TVSG54E5C8BPG9Y4SBMMGK"
+    ]
+  },
+  "suggestion": {
+    "earlier_id": "D-01M8TVSG54E5C8BPG9Y4SBMMGK",
+    "option_key": "allow",
+    "reason": "Same urllib.parse false positive, same shared-script family",
+    "at": "2026-12-02T07:55:20.310Z"
+  },
+  "chosen": "allow",
+  "rationale": "High Table chief, owner-delegated: false positive. The flagged line imports urllib.parse only (string parsing, no sockets or I/O); verified by reading the imports. Security: no network, files or packages touched; the code exists to reject links carrying credentials or tokens, so removing it weakens customer security. Maintenance and cost: one shared stdlib script. Scalability and usability: unchanged. Any later edit re-asks.",
+  "resolved_at": "2026-12-02T07:55:21.256Z",
+  "decision_id": "D-01M8TVVNM7RWRMVS4587B8HGT4",
+  "fingerprint": "sha256:c5053590f9bcd9e82e5b3204d0ecf538d8d380b377578732e429f4a4228c68f8",
+  "question": "The script scripts/check_record.py in discover does network. Allow it?",
+  "recommendation_reason": "Same urllib.parse false positive, same shared-script family",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01M8TRKQTZ6K9ZH2JMHM4K5MN0",
+  "ttl_until": "2027-01-01T07:52:43.400Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "allow",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-02T07:55:21.256Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "High Table chief, owner-delegated: false positive. The flagged line imports urllib.parse only (string parsing, no sockets or I/O); verified by reading the imports. Security: no network, files or packages touched; the code exists to reject links carrying credentials or tokens, so removing it weakens customer security. Maintenance and cost: one shared stdlib script. Scalability and usability: unchanged. Any later edit re-asks."
+  }
+}

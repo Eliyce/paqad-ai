@@ -1,5 +1,9 @@
 # check-tickets
 
+## 1.3.0
+
+- evals: 26.67 points over the baseline; trigger validation score 1
+
 ## 1.2.0
 
 - evals: 19.17 points over the baseline; trigger validation score 1; labels: unverified

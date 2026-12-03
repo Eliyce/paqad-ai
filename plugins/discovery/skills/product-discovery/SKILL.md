@@ -80,9 +80,15 @@ shaping; the refund decision stays.").
 
 ## Sources and the tracker
 
-The journey grounds on whatever is readable, the repository first and the tracker second
-(`references/ground-from-tracker.md`). With only the tracker it works from existing epics and
-tickets; with neither it stops. A record with no `setup.grounding_sources` is repository only.
+The journey grounds on whatever is readable: the repository first, then copied docs and other doc
+pages (`references/ground-from-doc-stores.md`), then the tracker
+(`references/ground-from-tracker.md`). With only copied docs or only the tracker it works from
+those; with nothing readable it stops. A record with no `setup.grounding_sources` is repository
+only.
+
+- Step 0 finds the system from the Systems list (`references/systems.md`) and reads every source
+  listed for it inside the run totals. Once the system is named or matched, ask nothing about
+  systems, boards, spaces or links.
 
 - A repository connected in the middle of a tracker-only run is a repository switch: patch `setup`,
   rewrite the today block so step 2 onward is redone, and say in one line what changes, including

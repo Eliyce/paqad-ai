@@ -41,6 +41,11 @@
 # not a comma, because prompts contain commas and the reader has no top-level lists:
 # default_prompts holds 1 to 3 unique prompts of at most 128 characters with no '@', and
 # capabilities holds 1 to 20 entries of at most 120 characters. build.py checks every limit.
+#
+# systems_title and systems_description are required. They are the title and description of the
+# one plugin option, systems, that only the Claude branch plugin manifest declares under
+# userConfig (a non-sensitive, optional string). The paqad plugin manifest carries the same two
+# values, so a person sees the same setting in both plugins.
 
 name: paqad-product-discovery
 manifest_name: paqad-discovery
@@ -56,11 +61,13 @@ support_url: "https://github.com/Eliyce/paqad-product-discovery-plugin/issues"
 privacy_policy_url: "https://github.com/Eliyce/paqad-product-discovery-plugin/blob/main/PRIVACY.md"
 terms_of_service_url: "https://github.com/Eliyce/paqad-product-discovery-plugin/blob/main/TERMS.md"
 keywords: "product-discovery, product-management, user-stories, tickets, jira, backlog"
+systems_title: "Systems"
+systems_description: "Paste your systems JSON: each system name with the list of its Jira, Confluence, SharePoint, Google Drive and GitHub links."
 short_description: "Ideas to ready tickets"
-long_description: "paqad discovery helps product owners, business analysts and delivery leads understand a product and plan work on it without reading code. Ask what the product does today and get a plain answer with its sources, or shape a rough idea into clear user-story epics and tickets. Answers come from the repository's own business documents first and then its code. When you shape an idea it may also read existing epics and tickets in the one tracker project you point it at, at most 25 search results and 10 opened tickets in a run, and it never reads comments, attachments or people's names. Limitations: it only reads and never changes code; it needs the repository documents or code through a connected source or uploaded files, or a tracker connector for shaping an idea from existing tickets; it posts tickets to a tracker only through the tracker connector and only after you approve them, under a new epic or an existing one that it never changes."
+long_description: "paqad discovery helps product owners, business analysts and delivery leads understand a product and plan work on it without reading code. Ask what the product does today and get a plain answer with its sources, or shape a rough idea into clear user-story epics and tickets. Answers come from the repository's own business documents first and then its code. When you shape an idea it may also read every source listed for your system in the Systems setting: existing epics and tickets in each tracker project listed for your system and pages in its listed Confluence, SharePoint or Google Drive locations, at most 25 search results, 10 opened tickets and 10 opened pages in a run, and it never reads comments, attachments or people's names. Copy docs can copy the module docs to a doc store you pick, only after you approve the page list. Limitations: it never changes code; it writes doc pages only through copy docs after your approval; it needs the repository documents or code through a connected source or uploaded files, or a tracker connector for shaping an idea from existing tickets; it posts tickets to a tracker only through the tracker connector and only after you approve them, under a new epic or an existing one that it never changes."
 category: "Productivity"
 default_prompts: "What does the checkout do today? | Turn this idea into tickets: let shoppers save a basket for later | How are returns handled today?"
-capabilities: "Answers questions about what the product does today, with sources | Shapes a rough idea into user-story epics and tickets | Posts approved tickets through your tracker connector | Works from existing epics and tickets in one tracker project, never comments or names | Posts under an epic that already exists without changing it"
+capabilities: "Answers questions about what the product does today, with sources | Shapes a rough idea into user-story epics and tickets | Posts approved tickets through your tracker connector | Works from every tracker project and doc store listed for your system, never comments or names | Copies the module docs to Confluence, SharePoint or Google Drive after you approve | Posts under an epic that already exists without changing it"
 
 skills:
   - name: product-discovery
@@ -69,6 +76,8 @@ skills:
       - references/voice.md
       - references/consulting.md
       - references/ground-from-tracker.md
+      - references/systems.md
+      - references/ground-from-doc-stores.md
       - scripts/canonical.py
       - scripts/record.py
       - scripts/check_record.py
@@ -81,6 +90,7 @@ skills:
       - references/template-markers.md
       - references/connect-repository.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - scripts/check_onboarded.py
       - scripts/find_related.py
       - scripts/detect_placeholder.py
@@ -93,8 +103,12 @@ skills:
       - references/tracker-profiles-jira.md
       - references/tracker-profiles-github.md
       - references/ground-from-tracker.md
+      - references/systems.md
+      - references/ground-from-doc-stores.md
       - scripts/check_onboarded.py
       - scripts/find_ticket_keys.py
+      - scripts/systems.py
+      - scripts/docs_stamp.py
   - name: understand-idea
     publish: understand-idea
     imports:
@@ -109,15 +123,19 @@ skills:
       - references/evidence-levels.md
       - references/tracker-profiles-jira.md
       - references/ground-from-tracker.md
+      - references/systems.md
+      - references/ground-from-doc-stores.md
       - scripts/check_onboarded.py
       - scripts/find_related.py
       - scripts/detect_placeholder.py
+      - scripts/docs_stamp.py
   - name: shape-idea
     publish: shape-idea
     imports:
       - references/voice.md
       - references/paqad-docs-map.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - references/ground-from-tracker.md
   - name: decide-together
     publish: decide-together
@@ -160,6 +178,7 @@ skills:
       - references/paqad-docs-map.md
       - references/connect-repository.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - scripts/canonical.py
       - scripts/record.py
       - scripts/check_record.py
@@ -175,6 +194,7 @@ skills:
       - references/paqad-docs-map.md
       - references/connect-repository.md
       - references/evidence-levels.md
+      - references/ground-from-doc-stores.md
       - scripts/canonical.py
       - scripts/record.py
       - scripts/check_record.py
@@ -188,6 +208,18 @@ skills:
       - scripts/canonical.py
       - scripts/record.py
       - scripts/check_record.py
+      - scripts/check_readback.py
+  - name: copy-docs
+    publish: copy-docs
+    targets:
+      - discovery
+      - paqad
+    imports:
+      - references/voice.md
+      - references/systems.md
+      - scripts/systems.py
+      - scripts/docs_stamp.py
+      - scripts/canonical.py
       - scripts/check_readback.py
   - name: front-door
     publish: start

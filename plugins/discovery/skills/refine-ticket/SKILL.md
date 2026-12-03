@@ -20,7 +20,8 @@ larger piece of work, recommend shaping it through `product-discovery` instead (
 Refine each ticket in order. Full procedure: `references/refine-procedure.md`; rich content:
 `references/rich-content.md`; Jira actions: `references/tracker-profiles-jira.md`. Read project
 documents as in `references/connect-repository.md` at the best evidence level available
-(`references/evidence-levels.md`), and carry the level into each finding.
+(`references/evidence-levels.md`; copied docs as in `references/ground-from-doc-stores.md`), and
+carry the level into each finding.
 
 1. Read and snapshot (EDT-1). Read each ticket in full: summary, description, type, parent, labels,
    links, status, assignee, sprint and size field. Snapshot it with its last-updated time in the

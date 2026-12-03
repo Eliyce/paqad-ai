@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "refine-ticket",
-  "version": "1.3.0",
-  "host": "codex-cli",
-  "folder_hash": "sha256:6bf34a4ae13e582caf0974d17b1bf0b32cabdfbb6c81ce81c9fd1926adc332e9",
+  "version": "1.4.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:531b54cc1fdbe77828978513223177b2d33269a729598ae0ff3e46efffe227d2",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 8,
-    "non_model": 8,
+    "count": 3,
+    "non_model": 3,
     "kind": "repo"
   },
   "lint": {
@@ -26,10 +26,10 @@
   },
   "benchmark": {
     "iterations": 1,
-    "pass_rate_with": 0.8472,
-    "pass_rate_without": 0.9074,
-    "delta_points": -6.02,
-    "token_multiple": 1.308,
+    "pass_rate_with": 0.9833,
+    "pass_rate_without": 0.7833,
+    "delta_points": 20,
+    "token_multiple": 1.189,
     "models": [
       "claude-haiku-5-5",
       "claude-sonnet-5-5"
@@ -49,28 +49,12 @@
   },
   "creation_cost": {
     "S5": "unavailable",
-    "S6": 3.230071,
+    "S6": 0,
     "source": "host-usage"
   },
-  "overrides": [
-    {
-      "gate": "S5",
-      "reason": "Owner in chat 2026-11-12: Full rerun for 5, override 6 (only the shared reading-guide text changed)",
-      "by": "human",
-      "at": "2026-11-12T15:40:44.348Z"
-    },
-    {
-      "gate": "S6",
-      "reason": "Owner in chat 2026-11-12: Full rerun for 5, override 6 (only the shared reading-guide text changed)",
-      "by": "human",
-      "at": "2026-11-12T15:40:46.168Z"
-    }
-  ],
+  "overrides": [],
   "decisions": [
-    "D-01M786P7VH35XSQB3T0N67RSBF",
-    "D-01M786P9M6VA352415E0SWZZEH"
+    "D-01M8TVSG54E5C8BPG9Y4SBMMGK"
   ],
-  "labels": [
-    "unverified"
-  ]
+  "labels": []
 }

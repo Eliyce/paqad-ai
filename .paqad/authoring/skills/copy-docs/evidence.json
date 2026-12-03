@@ -1,0 +1,60 @@
+{
+  "schema_version": "1",
+  "skill": "copy-docs",
+  "version": "1.0.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:35ef9870ca1a87fa2f338feed8ab161dfa19a321120197a8bc9a8f756c703ac9",
+  "baseline": {
+    "runs": 3,
+    "passed": 2,
+    "verdict": "needed"
+  },
+  "sources": {
+    "count": 14,
+    "non_model": 14,
+    "kind": "repo"
+  },
+  "lint": {
+    "blocking": 0,
+    "warnings": 1
+  },
+  "script_tests": {
+    "command": "pnpm test --reporter=tap tests/unit/skills/copy-docs",
+    "tests": 28,
+    "passed": 28,
+    "skipped": 0
+  },
+  "benchmark": {
+    "iterations": 1,
+    "pass_rate_with": 1,
+    "pass_rate_without": 0.4444,
+    "delta_points": 55.56,
+    "token_multiple": 1.871,
+    "models": [
+      "claude-haiku-5-5",
+      "claude-sonnet-5-5"
+    ],
+    "claude_version": null,
+    "checks_not_measured": [],
+    "source": "subagent-dispatch"
+  },
+  "trigger": {
+    "validation_score": 1,
+    "description_chars": 666,
+    "batch": "not-offered"
+  },
+  "performance": {
+    "tokens": "measured",
+    "source": "subagent-dispatch"
+  },
+  "creation_cost": {
+    "S5": "unavailable",
+    "S6": "unavailable",
+    "source": "host-usage"
+  },
+  "overrides": [],
+  "decisions": [
+    "D-01M8VV51XWFZHVQD9Q4B057MXK"
+  ],
+  "labels": []
+}

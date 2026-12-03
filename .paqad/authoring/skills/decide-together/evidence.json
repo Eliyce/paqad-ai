@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "decide-together",
-  "version": "1.2.0",
-  "host": "codex-cli",
-  "folder_hash": "sha256:67f00ee663bfa55cdf430c1aac8d5954cc026a88f446a50aa307c30336890d12",
+  "version": "1.3.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:766f4942ddc3393723e6b6b5e9f2cbbdcb13b28abbd664fda0c85874b426048b",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 15,
-    "non_model": 15,
+    "count": 5,
+    "non_model": 5,
     "kind": "repo"
   },
   "lint": {
@@ -25,11 +25,11 @@
     "skipped": 0
   },
   "benchmark": {
-    "iterations": 1,
-    "pass_rate_with": 0.9917,
-    "pass_rate_without": 0.6167,
-    "delta_points": 37.5,
-    "token_multiple": 1.627,
+    "iterations": 2,
+    "pass_rate_with": 1,
+    "pass_rate_without": 0.9375,
+    "delta_points": 6.25,
+    "token_multiple": 1.004,
     "models": [
       "claude-haiku-5-5",
       "claude-sonnet-5-5"
@@ -40,7 +40,7 @@
   },
   "trigger": {
     "validation_score": 1,
-    "description_chars": 215,
+    "description_chars": 347,
     "batch": "not-offered"
   },
   "performance": {
@@ -49,28 +49,10 @@
   },
   "creation_cost": {
     "S5": "unavailable",
-    "S6": 3.084218,
+    "S6": 0,
     "source": "host-usage"
   },
-  "overrides": [
-    {
-      "gate": "S5",
-      "reason": "Owner in chat 2026-11-12: Full rerun for 5, override 6 (only the shared reading-guide text changed)",
-      "by": "human",
-      "at": "2026-11-12T15:40:37.268Z"
-    },
-    {
-      "gate": "S6",
-      "reason": "Owner in chat 2026-11-12: Full rerun for 5, override 6 (only the shared reading-guide text changed)",
-      "by": "human",
-      "at": "2026-11-12T15:40:39.026Z"
-    }
-  ],
-  "decisions": [
-    "D-01M786P0YCZZKXPS6SAGGPAVTS",
-    "D-01M786P2N6Y5VENCDPDWZCGSFX"
-  ],
-  "labels": [
-    "unverified"
-  ]
+  "overrides": [],
+  "decisions": [],
+  "labels": []
 }

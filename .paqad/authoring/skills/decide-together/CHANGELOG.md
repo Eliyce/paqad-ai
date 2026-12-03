@@ -1,5 +1,9 @@
 # decide-together
 
+## 1.3.0
+
+- evals: 6.25 points over the baseline; trigger validation score 1
+
 ## 1.2.0
 
 - evals: 37.5 points over the baseline; trigger validation score 1; labels: unverified

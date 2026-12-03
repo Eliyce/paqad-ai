@@ -63,6 +63,7 @@
     "!runtime/claude-plugin/mod/test",
     "!runtime/claude-plugin/skills/ask",
     "!runtime/claude-plugin/skills/check-tickets",
+    "!runtime/claude-plugin/skills/copy-docs",
     "!runtime/claude-plugin/skills/decide-together",
     "!runtime/claude-plugin/skills/discover",
     "!runtime/claude-plugin/skills/get-connected",

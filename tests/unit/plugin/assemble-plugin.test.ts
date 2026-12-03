@@ -201,7 +201,7 @@ describe('scripts/assemble-plugin.mjs', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('AC-17 AC-18: ships all 17 skills with their references and scripts, under 5,000 files and 200 MB', () => {
+  it('AC-17 AC-18 AC-25: ships all 18 skills with their references and scripts, copy-docs included, under 5,000 files and 200 MB', () => {
     let repoRoot = resolve('.');
     const versionOf = (rel: string) =>
       (JSON.parse(readFileSync(join(repoRoot, rel), 'utf8')) as { version: string }).version;
@@ -220,6 +220,7 @@ describe('scripts/assemble-plugin.mjs', () => {
       [
         'ask',
         'check-tickets',
+        'copy-docs',
         'dashboard',
         'decide-together',
         'discover',
@@ -245,6 +246,8 @@ describe('scripts/assemble-plugin.mjs', () => {
       'write-tickets/assets/ticket-set.schema.json',
       'refine-ticket/scripts/check_readback.py',
       'start/SKILL.md',
+      'copy-docs/scripts/plan_copy.py',
+      'copy-docs/scripts/docs_stamp.py',
     ]) {
       expect(existsSync(join(skills, rel)), rel).toBe(true);
     }

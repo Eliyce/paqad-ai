@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "discover",
-  "version": "1.2.0",
-  "host": "codex-cli",
-  "folder_hash": "sha256:df4b630a99ae4bb2cdfc69cf7916a05978656eb2a70b4dce91c0716c28395469",
+  "version": "1.3.0",
+  "host": "claude-code",
+  "folder_hash": "sha256:a6472724c2e66ee50baf0598a39299272430402832ff10747dd3b2db345bb5a9",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 15,
-    "non_model": 15,
+    "count": 12,
+    "non_model": 12,
     "kind": "repo"
   },
   "lint": {
@@ -25,11 +25,11 @@
     "skipped": 0
   },
   "benchmark": {
-    "iterations": 2,
-    "pass_rate_with": 0.8068,
-    "pass_rate_without": 0.5278,
-    "delta_points": 27.9,
-    "token_multiple": 1.027,
+    "iterations": 1,
+    "pass_rate_with": 0.9833,
+    "pass_rate_without": 0.1833,
+    "delta_points": 80,
+    "token_multiple": 1.469,
     "models": [
       "claude-haiku-5-5",
       "claude-sonnet-5-5"
@@ -49,10 +49,12 @@
   },
   "creation_cost": {
     "S5": "unavailable",
-    "S6": 3.175516,
+    "S6": "unavailable",
     "source": "host-usage"
   },
   "overrides": [],
-  "decisions": [],
+  "decisions": [
+    "D-01M8TVVNM7RWRMVS4587B8HGT4"
+  ],
   "labels": []
 }
