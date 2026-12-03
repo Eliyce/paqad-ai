@@ -1,5 +1,13 @@
 # paqad-ai
 
+## 1.136.0
+
+Release type: minor
+
+### Minor Changes
+
+- 4f98f00: Discovery can now read every source of a product. A new Systems setting holds one JSON list of systems, each with its Jira, Confluence, SharePoint, Google Drive and GitHub links; paste it in the plugin Settings, or after `paqad systems:` in your Project instructions. Discovery matches the system from the repository or the Jira project and then asks nothing about boards, spaces or links. It reads every listed Jira project and doc store through the connectors you already have, inside run totals of 25 search results, 10 opened tickets and 10 opened pages, never comments, attachments or people's names. When no system matches it asks once and hands back the updated list for you to paste; paqad never stores it. The new `copy-docs` skill copies `docs/modules` to Confluence, SharePoint or Google Drive: it shows the page list first, writes nothing until you say "copy it", stamps every page with the copy date and code version, updates the same pages on a later copy and never deletes one, and offers a zip when no connector can write. With no repository connected, copied pages ground the idea as their own evidence level, and the repository still wins whenever it can be read.
+
 ## 1.135.0
 
 Release type: minor
