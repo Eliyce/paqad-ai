@@ -12,9 +12,9 @@ import shutil
 import sys
 import tempfile
 import unittest
+import unittest.mock
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
-from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -258,7 +258,7 @@ class CopyDocsTest(unittest.TestCase):
                 yield "..\\..\\evil.md", bad
 
         out = os.path.join(self.tmp, "pages.zip")
-        with mock.patch.object(plan_copy, "doc_files", with_bad_name):
+        with unittest.mock.patch.object(plan_copy, "doc_files", with_bad_name):
             result = plan_copy.write_zip(self.root, REPO, DATE, COMMIT, out)
         self.assertEqual(result["left_out"], ["docs/modules/members/..\\..\\evil.md"])
         with zipfile.ZipFile(out) as archive:
