@@ -14,6 +14,7 @@ import tempfile
 import unittest
 import zipfile
 from contextlib import redirect_stderr, redirect_stdout
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -245,11 +246,20 @@ class CopyDocsTest(unittest.TestCase):
         self.assertEqual(plan_copy.safe_name("docs/modules/a/b.md"), "a/b.md")
 
     def test_ac_20_a_doc_with_a_backslash_name_is_left_out_of_the_zip(self):
-        bad = os.path.join(self.root, "docs", "modules", "members", "..\\..\\evil.md")
+        # Windows cannot hold a file with a backslash in its name, so the listing is given one.
+        bad = os.path.join(self.tmp, "evil.md")
         with open(bad, "w", encoding="utf-8") as handle:
             handle.write("# Evil\n")
+        listed = plan_copy.doc_files
+
+        def with_bad_name(module_dir):
+            yield from listed(module_dir)
+            if os.path.basename(module_dir) == "members":
+                yield "..\\..\\evil.md", bad
+
         out = os.path.join(self.tmp, "pages.zip")
-        result = plan_copy.write_zip(self.root, REPO, DATE, COMMIT, out)
+        with mock.patch.object(plan_copy, "doc_files", with_bad_name):
+            result = plan_copy.write_zip(self.root, REPO, DATE, COMMIT, out)
         self.assertEqual(result["left_out"], ["docs/modules/members/..\\..\\evil.md"])
         with zipfile.ZipFile(out) as archive:
             for name in archive.namelist():
