@@ -77,21 +77,21 @@ function runSend(token: string, status = '204') {
 }
 
 describe('the release workflow tells Baori a version was published', () => {
-  it('runs after release and tags, only when a version was published', () => {
+  it('AC-1: runs after release and tags, only when a version was published', () => {
     expect(notify.needs).toEqual(['release', 'tags']);
     expect(notify.if).toBe(
       "needs.release.outputs.published == 'true' && needs.release.outputs.version != ''",
     );
   });
 
-  it('keeps least privilege, a short timeout and no third-party action', () => {
+  it('AC-2 INV-3: keeps least privilege, a short timeout and no third-party action', () => {
     expect(notify.permissions).toEqual({ contents: 'read' });
     expect(notify['timeout-minutes']).toBe(5);
     expect(notify.steps).toHaveLength(1);
     for (const step of notify.steps) expect(step.uses).toBeUndefined();
   });
 
-  it('passes every value through env, never by interpolating into the script', () => {
+  it('AC-3: passes every value through env, never by interpolating into the script', () => {
     expect(sendStep.run).not.toContain('${{');
     expect(sendStep.env).toEqual({
       BAORI_DISPATCH_TOKEN: '${{ secrets.BAORI_DISPATCH_TOKEN }}',
@@ -100,15 +100,22 @@ describe('the release workflow tells Baori a version was published', () => {
     });
   });
 
-  it('no other job waits on it, so its failure never blocks the release', () => {
+  it('INV-2: no other job waits on it, so its failure never blocks the release', () => {
     for (const [name, job] of Object.entries(workflow.jobs)) {
       if (name === 'notify-baori') continue;
       expect([job.needs ?? []].flat()).not.toContain('notify-baori');
     }
   });
 
+  it('AC-7: the release docs name the secret, the repository and the permission it needs', () => {
+    const docs = readFileSync('docs/RELEASE-WORKFLOW.md', 'utf8');
+    expect(docs).toContain('`BAORI_DISPATCH_TOKEN`');
+    expect(docs).toContain('`baori-ai/baori`');
+    expect(docs).toContain('Contents set to Read and write');
+  });
+
   describe.skipIf(process.platform === 'win32')('the send step', () => {
-    it('posts paqad-release with the version and the release notes to baori-ai/baori', () => {
+    it('AC-4: posts paqad-release with the version and the release notes to baori-ai/baori', () => {
       const result = runSend('baori-token');
       expect(result.status, result.stdout + result.stderr).toBe(0);
       expect(result.read('gh-args')).toBe(
@@ -126,7 +133,7 @@ describe('the release workflow tells Baori a version was published', () => {
       expect(result.stdout).toContain('Told baori-ai/baori that paqad v1.137.0 was published.');
     });
 
-    it('warns and exits 0 without calling Baori when the secret is missing', () => {
+    it('AC-5 INV-1: warns and exits 0 without calling Baori when the secret is missing', () => {
       const result = runSend('');
       expect(result.status, result.stdout + result.stderr).toBe(0);
       expect(result.stdout).toContain('::warning::Baori was not told about paqad v1.137.0');
@@ -135,7 +142,7 @@ describe('the release workflow tells Baori a version was published', () => {
       expect(result.read('gh-args')).toBeUndefined();
     });
 
-    it('fails with the HTTP status when Baori does not answer 204', () => {
+    it('AC-6: fails with the HTTP status when Baori does not answer 204', () => {
       const result = runSend('baori-token', '422');
       expect(result.status).toBe(1);
       expect(result.stdout).toContain('::error::Baori was not told about paqad v1.137.0');
