@@ -21,7 +21,7 @@ describe('hook scripts stay the same between releases', () => {
     expect(scripts.length).toBeGreaterThan(10);
   });
 
-  it('holds no release version, build id, commit hash or unlisted date', () => {
+  it('AC-4: holds no release version, build id, commit hash or unlisted date', () => {
     const problems: string[] = [];
     for (const path of scripts) {
       const text = readFileSync(path, 'utf8');

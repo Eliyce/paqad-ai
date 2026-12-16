@@ -630,7 +630,7 @@ function runOpenAIPush(
 
 describe('the release workflow publishes the OpenAI plugin', () => {
   it.skipIf(process.platform === 'win32')(
-    'the commit message says whether hooks changed, for a first release, an unchanged-hook release and a changed-hook release',
+    'AC-2 AC-3 EC-1: the commit message says whether hooks changed, for a first release, an unchanged-hook release and a changed-hook release',
     () => {
       const remote = join(tempDir('paqad-openai-hooks-remote-'), 'plugin.git');
       execFileSync('git', ['init', '--quiet', '--bare', remote]);

@@ -228,3 +228,14 @@ describe('agent router document · rules discovery', () => {
     }
   });
 });
+
+describe('the Codex trust sentence in the router', () => {
+  it('AC-1: says Codex asks again after a release that changes a hook, not after every release', () => {
+    const router = buildAgentRouterDocument();
+    expect(router).toContain('and again after a release that changes a hook.');
+    expect(router).not.toContain('after every paqad release');
+    expect(readFileSync(COMMITTED_ROUTER, 'utf8')).toContain(
+      'and again after a release that changes a hook.',
+    );
+  });
+});

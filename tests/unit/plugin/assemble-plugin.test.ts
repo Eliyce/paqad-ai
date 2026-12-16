@@ -922,7 +922,7 @@ describe('the generated Codex plugin hooks file', () => {
 });
 
 describe('the trust step outside the hooks', () => {
-  it('FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
+  it('AC-5 FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
     const repoRoot = openaiRepo();
     writeFileSync(join(repoRoot, 'README.md'), '# paqad\n');
     const outDir = join(tempDir('paqad-assemble-openai-readme-'), 'plugin');
