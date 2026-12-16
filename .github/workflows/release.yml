@@ -326,6 +326,7 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=4096
 
       - name: Push the OpenAI plugin to Eliyce/paqad-openai-plugin
+        id: push
         env:
           PAQAD_PLUGIN_PUSH_TOKEN: ${{ secrets.PAQAD_PLUGIN_PUSH_TOKEN }}
         run: |
@@ -354,10 +355,18 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
+          # Codex asks to trust hooks again only when a hook, or a script a hook runs, changed.
+          if ! git rev-parse --verify --quiet HEAD > /dev/null || ! git diff --cached --quiet HEAD -- hooks/hooks.json runtime/hooks; then
+            HOOKS_LINE="Hooks changed: yes (Codex will ask you to trust them again)"
+          else
+            HOOKS_LINE="Hooks changed: no (nothing to trust again)"
+          fi
+          echo "$HOOKS_LINE"
+          echo "hooks_line=$HOOKS_LINE" >> "${GITHUB_OUTPUT:-/dev/null}"
           if git diff --cached --quiet; then
             echo "The OpenAI plugin tree is unchanged at v${VERSION}; nothing to commit."
           else
-            git commit --quiet -m "paqad v${VERSION}"
+            git commit --quiet -m "paqad v${VERSION}" -m "$HOOKS_LINE"
             git push --quiet origin "HEAD:refs/heads/main" || fail
           fi
           if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" > /dev/null; then
@@ -365,6 +374,19 @@ jobs:
           else
             git tag "v${VERSION}"
             git push --quiet origin "refs/tags/v${VERSION}" || fail
+          fi
+
+      - name: Publish the OpenAI plugin GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.PAQAD_PLUGIN_PUSH_TOKEN }}
+          HOOKS_LINE: ${{ steps.push.outputs.hooks_line }}
+        run: |
+          set -eu
+          VERSION="$(node -p "require('./package.json').version")"
+          if gh release view "v${VERSION}" --repo Eliyce/paqad-openai-plugin > /dev/null 2>&1; then
+            echo "Release v${VERSION} already exists on Eliyce/paqad-openai-plugin."
+          else
+            gh release create "v${VERSION}" --repo Eliyce/paqad-openai-plugin --title "paqad v${VERSION}" --notes "$HOOKS_LINE"
           fi
 
   marketplace-entry:

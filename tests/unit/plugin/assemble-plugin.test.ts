@@ -24,6 +24,7 @@ import {
   escapeControlBytes,
   OPENAI_PLUGIN_MARKETPLACE,
   OPENAI_PLUGIN_README_NOTE,
+  OPENAI_PLUGIN_README_TEAM,
   OPENAI_PLUGIN_REPO,
   parseAssembleArgs,
   NEVER_SHIPPED,
@@ -921,17 +922,20 @@ describe('the generated Codex plugin hooks file', () => {
 });
 
 describe('the trust step outside the hooks', () => {
-  it('FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
+  it('AC-5 FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
     const repoRoot = openaiRepo();
     writeFileSync(join(repoRoot, 'README.md'), '# paqad\n');
     const outDir = join(tempDir('paqad-assemble-openai-readme-'), 'plugin');
     await assembleOpenAIPlugin({ repoRoot, outDir });
     const readme = readFileSync(join(outDir, 'README.md'), 'utf8');
     expect(readme.startsWith(OPENAI_PLUGIN_README_NOTE)).toBe(true);
-    expect(readme.endsWith('# paqad\n')).toBe(true);
+    expect(readme.endsWith(`# paqad\n${OPENAI_PLUGIN_README_TEAM}`)).toBe(true);
+    expect(readme).toContain('## Trust paqad once for a whole team (Codex)');
+    expect(readme).toContain('allow_managed_hooks_only = true');
+    expect(readme).toContain('https://learn.chatgpt.com/docs/hooks');
     expect(readme).toContain('`/hooks`');
     expect(readme).toContain('Settings > Hooks');
-    expect(readme).toContain('after every');
+    expect(readme).toContain('that changes a hook');
     expect(readme).toContain('installed but not enforcing');
     expect(readme).toContain('0.147.0');
     const claudeOut = join(tempDir('paqad-assemble-claude-readme-'), 'plugin');

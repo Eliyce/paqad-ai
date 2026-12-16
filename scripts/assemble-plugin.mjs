@@ -56,10 +56,28 @@ export const OPENAI_PLUGIN_TREE = [
 export const OPENAI_PLUGIN_SKILLS_SOURCE = 'runtime/claude-plugin/skills';
 
 export const OPENAI_PLUGIN_README_NOTE = [
-  '> **paqad for OpenAI Codex: trust its hooks.** After you install paqad, and again after every',
-  "> paqad release, open `/hooks` in Codex CLI (or Settings > Hooks in the Codex app) and trust paqad's",
-  '> hooks. Until you do, paqad is installed but not enforcing anything. paqad needs Codex 0.147.0 or later.',
+  '> **paqad for OpenAI Codex: trust its hooks.** After you install paqad, and again after a release',
+  "> that changes a hook, open `/hooks` in Codex CLI (or Settings > Hooks in the Codex app) and trust paqad's",
+  '> hooks. Until you do, paqad is installed but not enforcing anything. Each release says whether hooks changed.',
+  '> paqad needs Codex 0.147.0 or later.',
   '',
+  '',
+].join('\n');
+
+export const OPENAI_PLUGIN_README_TEAM = [
+  '',
+  '## Trust paqad once for a whole team (Codex)',
+  '',
+  "Codex asks each developer to trust a plugin's hooks, and again only when a release changes a hook or a script a hook runs.",
+  "An admin can skip that step by declaring paqad's hooks as managed hooks. Codex marks managed hooks as trusted by policy, and",
+  "developers can't turn them off in the hook browser.",
+  '',
+  '- Declare the hooks under `[hooks]` in `requirements.toml`. To keep them on for users who turned hooks off, also set `hooks = true` under `[features]` there.',
+  '- Point `managed_dir` (macOS and Linux) and `windows_managed_dir` (Windows) at the folder where you install the hook scripts. Use absolute script paths under it.',
+  "- Codex does not distribute the scripts in `managed_dir`. Your own tooling installs and updates them, for example from this plugin's `runtime/hooks/` folder.",
+  "- To ignore user, project, session and plugin hooks and run only managed hooks, set `allow_managed_hooks_only = true`. That also stops the plugin's own hooks, so declare every paqad hook you need as managed first.",
+  '',
+  'Source: https://learn.chatgpt.com/docs/hooks (section "Managed hooks in local Codex"). Check the live page before you roll this out, because Codex changes often.',
   '',
 ].join('\n');
 
@@ -314,7 +332,7 @@ export async function assembleOpenAIPlugin({ repoRoot, outDir }) {
   escapeTreeControlBytes(out);
   writeFileSync(
     join(out, 'README.md'),
-    `${OPENAI_PLUGIN_README_NOTE}${readFileSync(join(root, 'README.md'), 'utf8')}`,
+    `${OPENAI_PLUGIN_README_NOTE}${readFileSync(join(root, 'README.md'), 'utf8')}${OPENAI_PLUGIN_README_TEAM}`,
   );
   writeFileSync(join(out, 'package.json'), `${JSON.stringify(generatedPackage, null, 2)}\n`);
   writeFileSync(
