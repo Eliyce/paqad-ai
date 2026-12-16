@@ -576,7 +576,7 @@ const OPENAI_MESSAGE =
   'PAQAD_PLUGIN_PUSH_TOKEN is not set or cannot push to Eliyce/paqad-openai-plugin. Give it write access, then re-run this job.';
 const openai = workflow.jobs['publish-openai-plugin']!;
 const openaiToken = openai.steps.find((step) => step.id === 'token')!;
-const openaiPush = openai.steps.at(-1)!;
+const openaiPush = openai.steps.find((step) => step.id === 'push')!;
 
 function openaiWorkspace(version: string): string {
   const root = tempDir('paqad-openai-ws-');
@@ -589,6 +589,11 @@ function openaiWorkspace(version: string): string {
       "import { join } from 'node:path';",
       "if (process.argv[3] !== '--host' || process.argv[4] !== 'openai') process.exit(3);",
       "writeFileSync(join(process.argv[2], 'plugin.json'), JSON.stringify({ version: process.env.TREE_VERSION }));",
+      "import { mkdirSync } from 'node:fs';",
+      "mkdirSync(join(process.argv[2], 'hooks'), { recursive: true });",
+      "mkdirSync(join(process.argv[2], 'runtime', 'hooks'), { recursive: true });",
+      "writeFileSync(join(process.argv[2], 'hooks', 'hooks.json'), '{}');",
+      "writeFileSync(join(process.argv[2], 'runtime', 'hooks', 'gate.mjs'), process.env.HOOK_BODY ?? 'gate v1');",
     ].join('\n'),
   );
   write(
@@ -599,7 +604,13 @@ function openaiWorkspace(version: string): string {
   return root;
 }
 
-function runOpenAIPush(workspace: string, remote: string, treeVersion: string, token = 'a-token') {
+function runOpenAIPush(
+  workspace: string,
+  remote: string,
+  treeVersion: string,
+  token = 'a-token',
+  hookBody = 'gate v1',
+) {
   return spawnSync('bash', ['-c', openaiPush.run!], {
     cwd: workspace,
     encoding: 'utf8',
@@ -607,6 +618,7 @@ function runOpenAIPush(workspace: string, remote: string, treeVersion: string, t
       PATH: process.env.PATH,
       HOME: workspace,
       TREE_VERSION: treeVersion,
+      HOOK_BODY: hookBody,
       PAQAD_PLUGIN_PUSH_TOKEN: token,
       GIT_CONFIG_NOSYSTEM: '1',
       GIT_CONFIG_COUNT: '1',
@@ -617,6 +629,39 @@ function runOpenAIPush(workspace: string, remote: string, treeVersion: string, t
 }
 
 describe('the release workflow publishes the OpenAI plugin', () => {
+  it.skipIf(process.platform === 'win32')(
+    '#945: the commit message says whether hooks changed, for a first release, an unchanged-hook release and a changed-hook release',
+    () => {
+      const remote = join(tempDir('paqad-openai-hooks-remote-'), 'plugin.git');
+      execFileSync('git', ['init', '--quiet', '--bare', remote]);
+      const lastMessage = () =>
+        execFileSync('git', ['-C', remote, 'log', '-1', '--format=%B', 'main'], {
+          encoding: 'utf8',
+        });
+      const yes = 'Hooks changed: yes (Codex will ask you to trust them again)';
+      const no = 'Hooks changed: no (nothing to trust again)';
+      const first = runOpenAIPush(openaiWorkspace('1.2.0'), remote, '1.2.0');
+      expect(first.status, first.stdout + first.stderr).toBe(0);
+      expect(lastMessage()).toContain(yes);
+      const same = runOpenAIPush(openaiWorkspace('1.2.1'), remote, '1.2.1');
+      expect(same.status, same.stdout + same.stderr).toBe(0);
+      expect(lastMessage()).toContain('paqad v1.2.1');
+      expect(lastMessage()).toContain(no);
+      expect(same.stdout).toContain(no);
+      const changed = runOpenAIPush(openaiWorkspace('1.2.2'), remote, '1.2.2', 'a-token', 'gate v2');
+      expect(changed.status, changed.stdout + changed.stderr).toBe(0);
+      expect(lastMessage()).toContain(yes);
+    },
+  );
+
+  it('#945: the GitHub Release step carries the hooks line and skips a release that exists', () => {
+    const step = openai.steps.find((item) => item.name?.includes('GitHub Release'))!;
+    expect(openai.steps.indexOf(step)).toBeGreaterThan(openai.steps.indexOf(openaiPush));
+    expect(step.run).toContain('gh release create');
+    expect(step.run).toContain('--notes "$HOOKS_LINE"');
+    expect(step.run).toContain('already exists');
+  });
+
   it('AC-8 FR-37 INV-2: needs only release, keeps least privilege and checks push access with the issue message', () => {
     expect(openai.needs).toBe('release');
     expect(openai.if).toBe("needs.release.outputs.published == 'true'");
