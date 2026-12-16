@@ -931,7 +931,7 @@ describe('the trust step outside the hooks', () => {
     expect(readme.endsWith('# paqad\n')).toBe(true);
     expect(readme).toContain('`/hooks`');
     expect(readme).toContain('Settings > Hooks');
-    expect(readme).toContain('after every');
+    expect(readme).toContain('a release that changes a hook');
     expect(readme).toContain('installed but not enforcing');
     expect(readme).toContain('0.147.0');
     const claudeOut = join(tempDir('paqad-assemble-claude-readme-'), 'plugin');

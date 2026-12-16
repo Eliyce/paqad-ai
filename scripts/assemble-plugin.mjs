@@ -56,9 +56,10 @@ export const OPENAI_PLUGIN_TREE = [
 export const OPENAI_PLUGIN_SKILLS_SOURCE = 'runtime/claude-plugin/skills';
 
 export const OPENAI_PLUGIN_README_NOTE = [
-  '> **paqad for OpenAI Codex: trust its hooks.** After you install paqad, and again after every',
-  "> paqad release, open `/hooks` in Codex CLI (or Settings > Hooks in the Codex app) and trust paqad's",
-  '> hooks. Until you do, paqad is installed but not enforcing anything. paqad needs Codex 0.147.0 or later.',
+  '> **paqad for OpenAI Codex: trust its hooks.** After you install paqad, and again after a release',
+  "> that changes a hook, open `/hooks` in Codex CLI (or Settings > Hooks in the Codex app) and trust paqad's",
+  '> hooks. Until you do, paqad is installed but not enforcing anything. Each release says whether hooks changed.',
+  '> paqad needs Codex 0.147.0 or later.',
   '',
   '',
 ].join('\n');

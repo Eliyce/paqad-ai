@@ -237,8 +237,8 @@ job pushes it to `Eliyce/paqad-openai-plugin`. Nobody edits that repo by hand.
 4. Trust the project too. Codex reads `.codex/agents` only in a trusted project; in an untrusted
    project the paqad stage agents are not found.
 
-The trust covers the plugin's content, so every paqad release asks each developer to trust the
-hooks again, whether the upgrade came from `codex plugin marketplace upgrade` or from the
+Codex records trust against each hook's fingerprint, so a release asks each developer to trust the
+hooks again only when it changes a hook or a script a hook runs (each release says which), whether the upgrade came from `codex plugin marketplace upgrade` or from the
 auto-upgrade at Codex startup. The plugin README and the router say so, because untrusted
 hooks cannot speak: when the session has no `paqad <version> hooks are active in this Codex
 session.` line, the agent stops feature work and asks you to trust the hooks.
