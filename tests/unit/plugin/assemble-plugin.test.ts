@@ -24,6 +24,7 @@ import {
   escapeControlBytes,
   OPENAI_PLUGIN_MARKETPLACE,
   OPENAI_PLUGIN_README_NOTE,
+  OPENAI_PLUGIN_README_TEAM,
   OPENAI_PLUGIN_REPO,
   parseAssembleArgs,
   NEVER_SHIPPED,
@@ -928,7 +929,10 @@ describe('the trust step outside the hooks', () => {
     await assembleOpenAIPlugin({ repoRoot, outDir });
     const readme = readFileSync(join(outDir, 'README.md'), 'utf8');
     expect(readme.startsWith(OPENAI_PLUGIN_README_NOTE)).toBe(true);
-    expect(readme.endsWith('# paqad\n')).toBe(true);
+    expect(readme.endsWith(`# paqad\n${OPENAI_PLUGIN_README_TEAM}`)).toBe(true);
+    expect(readme).toContain('## Trust paqad once for a whole team (Codex)');
+    expect(readme).toContain('allow_managed_hooks_only = true');
+    expect(readme).toContain('https://learn.chatgpt.com/docs/hooks');
     expect(readme).toContain('`/hooks`');
     expect(readme).toContain('Settings > Hooks');
     expect(readme).toContain('that changes a hook');

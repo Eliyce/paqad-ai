@@ -630,7 +630,7 @@ function runOpenAIPush(
 
 describe('the release workflow publishes the OpenAI plugin', () => {
   it.skipIf(process.platform === 'win32')(
-    '#945: the commit message says whether hooks changed, for a first release, an unchanged-hook release and a changed-hook release',
+    'the commit message says whether hooks changed, for a first release, an unchanged-hook release and a changed-hook release',
     () => {
       const remote = join(tempDir('paqad-openai-hooks-remote-'), 'plugin.git');
       execFileSync('git', ['init', '--quiet', '--bare', remote]);
@@ -654,7 +654,7 @@ describe('the release workflow publishes the OpenAI plugin', () => {
     },
   );
 
-  it('#945: the GitHub Release step carries the hooks line and skips a release that exists', () => {
+  it('the GitHub Release step carries the hooks line and skips a release that exists', () => {
     const step = openai.steps.find((item) => item.name?.includes('GitHub Release'))!;
     expect(openai.steps.indexOf(step)).toBeGreaterThan(openai.steps.indexOf(openaiPush));
     expect(step.run).toContain('gh release create');

@@ -2,9 +2,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// #945: Codex asks a developer to trust a plugin's hooks again whenever a hook, or a script
-// it runs, changes. A version, date or build id written into runtime/hooks/ would change on
-// every release and make Codex ask every time. Fixed constants are listed here on purpose.
 const ALLOWED_DATES = new Set(['2027-02-01']);
 const ALLOWED_VERSIONS = new Set(['1.117.0']);
 
@@ -15,7 +12,7 @@ function files(dir: string): string[] {
   });
 }
 
-describe('hook scripts stay the same between releases (#945)', () => {
+describe('hook scripts stay the same between releases', () => {
   const root = 'runtime/hooks';
   const version = (JSON.parse(readFileSync('package.json', 'utf8')) as { version: string }).version;
   const scripts = files(root);
