@@ -648,7 +648,13 @@ describe('the release workflow publishes the OpenAI plugin', () => {
       expect(lastMessage()).toContain('paqad v1.2.1');
       expect(lastMessage()).toContain(no);
       expect(same.stdout).toContain(no);
-      const changed = runOpenAIPush(openaiWorkspace('1.2.2'), remote, '1.2.2', 'a-token', 'gate v2');
+      const changed = runOpenAIPush(
+        openaiWorkspace('1.2.2'),
+        remote,
+        '1.2.2',
+        'a-token',
+        'gate v2',
+      );
       expect(changed.status, changed.stdout + changed.stderr).toBe(0);
       expect(lastMessage()).toContain(yes);
     },
