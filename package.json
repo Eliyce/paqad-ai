@@ -121,7 +121,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
-    "@inquirer/prompts": "^8.8.1",
+    "@inquirer/prompts": "^10.0.1",
     "ajv": "^8.20.0",
     "chalk": "^6.0.1",
     "commander": "^15.1.0",
