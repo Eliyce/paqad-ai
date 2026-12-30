@@ -13,7 +13,11 @@ import { readFreshHudVerdict } from '@/hud/verdict-refresh.js';
 export { NO_VERDICT_RECORD };
 import { buildHudSnapshot, hudSessionId, type HudSnapshot } from '@/hud/snapshot.js';
 import { readDriftReport, driftReportHasFindings } from '@/module-map/reconciler.js';
-import { readUsageStopFile, usageStopSentence } from '@/stage-evidence/usage-stop.js';
+import {
+  readUsageStopFile,
+  usageStopMayShow,
+  usageStopSentence,
+} from '@/stage-evidence/usage-stop.js';
 
 interface StatusCommandOptions {
   format: string;
@@ -39,8 +43,8 @@ function sessionHint(options: StatusCommandOptions): string | null {
 
 export function renderHudText(snapshot: HudSnapshot): string {
   if (snapshot.onboarding) return renderOnboardingText(snapshot.onboarding);
-  const stopNote =
-    snapshot.usage_stop && snapshot.headline.note ? ` ${snapshot.headline.note}` : '';
+  const stopped = snapshot.usage_stop ?? snapshot.interrupt;
+  const stopNote = stopped && snapshot.headline.note ? ` ${snapshot.headline.note}` : '';
   const lines = [`paqad · ${snapshot.headline.text}${stopNote}`];
   if (snapshot.change) {
     const lane = snapshot.lane ? ` · ${snapshot.lane} lane` : '';
@@ -181,11 +185,9 @@ export function createStatusCommand(): Command {
         process.stdout.write(`${out}\n`);
         return;
       }
-      const stop = readUsageStopFile(
-        projectRoot,
-        hudSessionId(projectRoot, sessionHint(options)),
-      ).stop;
-      if (stop && fmt === 'markdown') {
+      const session = hudSessionId(projectRoot, sessionHint(options));
+      const stop = readUsageStopFile(projectRoot, session).stop;
+      if (stop && fmt === 'markdown' && usageStopMayShow(projectRoot, session, stop)) {
         process.stdout.write(`paqad · ${usageStopSentence(stop, new Date())}\n\n`);
       }
       const report = buildReport(projectRoot);

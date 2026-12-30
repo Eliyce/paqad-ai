@@ -114,11 +114,13 @@ import {
 import { buildHudCost, type HudCost } from './cost-view.js';
 import { estimateLines, readEstimate } from '@/cost/estimate.js';
 import {
-  USAGE_LIMIT_HEADLINE,
   continueTimelineNote,
   shownContinue,
   shownUsageStop,
+  usageStopHeadline,
   usageStopNote,
+  type InterruptStop,
+  type UsageLimitStop,
   type UsageStop,
 } from '@/stage-evidence/usage-stop.js';
 
@@ -669,7 +671,6 @@ export interface HudReview {
 }
 
 export interface HudSnapshot {
-  /** The product name the band shows; set only when bundle.yaml names another one (NAME-1). */
   display_name?: string;
   onboarding?: HudOnboarding | null;
   review?: HudReview | null;
@@ -732,10 +733,13 @@ export interface HudSnapshot {
   ledger_note?: string;
   closed_change?: HudClosedChange;
   usage_stop?: HudUsageStop;
+  interrupt?: HudInterrupt;
   estimate?: HudEstimate;
 }
 
-export type HudUsageStop = UsageStop;
+export type HudUsageStop = Omit<UsageLimitStop, 'cause'>;
+
+export type HudInterrupt = Omit<InterruptStop, 'cause'>;
 
 export interface HudEstimateFigures {
   wall_ms: number;
@@ -1707,7 +1711,8 @@ export function computeHudHeadline(input: HudHeadlineInput): HudHeadline {
   }
   if (!input.active) return idleHeadline(input);
   if (input.usageStop) {
-    return headlineRow(8, 'warn', USAGE_LIMIT_HEADLINE, USAGE_LIMIT_HEADLINE, {
+    const words = usageStopHeadline(input.usageStop);
+    return headlineRow(8, 'warn', words, words, {
       note: usageStopNote(input.usageStop, input.now ?? new Date()),
     });
   }
@@ -2153,7 +2158,7 @@ function buildHudSnapshotForRoute(
     ...(ladder.rung ? { rung: ladder.rung } : {}),
     ...(reading.stale ? { verdict_stale: true as const } : {}),
     ...(closedChange ? { closed_change: closedChange } : {}),
-    ...(usageStop ? { usage_stop: usageStop } : {}),
+    ...(usageStop ? stopField(usageStop) : {}),
     ...(estimate ? { estimate } : {}),
     start_point: startPoint
       ? {
@@ -2167,6 +2172,13 @@ function buildHudSnapshotForRoute(
       ? { ledger_note: 'The last line of this ledger was cut, so paqad read every line before it.' }
       : {}),
   };
+}
+
+function stopField(stop: UsageStop): Pick<HudSnapshot, 'usage_stop' | 'interrupt'> {
+  const { change, stage, stopped_at } = stop;
+  if (stop.cause === 'interrupt') return { interrupt: { change, stage, stopped_at } };
+  const { error, resets_at, auto_resume } = stop;
+  return { usage_stop: { error, change, stage, stopped_at, resets_at, auto_resume } };
 }
 
 function optionalList<K extends string, T>(key: K, list: T[]): Partial<Record<K, T[]>> {

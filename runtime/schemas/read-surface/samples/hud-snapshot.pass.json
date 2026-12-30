@@ -20,10 +20,11 @@
   ],
   "lane_reason": "on feature-development",
   "headline": {
-    "text": "Next: Spec",
-    "tone": "neutral",
-    "row": 19,
-    "word": "Working"
+    "text": "Interrupted",
+    "tone": "warn",
+    "row": 8,
+    "word": "Interrupted",
+    "note": "at development · say \"continue paqad\""
   },
   "change": {
     "dir": "ORD-7-add-csv-export-01M8NP158A78MTTWFG2TAD45CW",
@@ -613,13 +614,10 @@
       "run": null
     }
   ],
-  "usage_stop": {
-    "error": "rate_limit",
-    "change": "01M8NKSK002DYKK3BMQB1FB286",
+  "interrupt": {
+    "change": "01M8NP158A78MTTWFG2TAD45CW",
     "stage": "development",
-    "stopped_at": "2026-11-30T12:05:00.000Z",
-    "resets_at": null,
-    "auto_resume": true
+    "stopped_at": "2026-11-30T12:05:00.000Z"
   },
   "estimate": {
     "total": {

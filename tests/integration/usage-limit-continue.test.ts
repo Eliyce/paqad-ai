@@ -1,11 +1,13 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { createResumeCommand } from '@/cli/commands/resume.js';
+import { renderHudText } from '@/cli/commands/status.js';
 import { PATHS } from '@/core/constants/paths.js';
 import { featureChangeKey, featureFilePath } from '@/feature-evidence/paths.js';
 import {
@@ -27,6 +29,7 @@ import {
   continueLane,
   handleUsageHook,
   inferInterruptedLane,
+  promptContinueContext,
   readUsageStopFile,
   usageStopSessionStartText,
 } from '@/stage-evidence/usage-stop.js';
@@ -425,5 +428,102 @@ describe('FR-50: a host with no stop hook spots an interrupted lane at the next 
     stage(other, 'planning', 'start');
     closeActiveFeature(other, SES);
     expect(inferInterruptedLane(other)).toBeNull();
+  });
+});
+
+describe('an interrupted stage continues from the last finished stage', () => {
+  const interruptInput = (root: string) =>
+    JSON.stringify({
+      session_id: SES,
+      cwd: root,
+      hook_event_name: 'Interrupt',
+      source: 'user',
+      reason: 'stop',
+    });
+
+  function interrupted(): string {
+    const root = repo();
+    openChange(root);
+    planningAndSpec(root);
+    stage(root, 'development', 'start');
+    development(root, 'all');
+    expect(handleUsageHook(root, interruptInput(root)).action).toBe('recorded');
+    return root;
+  }
+
+  function treeHashes(root: string): Record<string, string> {
+    const names = git(root, 'ls-files', '--cached', '--others', '--exclude-standard').split('\n');
+    return Object.fromEntries(names.map((name) => [name, git(root, 'hash-object', name)]));
+  }
+
+  async function runResume(root: string): Promise<string> {
+    const lines: string[] = [];
+    const log = vi
+      .spyOn(console, 'log')
+      .mockImplementation((line) => void lines.push(String(line)));
+    const args = ['node', 'resume', '--continue', '--project-root', root, '--session', SES];
+    await createResumeCommand().parseAsync(args);
+    log.mockRestore();
+    return lines.join('\n');
+  }
+
+  it('AC-33: the prompt and the command name the finished stages and the changed files, restart one stage and touch no file', async () => {
+    const ways: Array<(root: string) => string | null | Promise<string>> = [
+      (root) => promptContinueContext(root, SES, 'continue paqad'),
+      runResume,
+    ];
+    for (const way of ways) {
+      const root = interrupted();
+      const before = treeHashes(root);
+      const text = (await way(root))!;
+      expect(text).toContain('restart development on the working tree as it is');
+      expect(text).toContain('Finished stages, not run again: planning, specification.');
+      expect(text).toContain('2 files differ from the specification checkpoint');
+      expect(text).toMatch(/^ {2}M b\.txt$/m);
+      expect(text).toMatch(/^ {2}A c\.txt$/m);
+      expect(text).toContain('paqad restored no file');
+      expect(text).not.toMatch(/restart (planning|specification)|usage limit/);
+      expect(treeHashes(root)).toEqual(before);
+      expect(readUsageStopFile(root, SES).stop).toBeNull();
+    }
+  });
+
+  it('AC-55: through the real hook processes the status says Interrupted, then only that stage is named to restart', () => {
+    const root = repo();
+    openChange(root);
+    planningAndSpec(root);
+    stage(root, 'development', 'start');
+    const run = (hook: string, input: string) => {
+      const result = spawnSync(process.execPath, [join(process.cwd(), 'runtime', 'hooks', hook)], {
+        input,
+        cwd: root,
+        encoding: 'utf8',
+        timeout: 30_000,
+        env: { ...process.env, PAQAD_PROJECT_ROOT: root },
+      });
+      expect(result.status, result.stderr).toBe(0);
+      return result.stdout;
+    };
+    const status = () => renderHudText(buildHudSnapshot(root, SES)).split('\n')[0];
+
+    run('usage-limit-stop.mjs', interruptInput(root));
+    expect(status()).toBe('paqad · Interrupted at development · say "continue paqad"');
+
+    const out = run(
+      'agent-entry-prompt-gate.mjs',
+      JSON.stringify({
+        session_id: SES,
+        cwd: root,
+        hook_event_name: 'UserPromptSubmit',
+        prompt: 'continue paqad',
+      }),
+    );
+    expect(out).toContain('restart development on the working tree as it is');
+    expect(out).toContain('Finished stages, not run again: planning, specification.');
+    expect(out).not.toMatch(/restart (planning|specification)/);
+    const file = readUsageStopFile(root, SES);
+    expect(file.stop).toBeNull();
+    expect(file.last_prompt_at).toBe(file.continued?.at);
+    expect(status()).not.toContain('Interrupted');
   });
 });

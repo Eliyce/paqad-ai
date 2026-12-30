@@ -3227,6 +3227,28 @@
         }
       }
     },
+    "interrupt": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "change",
+        "stage",
+        "stopped_at"
+      ],
+      "properties": {
+        "change": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "string"
+        },
+        "stopped_at": {
+          "type": "string"
+        }
+      }
+    },
     "estimate": {
       "type": [
         "object",
