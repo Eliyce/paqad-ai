@@ -12,7 +12,7 @@ import {
   type CodeKnowledgeIndex,
   type CodeKnowledgeSymbol,
 } from '@/code-knowledge/types.js';
-import { resolvePendingDecision, type PendingContractDecision } from '@/decisions/authoring.js';
+import type { PendingContractDecision } from '@/decisions/authoring.js';
 import type { DuplicationFinding } from '@/duplication/types.js';
 import type { DecisionArmConfig } from '@/planning/decision-arm-config.js';
 import {

@@ -9,11 +9,7 @@ import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import { readSessionDoc } from '@/session-ledger/ledger.js';
 
-import {
-  createPendingDecision,
-  readContractDecisions,
-  resolvePendingDecision,
-} from '@/decisions/authoring.js';
+import { createPendingDecision, readContractDecisions } from '@/decisions/authoring.js';
 import {
   hasPendingExpertConflict,
   mintExpertConflictDecisions,
