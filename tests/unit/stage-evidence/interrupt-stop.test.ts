@@ -717,6 +717,34 @@ describe('recording an interrupt', () => {
     expect(claimIn(root)).toMatchObject({ at: iso(3) });
   });
 
+  it('a lock left behind by an unrelated session neither delays nor fails a continue', () => {
+    const { root } = opened();
+    lane(root, {}, B, 'ORD-10');
+    prompt(root, 1, B);
+    esc(root, 2);
+    mkdirSync(`${hudUsageStopPath(root, B)}.lock`);
+    const before = Date.now();
+    expect(resume(root, 3)).toContain('restart planning');
+    expect(Date.now() - before).toBeLessThan(4_000);
+    expect(stopIn(root)).toBeNull();
+  });
+
+  it('a stop renewed in another session while the continue waits for its lock is kept', () => {
+    const { root, dir } = opened();
+    esc(root, 1);
+    joinSession(root, dir);
+    seam.whileWaiting = (lockDir) => {
+      if (lockDir !== `${hudUsageStopPath(root, A)}.lock`) return;
+      seam.whileWaiting = null;
+      const file = readUsageStopFile(root, A);
+      const renewed = { ...file, stop: { ...file.stop, stopped_at: iso(3) } };
+      writeFileSync(hudUsageStopPath(root, A), JSON.stringify(renewed));
+    };
+    resume(root, 2, B);
+    expect(seam.whileWaiting).toBeNull();
+    expect(stopIn(root)).toMatchObject(interruptAt(3));
+  });
+
   it('AC-25: an interrupt hook older than a continue in another session stores nothing', () => {
     const { root, dir } = opened();
     esc(root, 1);

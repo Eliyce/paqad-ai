@@ -841,10 +841,14 @@ function clearStopOf(
   stage: string,
   clearedAt: string,
 ): void {
+  const clears = (file: UsageStopFile) => {
+    const stop = stopOfStage(file, change, stage);
+    return stop !== null && !interruptedAfter(stop, clearedAt);
+  };
+  if (!clears(readUsageStopFile(projectRoot, sessionId))) return;
   withUsageStopLock(projectRoot, sessionId, () => {
     const file = readUsageStopFile(projectRoot, sessionId);
-    if (file.stop?.change !== change || file.stop.stage !== stage) return;
-    if (interruptedAfter(file.stop, clearedAt)) return;
+    if (!clears(file)) return;
     writeUsageStopFile(projectRoot, sessionId, { ...file, stop: null, cleared_at: clearedAt });
   });
 }
