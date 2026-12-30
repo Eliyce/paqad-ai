@@ -147,12 +147,10 @@ const DEFAULT_PREFIX_REF = new RegExp(
 
 export function brandAgentText(text: string, branding: AgentBranding | undefined): string {
   if (branding === undefined || isDefaultBranding(branding)) return text;
-  return (
-    text
-      .replace(DEFAULT_NAMESPACE_REF, () => `${branding.namespace}:`)
-      .replace(DEFAULT_PREFIX_REF, () => branding.agentPrefix)
-      .replace(DEFAULT_NAME_WORD, () => branding.displayName)
-  );
+  return text
+    .replace(DEFAULT_NAMESPACE_REF, () => `${branding.namespace}:`)
+    .replace(DEFAULT_PREFIX_REF, () => branding.agentPrefix)
+    .replace(DEFAULT_NAME_WORD, () => branding.displayName);
 }
 
 export function brandAgentFileName(name: string, branding: AgentBranding | undefined): string {

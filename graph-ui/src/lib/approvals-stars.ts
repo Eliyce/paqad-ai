@@ -12,7 +12,9 @@ export function starLabel(stars: number): string {
 }
 
 export function optionNote(option: ApprovalsPauseOption): string | null {
-  return [option.note, option.weakest].filter((part): part is string => Boolean(part)).join('. ') || null;
+  return (
+    [option.note, option.weakest].filter((part): part is string => Boolean(part)).join('. ') || null
+  );
 }
 
 export function compareCell(row: ApprovalsCompareRow, optionKey: string): string {

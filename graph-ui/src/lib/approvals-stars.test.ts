@@ -12,7 +12,13 @@ describe('approvals stars', () => {
   it('joins the bar note and the weakest point', () => {
     const base = { option_key: 'a', label: 'A', one_line_preview: '', trade_off: '' };
     expect(
-      optionNote({ ...base, stars: 3, weakest: 'Adds a call', recommended_by: null, note: 'Below the bar' }),
+      optionNote({
+        ...base,
+        stars: 3,
+        weakest: 'Adds a call',
+        recommended_by: null,
+        note: 'Below the bar',
+      }),
     ).toBe('Below the bar. Adds a call');
     expect(
       optionNote({ ...base, stars: 5, weakest: null, recommended_by: null, note: null }),
@@ -20,7 +26,13 @@ describe('approvals stars', () => {
   });
 
   it('reads one cell of the comparison or says n/a', () => {
-    const row = { lens: 'Scales', cells: [{ option_key: 'a', score: 5 }, { option_key: 'b', score: null }] };
+    const row = {
+      lens: 'Scales',
+      cells: [
+        { option_key: 'a', score: 5 },
+        { option_key: 'b', score: null },
+      ],
+    };
     expect(compareCell(row, 'a')).toBe('5/5');
     expect(compareCell(row, 'b')).toBe('n/a');
     expect(compareCell(row, 'c')).toBe('n/a');
