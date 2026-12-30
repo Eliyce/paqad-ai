@@ -155,7 +155,8 @@ suggestions go to `.paqad/mcp-recommendations.json`.
 - **What releases an older continue.** A user interrupt on the same change and stage, in every
   session's stop file, also when the interrupt itself is not stored because a stage agent is live.
   Without this, a second `continue paqad` after an interrupt would say `already resumed`. A continue
-  that started before a newer interrupt keeps that interrupt and takes no claim on the stage.
+  that started before a newer interrupt keeps that interrupt, takes no claim on the stage, and says
+  the stage was interrupted again and to say `continue paqad`.
 - **Limits.**
   - Nothing is stored while a stage agent of the change is live, because the stage did not stop. A
     stage in a background agent keeps showing as running after Esc.
@@ -164,7 +165,10 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   - Expert seats write no `started` row, so Esc while they work can show `Interrupted` at
     specification until the next prompt or completion notice.
   - A second session that does not hold the change stores nothing.
-  - `continue paqad` works in each case, because it reads the open stage.
+  - `continue paqad` works in each case above, because it reads the open stage.
+  - An interrupt while `paqad-ai resume --continue` runs, or while a stage agent is live during a
+    continue, can still make a later continue say `already resumed`. Another interrupt after the
+    continue clears it. A new stage start clears it only once the session that continued is gone.
 - **What was seen.** The input fields come from the Claude Code hooks page, not from a recording. On
   Claude Code 2.1.302 the plugin loads, the `Interrupt` entry is ignored with a warning, and the
   SessionStart and UserPromptSubmit hooks ran; the other hooks were not seen there. No real
