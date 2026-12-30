@@ -763,14 +763,15 @@ describe('recording an interrupt', () => {
   it('a claim renewed while the interrupt waits for the lock is kept', () => {
     const { root } = opened();
     resume(root, 1);
-    seam.whileWaiting = (lockDir) => {
-      if (lockDir !== `${hudUsageStopPath(root, A)}.lock`) return;
-      seam.whileWaiting = null;
+    const lock = `${hudUsageStopPath(root, A)}.lock`;
+    const renew = () => {
       const file = readUsageStopFile(root, A);
       const renewed = { ...file, continued: { ...file.continued, at: iso(3) } };
       writeFileSync(hudUsageStopPath(root, A), JSON.stringify(renewed));
     };
+    onceAtLock(lock, () => onceAtLock(lock, renew));
     esc(root, 2);
+    expect(seam.whileWaiting).toBeNull();
     expect(claimIn(root)).toMatchObject({ at: iso(3) });
   });
 
