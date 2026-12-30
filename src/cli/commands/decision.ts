@@ -31,6 +31,9 @@ import {
   type ReplayKeyEntry,
   type ReplayRatings,
 } from '@/decisions/scoring/replay.js';
+import { adjudicate } from '@/decisions/scoring/adjudicate.js';
+import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
+import { overruleDecision } from '@/decisions/overrule.js';
 import { retryBrief } from '@/decisions/scoring/retry-brief.js';
 import { markQuestionNotRated, scoreDecision } from '@/decisions/scoring/score-check.js';
 import { writeFeatureDecisionsIndex } from '@/feature-evidence/decisions-index.js';
@@ -291,6 +294,74 @@ export function createDecisionCommand(): Command {
         failWith(error);
       }
     });
+
+  command
+    .command('adjudicate')
+    .description('Apply the Adjudicator file of struck yes answers and re-add the stars')
+    .argument('<id>', 'the D-<ULID> id')
+    .argument('<file>', 'JSON file: { adjudicator: { agent, model }, flips: [...] }')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action((id: string, file: string, options: { projectRoot: string }) => {
+      try {
+        const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+        console.log(JSON.stringify(adjudicate(options.projectRoot, id, raw), null, 2));
+      } catch (error) {
+        failWith(error);
+      }
+    });
+
+  command
+    .command('auto')
+    .description('Take the starred pick when auto is on and the question is eligible')
+    .argument('<id>', 'the D-<ULID> id')
+    .option('--model <name>', 'The model the session runs on, recorded with the answer')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action((id: string, options: { projectRoot: string; model?: string }) => {
+      try {
+        const result = takeAutoPick(options.projectRoot, id, { model: options.model });
+        console.log(
+          JSON.stringify(
+            result.taken
+              ? { taken: true, id, chosen: result.chosen, say: 'Decided by paqad (AI)' }
+              : { taken: false, id, reason: result.reason },
+            null,
+            2,
+          ),
+        );
+      } catch (error) {
+        failWith(error);
+      }
+    });
+
+  command
+    .command('overrule')
+    .description('Overrule an AI answer: a new answer by a person that links to the old one')
+    .argument('<id>', 'the D-<ULID> id of the AI answer')
+    .argument('<option>', 'the option_key you choose instead')
+    .argument('[rationale...]', 'why')
+    .option('--session <id>', 'Session whose active change the answer belongs to')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action(
+      (
+        id: string,
+        optionKey: string,
+        rationale: string[],
+        options: { projectRoot: string; session?: string },
+      ) => {
+        try {
+          const result = overruleDecision(
+            options.projectRoot,
+            id,
+            optionKey,
+            rationale.join(' '),
+            options.session,
+          );
+          console.log(JSON.stringify(result, null, 2));
+        } catch (error) {
+          failWith(error);
+        }
+      },
+    );
 
   command
     .command('check')

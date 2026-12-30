@@ -355,7 +355,12 @@ function applyRating(
     undo_class: undoClass,
     assumptions: [...(packet.assumptions ?? []), ...textList('assumptions', file.assumptions)],
     sensitive,
-    score_check: { status: 'done', lens_version: LENS_VERSION },
+    score_check: {
+      status: 'done',
+      lens_version: LENS_VERSION,
+      ...(process.env.SE_AGENT_ID?.trim() ? { rated_by: process.env.SE_AGENT_ID.trim() } : {}),
+    },
+    adjudication: undefined,
   };
 }
 

@@ -34,8 +34,10 @@ import {
 } from './earlier-answers.js';
 import { assertScoreCheckDone } from './scoring/score-check-state.js';
 import { resolverIdentity, responderFor } from './decided-by.js';
+import { STAR_BAR } from './scoring/lenses.js';
 import { isUnscoredCategory, scoreCheckOnOpen } from './scoring/score-check-state.js';
 import type {
+  PacketAdjudication,
   PacketLeavesBehind,
   PacketRetries,
   PacketScores,
@@ -88,6 +90,8 @@ export interface PendingContractDecision {
   sensitive?: PacketSensitive;
   recommendation_text?: string;
   fixed?: boolean;
+  opened_by?: string;
+  adjudication?: PacketAdjudication;
 }
 
 export interface ResolvedContractDecision extends Omit<PendingContractDecision, 'status'> {
@@ -98,6 +102,8 @@ export interface ResolvedContractDecision extends Omit<PendingContractDecision, 
   responded_by?: string;
   decided_by?: DecidedBy;
   review?: ReviewState;
+  overrules?: string;
+  invariants?: { invariant_id: string; statement: string }[];
 }
 
 export interface CreateDecisionInput {
@@ -193,6 +199,7 @@ export function createPendingDecision(
     ...(input.origin !== undefined ? { origin: input.origin } : {}),
     ...(input.change ? { change: input.change } : {}),
     ...(input.workstream ? { workstream: input.workstream } : {}),
+    ...(process.env.SE_AGENT_ID?.trim() ? { opened_by: process.env.SE_AGENT_ID.trim() } : {}),
   };
 
   const rule = input.askAnyway
@@ -366,6 +373,7 @@ export function resolvePendingDecision(
     throw new Error(`Chosen option "${chosen}" is not one of the packet's options (${keys}).`);
   }
 
+  assertAiMayAnswer(pending, chosen, decidedBy);
   const resolved: ResolvedContractDecision = {
     ...pending,
     ...(pending.earlier_check ? { earlier_check: earlierCheckToKeep(pending.earlier_check) } : {}),
@@ -551,6 +559,35 @@ export function addWriteInOption(projectRoot: string, id: string, label: string)
   pending.options = [...pending.options, { option_key: key, label }];
   atomicWriteJson(pendingPath, withRichFields(pending));
   return key;
+}
+
+export function assertAiMayAnswer(
+  packet: PendingContractDecision,
+  chosen: string,
+  decidedBy: DecidedBy,
+): void {
+  if (decidedBy.kind !== 'ai') return;
+  if (packet.sensitive?.sensitive === true) {
+    throw new Error(
+      'This question is sensitive, so only a person answers it. It is never saved as decided by AI.',
+    );
+  }
+  const stars = packet.scores?.[chosen]?.stars;
+  if (stars !== undefined && stars < STAR_BAR) {
+    throw new Error(
+      `Option ${chosen} has ${stars} stars, below the bar of ${STAR_BAR}. It is never saved as decided by AI.`,
+    );
+  }
+}
+
+export function writeResolvedContractPacket(
+  projectRoot: string,
+  packet: ResolvedContractDecision,
+): string {
+  assertContractDecisionId(packet.id);
+  const path = packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, packet.id);
+  atomicWriteJson(path, withRichFields(packet));
+  return path;
 }
 
 export function readPendingContractPacket(

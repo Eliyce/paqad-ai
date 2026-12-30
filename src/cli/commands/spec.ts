@@ -8,6 +8,9 @@ import { reviewSpecification } from '@/compliance/spec-review.js';
 import { sha256Hex } from '@/compliance/markdown.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
+import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
+import { AI_SIGNER, writeAiSignoff } from '@/decisions/scoring/signoff.js';
+import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { freezeNudge } from '@/hld/applies.js';
 import {
   NoActiveFeatureError,
@@ -30,6 +33,8 @@ import { clearFrozenRun, readFreezeSections, readStagedText } from '@/spec-pipel
 import { createSpecPipelineCommand } from './spec-pipeline.js';
 import { currentDisplayName } from '@/bundle/current.js';
 
+const UNATTRIBUTED = 'unattributed';
+
 export function createSpecCommand(): Command {
   const command = new Command('spec').description(
     'Work with feature specifications (freeze the spec before code)',
@@ -43,7 +48,7 @@ export function createSpecCommand(): Command {
     .option(
       '--signed-off-by <name>',
       'Who is signing off the freeze (recorded in the frozen sidecar)',
-      'unattributed',
+      UNATTRIBUTED,
     )
     .option(
       '--spec-id <id>',
@@ -216,8 +221,13 @@ export function createSpecCommand(): Command {
           return;
         }
 
+        const changeKey = freezeFeature ? featureChangeKey(freezeFeature) : null;
+        const aiSigns =
+          changeKey !== null &&
+          options.signedOffBy === UNATTRIBUTED &&
+          autoAppliesToChange(options.projectRoot, changeKey);
         const frozen = freezeSpec(spec, {
-          signed_off_by: options.signedOffBy,
+          signed_off_by: aiSigns ? AI_SIGNER : options.signedOffBy,
           frozen_at: new Date().toISOString(),
           spec_review: specReview,
           ...(sections ? { sections } : {}),
@@ -260,6 +270,16 @@ export function createSpecCommand(): Command {
           clearFrozenRun(options.projectRoot, bundleDir, options.keepInput ? [relSpec] : []);
         }
 
+        if (aiSigns && changeKey !== null) {
+          const signoff = writeAiSignoff(options.projectRoot, {
+            change: changeKey,
+            specId,
+            invariants: frozen.invariants,
+          });
+          console.log(
+            `**▸ ${currentDisplayName()}** · signed as ${AI_SIGNER}; the decision file ${signoff.id} lists every invariant`,
+          );
+        }
         recipeCheck.record();
         console.log(
           `**▸ ${currentDisplayName()}** · spec ${specId} frozen and signed off — sign-off recorded`,

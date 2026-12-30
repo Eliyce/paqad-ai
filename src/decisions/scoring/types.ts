@@ -119,9 +119,25 @@ export interface PacketSensitive {
   flags: string[];
 }
 
+export interface AdjudicationFlip {
+  option_key: string;
+  lens: number;
+  check: string;
+  why: string;
+}
+
+export interface PacketAdjudication {
+  status: 'done';
+  agent: string;
+  model?: string;
+  flips: AdjudicationFlip[];
+  at: string;
+}
+
 export interface ScoreCheck {
   status: 'required' | 'done';
   not_rated?: string;
   refusals?: number;
+  rated_by?: string;
   lens_version?: string;
 }

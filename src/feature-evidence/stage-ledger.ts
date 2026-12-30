@@ -26,6 +26,7 @@ import {
 } from './feature-record.js';
 import { UNTITLED_FEATURE_TITLE, mintFeatureDirName } from './mint.js';
 import { appendChainedStageRow } from './ledger-append.js';
+import { recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { featureChangeKey, featureFilePath, parseFeatureDirName } from './paths.js';
 import {
   markDone,
@@ -240,6 +241,9 @@ export function openFeatureChange(
     now: input.now,
   });
   if (seeded) {
+    try {
+      recordAutoAtStart(projectRoot, featureChangeKey(dirName));
+    } catch {}
     recordChangeConstants(
       projectRoot,
       dirName,
