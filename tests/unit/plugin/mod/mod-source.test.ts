@@ -103,10 +103,11 @@ describe('the HUD mod source', () => {
     expect(shell.match(/from '\.\/([a-z-]+)'/g)).toEqual(["from './types'"]);
   });
 
-  it('AC-16: starts two programs, rules override and the delivery refresh, each argv written at the call', () => {
+  it('AC-16: starts three programs, rules override, the delivery refresh and the rated-question card, each argv written at the call', () => {
     const register = sources.find((s) => s.name === 'register.tsx')!.text;
     const helper = sources.find((s) => s.name === 'paqad-cli.ts')!.text;
-    expect(register.match(/\$\.process\./g)).toEqual(['$.process.', '$.process.']);
+    expect(register.match(/\$\.process\./g)).toEqual(['$.process.', '$.process.', '$.process.']);
+    expect(register).toContain('$.process.run(decisionCheckArgs(program, id, root), {');
     expect(register).toContain("$.process.run([program, 'rules', 'override', ...args], {");
     const start = register.indexOf('$.process.run(\n      [\n        program,');
     expect(start, 'the delivery refresh call').toBeGreaterThan(-1);
@@ -119,10 +120,11 @@ describe('the HUD mod source', () => {
     expect(helper).not.toMatch(/spawn|shell|exec|argv/);
   });
 
-  it('AC-34: register.tsx has exactly two process runs and both start with the plugin program', () => {
+  it('AC-34: register.tsx has exactly three process runs and all start with the plugin program', () => {
     const register = sources.find((s) => s.name === 'register.tsx')!.text;
-    expect(register.match(/\$\.process\.run\(/g)).toHaveLength(2);
+    expect(register.match(/\$\.process\.run\(/g)).toHaveLength(3);
     expect(register.match(/\$\.process\.run\(\s*\[\s*program,/g)).toHaveLength(2);
+    expect(register.match(/\$\.process\.run\(decisionCheckArgs\(program,/g)).toHaveLength(1);
     expect(register).not.toContain("['paqad-ai'");
   });
 
