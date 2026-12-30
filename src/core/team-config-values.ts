@@ -198,6 +198,7 @@ export const TEAM_CONFIG_HOMES: Readonly<Record<string, TeamConfigHome>> = {
     ...ASK_OFTEN,
     yamlEnum: ['often', 'balanced', 'rarely'],
   }),
+  auto_decisions: home('decisions.yaml', 'auto'),
   ai_attribution: home(GIT_WORKFLOW_COMMITS_FILE, 'ai_attribution'),
   spec_only_mode: home(WF, 'stop_after', booleanEnumMap('specification', 'none')),
   market_research: home(WF, 'stages.planning.research.market'),

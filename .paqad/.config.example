@@ -1,5 +1,5 @@
 # paqad framework configuration — catalog of every knob (.paqad/.config.example)
-# catalog_version: 4
+# catalog_version: 5
 #
 # The reference for personal overrides: every setting, with its default, a one-line
 # explanation and its PAQAD_* env equivalent, grouped by its team YAML file. This
@@ -99,6 +99,9 @@
 # decisions.yaml: ask
 # How often paqad stops to ask you instead of making a choice itself. (env: PAQAD_DECISIONS_ASK_THRESHOLD)
 # decisions_ask_threshold=strict
+# decisions.yaml: auto
+# Lets paqad take its own best rated recommendation, still asks you about sensitive questions, and saves every answer in a committed decision file. (env: PAQAD_AUTO_DECISIONS)
+# auto_decisions=false
 
 # ── authoring.yaml ──────────────────────────────────────────
 # authoring.yaml: skills.enabled

@@ -85,7 +85,7 @@ describe('team config registry', () => {
         50,
       ],
     ]);
-    expect(FRAMEWORK_CONFIG_SPECS).toHaveLength(108 + housekeeping.length);
+    expect(FRAMEWORK_CONFIG_SPECS).toHaveLength(109 + housekeeping.length);
   });
 
   it('AC-52: no setting controls the schema export, any read-file format or the marketplace target', () => {

@@ -47,6 +47,7 @@ const NAMED_READERS: ReadonlyArray<readonly [string, string, string]> = [
   ['ai_attribution', 'resolveAiAttributionMode', 'src/delivery/attribution-config.ts'],
   ['spec_grounding_budget_ms', 'readPipelineConfig', 'src/spec-pipeline/config.ts'],
   ['decisions_ask_threshold', 'askThresholdForProject', 'src/planning/decision-resolver.ts'],
+  ['auto_decisions', 'autoDecisionsEnabled', 'src/decisions/scoring/auto.ts'],
 ];
 
 describe('every setting names a real reader', () => {
@@ -63,8 +64,8 @@ describe('every setting names a real reader', () => {
     ).toEqual(['brand_new_setting']);
   });
 
-  it('AC-32: covers the 29 settings that were listed as unread', () => {
-    expect(NAMED_READERS).toHaveLength(29);
+  it('AC-32: covers the 30 settings that were listed as unread', () => {
+    expect(NAMED_READERS).toHaveLength(30);
   });
 
   it.each(NAMED_READERS)('AC-32: %s names %s, which exists in %s', (key, reader, file) => {

@@ -562,6 +562,16 @@ const BASE_CONFIG_SPECS: readonly BaseConfigSpec[] = [
     comment: 'How often paqad stops to ask you instead of making a choice itself.',
   },
   {
+    key: 'auto_decisions',
+    env: 'PAQAD_AUTO_DECISIONS',
+    type: 'boolean',
+    default: false,
+    group: 'policy',
+    section: 'Decisions (pause-contract tuning)',
+    comment:
+      'Lets paqad take its own best rated recommendation, still asks you about sensitive questions, and saves every answer in a committed decision file.',
+  },
+  {
     key: 'stages_mode',
     env: 'PAQAD_STAGES_MODE',
     type: 'enum',
@@ -1585,6 +1595,7 @@ export function resolveFrameworkConfigFromMap(raw: Map<string, string>): Resolve
         ASK_THRESHOLDS,
         defOf('decisions_ask_threshold') as DecisionProfileConfig['ask_threshold'] & string,
       ),
+      auto: rb('auto_decisions'),
     },
     efficiency: {
       ...DEFAULT_EFFICIENCY_TUNING,
@@ -1608,6 +1619,7 @@ export const DEFAULT_FRAMEWORK_CONFIG: ResolvedFrameworkConfig = resolveFramewor
 
 const DECISION_CONFIG_KEYS = [
   'ask_threshold',
+  'auto',
   'max_screens_per_task',
   'idle_timeout_minutes',
 ] as const;
@@ -1772,7 +1784,7 @@ export function writeConfigsReadme(projectRoot: string): string {
   return path;
 }
 
-export const CATALOG_VERSION = 4;
+export const CATALOG_VERSION = 5;
 const CATALOG_VERSION_STAMP = '# catalog_version: ';
 
 export function generateConfigExample(): string {
@@ -1978,6 +1990,7 @@ export function frameworkOverridesToFlat(overrides: Partial<ProjectProfile>): Ma
   if (overrides.custom?.decisions) {
     const dec = overrides.custom.decisions;
     put('decisions_ask_threshold', dec.ask_threshold, d.decisions.ask_threshold);
+    put('auto_decisions', dec.auto, d.decisions.auto);
   }
   if (overrides.efficiency) {
     const ef = overrides.efficiency;
@@ -2071,7 +2084,7 @@ export const CONFIG_KEY_SECTIONS: ReadonlyArray<{
   },
   {
     present: (p) => p.custom?.decisions !== undefined,
-    keys: ['decisions_ask_threshold'],
+    keys: ['decisions_ask_threshold', 'auto_decisions'],
   },
   {
     present: (p) => p.efficiency !== undefined,

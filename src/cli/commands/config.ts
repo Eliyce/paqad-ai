@@ -58,6 +58,7 @@ export const KNOB_CONSUMERS: Record<string, string> = {
   model_reasoning: 'model routing (budget optimizer)',
   model_fast: 'model routing (budget optimizer)',
   decisions_ask_threshold: 'askThresholdForProject (decision resolver)',
+  auto_decisions: 'autoDecisionsEnabled (auto decision eligibility)',
   stages_mode: 'stages capability gate (pre-code block)',
   rule_compliance: 'rule-scripts capability gate',
   rule_gate_pre_edit: 'rule-scripts capability gate (scripts run before an edit)',
