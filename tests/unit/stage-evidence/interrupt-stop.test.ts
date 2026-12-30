@@ -815,6 +815,13 @@ describe('clearing an interrupt', () => {
     expect(existsSync(hudUsageStopPath(idle, A))).toBe(false);
   });
 
+  it('a prompt that started at the same time as a stored interrupt clears it', () => {
+    const { root } = opened();
+    esc(root, 1);
+    prompt(root, 1);
+    expect(stopIn(root)).toBeNull();
+  });
+
   it('a slow continue that started before the interrupt keeps the stop and takes no claim', () => {
     const { root } = opened();
     esc(root, 2);
