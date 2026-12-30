@@ -333,6 +333,12 @@ Both mints go through `paqad-ai decision create` — never hand-authored — car
    `paqad-ai decision resolve <id> <chosen> [rationale]` (or `--other "<text>"` for a write-in). A hand-picked sequential `D-{N}` is rejected, so parallel branches never collide.
 4. Only after the resolved file exists may implementation continue. Commit the resolved packet with the change it justifies (the delivery workflow), so a reviewer and future `git blame` can see why. Commit `.paqad/decisions/standing-answers.json` with it when a rule was added or removed.
 
+## Rating and auto
+
+A question with agent-worded options is rated before it is asked: when `decision create` or `decision check` prints `score_check`, the question has no stars yet. The main session starts one `paqad-assessor` subagent for up to 4 such questions, and starts it again after a rating below 4 stars, up to 3 retries. The assessor never starts another agent and never sets a recommendation: `paqad-ai decision score` writes the stars and the Recommended by line. The question round lists them as `needs_assessor`, in batches of 4.
+
+When the `auto` setting was on when the change started, the main session starts the `paqad-adjudicator` subagent for each rated question, then runs `paqad-ai decision auto <id>`, which takes the top option only at 4 stars or more. The answer is saved as AI, not reviewed. A sensitive question (payments, billing, migrations, roles, permissions, the quality bar and the like) is never taken by auto: ask all the sensitive questions of the round together, in one call. A person can overrule an AI answer with `paqad-ai decision overrule <id> <option>`.
+
 ## Onboarding journey
 
 While the onboarding journey runs and its brief says "Onboarding journey says auto-recommended.", a packet the journey opened is answered with its recommended option through `paqad-ai onboarding decide <id>`, never asked. That answer is recorded in `.paqad/onboarding/choices.jsonl` and is not reused as "same as last time" until a person marks it reviewed. Outside the journey, ask as above.
