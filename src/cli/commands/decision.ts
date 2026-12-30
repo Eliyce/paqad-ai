@@ -23,6 +23,7 @@ import {
   listStandingAnswers,
   removeStandingAnswer,
 } from '@/decisions/standing-answers.js';
+import { retryBrief } from '@/decisions/scoring/retry-brief.js';
 import { markQuestionNotRated, scoreDecision } from '@/decisions/scoring/score-check.js';
 import { writeFeatureDecisionsIndex } from '@/feature-evidence/decisions-index.js';
 import { activeChangeKey, resolveActiveChange } from '@/feature-evidence/stage-ledger.js';
@@ -223,6 +224,19 @@ export function createDecisionCommand(): Command {
         }
       },
     );
+
+  command
+    .command('retry-brief')
+    .description('Print the assessor brief for a question below the bar: options and full history')
+    .argument('<id>', 'the D-<ULID> id')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action((id: string, options: { projectRoot: string }) => {
+      try {
+        console.log(JSON.stringify(retryBrief(options.projectRoot, id), null, 2));
+      } catch (error) {
+        failWith(error);
+      }
+    });
 
   command
     .command('check')

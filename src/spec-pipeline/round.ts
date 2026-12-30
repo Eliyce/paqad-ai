@@ -1,5 +1,6 @@
 import { readContractDecisions, type PendingContractDecision } from '@/decisions/authoring.js';
 import { buildQuestionBlock, type QuestionBlock } from '@/decisions/earlier-answers.js';
+import { assessorBatches, needsAssessor } from '@/decisions/scoring/retry-brief.js';
 import { readChangeConstants } from '@/feature-evidence/feature-record.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 
@@ -14,6 +15,8 @@ export interface RoundPacket {
   title: string;
   recommendation: string | null;
   earlier_check_required?: true;
+  needs_rating?: true;
+  needs_assessor?: true;
   next?: string;
   question?: QuestionBlock;
 }
@@ -29,6 +32,7 @@ export interface QuestionRound {
   merged: RoundMergedClaim[];
   packets: RoundPacket[];
   batches: string[][];
+  assessor_batches: string[][];
 }
 
 export function questionRoundAhead(projectRoot: string, dirName: string): boolean {
@@ -77,6 +81,8 @@ export function pendingRoundPackets(projectRoot: string, dirName: string): Round
       category: packet.category,
       title: packet.title,
       recommendation: packet.recommendation,
+      ...(packet.score_check?.status === 'required' ? { needs_rating: true as const } : {}),
+      ...(needsAssessor(packet.scores, packet.retries) ? { needs_assessor: true as const } : {}),
       ...earlierCheckFields(packet),
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
@@ -95,5 +101,8 @@ export function buildQuestionRound(projectRoot: string, dirName: string): Questi
     merged,
     packets,
     batches,
+    assessor_batches: assessorBatches(
+      packets.filter((packet) => packet.needs_assessor).map((packet) => packet.id),
+    ),
   };
 }
