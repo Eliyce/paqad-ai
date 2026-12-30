@@ -194,6 +194,7 @@ import type {
 } from './shell';
 import { FEATURE_ROUTE } from './status-entry';
 import { cardKey, isExpertsCall, tableCardLines, type TableLine } from './table';
+import { DECISIONS_DIRS } from './decisions-tab';
 import type { PaqadHudSnapshot, PaqadPaneTab, PaqadStatus, PaqadTone } from './types';
 
 async function recordOverride(
@@ -244,6 +245,11 @@ const onboardPendingAtom = atom(
 );
 const paneTabAtom = atom({ plugin: 'paqad', key: 'paneTab' } as const, null as PaqadPaneTab | null);
 const tableSeatAtom = atom({ plugin: 'paqad', key: 'tableSeat' } as const, null as string | null);
+const decisionOpenAtom = atom(
+  { plugin: 'paqad', key: 'decisionOpen' } as const,
+  null as string | null,
+);
+const decisionsAllAtom = atom({ plugin: 'paqad', key: 'decisionsAll' } as const, false as boolean);
 const minimisedAtom = atom({ plugin: 'paqad', key: 'minimised' } as const, false as boolean);
 const hiddenAtom = atom({ plugin: 'paqad', key: 'hidden' } as const, false as boolean);
 const closedAtom = atom({ plugin: 'paqad', key: 'bandClosed' } as const, false as boolean);
@@ -1196,6 +1202,20 @@ async function specTextOf(
   return readText($, joinPath(live.root, `${FEATURE_EVIDENCE_DIR}/${dir}/spec.md`));
 }
 
+async function openedDecisionOf(
+  $: EngineInterface,
+  snapshot: PaqadHudSnapshot | null,
+  id: string | null,
+): Promise<{ id: string; text: string | null } | null> {
+  if (!live || !snapshot || id === null) return null;
+  const done = snapshot.decisions.resolved_rows.find((row) => row.id === id);
+  const waiting = snapshot.decisions.pending.find((row) => row.id === id);
+  const file = done?.file ?? waiting?.file;
+  if (!file) return null;
+  const dir = done ? DECISIONS_DIRS.resolved : DECISIONS_DIRS.pending;
+  return { id, text: await readText($, joinPath(live.root, `${dir}/${file}`)) };
+}
+
 async function answerInChat($: EngineInterface, text: string): Promise<void> {
   let filled = false;
   try {
@@ -1217,6 +1237,8 @@ function ledgerActions($: EngineInterface): LedgerActions {
     answer: (text) => act(() => answerInChat($, text)),
     sides: () => act(() => update($, sidesAtom, (open) => open !== true)),
     seat: (role) => act(() => update($, tableSeatAtom, (seat) => (seat === role ? null : role))),
+    decision: (id) => act(() => update($, decisionOpenAtom, (open) => (open === id ? null : id))),
+    showAll: () => act(() => update($, decisionsAllAtom, () => true)),
   };
 }
 
@@ -1899,6 +1921,11 @@ export const register: Register = (on) => {
             now: (await read($, nowAtom)) ?? 0,
             specText: tab === 'table' ? await specTextOf($, snapshot) : null,
             live: await liveState($),
+            decisionsAll: (await read($, decisionsAllAtom)) === true,
+            openedDecision:
+              tab === 'decisions'
+                ? await openedDecisionOf($, snapshot, (await read($, decisionOpenAtom)) ?? null)
+                : null,
           });
       return drawDesktopLedger(
         $.ui.resolve(e) as Elements['desktop'],
@@ -1906,6 +1933,7 @@ export const register: Register = (on) => {
         {
           sides: (await read($, sidesAtom)) === true,
           seat: (await read($, tableSeatAtom)) ?? null,
+          decision: (await read($, decisionOpenAtom)) ?? null,
         },
         ledgerActions($),
       );

@@ -297,10 +297,17 @@ describe('the cost scope sentence (FR-55, AC-18)', () => {
 });
 
 describe('the paqad Ledger (FR-54, AC-39)', () => {
-  it('keeps one pane id and names its tabs Trust, High Table, Ships, Record and Cost', () => {
+  it('keeps one pane id and names its tabs Trust, High Table, Ships, Record, Cost and Decisions', () => {
     expect(PANE_ID).toBe('paqad');
     expect(PANE_TITLE).toBe('paqad Ledger');
-    expect(PANE_TABS.map((tab) => tab.id)).toEqual(['trust', 'table', 'ships', 'record', 'cost']);
+    expect(PANE_TABS.map((tab) => tab.id)).toEqual([
+      'trust',
+      'table',
+      'ships',
+      'record',
+      'cost',
+      'decisions',
+    ]);
     expect(DEFAULT_PANE_TAB).toBe('trust');
     expect(isPaneTab('cost')).toBe(true);
     expect(isPaneTab('table')).toBe(true);
@@ -312,6 +319,7 @@ describe('the paqad Ledger (FR-54, AC-39)', () => {
       { id: 'ships', key: tabKey('ships'), label: 'Ships', selected: false },
       { id: 'record', key: tabKey('record'), label: 'Record', selected: false },
       { id: 'cost', key: tabKey('cost'), label: 'Cost', selected: true },
+      { id: 'decisions', key: tabKey('decisions'), label: 'Decisions', selected: false },
     ]);
     expect(view.table).toBeNull();
     expect('svg' in view).toBe(false);

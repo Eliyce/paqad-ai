@@ -222,8 +222,22 @@ describe('parseSnapshot', () => {
       near_copies: { status: 'did not run', total: null, blocking: false },
     });
     expect(odd.decisions).toEqual({
-      pending: [{ id: 'unknown', category: 'unknown', question: '' }],
+      pending: [
+        {
+          id: 'unknown',
+          category: 'unknown',
+          question: '',
+          at: '',
+          file: '',
+          lowest: null,
+          score_state: 'unrated',
+          waits: null,
+          readable: true,
+        },
+      ],
       resolved: 0,
+      resolved_rows: [],
+      elsewhere: 0,
     });
     expect(odd.last_block).toEqual({ text: 'RULE-1 stopped an edit.' });
     expect(odd.ship).toEqual({

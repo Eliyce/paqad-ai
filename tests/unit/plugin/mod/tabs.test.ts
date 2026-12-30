@@ -276,9 +276,17 @@ describe('which tab the Ledger opens on', () => {
       'Ships',
       'Record',
       'Cost',
+      'Decisions',
     ]);
     const narrow = buildPaneView(verdictLanded, null, { columns: SHORT_TAB_COLUMNS - 1 });
-    expect(narrow.tabs.map((tab) => tab.label)).toEqual(['Trust', 'Table', 'Ships', 'Rec', 'Cost']);
+    expect(narrow.tabs.map((tab) => tab.label)).toEqual([
+      'Trust',
+      'Table',
+      'Ships',
+      'Rec',
+      'Cost',
+      'Dec',
+    ]);
   });
 });
 

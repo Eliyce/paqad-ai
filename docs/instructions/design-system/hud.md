@@ -485,12 +485,27 @@ on Trust; the brand text and the strip image are not pressable (R16).
 - **Tabs**: a row of equal Boxes, each `${Math.floor(100 / n)}%` wide, holding a plain Button with
   the full label, dim unless shown, over one tab rule Svg (2000 × 2, `preserveAspectRatio="none"`,
   `height={2}`): a 1 px hair line and a 2 px pink segment 60% of the tab's width centred under the
-  shown tab. Order Trust · High Table · Delivery · Record · Cost; High Table is left out when the
-  table did not sit. When a seat writes, the chief rules or the chief has questions, the High
+  shown tab. Order Trust · High Table · Delivery · Record · Cost · Decisions; High Table is left
+  out when the table did not sit. With six tabs showing, the High Table label reads `Table` so no
+  label is cut at the docked width. When a seat writes, the chief rules or the chief has questions, the High
   Table tab comes forward once per sitting. A tab the person picked during that sitting stays
   where they put it, and only the shown tab changes: focus is never moved.
 - **Record tab**: only this change's decisions, one row per decision, each with its local date and
-  time so rows from other days read as such, newest first.
+  time so rows from other days read as such, newest first. An answer by the AI reads
+  `AI decided <id>` and any other reads `<id> answered`, never `You answered`.
+- **Decisions tab**: last in the order, always shown, with the short label `Dec` in the terminal.
+  Waiting questions come first, oldest first, with a coral `Waiting` word, and in auto mode the
+  reason they wait. Decided rows follow, newest first, 10 of them and then `Show all <n>`. A dim
+  line `Waiting in other changes: <n>` shows only when there are some, and a change with none says
+  `No decisions for this change yet.` Pressing `›` opens one row, read from its own packet with the
+  mod's `readText`: the lowest of the lens scores, who answered, a reason, evidence and the missed
+  check per lens, the options with their own lowest score, the assumptions and the way back. On an
+  AI answer an `Overrule` button only puts the request in the message box. Stars are the lowest
+  lens, never an average: one plain `Svg` from `stars(score)` (12 px, ink, five shapes, alt text
+  `4 out of 5`), never inside a Button (R16) and never in a signal colour, so coral keeps meaning
+  waiting for you. The panel adds up the five recorded answers again and, if they do not match the
+  stored score, says `Score does not match its answers` and draws no stars. The terminal draws the
+  same rows as text with `4/5`.
 - **Delivery tab**: commits already on the branch when the change opened are earlier work. They
   get one quiet dim line (or, with none, where the files are measured from), never a flag, never
   amber, and never count as this change's commits. A pull request number (a `#` and digits, in
@@ -513,8 +528,9 @@ on Trust; the brand text and the strip image are not pressable (R16).
 
 Control keys: `paqad-ledger`, `paqad-minimise`, `paqad-expand`, `paqad-close`, `paqad-close-now`,
 `paqad-close-always`, `paqad-close-cancel`, `paqad-show`, `paqad-flags`, `paqad-tab-<id>`,
-`paqad-answer`, `paqad-sides`, `paqad-seat-<role>`, `paqad-workflow-ledger`. Tab ids are `trust`,
-`table`, `ships`, `record`, `cost`; the `ships` tab is labelled `Delivery`.
+`paqad-answer`, `paqad-sides`, `paqad-seat-<role>`, `paqad-decision-<id>`, `paqad-show-all`,
+`paqad-overrule`, `paqad-workflow-ledger`. Tab ids are `trust`, `table`, `ships`, `record`, `cost`,
+`decisions`; the `ships` tab is labelled `Delivery`.
 
 ## Motion
 

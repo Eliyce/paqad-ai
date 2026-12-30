@@ -18,7 +18,7 @@ function scoresFor(weak: boolean): PacketScores {
   return { a: weak ? low : strong, b: strong };
 }
 
-describe('AC-16 AC-17 AC-18 the decision rows the Decisions tab reads', () => {
+describe('AC-16 AC-17 the decision rows the Decisions tab reads', () => {
   let root: string;
 
   function write(dir: 'pending' | 'resolved', id: string, body: Record<string, unknown>) {
@@ -107,7 +107,7 @@ describe('AC-16 AC-17 AC-18 the decision rows the Decisions tab reads', () => {
     expect(row).toMatchObject({ id: 'D-BROKEN', readable: false });
   });
 
-  it('AC-18 says who decided and keeps old packets as recorded human', () => {
+  it('says who decided and keeps old packets as recorded human', () => {
     write(
       'resolved',
       'D-OLDP',
@@ -144,7 +144,7 @@ describe('AC-16 AC-17 AC-18 the decision rows the Decisions tab reads', () => {
     expect(byId['D-HUM']).toMatchObject({ who: 'human', review: null });
   });
 
-  it('AC-18 says why a question waits in auto mode and not with auto off', () => {
+  it('says why a question waits in auto mode and not with auto off', () => {
     write('pending', 'D-SENS', packet({ sensitive: { sensitive: true, rows: ['x'], flags: [] } }));
     write(
       'pending',
