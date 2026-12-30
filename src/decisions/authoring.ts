@@ -337,9 +337,19 @@ export function resolvePendingDecision(
   options: { change?: string | null; decidedBy?: DecidedBy } = {},
 ): { path: string; packet: ResolvedContractDecision } {
   assertContractDecisionId(id);
+  if (typeof chosen !== 'string' || chosen.trim() === '') {
+    throw new Error(
+      `An empty answer is not an answer. ${id} stays waiting until an option is picked.`,
+    );
+  }
   const decidedBy = options.decidedBy ?? resolverIdentity();
   const pendingPath = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   if (!existsSync(pendingPath)) {
+    if (existsSync(packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id))) {
+      throw new Error(
+        `${id} was already answered. The first recorded answer stands, and a later answer is refused.`,
+      );
+    }
     throw new Error(`Pending decision ${id} not found at ${pendingPath}.`);
   }
   assertEarlierCheckDone(projectRoot, id);
