@@ -26,6 +26,7 @@ Open items captured during the foundation documentation pass. Promote to issues 
 Each open `TD-<ULID>` item recorded with `paqad-ai debt add` is listed here, newest first. paqad rewrites the lines between the markers; edit the item files, not this list.
 
 <!-- paqad:tech-debt:start -->
+- [TD-01MB3G5TR6PDE1J494KCAMWMFW](TD-01MB3G5TR6PDE1J494KCAMWMFW.md) (bug, low): The prompt hook can log a few words of broken input
 - [TD-01MB3FQKS0KZ8R25W9ATNYAAZM](TD-01MB3FQKS0KZ8R25W9ATNYAAZM.md) (bug, medium): On Codex the entry gate tells the agent to read CLAUDE.md, but the entry file is AGENTS.md
 - [TD-01MB3FQJTE7ADHVQ9KVJ0V1BCV](TD-01MB3FQJTE7ADHVQ9KVJ0V1BCV.md) (bug, low): An old usage-limit notice can outlive its change or stage
 - [TD-01M8TTYM8RSTTSA6ZV853W3AJ9](TD-01M8TTYM8RSTTSA6ZV853W3AJ9.md) (gap, low): FR-71: no discovery surface in the site map, so no copy-docs journey under docs/site-map/journeys
