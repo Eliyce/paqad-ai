@@ -7,6 +7,7 @@ import type { DecisionPacket } from '@/planning/decision-packet.js';
 import { assertNoEffortArgument } from './effort-language.js';
 import { countLeavesBehind, scriptAnswerForLessBehind } from './leaves-behind.js';
 import { rankOptions, type RankableOption } from './order.js';
+import { MAX_RETRIES } from './retries.js';
 import { ScoringRefusal, scoreOption } from './score.js';
 import { isUnscoredCategory } from './score-check-state.js';
 import type { LensRatingInput, OptionRatingInput } from './types.js';
@@ -48,7 +49,7 @@ export interface ReplayCases {
 }
 
 export interface ReplayRatings {
-  cases: { case_id: string; options: OptionRatingInput[] }[];
+  cases: { case_id: string; options: OptionRatingInput[]; retries?: number }[];
 }
 
 export interface ReplayRow {
@@ -57,6 +58,7 @@ export interface ReplayRow {
   picked: string | null;
   chosen: string;
   matched: boolean;
+  retries: number;
   note?: string;
 }
 
@@ -66,6 +68,7 @@ export interface ReplayReport {
   rows: ReplayRow[];
   accepted: { matched: number; total: number; standing: Standing };
   overruled: { matched: number; total: number; standing: Standing };
+  retries: { total: number; cases_retried: number; most: number };
   table: string[];
 }
 
@@ -165,8 +168,21 @@ function standingFor(matched: number, goAt: number, noGoAt: number): Standing {
 
 export function runReplay(ratings: ReplayRatings, key: readonly ReplayKeyEntry[]): ReplayReport {
   const byCase = new Map(ratings.cases.map((entry) => [entry.case_id, entry.options]));
+  const retriesOf = new Map(ratings.cases.map((entry) => [entry.case_id, entry.retries ?? 0]));
   const rows: ReplayRow[] = key.map((entry) => {
     const options = byCase.get(entry.case_id);
+    const retries = retriesOf.get(entry.case_id) ?? 0;
+    if (!Number.isInteger(retries) || retries < 0 || retries > MAX_RETRIES) {
+      return {
+        case_id: entry.case_id,
+        kind: entry.kind,
+        picked: null,
+        chosen: entry.chosen,
+        matched: false,
+        retries: 0,
+        note: `retries must be a whole number from 0 to ${MAX_RETRIES}.`,
+      };
+    }
     if (!options) {
       return {
         case_id: entry.case_id,
@@ -174,6 +190,7 @@ export function runReplay(ratings: ReplayRatings, key: readonly ReplayKeyEntry[]
         picked: null,
         chosen: entry.chosen,
         matched: false,
+        retries,
         note: 'no rating given',
       };
     }
@@ -185,6 +202,7 @@ export function runReplay(ratings: ReplayRatings, key: readonly ReplayKeyEntry[]
         picked,
         chosen: entry.chosen,
         matched: picked === entry.chosen,
+        retries,
       };
     } catch (error) {
       if (!(error instanceof ScoringRefusal)) throw error;
@@ -194,6 +212,7 @@ export function runReplay(ratings: ReplayRatings, key: readonly ReplayKeyEntry[]
         picked: null,
         chosen: entry.chosen,
         matched: false,
+        retries,
         note: error.message,
       };
     }
@@ -204,8 +223,14 @@ export function runReplay(ratings: ReplayRatings, key: readonly ReplayKeyEntry[]
   };
   const accepted = tally('accepted');
   const overruled = tally('overruled');
+  const retried = rows.filter((row) => row.retries > 0);
   const report = {
     rows,
+    retries: {
+      total: rows.reduce((sum, row) => sum + row.retries, 0),
+      cases_retried: retried.length,
+      most: rows.reduce((most, row) => Math.max(most, row.retries), 0),
+    },
     accepted: {
       ...accepted,
       standing: standingFor(accepted.matched, ACCEPTED_GO_AT, ACCEPTED_GO_AT - 1),
@@ -237,6 +262,7 @@ function replayTable(report: Omit<ReplayReport, 'table'>): string[] {
       `${OVERRULED_NO_GO_AT} or fewer`,
     ),
     '',
+    `Retries: ${report.retries.total} in total across ${report.retries.cases_retried} cases, at most ${report.retries.most} for one case (the limit is ${MAX_RETRIES}).`,
     'Between the lines, change the checks and run the replay again.',
     `This table counts matches. The owner reads it and calls go or no-go. ${currentDisplayName()} never calls a go.`,
   ];

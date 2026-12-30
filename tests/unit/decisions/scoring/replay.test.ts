@@ -154,6 +154,21 @@ describe('AC-26 the replay counts matches and never claims a go', () => {
     expect(text).not.toMatch(/\bGO\b/);
   });
 
+  it('FR-27 counts the retries each case used, up to three, and prints the total', () => {
+    seedMany();
+    const { key } = extractReplayCases(root);
+    const ratings = ratingsPickingOwner(key, 13, 13);
+    ratings.cases[0].retries = 2;
+    ratings.cases[1].retries = 3;
+    const report = runReplay(ratings, key);
+    expect(report.retries).toEqual({ total: 5, cases_retried: 2, most: 3 });
+    expect(report.table.join('\n')).toContain('Retries: 5 in total across 2 cases, at most 3');
+    ratings.cases[2].retries = 4;
+    const refused = runReplay(ratings, key);
+    expect(refused.rows[2]).toMatchObject({ matched: false });
+    expect(refused.rows[2].note).toMatch(/from 0 to 3/);
+  });
+
   it('counts a missing or refused rating as a miss and says why', () => {
     seedMany();
     const { key } = extractReplayCases(root);

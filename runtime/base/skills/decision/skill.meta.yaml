@@ -49,3 +49,7 @@ input_schema:
     type: string
     required: false
     description: The `option_key` the user selected. Required by `resolve`.
+  file:
+    type: path
+    required: false
+    description: The ratings file for `decision score`, or the options file for `decision improve`. The rater reads `decision rate-brief`; the improver reads `decision retry-brief`.

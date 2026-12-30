@@ -84,13 +84,15 @@ mints and consumes. See `references/decision-packet-contract.md`.
    paqad-ai decision suggest <id> --none --reason <text>
    ```
 
-4. **Rate.** A question with agent-worded options is not asked until it has stars. When the output has `score_check`, run `paqad-ai decision retry-brief <id>`. It prints the options, the 12 lenses with 5 checks each, and what a retry must change. Answer each check `yes`, `no` or `not applicable`, with a short reason and a pointer to a real file, rule, doc section or earlier decision, then hand the file over:
+4. **Rate.** A question with agent-worded options is not asked until it has stars. When the output has `score_check`, the rater runs `paqad-ai decision rate-brief <id>`. It prints the question, the options, the 12 lenses with 5 checks each and the file format, and nothing about earlier stars, history or the bar. For each lens give the evidence and the reason first, then the answers: `yes`, `no` or `not applicable`. Hand the file over:
 
    ```bash
    paqad-ai decision score <id> <ratings-file>
    ```
 
-   You supply only yes or no answers, reasons and evidence. paqad adds the stars, ranks the options and writes the recommendation and the "Recommended by" line; a file that carries a score, a recommendation or that line is refused, and so is a reason that argues from build effort. An option under 4 stars gets up to 3 retries; a retry must change the option or add new evidence. When the question list says `needs_assessor`, the orchestrator starts the `paqad-assessor` agent (up to 4 questions each), and in auto mode the `paqad-adjudicator` agent, which can only lower a yes to a no. A stage agent never rates its own question as the Adjudicator. If rating keeps failing the question is asked as not rated.
+   You supply only yes or no answers, reasons and evidence. paqad adds the stars, ranks the options and writes the recommendation and the "Recommended by" line; a file that carries a score, a recommendation or that line is refused, and so is a reason that argues from build effort.
+
+   **Retries.** An option under 4 stars gets up to 3 retries, and each retry is two different fresh agents, one after the other. First `paqad-improver` runs `paqad-ai decision retry-brief <id>` (options, stars, reasons and the full history), then improves, replaces or combines options and saves them with `paqad-ai decision improve <id> <file>`. It never answers a check and never rates. Then `paqad-assessor` rates the result from `rate-brief` alone, and `decision score` takes what changed from the saved improvement, not from the rater. One accepted rating is one retry. The script refuses a rating from the agent that improved, and an Adjudicator that raised, improved or rated the question. An option whose label and description did not change keeps its old lower lens score, and the hold is recorded. The question round says which agent is next (`next_agent`) and groups up to 4 questions per agent. In auto mode the `paqad-adjudicator` agent then checks the stars; it can only lower a yes to a no, and when that leaves an option under 4 the improver is next. When agents cannot be proven different (a missing agent id) or the host has no subagents (`decision improve --solo`), the retry is recorded as not independent and auto never takes that answer: a person decides. If rating keeps failing the question is asked as not rated.
 
 5. **Ask.** Surface the printed `question` block through the host's interactive UI
    (on Claude Code, the `AskUserQuestion` tray). Ask every pending packet for this

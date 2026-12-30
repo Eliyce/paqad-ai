@@ -319,6 +319,11 @@ exports[`skill metadata parse parity (AC-3) > parses every paqad skill to the sa
         "required": false,
         "type": "string",
       },
+      "file": {
+        "description": "The ratings file for \`decision score\`, or the options file for \`decision improve\`. The rater reads \`decision rate-brief\`; the improver reads \`decision retry-brief\`.",
+        "required": false,
+        "type": "path",
+      },
       "id": {
         "description": "The \`D-<ULID>\` id of a pending packet. Required by \`resolve\`.",
         "required": false,
