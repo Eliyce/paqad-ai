@@ -582,7 +582,7 @@ Requirement column.
 
 | File | Path | Format id | Schema | Stability | Since | Requirement |
 | --- | --- | --- | --- | --- | --- | --- |
-| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`); optional `usage_stop` and `estimate{ total{ low, high }, basis_line, lines }` | `hud-snapshot.schema.json` | beta | 1.134.0 | RS-1 to RS-7, EST-4 |
+| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`); optional `usage_stop`, `interrupt{ change, stage, stopped_at }` and `estimate{ total{ low, high }, basis_line, lines }` | `hud-snapshot.schema.json` | beta | 1.134.0 | RS-1 to RS-7, EST-4 |
 | Heartbeat | `.paqad/session/hud/<session>.live` | `paqad.heartbeat/1` (field `schema`, with `pid`, `boot_id` and `host_id`) | `heartbeat.schema.json` | beta | 1.134.0 | HB-1 to HB-6 |
 | Change record | `.paqad/ledger/feature-evidence/<bundle>/feature.json` | `doc_type` `paqad.feature` + `schema_version` envelope | `feature.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
 | Stage ledger | `.paqad/ledger/feature-evidence/<bundle>/stage-evidence.jsonl` (one row per line) | `doc_type` `paqad.stage-evidence` + `schema_version` envelope | `stage-evidence.schema.json` (one row) | beta | 1.134.0 | RS-1 to RS-7 |
@@ -651,6 +651,39 @@ the newest open changes: a stage left running whose session's heartbeat is gone
 (or missing) is named (the sweep skips a heartbeat file modified within the last
 120 s, and one with no `written_at` whose pid is running on this machine and boot) with its last checkpoint, and the same one-step continue is
 offered; "continue paqad" in the new session finds that change on its own.
+
+**Interrupted by the person.** On Claude Code 2.1.335 or later, paqad's plugin
+registers an `Interrupt` hook (matcher `user`) on the same `usage-limit-stop.mjs`.
+When the person interrupts while a stage is open, the snapshot carries the optional
+`interrupt` field with exactly `change`, `stage` and `stopped_at`. `usage_stop` keeps
+its shape and is absent for an interrupt, so a reader never takes one for the other;
+a reader that does not know `interrupt` still gets the headline `Interrupted`. The
+schema stays `paqad.hud/3`. An interrupt with any other `source` stores nothing.
+
+The stop file `.paqad/session/hud/<session>.usage-stop.json` is internal, not part
+of this surface. Its stop now has a `cause`, `usage_limit` or `interrupt`; with no
+`cause` it is a usage limit, and an unknown `cause` is no stop. `last_prompt_at` is
+when the newest prompt hook started, so an interrupt that is written late, after the
+next prompt, is dropped. No prompt, reply, `reason` or `via` text is stored.
+
+- **What clears it:** any next prompt of that session, a helper's completion notice
+  included, or a continue from any session. A usage-limit stop is not cleared by an
+  ordinary prompt. An interrupt whose change closed, or whose stage ended or started
+  again, is not shown.
+- **What releases an older continue:** a person's interrupt on the same change and
+  stage, in every session. The next `continue paqad` then restarts the stage instead
+  of saying it is already resumed. An ordinary prompt alone releases nothing.
+- **One stage, both causes:** a usage limit replaces an interrupt. An interrupt
+  replaces a usage limit only when a prompt came after that limit. Of two interrupts
+  in a row the first is kept.
+- **Limits:** nothing is stored while a stage agent of the change is running, so a
+  background stage keeps showing as running. An interrupt during a foreground stage
+  agent can go unrecorded. Expert seats write no `started` row, so an interrupt while
+  they work can show `Interrupted` at specification until the next prompt or notice.
+  A second session that does not hold the change stores nothing. `continue paqad`
+  works in every case, because it reads the open stage.
+- **Not seen live yet:** the hook input follows the Claude Code hooks page. No real
+  `Interrupt` event was observed, so one hand check on 2.1.335 or later is open.
 
 **Stage checkpoints (RES-1 to RES-3, RES-7, RES-8).** At each stage end paqad
 writes a commit of the whole working tree (tracked and untracked files, minus

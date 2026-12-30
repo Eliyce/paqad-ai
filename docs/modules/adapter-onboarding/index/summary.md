@@ -407,6 +407,10 @@ page via `create module documentation`.
 2. Run `create module documentation` in your AI agent (Claude Code, Codex, Cursor, …).
 3. Review the regenerated business + technical pages per feature.
 
+## Interrupt hook (Claude Code plugin only)
+
+`src/adapters/shared/paqad-hooks.ts` registers `usage-limit-stop.mjs` a third time, on `Interrupt` with matcher `user` and a 10 s timeout, from Claude Code 2.1.335. The entry has `pluginOnly: true`: `buildPluginHookChain` keeps it and `buildHostHookChain` skips it, so `.claude/settings.json`, Codex and every other host never get one. Why: an older Claude Code shows the person a warning for an unknown event in `settings.json`, and only a debug log line for one in a plugin. A user interrupt while a stage is open is stored with `cause: interrupt`; `session`, `system` and unknown sources store nothing. What clears it, what releases an older continue and the limits are in the [Claude Code technical view](../features/claude-code/technical.md#interrupted-stages).
+
 ## Usage-limit hooks (local status and resume, S5)
 
 `src/adapters/shared/paqad-hooks.ts` registers `usage-limit-stop.mjs` twice for Claude Code: on `StopFailure` (a turn that ended on an API error such as `rate_limit`) and on `Notification` (the host's `quota_auto_resume_*` events). Why: no hook payload carries the reset time, and paqad never spawns an unattended agent, so it records the stop and lets the host's own auto-resume continue the lane (RES-6). Other hosts have no documented usage-limit hook, so they get the one-step `paqad-ai resume --continue` only. The committed hook list in `tests/fixtures/team-bootstrap/committed-hook-scripts.json` and the native hook golden snapshot carry the new entries. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.

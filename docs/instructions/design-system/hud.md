@@ -164,7 +164,9 @@ Four rows in `Box flexDirection="column" rowGap="xs"`, 6 rows high in every stat
 ### Minimised row
 
 One row: one `Text` of `paqad` (semibold), dim footnote `   Feature   `, the light
-`● `, and footnote stage and clock (`Build · 3:01`; static states say their word); then a 64 × 4
+`● `, and footnote stage and clock (`Build · 3:01`; static states say their word, so when row 8 leads it says
+`Interrupted` or `Paused by usage limit` in the warn tone with no note, on Desktop and in the
+terminal, and not the stage name); then a 64 × 4
 mini stage Svg of the lane's stages; `Box flexGrow`; dim footnote cost; `Ledger`, plain dim `⤢`
 (restores) and `×`.
 
@@ -381,6 +383,31 @@ After `quota_auto_resume_stale` or `quota_auto_resume_disabled` the note falls b
   Say "continue paqad", or run paqad-ai resume --continue --feature <change>.` when a stage was
   left running and its session's heartbeat is gone.
 
+### Interrupted
+
+When the person interrupts Claude Code while a stage runs in the main chat, the snapshot carries
+`interrupt` and headline row 8 leads, the same static `caution` state as the usage limit: no
+breathing and no clock. It uses the usage limit's parts and adds no component, colour or token.
+
+- **Headline:** `Interrupted`. The word is the same for every way the person stopped it.
+- **Note:** `at <stage> · say "continue paqad"`, dim. It names no reset time and no auto-resume.
+- **Alt text:** `Interrupted at <stage> · say "continue paqad".`
+- **Button:** the same `Resume` button, which only submits `continue paqad`. There is no dismiss
+  control, because any other prompt clears the word.
+- **Minimised:** `Interrupted` in the warn tone, with no note, on Desktop and in the terminal.
+- **Narrow band:** the note is cut with `…`; the word and the alt text stay whole.
+- **Band off:** `paqad-ai status` and the next session start print the same sentence.
+- **After it clears:** the running headline comes back and no confirmation line is shown. After a
+  continue the Ledger timeline has the same `continue` entry as after a usage limit.
+
+**Drawn-row rule, for both causes.** The stop headline, the `Resume` button and the stop alt text
+show only when row 8 is the row drawn. When a question, a pending decision or a subagent leads
+(rows 3, 6 and 7), the headline, the alt text and the minimised word are those of that row and
+there is no `Resume` button.
+
+When an interrupt is recorded, and when it is not, is in
+[Claude Code, technical view](../../modules/adapter-onboarding/features/claude-code/technical.md#interrupted-stages).
+
 ### Estimate line
 
 When a full lane starts its first stage, paqad writes `estimate.json` and the snapshot carries
@@ -540,7 +567,7 @@ stage agent runs. Flags appear only after their stage has ended, never while it 
 | 3   | a question is on screen                                                          | attention       | no   | `Waiting for your answer`                                                                                 |
 | 6   | a decision packet of this change is pending                                      | attention       | no   | `Waiting for your answer`                                                                                 |
 | 7   | a subagent or background task is running                                         | accent          | yes  | a pink `SUBAGENT` pill, then the newest task's description (the alt keeps `Subagent:`), with a dim `N finished`; one dim line in the gap line's slot      |
-| 8   | a usage limit stopped the lane (`usage_stop` is set)                          | caution         | no   | `Paused by usage limit`, with the dim note naming the stage, the reset time and `say "continue paqad"` |
+| 8   | a usage limit stopped the lane (`usage_stop` is set), or the person interrupted a stage (`interrupt` is set) | caution         | no   | `Paused by usage limit`, with the dim note naming the stage, the reset time and `say "continue paqad"`; or `Interrupted`, with the dim note naming the stage and `say "continue paqad"` |
 | 9   | the PR was closed                                                                | caution         | no   | `PR #N was closed`                                                                                        |
 | 10  | CI failed on the open PR's current head                                          | fail            | no   | `CI failed on PR #N`                                                                                      |
 | 11  | the push failed                                                                  | fail            | no   | `The push failed`                                                                                         |

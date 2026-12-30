@@ -211,6 +211,14 @@ The running-change rule covers every non-feature route except slash commands; a 
 - Every stage end writes a checkpoint of the work tree to a local ref under `refs/paqad/checkpoints` (`src/stage-evidence/checkpoint.ts`) using a temporary index, so the user's index, stash and ignored files are untouched. Why: a stopped lane can resume from known state without touching the user's git state.
 - A usage-limit stop is recorded (`src/stage-evidence/usage-stop.ts`) and the lane continues in one step with `paqad-ai resume --continue`, or automatically through the host's own auto-resume. A stop event for a run a continue already cleared is dropped (judged by the stage's run count, not the clock), and continue is single-flight per change: a second continue from another session is refused. The session-start sweep skips a heartbeat modified within 120 s, or one with no `written_at` whose pid runs on this machine and boot. See [`docs/local-status-and-resume/REQUIREMENTS.md`](../../../local-status-and-resume/REQUIREMENTS.md) for the requirement ids.
 
+## Interrupted stages
+
+- On Claude Code 2.1.335 or later with the plugin, a person's interrupt while a stage runs in the main chat is recorded in the same stop file with `cause: interrupt`. The band and `paqad-ai status` say `Interrupted` and the stage, never a usage limit. The stage stays open: an interrupt never closes or passes it.
+- `continue paqad`, the `Resume` button and `paqad-ai resume --continue` restart only that stage on the working tree as it is. They name the finished stages, list the files that differ from the last checkpoint and restore nothing. A continue is no approval of an action the person denied. When a stage agent of this session may still run, the continue text names it and says to check it first, so the stage does not run twice.
+- Any other prompt clears the interrupt, because people often interrupt to type a correction and the stage then goes on. A usage-limit stop stays until a continue.
+- A person's interrupt releases an older continue of the same change and stage. A late usage-limit event for a run a continue already cleared is still dropped.
+- Limits: nothing is recorded while a stage agent of the change is live; an interrupt during a foreground stage agent can go unrecorded; expert seats write no `started` row, so an interrupt while they work can show `Interrupted` at specification; a second session that does not hold the change stores nothing. After a question that needs no work the band goes back to the stage although nothing runs. No real interrupt was observed yet, so one hand check is open.
+
 ## Related
 
 - Module registry: [`docs/instructions/registries/modules.md`](../../../instructions/registries/modules.md)
