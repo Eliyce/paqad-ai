@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
@@ -19,7 +19,6 @@ export function autoDecisionsEnabled(
 
 function readSnapshots(projectRoot: string): Record<string, boolean> {
   const path = join(projectRoot, AUTO_SNAPSHOT_FILE);
-  if (!existsSync(path)) return {};
   try {
     return JSON.parse(readFileSync(path, 'utf8')) as Record<string, boolean>;
   } catch {

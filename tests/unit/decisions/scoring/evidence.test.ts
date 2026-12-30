@@ -8,6 +8,7 @@ import {
   checkEvidence,
   cleanPointer,
   evidenceProblem,
+  searchText,
   sanitizeAgentText,
 } from '@/decisions/scoring/evidence.js';
 import { ScoringRefusal } from '@/decisions/scoring/score.js';
@@ -44,6 +45,13 @@ describe('AC-2 evidence is a pointer the script can check', () => {
     expect(evidenceProblem(root, { kind: 'file', path: 'src/a.ts', line: 99 })).toMatch(
       /line 99 does not exist/,
     );
+  });
+
+  it('reads a directory as no lines, so a line in it never exists and a search skips it', () => {
+    expect(evidenceProblem(root, { kind: 'file', path: 'src', line: 1 })).toMatch(/does not exist/);
+    expect(searchText(root, 'src', 'one')).toEqual({ path: 'src/a.ts', line: 1 });
+    expect(searchText(root, 'src/a.ts', 'two')).toEqual({ path: 'src/a.ts', line: 2 });
+    expect(searchText(root, 'missing-dir', 'one')).toBeNull();
   });
 
   it('refuses a path that leaves the project or is absolute', () => {

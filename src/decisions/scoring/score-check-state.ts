@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
@@ -32,7 +32,12 @@ export function notRatedLine(check: ScoreCheck | undefined): string | null {
 export function assertScoreCheckDone(projectRoot: string, id: string): void {
   if (!isStrictDecisionId(id)) return;
   const path = join(projectRoot, PATHS.DECISIONS_PENDING_DIR, `${id}.json`);
-  if (!existsSync(path)) return;
-  const stored = JSON.parse(readFileSync(path, 'utf8')) as { score_check?: ScoreCheck };
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch {
+    return;
+  }
+  const stored = JSON.parse(text) as { score_check?: ScoreCheck };
   if (stored.score_check?.status === 'required') throw new Error(scoreCheckRefusal(id));
 }

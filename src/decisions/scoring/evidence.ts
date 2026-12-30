@@ -116,10 +116,17 @@ function insideProject(projectRoot: string, path: string): string | null {
 
 function readLines(full: string): string[] | null {
   try {
-    if (!statSync(full).isFile()) return null;
     return readFileSync(full, 'utf8').split('\n');
   } catch {
     return null;
+  }
+}
+
+function isFileAt(path: string): boolean {
+  try {
+    return statSync(path).isFile();
+  } catch {
+    return false;
   }
 }
 
@@ -147,11 +154,13 @@ function docHasSection(lines: string[], section: string): boolean {
 
 function ruleExists(projectRoot: string, ruleId: string): boolean {
   const compiled = join(projectRoot, PATHS.COMPILED_RULES);
-  if (existsSync(compiled)) {
+  let text: string | null = null;
+  try {
+    text = readFileSync(compiled, 'utf8');
+  } catch {}
+  if (text !== null) {
     try {
-      const parsed = JSON.parse(readFileSync(compiled, 'utf8')) as {
-        rules?: { rule_id?: string }[];
-      };
+      const parsed = JSON.parse(text) as { rules?: { rule_id?: string }[] };
       if (parsed.rules?.some((rule) => rule.rule_id === ruleId)) return true;
     } catch {
       return false;
@@ -200,11 +209,7 @@ export function searchText(
   const full = insideProject(projectRoot, base === '' ? '.' : base) ?? null;
   if (base !== '' && full === null) return null;
   const files: string[] = [];
-  if (
-    base !== '' &&
-    existsSync(join(projectRoot, base)) &&
-    statSync(join(projectRoot, base)).isFile()
-  ) {
+  if (base !== '' && isFileAt(join(projectRoot, base))) {
     files.push(base);
   } else {
     walk(projectRoot, base, files, fileLimit);
