@@ -2,14 +2,17 @@ import {
   DECISION_CATEGORIES,
   DECISION_CATEGORY_DEFAULTS,
   isDecisionPacket,
+  type DecidedBy,
   type DecisionCategory,
   type DecisionHumanResponse,
+  type ReviewState,
   type DecisionOption,
   type DecisionPacket,
 } from '@/planning/decision-packet.js';
 import { computeDecisionFingerprint } from '@/planning/decision-fingerprint.js';
 
 import type { ContractDecisionOption } from './authoring.js';
+import { AI_RESPONDER, HUMAN_RESPONDER } from './decided-by.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,6 +35,8 @@ export interface ContractPacketFields {
   rationale?: string;
   resolved_at?: string;
   responded_by?: string;
+  decided_by?: DecidedBy;
+  review?: ReviewState;
 }
 
 export type RichPacketFields = Omit<
@@ -82,6 +87,7 @@ export function richFieldsFor(packet: ContractPacketFields): RichPacketFields | 
       packet.rationale,
       packet.resolved_at,
       packet.responded_by,
+      packet.decided_by,
     );
   }
   return fields;
@@ -91,8 +97,15 @@ export function humanResponseFor(
   chosen: string,
   rationale: string | undefined,
   resolvedAt: string | undefined,
-  respondedBy = 'human',
+  respondedByInput?: string,
+  decidedBy?: DecidedBy,
 ): DecisionHumanResponse {
+  const respondedBy =
+    decidedBy?.kind === 'ai'
+      ? respondedByInput && respondedByInput !== HUMAN_RESPONDER
+        ? respondedByInput
+        : AI_RESPONDER
+      : (respondedByInput ?? HUMAN_RESPONDER);
   return {
     chosen_option_key: chosen,
     intent: 'explicit',

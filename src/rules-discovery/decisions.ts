@@ -1,4 +1,4 @@
-import { journeyAnswerReusable } from '@/planning/decision-store.js';
+import { answerReusable } from '@/planning/decision-store.js';
 import { readResolvedPackets } from '@/planning/decision-precedents.js';
 import type { DecisionPacket } from '@/planning/decision-packet.js';
 
@@ -61,7 +61,7 @@ export function toUnjudged(packet: DecisionPacket): UnjudgedDecision {
 }
 
 export function listUnjudgedDecisions(projectRoot: string): UnjudgedDecision[] {
-  const reusable = journeyAnswerReusable(projectRoot);
+  const reusable = answerReusable(projectRoot);
   return readResolvedPackets(projectRoot)
     .filter((packet) => packet.status === 'resolved' || packet.status === 'delegated')
     .filter(reusable)

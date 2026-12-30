@@ -57,6 +57,7 @@ import {
   type DecisionStatus,
   type RulesDiscoveryTag,
 } from './decision-packet.js';
+import { aiAnswerReusable, type AnswerProbe } from '@/decisions/decided-by.js';
 import { lintDecisionCopy } from './decision-copy.js';
 
 interface DecisionIndexEntry {
@@ -124,6 +125,24 @@ export function journeyAnswerReusable(projectRoot: string): (packet: DecisionPac
     if (packet.human_response?.responded_by !== AUTO_RESPONDER) return true;
     reviewed ??= reviewedAutoDecisionIds(projectRoot);
     return reviewed.has(packet.decision_id);
+  };
+}
+
+export interface ReusableProbe extends AnswerProbe {
+  decision_id?: string;
+  id?: string;
+}
+
+export function answerReusable(projectRoot: string): (packet: ReusableProbe) => boolean {
+  const journeyReusable = journeyAnswerReusable(projectRoot);
+  return (packet) => {
+    if (!aiAnswerReusable(packet)) return false;
+    const decisionId = packet.decision_id ?? packet.id;
+    if (decisionId === undefined) return true;
+    return journeyReusable({
+      decision_id: decisionId,
+      human_response: packet.human_response,
+    } as DecisionPacket);
   };
 }
 
@@ -468,7 +487,7 @@ export class DecisionStore {
     if (packet.human_response?.chosen_option_key === null) {
       return null;
     }
-    if (!journeyAnswerReusable(this.projectRoot)(packet)) {
+    if (!answerReusable(this.projectRoot)(packet)) {
       return null;
     }
     if (isExpired(packet)) {

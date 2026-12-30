@@ -15,7 +15,9 @@ import { ulid } from '@/core/ids/ulid.js';
 import {
   earlierCheckToKeep,
   isStrictDecisionId,
+  type DecidedBy,
   type DecisionOptionEvidence,
+  type ReviewState,
   type DecisionSuggestion,
   type EarlierCheck,
 } from '@/planning/decision-packet.js';
@@ -30,6 +32,15 @@ import {
   titleCheckFor,
   type DecisionCreateResult,
 } from './earlier-answers.js';
+import { resolverIdentity, responderFor } from './decided-by.js';
+import type {
+  PacketLeavesBehind,
+  PacketRetries,
+  PacketScores,
+  PacketSensitive,
+  PacketUndoClass,
+  ScoreCheck,
+} from './scoring/types.js';
 import { readAnyDecisionPacket, richFieldsFor, STANDING_ANSWER_RESPONDER } from './packet-shape.js';
 import {
   addStandingAnswer,
@@ -65,6 +76,13 @@ export interface PendingContractDecision {
   workstream?: string;
   earlier_check?: EarlierCheck;
   suggestion?: DecisionSuggestion;
+  score_check?: ScoreCheck;
+  scores?: PacketScores;
+  retries?: PacketRetries;
+  leaves_behind?: PacketLeavesBehind;
+  undo_class?: PacketUndoClass;
+  assumptions?: string[];
+  sensitive?: PacketSensitive;
 }
 
 export interface ResolvedContractDecision extends Omit<PendingContractDecision, 'status'> {
@@ -73,6 +91,8 @@ export interface ResolvedContractDecision extends Omit<PendingContractDecision, 
   rationale: string;
   resolved_at: string;
   responded_by?: string;
+  decided_by?: DecidedBy;
+  review?: ReviewState;
 }
 
 export interface CreateDecisionInput {
@@ -273,6 +293,7 @@ export function assertAlwaysAllowed(projectRoot: string, id: string, other?: str
 export interface AnswerDecisionOptions {
   change?: string | null;
   always?: boolean;
+  decidedBy?: DecidedBy;
 }
 
 export function answerPendingDecision(
@@ -300,9 +321,10 @@ export function resolvePendingDecision(
   id: string,
   chosen: string,
   rationale = '',
-  options: { change?: string | null } = {},
+  options: { change?: string | null; decidedBy?: DecidedBy } = {},
 ): { path: string; packet: ResolvedContractDecision } {
   assertContractDecisionId(id);
+  const decidedBy = options.decidedBy ?? resolverIdentity();
   const pendingPath = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   if (!existsSync(pendingPath)) {
     throw new Error(`Pending decision ${id} not found at ${pendingPath}.`);
@@ -311,7 +333,7 @@ export function resolvePendingDecision(
 
   const stored = JSON.parse(readFileSync(pendingPath, 'utf8')) as StoredPacket;
   if (stored.id === undefined && stored.decision_id !== undefined) {
-    return resolveStorePacket(projectRoot, id, stored, chosen, rationale);
+    return resolveStorePacket(projectRoot, id, stored, chosen, rationale, decidedBy);
   }
   const pending = stored as PendingContractDecision;
   if (!pending.options?.some((option) => option.option_key === chosen)) {
@@ -327,6 +349,10 @@ export function resolvePendingDecision(
     chosen,
     rationale,
     resolved_at: new Date().toISOString(),
+    decided_by: decidedBy,
+    ...(decidedBy.kind === 'ai'
+      ? { responded_by: responderFor(decidedBy), review: 'not reviewed' as const }
+      : {}),
   };
 
   const resolvedPath = packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id);
@@ -350,6 +376,7 @@ function resolveStorePacket(
   stored: StoredPacket,
   chosen: string,
   rationale: string,
+  decidedBy: DecidedBy,
 ): { path: string; packet: ResolvedContractDecision } {
   if (!stored.options?.some((option) => option.option_key === chosen)) {
     const keys = stored.options?.map((option) => option.option_key).join(', ') ?? '';
@@ -363,7 +390,7 @@ function resolveStorePacket(
       intent: 'explicit',
       explanation_rounds_used: 0,
       responded_at: resolvedAt,
-      responded_by: 'paqad-decision-cli',
+      responded_by: decidedBy.kind === 'ai' ? responderFor(decidedBy) : 'paqad-decision-cli',
       carry_over_scope: 'session',
       ...(rationale ? { note: rationale } : {}),
     },

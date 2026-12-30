@@ -1,5 +1,13 @@
 import { ULID_BODY } from '@/core/ids/ulid.js';
 import type { DecisionRecord } from '@/core/types/planning.js';
+import type {
+  PacketLeavesBehind,
+  PacketRetries,
+  PacketScores,
+  PacketSensitive,
+  PacketUndoClass,
+  ScoreCheck,
+} from '@/decisions/scoring/types.js';
 
 export const DECISION_CATEGORIES = [
   'component-reuse',
@@ -94,6 +102,25 @@ export interface DecisionHumanResponse {
   note?: string;
 }
 
+export const REVIEW_STATES = ['not reviewed', 'accepted', 'overruled'] as const;
+export type ReviewState = (typeof REVIEW_STATES)[number];
+
+export interface DecidedBy {
+  kind: 'human' | 'ai';
+  agent?: string;
+  model?: string;
+  lens_version?: string;
+}
+
+export function isDecidedBy(value: unknown): value is DecidedBy {
+  if (typeof value !== 'object' || value === null) return false;
+  const by = value as Record<string, unknown>;
+  if (by.kind !== 'human' && by.kind !== 'ai') return false;
+  return ['agent', 'model', 'lens_version'].every(
+    (key) => by[key] === undefined || typeof by[key] === 'string',
+  );
+}
+
 export interface EarlierCheck {
   status: 'required' | 'done';
   candidates?: string[];
@@ -138,6 +165,15 @@ export interface DecisionPacket {
   earlier_check?: EarlierCheck;
   suggestion?: DecisionSuggestion;
   rules_discovery?: RulesDiscoveryTag;
+  decided_by?: DecidedBy;
+  review?: ReviewState;
+  scores?: PacketScores;
+  retries?: PacketRetries;
+  leaves_behind?: PacketLeavesBehind;
+  undo_class?: PacketUndoClass;
+  assumptions?: string[];
+  sensitive?: PacketSensitive;
+  score_check?: ScoreCheck;
 }
 
 export interface RulesDiscoveryTag {
@@ -270,6 +306,12 @@ export function validateDecisionPacket(value: unknown): string[] {
     ) {
       errors.push('recommendation_reason is required when recommendation is present');
     }
+  }
+  if (packet.decided_by !== undefined && !isDecidedBy(packet.decided_by)) {
+    errors.push('decided_by must be { kind: human | ai } with optional agent, model, lens_version');
+  }
+  if (packet.review !== undefined && !REVIEW_STATES.includes(packet.review)) {
+    errors.push('review must be not reviewed, accepted or overruled');
   }
   if (packet.human_response !== undefined) {
     /* v8 ignore start -- human_response validation path not exercised in packet-builder unit tests */

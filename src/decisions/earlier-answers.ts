@@ -1,4 +1,4 @@
-import { journeyAnswerReusable } from '@/planning/decision-store.js';
+import { answerReusable } from '@/planning/decision-store.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -125,7 +125,7 @@ function compareBestFirst(left: EarlierQuestion, right: EarlierQuestion): number
 
 function eligiblePackets(projectRoot: string, query: EarlierTitleQuery): DecisionPacket[] {
   const now = (query.now ?? new Date()).getTime();
-  const reusable = journeyAnswerReusable(projectRoot);
+  const reusable = answerReusable(projectRoot);
   const offered = readResolvedPackets(projectRoot).filter(
     (packet) => reusable(packet) && mayBeOffered(packet, query),
   );

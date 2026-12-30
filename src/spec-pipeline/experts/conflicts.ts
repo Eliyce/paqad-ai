@@ -8,6 +8,7 @@ import {
 import { recordDecisionReuse } from '@/decision-reuse/index.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { packetHoldsChange } from '@/planning/decision-packet.js';
+import { answerReusable } from '@/planning/decision-store.js';
 
 import {
   QUALITY_NOTE_KEYS,
@@ -123,6 +124,7 @@ type KnownFork =
 
 function collectKnownForks(projectRoot: string): Map<string, KnownFork> {
   const forks = new Map<string, KnownFork>();
+  const reusable = answerReusable(projectRoot);
   for (const { packet, status } of readContractDecisions(projectRoot)) {
     if (packet.category !== CATEGORY) continue;
     const match = /\[expert-conflict-fork:[0-9a-f]{16}\]/.exec(packet.context);
@@ -131,7 +133,7 @@ function collectKnownForks(projectRoot: string): Map<string, KnownFork> {
       if (!forks.has(match[0])) forks.set(match[0], { status: 'pending', id: packet.id });
       continue;
     }
-    if (status !== 'resolved') continue;
+    if (status !== 'resolved' || !reusable(packet)) continue;
     const resolved = packet as typeof packet & { chosen?: string };
     if (typeof resolved.chosen !== 'string') continue;
     const chosenOption = packet.options.find((option) => option.option_key === resolved.chosen);
