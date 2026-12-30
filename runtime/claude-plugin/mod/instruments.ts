@@ -1,4 +1,6 @@
 import { formatStopwatch, formatTokens, formatUsd } from './cost';
+import { usageStopLeads } from './headline';
+import { IDLE_LIVE, type LiveState } from './live';
 import { fixProofClaims, stageSegments, type SegmentState } from './model';
 import {
   ROW_LAYOUT_COLUMNS,
@@ -45,12 +47,17 @@ function cellName(stage: string): string {
   return STAGE_CELL_NAMES[stage] ?? stage;
 }
 
-export function stageStatus(snapshot: PaqadHudSnapshot, now: number): string {
+export function stageStatus(
+  snapshot: PaqadHudSnapshot,
+  now: number,
+  live: LiveState = IDLE_LIVE,
+): string {
   const segments = stageSegments(snapshot);
   const waiting = snapshot.decisions.pending.length > 0;
   const running = segments.find((segment) => segment.state === 'running');
   if (running) {
     if (waiting) return `${cellName(running.stage)} · ${PAUSED_FOR_YOU}`;
+    if (usageStopLeads(snapshot, live)) return `${cellName(running.stage)} · paused`;
     const started = running.started_at ? Date.parse(running.started_at) : Number.NaN;
     return Number.isFinite(started)
       ? `${cellName(running.stage)} · ${formatStopwatch(now - started)}`
@@ -87,6 +94,7 @@ export function stageInstrument(
   snapshot: PaqadHudSnapshot,
   now: number,
   noteColumns?: number,
+  live: LiveState = IDLE_LIVE,
 ): BandBlock {
   const estimate = noteColumns === undefined ? null : estimateText(snapshot, noteColumns);
   const cells = stageSegments(snapshot).map((segment) => {
@@ -106,7 +114,7 @@ export function stageInstrument(
     key: 'paqad-instrument-stage',
     title: [
       { text: STAGE_NAME, dim: true, opens: 'record', key: 'paqad-open-stage' },
-      { text: `  ${stageStatus(snapshot, now)}` },
+      { text: `  ${stageStatus(snapshot, now, live)}` },
     ],
     cells,
     svg: null,
@@ -322,7 +330,7 @@ export function featureDevelopmentBody(snapshot: PaqadHudSnapshot, context: Body
   const table = tableInstrumentBlock(snapshot);
   return {
     blocks: [
-      stageInstrument(snapshot, context.now, estimateColumns(snapshot, context)),
+      stageInstrument(snapshot, context.now, estimateColumns(snapshot, context), context.live),
       ...(table ? [table] : []),
       shipInstrumentBlock(snapshot, context),
     ],

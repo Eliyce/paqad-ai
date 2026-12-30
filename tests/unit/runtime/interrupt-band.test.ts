@@ -17,6 +17,7 @@ import { layoutBand } from '../../../runtime/claude-plugin/mod/band.ts';
 import { bandIsLive, buildDesktopBand } from '../../../runtime/claude-plugin/mod/desktop-view.ts';
 import { IDLE_LIVE, type LiveState } from '../../../runtime/claude-plugin/mod/live.ts';
 import { buildBandView, parseSnapshot } from '../../../runtime/claude-plugin/mod/model.ts';
+import { miniStages, strip as drawStrip } from '../../../runtime/claude-plugin/mod/strip.ts';
 import { minimisedLine } from '../../../runtime/claude-plugin/mod/visibility.ts';
 import { removeTempProject } from './temp-project.js';
 
@@ -89,8 +90,16 @@ function card(snapshot: Parsed, live: LiveState = IDLE_LIVE, minimised = false) 
 const rowText = (row: ReadonlyArray<{ text: string }>) => row.map((part) => part.text).join('');
 
 function terminalMinimised(snapshot: Parsed, live: LiveState = IDLE_LIVE) {
-  return minimisedLine(snapshot, buildBandView(snapshot, Date.now(), live), 120, Date.now());
+  return minimisedLine(snapshot, buildBandView(snapshot, Date.now(), live), 120, Date.now(), live);
 }
+
+const terminalCard = (snapshot: Parsed, live: LiveState = IDLE_LIVE) =>
+  JSON.stringify(
+    layoutBand(snapshot, { columns: 120, maxRows: 14 }, { now: Date.now(), live } as never),
+  );
+
+const specMark = (band: ReturnType<typeof card>) =>
+  band.strip.stages.find((mark) => mark.label === 'Spec')?.state;
 
 const QUESTION: LiveState = { ...IDLE_LIVE, waitingOn: 'question', waitingToolUseId: 'tu_1' };
 const SUBAGENT: LiveState = {
@@ -222,6 +231,50 @@ describe.each(Object.keys(CAUSES) as Cause[])(
       const word = line.find((part) => part.text.trim() === WORD[cause]);
       expect(word?.tone).toBe('warn');
       expect(rowText(line)).not.toContain('continue paqad');
+    });
+
+    it('AC-44: with row 8 drawn the open stage is static caution in the strip and the mini stages', () => {
+      const band = card(snapshotOf());
+      expect(specMark(band)).toBe('stopped');
+      expect(band.strip.stageValue).toBe('Spec · paused');
+      expect(band.alt).toContain('Stage Spec · paused.');
+      expect(band.stripAlts.stage).toContain('Stage Spec · paused.');
+      expect(band.minimised.stages).toEqual(band.strip.stages.map((mark) => mark.state));
+      const strip = drawStrip(band.strip).source;
+      expect(strip).toMatch(/<text class="lbl caut cur"[^>]*>Spec</);
+      for (const drawn of [strip, miniStages(band.minimised.stages)]) {
+        expect(drawn).toContain('<rect class="cau"');
+        expect(drawn).not.toMatch(/class="[^"]*\b(pulse|motion|acc|att)\b/);
+      }
+    });
+
+    it('AC-44: a design sent back for changes does not restart the motion while row 8 is drawn', () => {
+      const signoff = { state: 'changes_requested', ref: 'ORD-9', posted_at: null };
+      const band = card({ ...snapshotOf(), signoff } as unknown as Parsed);
+      expect(specMark(band)).toBe('stopped');
+      expect(band.strip.stages.map((mark) => mark.state)).not.toContain('run');
+    });
+
+    it('AC-44: with row 8 drawn the terminal says the stage is paused and runs no clock', () => {
+      const snapshot = snapshotOf();
+      for (const text of [terminalCard(snapshot), rowText(terminalMinimised(snapshot))]) {
+        expect(text).toContain('Spec · paused');
+        expect(text).not.toMatch(/Spec · \d/);
+      }
+    });
+
+    it('AC-47: with a question, a decision or a subagent drawn the stage is not shown as stopped', () => {
+      const snapshot = snapshotOf();
+      const cases: Array<[Parsed, LiveState, string, RegExp]> = [
+        [snapshot, QUESTION, 'paused', /Spec · \d/],
+        [withDecision(snapshot), IDLE_LIVE, 'paused', /Spec · paused for you/],
+        [snapshot, SUBAGENT, 'run', /Spec · \d/],
+      ];
+      for (const [shown, live, state, status] of cases) {
+        expect(specMark(card(shown, live))).toBe(state);
+        expect(terminalCard(shown, live)).toMatch(status);
+        expect(rowText(terminalMinimised(shown, live))).toMatch(status);
+      }
     });
   },
 );

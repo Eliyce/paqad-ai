@@ -50,6 +50,7 @@ import {
   RESUME_LABEL,
   WAITING_FOR_ANSWER,
   snapshotHeadline,
+  usageStopLeads,
   usageStopSentence,
   usageStopShown,
   type DesktopHeadline,
@@ -402,11 +403,16 @@ export function stageStrip(
   signoff: SignoffView | null = null,
 ): StageStrip {
   const segments = stageSegments(snapshot);
-  const hold = paused(snapshot, live);
+  const hold: StageState | null = usageStopLeads(snapshot, live)
+    ? 'stopped'
+    : paused(snapshot, live)
+      ? 'paused'
+      : null;
   const stages = laneStages(snapshot).map(([stage, label]) => {
     const state = segments.find((segment) => segment.stage === stage)?.state ?? 'not yet';
-    const mark: StageState = state === 'running' && hold ? 'paused' : STAGE_STATE[state];
-    const respec = stage === 'specification' && signoff?.state === 'changes_requested';
+    const mark: StageState = state === 'running' && hold ? hold : STAGE_STATE[state];
+    const respec =
+      hold !== 'stopped' && stage === 'specification' && signoff?.state === 'changes_requested';
     return { stage, label, state: respec && mark !== 'fail' ? 'run' : mark };
   });
   if (signoff) {
@@ -417,14 +423,16 @@ export function stageStrip(
       state: signoff.bar,
     });
   }
-  const running = stages.find((entry) => entry.state === 'run' || entry.state === 'paused');
+  const stopped = stages.find((entry) => entry.state === 'stopped');
+  const running =
+    stopped ?? stages.find((entry) => entry.state === 'run' || entry.state === 'paused');
   const failed = stages.find((entry) => entry.state === 'fail');
   const marked = stages.find((entry) => entry.state === 'marked');
   const drawn = stages.filter((entry) => entry.state !== 'skip');
   let value = '';
   if (running) {
     value =
-      running.state === 'paused' && running.label !== SIGNOFF_LABEL
+      running.state !== 'run' && running.label !== SIGNOFF_LABEL
         ? `${running.label} · paused`
         : running.label;
   } else if (failed) value = `${failed.label} failed`;

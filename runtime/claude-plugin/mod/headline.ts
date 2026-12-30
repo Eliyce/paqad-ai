@@ -115,6 +115,10 @@ export function usageStopShown(
   return head.row === STOP_ROW && usageStopHeld(snapshot);
 }
 
+export function usageStopLeads(snapshot: PaqadHudSnapshot, live: LiveState = IDLE_LIVE): boolean {
+  return usageStopShown(snapshot, snapshotHeadline(snapshot, 0, live));
+}
+
 export function usageStopSentence(snapshot: PaqadHudSnapshot): string {
   const note = snapshot.headline.note ? ` ${snapshot.headline.note}` : '';
   return `${snapshot.interrupt ? INTERRUPT_HEADLINE : USAGE_LIMIT_HEADLINE}${note}`;
