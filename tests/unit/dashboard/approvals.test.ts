@@ -225,6 +225,54 @@ describe('dashboard approvals', () => {
       );
     });
 
+    it('lists an option with no score after the rated ones, and falls back to the reason when no short line exists', () => {
+      const packet = ratedPacket();
+      delete packet.scores!['make-new'];
+      packet.scores!['reuse-button']!.lenses = packet.scores!['reuse-button']!.lenses.map(
+        (entry) =>
+          entry.lens === 5
+            ? { ...entry, score: 3, answers: ['no', 'no', 'yes', 'yes', 'yes'], short: undefined }
+            : entry,
+      );
+      packet.scores!['reuse-button']!.stars = 3;
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(packet);
+      const [item] = buildApprovalsFeed(root).pauses;
+      expect(item?.options.map((option) => option.option_key)).toEqual([
+        'reuse-button',
+        'make-new',
+      ]);
+      expect(item?.options[0]?.weakest).toBe('Lens 5 holds.');
+      expect(item?.options[1]).toMatchObject({ stars: null, weakest: null, note: null });
+      expect(item?.compare).toEqual([]);
+    });
+
+    it('says only below the bar, with no best-of words, while retries are left', () => {
+      const weak = scoreOption(
+        allLenses({ 5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] } }),
+        'yes',
+      );
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(ratedPacket({ scores: { 'reuse-button': weak, 'make-new': weak } }));
+      const [item] = buildApprovalsFeed(root).pauses;
+      expect(item?.bar_note).toBe('Below the bar');
+      expect(item?.options.find((option) => option.option_key === 'make-new')?.note).toBe(
+        'Below the bar',
+      );
+      expect(item?.options[0]?.weakest).toBe('Leaves more to look after');
+    });
+
+    it('treats a packet with no scores as unrated, with no comparison', () => {
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(makePacket());
+      const [item] = buildApprovalsFeed(root).pauses;
+      expect(item).toMatchObject({ rated: false, retries: 0, bar_note: null, compare: [] });
+      expect(item?.options[0]).toMatchObject({ stars: null, weakest: null });
+    });
+
     it('AC-17 gives no stars to a stored score that does not match its answers', () => {
       const packet = ratedPacket();
       packet.scores!['reuse-button']!.stars = 4;
