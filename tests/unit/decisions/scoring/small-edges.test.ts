@@ -36,7 +36,8 @@ describe('AC-2 AC-19 AC-20 the smaller checks that keep a rating honest', () => 
   });
 
   it('strips hidden characters from agent text and from paths in a pointer', () => {
-    expect(sanitizeAgentText('a\u202eb\u200bc\ud800\u0000d')).not.toMatch(/[\u202e\u200b\u0000]/u);
+    const cleaned = Array.from(sanitizeAgentText('a\u202eb\u200bc\ud800\u0000d'));
+    expect(cleaned.some((char) => ['\u202e', '\u200b', '\u0000'].includes(char))).toBe(false);
     expect(cleanPointer('e', { kind: 'file', path: 'src/\u200ba.ts', line: 2 })).toEqual({
       kind: 'file',
       path: 'src/a.ts',
