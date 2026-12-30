@@ -13,4 +13,5 @@ stage seed hook was added. It was captured once, by running the main branch's ow
 one `SubagentStart` block may differ, and only for Claude Code. Every hook added since the
 capture is named in the test itself with its event, matcher and script (the appended activation,
 delegation, write-guard and handback entries, the Codex additions, and the Claude Code
-`StopFailure` and `Notification` usage-limit hooks), so the capture stays as it is.
+`StopFailure` and `Notification` usage-limit hooks, and the plugin-only `Interrupt` hook on the same
+script), so the capture stays as it is.

@@ -113,6 +113,7 @@ describe('the plugin hooks.json', () => {
       'PostToolUse',
       'StopFailure',
       'Notification',
+      'Interrupt',
     ]);
     const appended: Record<string, string[]> = {
       SubagentStop: ['agent-delegation.mjs'],

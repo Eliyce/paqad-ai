@@ -200,6 +200,18 @@
           }
         ]
       }
+    ],
+    "Interrupt": [
+      {
+        "matcher": "user",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/runtime/hooks/usage-limit-stop.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   },
   "modules": [

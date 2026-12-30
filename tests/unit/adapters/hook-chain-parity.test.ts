@@ -3,9 +3,13 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import { mergeNativeHooks } from '@/adapters/shared/native-hook-config.js';
 import {
+  NATIVE_HOOK_EVENTS,
+  PAQAD_LIVE_HOOKS,
   PLUGIN_RUNTIME_ROOT,
   PLUGIN_SESSION_START_HOOK,
+  buildCodexPluginHookChain,
   buildHostHookChain,
   buildPluginHookChain,
   type RenderedHook,
@@ -46,8 +50,60 @@ function pluginChain(): Comparable[] {
 }
 
 describe('the plugin route and the npm route render the same hooks', () => {
-  it('AC-62 and AC-35: has the same events, matchers, scripts and failure policy on both chains, apart from the prefix', () => {
-    expect(pluginChain()).toEqual(hostChain());
+  it('AC-62 and AC-35: has the same events, matchers, scripts and failure policy on both chains, apart from the prefix and the plugin-only entries', () => {
+    expect(pluginChain().filter((line) => line.nativeEvent !== 'Interrupt')).toEqual(hostChain());
+  });
+
+  it('AC-14: the chains differ by exactly the plugin-only entries, and .claude/settings.json gets no Interrupt entry', () => {
+    const pluginOnly = PAQAD_LIVE_HOOKS.filter((spec) => spec.pluginOnly === true);
+    expect(pluginOnly.map((spec) => [spec.id, spec.event])).toEqual([
+      ['interrupt-stop', 'interrupt'],
+    ]);
+    expect(pluginChain().slice(hostChain().length)).toEqual([
+      {
+        nativeEvent: 'Interrupt',
+        matcher: 'user',
+        script: 'node "usage-limit-stop.mjs"',
+        onFailure: undefined,
+        timeout: 10,
+      },
+    ]);
+    const settings = mergeNativeHooks({}, buildHostHookChain('claude-code', env)) as {
+      hooks: Record<string, unknown>;
+    };
+    expect(Object.keys(settings.hooks)).toContain('StopFailure');
+    expect(Object.keys(settings.hooks)).not.toContain('Interrupt');
+  });
+
+  it('AC-13: the committed plugin hooks.json holds one Interrupt entry, last, for the user source only', () => {
+    const file = JSON.parse(
+      readFileSync(join(process.cwd(), 'runtime/claude-plugin/hooks.json'), 'utf8'),
+    ) as { hooks: Record<string, unknown> };
+    expect(Object.keys(file.hooks).at(-1)).toBe('Interrupt');
+    expect(file.hooks.Interrupt).toEqual([
+      {
+        matcher: 'user',
+        hooks: [
+          {
+            type: 'command',
+            command: `node "${PLUGIN_RUNTIME_ROOT}/hooks/usage-limit-stop.mjs"`,
+            timeout: 10,
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('AC-15: no other host maps the interrupt event and the Codex chains render none', () => {
+    for (const [host, map] of Object.entries(NATIVE_HOOK_EVENTS)) {
+      expect(map.nativeEvent.interrupt, host).toBe(
+        host === 'claude-code' ? 'Interrupt' : undefined,
+      );
+    }
+    for (const chain of [buildHostHookChain('codex-cli', env), buildCodexPluginHookChain(env)]) {
+      expect(chain.some((line) => line.nativeEvent === 'Interrupt')).toBe(false);
+      expect(chain.some((line) => line.command.includes('usage-limit-stop'))).toBe(false);
+    }
   });
 
   it('AC-61: the rendered plugin hooks.json blocks on failure with a 10 second limit on the three gates', () => {
