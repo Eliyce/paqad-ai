@@ -1,0 +1,60 @@
+{
+  "id": "D-01MB3WMPNZP95EP3K30CBA0KJD",
+  "category": "spec.expert_conflict",
+  "title": "Experts disagree on the frozen spec sign-off",
+  "context": "Chief architect: Both claims agree on the name; the security claim adds where the invariants live (a committed file, not the git-ignored ledger), so it is the complete one. Picking it drops nothing from the other.\n\nTarget: the frozen spec sign-off\n- security-auditor: In auto mode the sign-off is recorded as Adjudicator (AI), never under a person's name, and lists the signed invariants in its own committed decision file, since the ledger is git-ignored.\n- product-owner: In auto mode the sign-off is recorded as Adjudicator (AI), never in a person's name, and lists the invariants it signed.\n\n[expert-conflict-fork:aaf5677026ae0ad7]",
+  "options": [
+    {
+      "option_key": "in-auto-mode-the-sign-off-is-recorded-as",
+      "label": "In auto mode the sign-off is recorded as Adjudicator (AI), never under a person's name, and lists the signed invariants in its own committed decision file, since the ledger is git-ignored. — security-auditor",
+      "one_line_preview": "In auto mode the sign-off is recorded as Adjudicator (AI), never under a person's name, and lists the signed invariants in its own committed decision file, since the ledger is git-ignored. — security-auditor",
+      "trade_off": "Easy maintenance: one place, the decision file, holds the invariants and it travels with the change Security: a reviewer can see what was signed and by whom; a person's name is never borrowed Cost effectiveness: one extra committed file per frozen spec Usability: the owner finds the signed invariants in the PR without digging in local state",
+      "quality_notes": {
+        "easy_maintenance": "one place, the decision file, holds the invariants and it travels with the change",
+        "security": "a reviewer can see what was signed and by whom; a person's name is never borrowed",
+        "cost_effectiveness": "one extra committed file per frozen spec",
+        "usability": "the owner finds the signed invariants in the PR without digging in local state"
+      },
+      "evidence": {}
+    },
+    {
+      "option_key": "in-auto-mode-the-sign-off-is-recorded-as-2",
+      "label": "In auto mode the sign-off is recorded as Adjudicator (AI), never in a person's name, and lists the invariants it signed. — product-owner",
+      "one_line_preview": "In auto mode the sign-off is recorded as Adjudicator (AI), never in a person's name, and lists the invariants it signed. — product-owner",
+      "trade_off": "Easy maintenance: shorter rule, but leaves open where the list is stored Security: same naming guarantee, but the list could land in the git-ignored ledger and be lost to reviewers Cost effectiveness: no extra file stated Usability: invariants may not be visible to the reviewer",
+      "quality_notes": {
+        "easy_maintenance": "shorter rule, but leaves open where the list is stored",
+        "security": "same naming guarantee, but the list could land in the git-ignored ledger and be lost to reviewers",
+        "cost_effectiveness": "no extra file stated",
+        "usability": "invariants may not be visible to the reviewer"
+      },
+      "evidence": {}
+    }
+  ],
+  "recommendation": "in-auto-mode-the-sign-off-is-recorded-as",
+  "created_at": "2026-12-30T16:30:57.215Z",
+  "status": "resolved",
+  "origin": "expert-conflict",
+  "change": "01MB3WCD56490YHSAR0S2AFSR8",
+  "chosen": "in-auto-mode-the-sign-off-is-recorded-as",
+  "rationale": "Owner decision 6 in issue 961. Recorded by Claude (AI) on the user's instruction to decide automatically; not a person's answer.",
+  "resolved_at": "2026-12-30T16:31:24.067Z",
+  "decision_id": "D-01MB3WMPNZP95EP3K30CBA0KJD",
+  "fingerprint": "sha256:8982f0b5c66b41e1f1e58ba14e9daf8ae1d8e4efab32f4a77f68a258706484aa",
+  "question": "Experts disagree on the frozen spec sign-off",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-expert-conflict",
+  "task_session_id": "01MB3WCD56490YHSAR0S2AFSR8",
+  "ttl_until": "2027-01-29T16:30:57.215Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "in-auto-mode-the-sign-off-is-recorded-as",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-30T16:31:24.067Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner decision 6 in issue 961. Recorded by Claude (AI) on the user's instruction to decide automatically; not a person's answer."
+  }
+}
