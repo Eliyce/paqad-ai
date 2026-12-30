@@ -780,7 +780,8 @@ function minimisedView(
   stage: StageStrip,
 ): MinimisedView {
   const word = head.live ? stage.word : null;
-  const text = word ? (head.clock ? `${word} · ${head.clock}` : word) : stage.value || head.text;
+  const still = usageStopShown(snapshot, head) ? head.word : stage.value;
+  const text = word ? (head.clock ? `${word} · ${head.clock}` : word) : still || head.text;
   return {
     light: head.signal,
     live: head.live,
@@ -795,8 +796,11 @@ export interface ResumeView {
   prompt: string;
 }
 
-export function resumeView(snapshot: PaqadHudSnapshot): ResumeView | null {
-  return usageStopShown(snapshot) ? { label: RESUME_LABEL, prompt: CONTINUE_PROMPT } : null;
+export function resumeView(
+  snapshot: PaqadHudSnapshot,
+  head: Pick<DesktopHeadline, 'row'>,
+): ResumeView | null {
+  return usageStopShown(snapshot, head) ? { label: RESUME_LABEL, prompt: CONTINUE_PROMPT } : null;
 }
 
 export interface FeatureCard {
@@ -1012,13 +1016,15 @@ export function buildDesktopBand(input: DesktopBandInput): DesktopBand {
   return {
     kind: 'feature',
     signoff,
-    resume: resumeView(snapshot),
+    resume: resumeView(snapshot, full),
     estimate,
     mode: mode === 'minimised' || !fits ? 'minimised' : 'card',
     menu: input.menuOpen,
     identity: identityView(snapshot, input.columns),
     headline: head,
-    headlineAlt: usageStopShown(snapshot) ? `${usageStopSentence(snapshot)}.` : headlineAlt(full),
+    headlineAlt: usageStopShown(snapshot, full)
+      ? `${usageStopSentence(snapshot)}.`
+      : headlineAlt(full),
     strip,
     alt: stripAltText(full.text, strip),
     stripAlts: stripAlts(full.text, strip),
