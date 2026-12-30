@@ -12,10 +12,9 @@ import {
 import { adjudicate } from '@/decisions/scoring/adjudicate.js';
 import { autoEligibility, recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
-import { scoreDecision } from '@/decisions/scoring/score-check.js';
 import { answerReusable } from '@/planning/decision-store.js';
 
-import { improveThenRate, option, scoreFile } from './fixtures.js';
+import { improveThenRate, option, rateFirst, scoreFile } from './fixtures.js';
 
 const CHANGE = 'change-auto-1';
 const WEAK = {
@@ -68,7 +67,7 @@ describe('AC-19 AC-20 AC-21 auto takes the starred pick only when it may', () =>
     );
 
   function readyToTake(id: string): void {
-    scoreDecision(root, id, good());
+    rateFirst(root, id, good());
     adjudicate(
       root,
       id,
@@ -79,7 +78,7 @@ describe('AC-19 AC-20 AC-21 auto takes the starred pick only when it may', () =>
 
   it('takes the best option after the Adjudicator, and records it as AI, not reviewed', () => {
     const id = open('Where should results live today?');
-    scoreDecision(root, id, good());
+    rateFirst(root, id, good());
     expect(takeAutoPick(root, id)).toMatchObject({
       taken: false,
       reason: 'The Adjudicator has not checked the stars yet.',
@@ -160,7 +159,7 @@ describe('AC-19 AC-20 AC-21 auto takes the starred pick only when it may', () =>
 
   it('leaves a question whose best option stays below 4 to a person', () => {
     const id = open('Where should results live if all weak?');
-    scoreDecision(
+    rateFirst(
       root,
       id,
       scoreFile(option('inline', WEAK as never), option('ledger', WEAK as never)),
@@ -229,7 +228,7 @@ describe('AC-21 the Adjudicator can only lower a yes to a no', () => {
       ],
       scored: true,
     }).id;
-    scoreDecision(root, id, scoreFile(option('inline'), option('ledger')));
+    rateFirst(root, id, scoreFile(option('inline'), option('ledger')));
     return id;
   }
 
@@ -318,7 +317,7 @@ describe('AC-21 the Adjudicator can only lower a yes to a no', () => {
       ],
       scored: true,
     }).id;
-    scoreDecision(
+    rateFirst(
       root,
       spent,
       scoreFile(

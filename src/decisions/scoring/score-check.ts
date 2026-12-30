@@ -15,7 +15,7 @@ import { LENS_VERSION, STAR_BAR } from './lenses.js';
 import { rankOptions, type RankableOption } from './order.js';
 import { resultingOptions } from './improvement.js';
 import { withPacketLock } from './packet-lock.js';
-import { MAX_RETRIES, firstRound, nextRound, retryStatus, type RetryStatus } from './retries.js';
+import { firstRound, nextRound, retryStatus, type RetryStatus } from './retries.js';
 import { recommendedByLabel } from './recommended-by.js';
 import { MAX_REFUSED_ATTEMPTS, isUnscoredCategory } from './score-check-state.js';
 import { NotYetRefusal, ScoringRefusal, scoreOption, weakestPointText } from './score.js';
@@ -195,24 +195,18 @@ function undoFor(
 function assertMayRate(packet: PendingContractDecision, raterId: string | undefined): void {
   const status = retryStatus(packet.scores, packet.retries);
   if (status.belowBar.length === 0) {
-    throw new NotYetRefusal(
-      'Every option already has 4 stars or more, so no retry starts and the rating stays as it is.',
-    );
+    throw new NotYetRefusal('This question cannot be rated now. The rating stays as it is.');
   }
   if (status.exhausted) {
-    throw new NotYetRefusal(
-      `A fourth retry is refused. The ${MAX_RETRIES} retries are used, so the top rated option stands and a person decides.`,
-    );
+    throw new NotYetRefusal('This question cannot be rated now. The rating stays as it is.');
   }
   const waiting = packet.improvement;
   if (waiting?.status !== 'waiting') {
-    throw new NotYetRefusal(
-      'A second rating is refused until a new improvement is saved. The improver saves one with paqad-ai decision improve.',
-    );
+    throw new NotYetRefusal('This question cannot be rated now. The rating stays as it is.');
   }
   if (waiting.solo !== true && raterId && waiting.agent && raterId === waiting.agent) {
     throw new NotYetRefusal(
-      'The agent that improved the options cannot rate them. A different agent has to rate this retry.',
+      'This question cannot be rated by this agent. A different agent has to rate it.',
     );
   }
 }
@@ -239,6 +233,17 @@ function withAgents(
     independence,
     improvers: [...(retries.improvers ?? []), ...(improvement?.agent ? [improvement.agent] : [])],
     raters: [...(retries.raters ?? []), ...(raterId ? [raterId] : [])],
+  };
+}
+
+function firstIndependence(retries: PacketRetries, raterId: string | undefined): PacketRetries {
+  if (raterId) return retries;
+  return {
+    ...retries,
+    independence: {
+      independent: false,
+      reasons: ['The first rating had no agent id, so a different agent could not be proven.'],
+    },
   };
 }
 
@@ -365,6 +370,7 @@ function applyRating(
     rule: bestUndo.stated
       ? 'stated for the first ranked option and kept by the script'
       : `default for ${packet.category}`,
+    by_option: Object.fromEntries([...undo].map(([key, entry]) => [key, entry.class])),
   };
 
   const flags = (file.sensitive_flags ?? []).map((flag, index) => {
@@ -410,7 +416,9 @@ function applyRating(
     recommendation: best.option_key,
     recommendation_text: recommendationText,
     scores: round.scores,
-    retries: retrying ? withAgents(round.retries, improvement, raterId) : round.retries,
+    retries: retrying
+      ? withAgents(round.retries, improvement, raterId)
+      : firstIndependence(round.retries, raterId),
     leaves_behind: leaves,
     undo_class: undoClass,
     assumptions: [...(packet.assumptions ?? []), ...textList('assumptions', file.assumptions)],

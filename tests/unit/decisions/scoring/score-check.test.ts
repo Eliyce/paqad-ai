@@ -106,7 +106,10 @@ describe('score_check on a packet', () => {
     expect(packet.leaves_behind!.ledger.net).toBe(4);
     expect(packet.retries!.count).toBe(0);
     expect(packet.score_check).toEqual({ status: 'done', lens_version: '1' });
-    expect(packet.undo_class).toEqual({ class: 'costly', rule: 'default for architecture-path' });
+    expect(packet.undo_class).toMatchObject({
+      class: 'costly',
+      rule: 'default for architecture-path',
+    });
     expect(packet.options[1].trade_off).toContain('Cost for the business');
     expect(
       readAnyDecisionPacket(
@@ -239,7 +242,7 @@ describe('score_check on a packet', () => {
     const out = rate(id, scoreFile(option('inline', WEAK), option('ledger')));
     expect(out.retry).toMatchObject({ needsRetry: true, retriesUsed: 0, belowBar: ['inline'] });
     const improved = scoreFile(option('inline'), option('ledger'));
-    expect(() => rate(id, improved)).toThrow(/until a new improvement is saved/);
+    expect(() => rate(id, improved)).toThrow(/cannot be rated now/);
     expect(readPendingContractPacket(root, id)!.score_check?.refusals).toBeUndefined();
     const next = improveThenRate(root, id, improved, 'drops-call');
     expect(next.retry).toMatchObject({ needsRetry: false, retriesUsed: 1 });

@@ -96,7 +96,7 @@ describe('AC-25 the thirteen refusals each stop one thing', () => {
     const id = open('Where do results live five?');
     rate(id, scoreFile(option('inline', WEAK), option('ledger')));
     expect(() => rate(id, scoreFile(option('inline'), option('ledger')))).toThrow(
-      /until a new improvement is saved/,
+      /cannot be rated now/,
     );
     for (let index = 1; index <= 3; index += 1) {
       improveThenRate(

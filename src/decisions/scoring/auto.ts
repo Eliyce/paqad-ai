@@ -92,6 +92,11 @@ export function autoEligibility(
       `The retry could not be proven independent (${packet.retries.independence.reasons.join(' ')}), so a person answers.`,
     );
   }
+  if (!packet.score_check.rated_by) {
+    return refuse(
+      'The first rating could not be proven to come from a different agent, so a person answers.',
+    );
+  }
   const stars = packet.scores[pick].stars;
   if (stars < STAR_BAR) {
     return refuse(

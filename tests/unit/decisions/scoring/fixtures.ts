@@ -97,3 +97,12 @@ export function improveThenRate(
   );
   return withAgent(rater, () => scoreDecision(projectRoot, id, file));
 }
+
+export function rateFirst(
+  projectRoot: string,
+  id: string,
+  file: ScoreFileInput,
+  agent = 'first-rater',
+) {
+  return withAgent(agent, () => scoreDecision(projectRoot, id, file));
+}

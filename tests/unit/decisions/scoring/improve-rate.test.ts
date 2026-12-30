@@ -12,7 +12,7 @@ import { withPacketLock } from '@/decisions/scoring/packet-lock.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 
-import { improveThenRate, improvementFor, option, scoreFile } from './fixtures.js';
+import { improveThenRate, improvementFor, option, rateFirst, scoreFile } from './fixtures.js';
 
 const WEAK = {
   5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] as const, short: 'Adds a model call' },
@@ -121,7 +121,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
       shapes.push(shapeOf(brief));
     };
     check();
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     for (let index = 1; index <= 3; index += 1) {
       asAgent('improver-1', () =>
         improveDecision(root, id, improvementFor(root, id, weak(), `try ${index}`)),
@@ -145,13 +145,13 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
 
   it('refuses a rate brief for a rated question with nothing waiting', () => {
     const id = open('Where do results live c?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     expect(() => rateBrief(root, id)).toThrow(/nothing waiting to be rated/);
   });
 
   it('FR-89 improve changes no score and no count, and improve plus rate is one retry', () => {
     const id = open('Where do results live d?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     const before = packetOf(id);
     asAgent('improver-1', () => improveDecision(root, id, improvementFor(root, id, weak(), 'v1')));
     const waiting = packetOf(id);
@@ -173,7 +173,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
 
   it('the third retry works and a fourth improvement is refused', () => {
     const id = open('Where do results live e?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     for (let index = 1; index <= 3; index += 1) improveThenRate(root, id, weak(), `try ${index}`);
     expect(packetOf(id).retries!.count).toBe(3);
     expect(() =>
@@ -184,14 +184,14 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
   it('refuses an improvement when nothing is below 4, before a first rating, or with answers in it', () => {
     const id = open('Where do results live f?');
     expect(() => improveDecision(root, id, { options: [] })).toThrow(/no first rating yet/);
-    scoreDecision(root, id, strong());
+    rateFirst(root, id, strong());
     expect(() =>
       asAgent('improver-1', () =>
         improveDecision(root, id, improvementFor(root, id, strong(), 'a')),
       ),
     ).toThrow(/every option at 4 stars or more/);
     const other = open('Where do results live g?');
-    scoreDecision(root, other, weak());
+    rateFirst(root, other, weak());
     const withAnswers = improvementFor(root, other, weak(), 'a') as { options: object[] };
     (withAnswers.options[0] as Record<string, unknown>).answers = [
       'yes',
@@ -208,10 +208,10 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
 
   it('refuses a rating from the agent that improved the options, without counting a refusal', () => {
     const id = open('Where do results live h?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     asAgent('agent-7', () => improveDecision(root, id, improvementFor(root, id, weak(), 'v1')));
     expect(() => asAgent('agent-7', () => scoreDecision(root, id, strong()))).toThrow(
-      /agent that improved the options cannot rate them/,
+      /cannot be rated by this agent/,
     );
     const packet = packetOf(id);
     expect(packet.score_check?.refusals).toBeUndefined();
@@ -224,7 +224,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     recordAutoAtStart(root, CHANGE);
     const proven = open('Where do results live i?');
     const unproven = open('Where do results live j?');
-    for (const id of [proven, unproven]) scoreDecision(root, id, weak());
+    for (const id of [proven, unproven]) rateFirst(root, id, weak());
     improveThenRate(root, proven, strong(), 'p');
     improveThenRate(root, unproven, strong(), 'u', { improver: null, rater: null });
     for (const id of [proven, unproven]) {
@@ -242,9 +242,84 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     expect(autoEligibility(root, packetOf(proven)).eligible).toBe(true);
   });
 
+  it('FR-92 records a first rating with no agent id as not independent, and auto never takes it', () => {
+    writeFileSync(join(root, '.paqad/configs/decisions.yaml'), 'schema_version: 1\nauto: true\n');
+    recordAutoAtStart(root, CHANGE);
+    const id = open('Where do results live o?');
+    scoreDecision(root, id, strong());
+    expect(packetOf(id).retries!.independence).toMatchObject({ independent: false });
+    adjudicate(
+      root,
+      id,
+      { adjudicator: { agent: 'paqad-adjudicator' }, flips: [] },
+      { agentId: 'judge' },
+    );
+    const verdict = autoEligibility(root, packetOf(id));
+    expect(verdict.eligible).toBe(false);
+    expect(verdict.reason).toMatch(/could not be proven independent/);
+  });
+
+  it('FR-92 auto refuses an older rating that has no recorded rater', () => {
+    writeFileSync(join(root, '.paqad/configs/decisions.yaml'), 'schema_version: 1\nauto: true\n');
+    recordAutoAtStart(root, CHANGE);
+    const id = open('Where do results live p?');
+    rateFirst(root, id, strong());
+    adjudicate(
+      root,
+      id,
+      { adjudicator: { agent: 'paqad-adjudicator' }, flips: [] },
+      { agentId: 'judge' },
+    );
+    expect(autoEligibility(root, packetOf(id)).eligible).toBe(true);
+    const packet = packetOf(id);
+    delete (packet.score_check as { rated_by?: string }).rated_by;
+    expect(autoEligibility(root, packet)).toMatchObject({ eligible: false });
+    expect(autoEligibility(root, packet).reason).toMatch(/first rating/);
+  });
+
+  it('the Adjudicator ranks tied stars by the undo class of each option', () => {
+    const id = open('Where do results live q?');
+    rateFirst(
+      root,
+      id,
+      scoreFile(
+        option('inline', {}, { undo_class: 'costly' }),
+        option('ledger', {}, { undo_class: 'easy' }),
+      ),
+    );
+    expect(packetOf(id).recommendation).toBe('ledger');
+    const outcome = adjudicate(
+      root,
+      id,
+      { adjudicator: { agent: 'paqad-adjudicator' }, flips: [] },
+      { agentId: 'judge' },
+    );
+    expect(outcome.recommendation).toBe('ledger');
+    expect(packetOf(id).recommendation).toBe('ledger');
+    expect(packetOf(id).undo_class).toMatchObject({ class: 'easy' });
+  });
+
+  it('refusals shown to a rater do not mention a retry or an improver', () => {
+    const id = open('Where do results live r?');
+    rateFirst(root, id, weak());
+    const messages: string[] = [];
+    const attempt = (action: () => unknown) => {
+      try {
+        action();
+      } catch (error) {
+        messages.push((error as Error).message);
+      }
+    };
+    attempt(() => asAgent('rater-1', () => scoreDecision(root, id, weak())));
+    asAgent('agent-7', () => improveDecision(root, id, improvementFor(root, id, weak(), 'v1')));
+    attempt(() => asAgent('agent-7', () => scoreDecision(root, id, strong())));
+    expect(messages).toHaveLength(2);
+    for (const message of messages) expect(message).not.toMatch(/retry|improv|bar|stars/i);
+  });
+
   it('FR-93 a host without subagents records the retry as not independent', () => {
     const id = open('Where do results live k?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     improveDecision(root, id, improvementFor(root, id, weak(), 'v1'), {
       agentId: 'agent-7',
       solo: true,
@@ -255,14 +330,14 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
 
   it('an Adjudicator with no agent id is recorded as unproven', () => {
     const id = open('Where do results live l?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     adjudicate(root, id, { adjudicator: { agent: 'paqad-adjudicator' }, flips: [] });
     expect(packetOf(id).retries!.independence!.independent).toBe(false);
   });
 
   it('an Adjudicator that improved the options is refused', () => {
     const id = open('Where do results live m?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     improveThenRate(root, id, weak(), 'v1');
     expect(() =>
       adjudicate(
@@ -276,7 +351,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
 
   it('two writers on one packet do not lose an improvement', () => {
     const id = open('Where do results live n?');
-    scoreDecision(root, id, weak());
+    rateFirst(root, id, weak());
     asAgent('improver-1', () => improveDecision(root, id, improvementFor(root, id, weak(), 'v1')));
     expect(() =>
       asAgent('improver-2', () =>

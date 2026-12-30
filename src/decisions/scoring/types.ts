@@ -90,6 +90,7 @@ export type PacketLeavesBehind = Record<string, PacketLeavesBehindEntry>;
 export interface PacketUndoClass {
   class: UndoClass;
   rule: string;
+  by_option?: Record<string, UndoClass>;
 }
 
 export interface HeldLens {

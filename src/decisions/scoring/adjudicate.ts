@@ -9,6 +9,7 @@ import { checkEvidence, sanitizeAgentText } from './evidence.js';
 import { assertNoEffortArgument } from './effort-language.js';
 import { STAR_BAR, SCRIPT_ANSWERED_CHECK, lensByNumber } from './lenses.js';
 import { rankOptions, type RankableOption } from './order.js';
+import { withPacketLock } from './packet-lock.js';
 import { retryStatus, type RetryStatus } from './retries.js';
 import { recommendedByLabel } from './recommended-by.js';
 import {
@@ -169,6 +170,15 @@ export function adjudicate(
   raw: unknown,
   options: { agentId?: string | undefined; displayName?: string; now?: () => Date } = {},
 ): AdjudicationOutcome {
+  return withPacketLock(projectRoot, id, () => adjudicateLocked(projectRoot, id, raw, options));
+}
+
+function adjudicateLocked(
+  projectRoot: string,
+  id: string,
+  raw: unknown,
+  options: { agentId?: string | undefined; displayName?: string; now?: () => Date },
+): AdjudicationOutcome {
   const packet = readPendingContractPacket(projectRoot, id);
   if (packet === null || !packet.scores) {
     throw new Error(`Pending decision ${id} is not found or has no rating to check.`);
@@ -184,14 +194,16 @@ export function adjudicate(
     option_key: key,
     score: scores[key],
     leaves_behind: packet.leaves_behind?.[key],
+    undo_class: packet.undo_class?.by_option?.[key],
   }));
   const ranked = rankOptions(rankable);
   const best = ranked[0];
+  const bestUndo = best.undo_class ?? packet.undo_class?.class;
   const retry = retryStatus(scores, packet.retries);
   const sensitive = evaluateSensitive(
     {
       category: packet.category,
-      undoClass: packet.undo_class?.class,
+      undoClass: bestUndo,
       scores,
       pickedKey: best.option_key,
     },
@@ -226,6 +238,9 @@ export function adjudicate(
             },
           },
         }
+      : {}),
+    ...(packet.undo_class && best.undo_class
+      ? { undo_class: { ...packet.undo_class, class: best.undo_class } }
       : {}),
     recommendation: best.option_key,
     recommendation_text:
