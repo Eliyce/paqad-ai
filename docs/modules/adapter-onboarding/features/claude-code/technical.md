@@ -154,7 +154,8 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   ended or started again.
 - **What releases an older continue.** A user interrupt on the same change and stage, in every
   session's stop file, also when the interrupt itself is not stored because a stage agent is live.
-  Without this, a second `continue paqad` after an interrupt would say `already resumed`.
+  Without this, a second `continue paqad` after an interrupt would say `already resumed`. A continue
+  that started before a newer interrupt keeps that interrupt and takes no claim on the stage.
 - **Limits.**
   - Nothing is stored while a stage agent of the change is live, because the stage did not stop. A
     stage in a background agent keeps showing as running after Esc.
@@ -406,8 +407,8 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   body code.
 - **Instruments.** STAGE shows eight labelled cells (Intake Plan Spec Build Review Checks Docs
   Deliver) with `●` done, `▸` running, `○` not yet, `–` not required, `✗` failed and `◐` marked
-  without recorded work, and a status such as `Build · 12:08` or `paused for you`. HIGH TABLE shows
-  one column per seat with a two-letter role (PO AA QA UF, on-call seats such as SA IA DO) and the
+  without recorded work, and a status such as `Build · 12:08`, `Build · paused`
+  while a stop leads, or `Build · paused for you`. HIGH TABLE shows one column per seat with a two-letter role (PO AA QA UF, on-call seats such as SA IA DO) and the
   chief `CA` after a separator, with `●` note landed, `◉` writing, `○` seated, chief `◆` ruled or `◇`
   waiting (amber when it needs answers), and a status of `n standing`, `x of y notes`, `chief is
   ruling`, `needs answers` or `spec approved`; it is not drawn on the fast lane. SHIP shows Edit
