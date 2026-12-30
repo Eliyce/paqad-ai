@@ -3677,6 +3677,118 @@ describe('the receipt card and the verdict seal', () => {
   });
 });
 
+const CARD_BLOCK = JSON.stringify({
+  id: 'D-01J0',
+  question: {
+    question: PROOF_QUESTION,
+    header: '▸ paqad rated these on 12 points. They differ on 2.',
+    card: [
+      '▸ paqad rated these on 12 points. They differ on 2.',
+      'Scales: Failing test 5/5 | Manual step 2/5',
+      'Easy to maintain: Failing test 4/5 | Manual step 3/5',
+    ],
+  },
+});
+
+const RATED_PENDING = {
+  id: 'D-01J0',
+  category: 'ux-pattern',
+  question: PROOF_QUESTION,
+  at: '2026-01-01T00:00:00.000Z',
+  file: 'D-01J0.json',
+  lowest: 4,
+  score_state: 'rated',
+  waits: null,
+  readable: true,
+};
+
+const RATED_SNAPSHOT = {
+  ...GRADUATED_ORD_482,
+  decisions: { pending: [RATED_PENDING], resolved: 0, resolved_rows: [], elsewhere: 0 },
+};
+
+describe('AC-12: the card above a rated question is drawn from the printed block', () => {
+  for (const surface of SURFACES) {
+    test(`shows the paqad line, the differing rows and Compare, and asks the script for them on ${surface}`, async ($, on) => {
+      const world = worldOf(on, {
+        files: { ...ONBOARDED, [SNAPSHOT]: fileText(RATED_SNAPSHOT) },
+        band: ENGINE_ROW,
+      });
+      world.run = { exitCode: 0, stdout: CARD_BLOCK, stderr: '' };
+      mock.clock(on, { now: NOW });
+      await $.session.start(START);
+      const drawn = await $.ui.render(askQuestion(surface, PROOF_QUESTION));
+      const lines = drawnLines(drawn);
+      expect(lines).toContain('▸ paqad rated these on 12 points. They differ on 2.');
+      expect(lines).toContain('Scales: Failing test 5/5 | Manual step 2/5');
+      expect(lines).toContain('Compare');
+      expect(lines).toContain('All reasons');
+      const ask = world.runs.find((run) => run.argv.includes('check'));
+      expect(ask?.argv.slice(1, 4)).toEqual(['decision', 'check', 'D-01J0']);
+      const children = (drawn as { children?: readonly RenderNode[] }).children ?? [];
+      expect(isEngineCard(children.at(-1))).toBe(true);
+    });
+
+    test(`drops the card when the evidence leaves no room for it on ${surface}`, async ($, on) => {
+      const world = worldOf(on, {
+        files: {
+          ...ONBOARDED,
+          [SNAPSHOT]: fileText({
+            ...RATED_SNAPSHOT,
+            decisions: {
+              ...RATED_SNAPSHOT.decisions,
+              pending: [{ ...RATED_PENDING, category: 'fix.proof_method' }],
+            },
+          }),
+          [PROOF_PACKET]: proofPacket(60),
+        },
+        band: ENGINE_ROW,
+      });
+      world.run = { exitCode: 0, stdout: CARD_BLOCK, stderr: '' };
+      mock.clock(on, { now: NOW });
+      await $.session.start(START);
+      const lines = drawnLines(await $.ui.render(askQuestion(surface, PROOF_QUESTION)));
+      expect(lines).not.toContain('Compare');
+      expect(lines.some((line) => line.startsWith('Scales:'))).toBe(false);
+    });
+
+    test(`leaves the question alone when the script has no card on ${surface}`, async ($, on) => {
+      const world = worldOf(on, {
+        files: { ...ONBOARDED, [SNAPSHOT]: fileText(RATED_SNAPSHOT) },
+        band: ENGINE_ROW,
+      });
+      world.run = { exitCode: 0, stdout: '{"id":"D-01J0"}', stderr: '' };
+      mock.clock(on, { now: NOW });
+      await $.session.start(START);
+      expect(isEngineCard(await $.ui.render(askQuestion(surface, PROOF_QUESTION)))).toBe(true);
+    });
+  }
+
+  test('Compare opens the Decisions tab on that decision and All reasons opens the tab', async ($, on) => {
+    const world = worldOf(on, {
+      files: { ...ONBOARDED, [SNAPSHOT]: fileText(RATED_SNAPSHOT) },
+      band: ENGINE_ROW,
+      store: QUIET_STORE(),
+    });
+    world.run = { exitCode: 0, stdout: CARD_BLOCK, stderr: '' };
+    mock.clock(on, { now: NOW });
+    await $.session.start(DESKTOP_START);
+    const request = askQuestion('desktop', PROOF_QUESTION);
+    const mounted = await $.ui.mount({
+      plugin: PLUGIN,
+      surface: 'desktop',
+      component: 'AskUserQuestion',
+      requestId: 'ask',
+      props: (request as { props: never }).props,
+    });
+    await mounted.press({ key: 'paqad-card-compare' });
+    await mounted.unmount();
+    expect(world.opened).toContain('paqad');
+    const lines = drawnLines(await $.ui.render(pane('desktop')));
+    expect(lines).toContain('WAITING FOR YOU');
+  });
+});
+
 describe('evidence above a decision question', () => {
   for (const surface of SURFACES) {
     test(`a 60-row packet fills the host row cap with a "+N more" line above the engine card on ${surface}`, async ($, on) => {

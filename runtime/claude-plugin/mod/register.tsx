@@ -10,11 +10,18 @@ import type {
 } from 'claude-code';
 
 import {
+  CARD_ALL_REASONS,
+  CARD_COMPARE,
+  cardFits,
+  cardFromBlock,
+  cardLines,
+  decisionCheckArgs,
   evidenceCard,
   evidenceRowLimit,
   evidenceRows,
   isOwnQuestion,
   matchPending,
+  matchRated,
   pendingPacketPath,
   questionTexts,
 } from './ask-evidence';
@@ -1216,6 +1223,28 @@ async function openedDecisionOf(
   return { id, text: await readText($, joinPath(live.root, `${dir}/${file}`)) };
 }
 
+async function ratedCard($: EngineInterface, root: string, id: string): Promise<string[] | null> {
+  const program = await paqadProgram($);
+  if (program === null) return null;
+  try {
+    const result = await $.process.run(decisionCheckArgs(program, id, root), {
+      cwd: root,
+      timeoutMs: PAQAD_CLI_TIMEOUT_MS,
+    });
+    return cardFromBlock(result.stdout);
+  } catch {
+    return null;
+  }
+}
+
+async function compareReasons($: EngineInterface, id: string): Promise<void> {
+  try {
+    await update($, decisionOpenAtom, () => id);
+    await showLedger($, 'decisions');
+    await syncTick($);
+  } catch {}
+}
+
 async function answerInChat($: EngineInterface, text: string): Promise<void> {
   let filled = false;
   try {
@@ -2095,14 +2124,34 @@ export const register: Register = (on) => {
     const decision = matchPending(texts, pending);
     const path = decision ? pendingPacketPath(at.root, decision.id) : null;
     const rows = path ? evidenceRows(await readText($, path)) : [];
+    const shown = evidenceCard(rows, evidenceRowLimit(e.surface));
+    const rated = matchRated(texts, pending);
+    const found = rated ? await ratedCard($, at.root, rated.id) : null;
+    const card = found !== null && cardFits(found, e.surface, shown.length) ? found : null;
     const engine = await next(e);
-    if (rows.length === 0) return engine;
-    const { Box, Text } = $.ui.resolve(e);
+    if (shown.length === 0 && card === null) return engine;
+    const { Box, Text, Button } = $.ui.resolve(e);
     return (
       <Box flexDirection="column">
-        {evidenceCard(rows, evidenceRowLimit(e.surface)).map((line) =>
-          drawLine(Text, line, 'truncate'),
-        )}
+        {shown.map((line) => drawLine(Text, line, 'truncate'))}
+        {card && rated ? (
+          <Box key="paqad-card" flexDirection="column">
+            {cardLines(card).map((line) => drawLine(Text, line, 'truncate'))}
+            <Box flexDirection="row" columnGap="sm">
+              <Button key="paqad-card-compare" onPress={() => void compareReasons($, rated.id)}>
+                {CARD_COMPARE}
+              </Button>
+              <Button
+                plain
+                dimColor
+                key="paqad-card-all"
+                onPress={() => void showLedger($, 'decisions').then(() => syncTick($))}
+              >
+                {CARD_ALL_REASONS}
+              </Button>
+            </Box>
+          </Box>
+        ) : null}
         {engine as RenderElement}
       </Box>
     );
