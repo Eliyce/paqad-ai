@@ -364,7 +364,7 @@ describe.each(Object.keys(CAUSES) as Cause[])(
       }
       const shown = building(snapshotOf(), { ship: pending, delivery_plan: null });
       expect(card(shown).strip).toMatchObject({
-        deliveryValue: 'PR #7 · CI running',
+        deliveryValue: `PR #${pending.pr_number} · CI running`,
         deliveryTone: 'acc',
       });
       expect(deliveryStrip(shown).steps.at(-1)).toEqual({ label: 'CI', state: 'run' });
