@@ -366,6 +366,15 @@ describe('.github/workflows/ci.yml', () => {
       expect([...positions].sort((a, b) => a - b)).toEqual(positions);
     });
 
+    it('AC-61: keeps every ChatGPT verdict pending, with no keep or drop line, and checks the file in CI', () => {
+      const text = readFileSync('plugins/discovery/hosts/chatgpt.md', 'utf8');
+      const rows = text.split('\n').filter((line) => /^\| U-\d+/.test(line));
+      expect(rows).toHaveLength(14);
+      for (const row of rows) expect(row.split('|').at(4)?.trim(), row).toBe('pending');
+      expect(text).not.toMatch(/^\W*(keep|drop)\b/im);
+      expect(indexOf('python tests/ci/check_host_verdicts.py')).toBeGreaterThanOrEqual(0);
+    });
+
     it('AC-20 AC-21: packs the ChatGPT zip twice, compares the bytes, then runs the submission check', () => {
       const zip = stepRuns[indexOf('package_chatgpt.py')]!;
       expect(zip.match(/package_chatgpt\.py/g)).toHaveLength(2);
