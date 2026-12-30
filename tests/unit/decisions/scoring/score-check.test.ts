@@ -339,7 +339,7 @@ describe('score_check on a packet', () => {
     ).toThrow(/fixed questions/);
   });
 
-  it('adds the old and new optional fields beside each other so old packets still open', () => {
+  it('AC-15 adds the old and new optional fields beside each other so old packets still open', () => {
     const id = open();
     rate(id, fullFile());
     const raw = JSON.parse(

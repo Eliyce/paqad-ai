@@ -20,7 +20,7 @@ import { option, scoreFile } from './fixtures.js';
 const WEAK = { 5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] as const, short: 'Adds a call' } };
 const CHANGE = 'change-refusals';
 
-describe('the thirteen refusals each stop one thing', () => {
+describe('AC-25 the thirteen refusals each stop one thing', () => {
   let root: string;
 
   beforeEach(() => {

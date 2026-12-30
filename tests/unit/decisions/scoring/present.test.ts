@@ -45,7 +45,7 @@ function packetWith(
   };
 }
 
-describe('AC-10 AC-11 the printed question', () => {
+describe('AC-10 AC-11 AC-12 the printed question', () => {
   it('puts the recommended option first with the display name, and one star line each', () => {
     const packet = packetWith({ b: {}, a: ONE_MISS });
     const shown = presentRated(packet, { displayName: 'paqad' })!;
