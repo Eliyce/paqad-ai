@@ -4,6 +4,8 @@ export * from './leaves-behind.js';
 export * from './lenses.js';
 export * from './limits.js';
 export * from './order.js';
+export * from './present.js';
+export * from './recommended-by.js';
 export * from './retries.js';
 export * from './score-check.js';
 export * from './score.js';

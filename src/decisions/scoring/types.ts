@@ -17,6 +17,7 @@ export interface LensRatingInput {
   applicable?: boolean;
   answers?: CheckAnswer[];
   reason: string;
+  short?: string;
   evidence?: EvidencePointer[];
 }
 
@@ -65,6 +66,7 @@ export interface LensScore {
   answers: CheckAnswer[];
   missed: string[];
   reason: string;
+  short?: string;
   evidence: EvidencePointer[];
 }
 

@@ -17,6 +17,7 @@ export function lensRating(
     lens,
     answers: full,
     reason: `Lens ${lens} holds.`,
+    short: 'Leaves more to look after',
     evidence: [FILE_EVIDENCE],
     ...extra,
   };

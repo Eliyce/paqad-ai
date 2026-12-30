@@ -94,6 +94,7 @@ export function buildLensScore(input: LensRatingInput, scriptAnswer: CheckAnswer
     answers,
     missed: missedChecksFor(lens, answers),
     reason,
+    ...(input.short !== undefined ? { short: input.short } : {}),
     evidence,
   };
 }

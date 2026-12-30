@@ -1,5 +1,8 @@
-import { notRatedLine } from '@/decisions/scoring/score-check-state.js';
-import type { ScoreCheck } from '@/decisions/scoring/types.js';
+import { currentDisplayName } from '@/bundle/current.js';
+import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
+import { presentFixed, presentRated, type PresentContext } from '@/decisions/scoring/present.js';
+import { notRatedLine, scoreCheckRefusal } from '@/decisions/scoring/score-check-state.js';
+import type { PacketRetries, PacketScores, ScoreCheck } from '@/decisions/scoring/types.js';
 import { answerReusable } from '@/planning/decision-store.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -249,6 +252,9 @@ export interface StoredPendingPacket {
   suggestion?: DecisionSuggestion;
   change?: string;
   score_check?: ScoreCheck;
+  scores?: PacketScores;
+  retries?: PacketRetries;
+  fixed?: boolean;
 }
 
 function pendingFile(projectRoot: string, id: string): string {
@@ -385,6 +391,7 @@ export interface QuestionEntry {
   option_key: string;
   resolve: string;
   always?: true;
+  line?: string;
 }
 
 export interface QuestionBlock {
@@ -393,6 +400,11 @@ export interface QuestionBlock {
   not_shown?: QuestionEntry[];
   other?: string;
   not_rated?: string;
+  header?: string;
+  card?: string[];
+  table?: string[];
+  tag?: string;
+  note?: string;
 }
 
 export const MAX_QUESTION_ENTRIES = 4;
@@ -448,11 +460,43 @@ function canOfferAlways(packet: StoredPendingPacket): boolean {
   );
 }
 
-export function buildQuestionBlock(id: string, packet: StoredPendingPacket): QuestionBlock {
+function ratedBlockParts(
+  id: string,
+  packet: StoredPendingPacket,
+  context: PresentContext,
+): { entries: QuestionEntry[]; extra: Partial<QuestionBlock>; question: string } | null {
+  const shown = presentRated({ ...packet, options: packet.options }, context);
+  if (shown === null) return null;
+  const entries = shown.options.map((option) => ({
+    ...plainEntry(id, { option_key: option.option_key, label: option.name }),
+    ...(option.line ? { line: option.line } : {}),
+  }));
+  const extra: Partial<QuestionBlock> = {
+    ...(shown.header ? { header: shown.header } : {}),
+    ...(shown.card ? { card: shown.card } : {}),
+    ...(shown.table ? { table: shown.table } : {}),
+    ...(shown.tag ? { tag: shown.tag } : {}),
+  };
+  return { entries, extra, question: shown.question };
+}
+
+export function buildQuestionBlock(
+  id: string,
+  packet: StoredPendingPacket,
+  context: PresentContext = {},
+): QuestionBlock {
+  const rated = ratedBlockParts(id, packet, context);
+  const fixed = packet.fixed === true ? presentFixed(packet, context) : null;
   const entries =
+    rated?.entries ??
+    (fixed
+      ? fixed.options.map((option) =>
+          plainEntry(id, { option_key: option.option_key, label: option.name }),
+        )
+      : null) ??
     (packet.suggestion && suggestedEntries(id, packet, packet.suggestion)) ??
     packet.options.map((option) => plainEntry(id, option));
-  const question = packet.title ?? packet.question ?? '';
+  const question = rated?.question ?? packet.title ?? packet.question ?? '';
   const options = entries.slice(0, MAX_QUESTION_ENTRIES);
   if (packet.id === undefined) {
     const notShown = entries.slice(MAX_QUESTION_ENTRIES);
@@ -464,11 +508,19 @@ export function buildQuestionBlock(id: string, packet: StoredPendingPacket): Que
     options,
     other: `paqad-ai decision resolve ${id} other --other "<text>"`,
     ...(notRated !== null ? { not_rated: notRated } : {}),
+    ...(rated?.extra ?? {}),
+    ...(fixed?.note ? { note: fixed.note } : {}),
   };
+}
+
+export interface ScoreRequiredBlock {
+  required: true;
+  next: string;
 }
 
 export type DecisionCheckOutput =
   | { id: string; earlier_check: EarlierCheckBlock | EarlierTitlesBlock }
+  | { id: string; earlier_check: { required: false }; score_check: ScoreRequiredBlock }
   | { id: string; earlier_check: { required: false }; question: QuestionBlock };
 
 function requirePendingFile(projectRoot: string, id: string): StoredPendingPacket {
@@ -487,7 +539,22 @@ export function checkDecision(projectRoot: string, id: string): DecisionCheckOut
   if (packet.earlier_check?.status === 'required') {
     return { id, earlier_check: checkBlockFor(projectRoot, id, packet.earlier_check) };
   }
-  return { id, earlier_check: { required: false }, question: buildQuestionBlock(id, packet) };
+  if (packet.score_check?.status === 'required') {
+    return {
+      id,
+      earlier_check: { required: false },
+      score_check: { required: true, next: scoreCheckRefusal(id) },
+    };
+  }
+  const context = {
+    displayName: currentDisplayName(),
+    auto: autoAppliesToChange(projectRoot, packet.change),
+  };
+  return {
+    id,
+    earlier_check: { required: false },
+    question: buildQuestionBlock(id, packet, context),
+  };
 }
 
 export interface EarlierReadOutput {
@@ -553,6 +620,7 @@ export interface PendingCreateOutput {
   id: string;
   path: string;
   earlier_check?: EarlierCheckBlock | EarlierTitlesBlock;
+  score_check?: ScoreRequiredBlock;
 }
 
 function standingSayLine(label: string, ruleId: string): string {
@@ -573,12 +641,18 @@ export function formatCreateOutput(
       say: standingSayLine(result.reused.label, result.reused.rule),
     };
   }
-  const check = readPendingFile(projectRoot, result.id)?.earlier_check;
-  if (!check) return { id: result.id, path: result.path };
+  const stored = readPendingFile(projectRoot, result.id);
+  const check = stored?.earlier_check;
+  const score: { score_check?: ScoreRequiredBlock } =
+    stored?.score_check?.status === 'required'
+      ? { score_check: { required: true, next: scoreCheckRefusal(result.id) } }
+      : {};
+  if (!check) return { id: result.id, path: result.path, ...score };
   return {
     id: result.id,
     path: result.path,
     earlier_check: checkBlockFor(projectRoot, result.id, check),
+    ...score,
   };
 }
 

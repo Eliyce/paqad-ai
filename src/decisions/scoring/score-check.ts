@@ -8,11 +8,13 @@ import {
 import { DECISION_CATEGORY_DEFAULTS, type DecisionCategory } from '@/planning/decision-packet.js';
 
 import { checkEvidence, sanitizeAgentText } from './evidence.js';
+import { STAR_LINE_TEXT_MAX, assertWithin } from './limits.js';
 import { assertNoEffortArgument } from './effort-language.js';
 import { countLeavesBehind, scriptAnswerForLessBehind } from './leaves-behind.js';
 import { LENS_VERSION, STAR_BAR } from './lenses.js';
 import { rankOptions, type RankableOption } from './order.js';
 import { firstRound, nextRound, retryStatus, type RetryStatus } from './retries.js';
+import { recommendedByLabel } from './recommended-by.js';
 import { MAX_REFUSED_ATTEMPTS, isUnscoredCategory } from './score-check-state.js';
 import { ScoringRefusal, scoreOption, weakestPointText } from './score.js';
 import { evaluateSensitive } from './sensitive.js';
@@ -28,6 +30,7 @@ import type {
 } from './types.js';
 import { UNDO_CLASSES } from './types.js';
 
+export { recommendedByLabel, recommendedSuffix, smallTag } from './recommended-by.js';
 export {
   MAX_REFUSED_ATTEMPTS,
   assertScoreCheckDone,
@@ -38,7 +41,6 @@ export {
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 5;
-const TAG_MAX_CHARS = 12;
 const SENSITIVE_FLAG_MAX = 200;
 
 const AGENT_SUPPLIED_KEYS = new Set([
@@ -76,18 +78,6 @@ export interface ScoreOutcome {
 
 export interface ScoreOptions {
   displayName?: string;
-}
-
-export function recommendedByLabel(name: string = currentDisplayName()): string {
-  return `Recommended by ${name}`;
-}
-
-export function recommendedSuffix(name: string = currentDisplayName()): string {
-  return `(${recommendedByLabel(name)})`;
-}
-
-export function smallTag(name: string = currentDisplayName()): string | null {
-  return Array.from(name).length <= TAG_MAX_CHARS ? name : null;
 }
 
 function walk(
@@ -145,6 +135,12 @@ function textList(field: string, value: unknown): string[] {
   return value.map((item, index) => plainText(`${field}[${index}]`, item));
 }
 
+function shortText(field: string, value: unknown): string {
+  const text = plainText(field, value);
+  assertWithin(field, text, STAR_LINE_TEXT_MAX);
+  return text;
+}
+
 function cleanLens(projectRoot: string, field: string, raw: unknown): LensRatingInput {
   if (typeof raw !== 'object' || raw === null)
     throw new ScoringRefusal(`${field} must be an object.`);
@@ -158,6 +154,7 @@ function cleanLens(projectRoot: string, field: string, raw: unknown): LensRating
     ...(lens.applicable === false ? { applicable: false } : {}),
     ...(lens.answers !== undefined ? { answers: lens.answers } : {}),
     reason: plainText(`${field}.reason`, lens.reason),
+    ...(lens.short !== undefined ? { short: shortText(`${field}.short`, lens.short) } : {}),
     evidence: (evidence ?? []).map((pointer, index) =>
       checkEvidence(projectRoot, `${field}.evidence[${index}]`, pointer),
     ),
@@ -258,7 +255,15 @@ function applyRating(
   const scores: PacketScores = {};
   for (const entry of cleaned) {
     const key = entry.input.option_key;
-    scores[key] = scoreOption(entry.lenses, scriptAnswerForLessBehind(key, entries));
+    const rated = scoreOption(entry.lenses, scriptAnswerForLessBehind(key, entries));
+    for (const lens of rated.lenses) {
+      if (lens.applicable && (lens.score ?? 5) < 5 && lens.short === undefined) {
+        throw new ScoringRefusal(
+          `options[${cleaned.indexOf(entry)}].lenses lens ${lens.lens} scores ${lens.score} and has no short line. Give "short": the weakest point in plain words, at most ${STAR_LINE_TEXT_MAX} characters.`,
+        );
+      }
+    }
+    scores[key] = rated;
   }
 
   const labels = new Map<string, string>(
