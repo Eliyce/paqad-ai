@@ -26,6 +26,7 @@ Open items captured during the foundation documentation pass. Promote to issues 
 Each open `TD-<ULID>` item recorded with `paqad-ai debt add` is listed here, newest first. paqad rewrites the lines between the markers; edit the item files, not this list.
 
 <!-- paqad:tech-debt:start -->
+- [TD-01MB3QKEQAGB7TK33KZ9ZX1CQ6](TD-01MB3QKEQAGB7TK33KZ9ZX1CQ6.md) (bug, medium): checks run says tests fail alone when it never reran them
 - [TD-01MB3J3W84N6VZ7W02EH5FVYZ1](TD-01MB3J3W84N6VZ7W02EH5FVYZ1.md) (bug, low): An interrupt during a running continue can leave no trace
 - [TD-01MB3HE4DWT11S36BBB4V6J2GY](TD-01MB3HE4DWT11S36BBB4V6J2GY.md) (bug, low): The terminal and the Ledger can still show live work during a stop
 - [TD-01MB3G5TR6PDE1J494KCAMWMFW](TD-01MB3G5TR6PDE1J494KCAMWMFW.md) (bug, low): The prompt hook can log a few words of broken input
