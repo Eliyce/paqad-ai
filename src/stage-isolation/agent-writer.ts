@@ -106,7 +106,6 @@ const ONBOARDING_AGENT_ADAPTERS: ReadonlySet<string> = new Set([
 
 export interface RenderStageAgentOptions {
   paqadCommand?: string;
-  /** The project's names; absent for the shipped plugin copy, which keeps paqad's own. */
   branding?: AgentBranding;
 }
 
@@ -122,7 +121,6 @@ export const DEFAULT_AGENT_BRANDING: AgentBranding = Object.freeze({
   namespace: DEFAULT_NAMESPACE,
 });
 
-/** The names a project's generated agents carry, from its bundle.yaml (NAME-1, AGT-1). */
 export function agentBranding(projectRoot: string): AgentBranding {
   return {
     displayName: displayName(projectRoot),
@@ -147,12 +145,10 @@ const DEFAULT_PREFIX_REF = new RegExp(
   'g',
 );
 
-/** Rewrites generated agent text for a project's names. Paths, the command name and PAQAD_ stay. */
 export function brandAgentText(text: string, branding: AgentBranding | undefined): string {
   if (branding === undefined || isDefaultBranding(branding)) return text;
   return (
     text
-      // Function replacers keep a dollar sign in a name literal.
       .replace(DEFAULT_NAMESPACE_REF, () => `${branding.namespace}:`)
       .replace(DEFAULT_PREFIX_REF, () => branding.agentPrefix)
       .replace(DEFAULT_NAME_WORD, () => branding.displayName)

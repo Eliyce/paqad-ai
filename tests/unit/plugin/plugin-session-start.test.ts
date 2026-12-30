@@ -771,7 +771,6 @@ describe('the plugin and runtime version line', () => {
     expect(start(same.project, same.plugin)).toEqual([]);
     rmSync(join(root, 'install'), { recursive: true, force: true });
     const unread = onboarded(null);
-    // FR-12: the removed install now gives the loud checks-off line, and nothing else.
     expect(
       start(unread.project, unread.plugin).filter((line) => !line.startsWith('Checks are off')),
     ).toEqual([]);
@@ -839,7 +838,6 @@ describe('the plugin SessionStart on codex-cli', () => {
 
   it('AC-10 AC-14 FR-21 FR-22: writes 13 agents and the recipes, says the active line, and says restart only when it creates agents', async () => {
     const { project, plugin } = codexProject();
-    // FR-12: the fixture's machine link has no target, so the first start also says checks are off.
     expect(await start(project, plugin)).toEqual([
       codexActiveLine('2.0.0'),
       CODEX_RESTART_LINE,
