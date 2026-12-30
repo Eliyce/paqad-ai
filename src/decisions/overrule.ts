@@ -10,7 +10,7 @@ import {
   writeResolvedContractPacket,
   type ResolvedContractDecision,
 } from './authoring.js';
-import { isAiAnswer } from './decided-by.js';
+import { isAiAnswer, reviewStateOf, type AnswerProbe } from './decided-by.js';
 import { assertNotStageAgent } from './standing-answers.js';
 
 export interface OverruleResult {
@@ -85,4 +85,10 @@ export function overruleDecision(
   };
   const path = writeResolvedContractPacket(projectRoot, next);
   return { id: next.id, path, overrules: id, chosen: optionKey };
+}
+
+export function reviewOf(projectRoot: string, packet: AnswerProbe & { id?: string }) {
+  const state = reviewStateOf(packet);
+  if (state === null || typeof packet.id !== 'string') return state;
+  return overruledBy(projectRoot, packet.id) !== null ? ('overruled' as const) : state;
 }
