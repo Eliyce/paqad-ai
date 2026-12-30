@@ -357,7 +357,7 @@ function interruptDropReason(
   if (held === null) return null;
   const promptedSince =
     file.last_prompt_at !== null && Date.parse(file.last_prompt_at) > Date.parse(held.stopped_at);
-  return held.cause === 'usage_limit' && promptedSince ? null : 'already-recorded';
+  return promptedSince ? null : 'already-recorded';
 }
 
 function interruptedAfter(stop: UsageStop | null, clearedAt: string): boolean {

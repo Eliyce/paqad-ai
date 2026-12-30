@@ -163,6 +163,14 @@ const prompt = (root: string, step: number, sessionId = A, words = 'please fix t
 const resume = (root: string, step: number, sessionId = A) =>
   promptContinueContext(root, sessionId, 'continue paqad', t(step));
 
+function onceAtLock(lockEnd: string, act: () => void): void {
+  seam.whileWaiting = (lockDir) => {
+    if (!lockDir.endsWith(lockEnd)) return;
+    seam.whileWaiting = null;
+    act();
+  };
+}
+
 const stopIn = (root: string, sessionId = A) => readUsageStopFile(root, sessionId).stop;
 const claimIn = (root: string, sessionId = A) => readUsageStopFile(root, sessionId).continued;
 const bytes = (root: string, sessionId = A) =>
@@ -861,6 +869,22 @@ describe('clearing an interrupt', () => {
     expect(stopIn(root)).toBeNull();
     expect(claimIn(root)).toMatchObject({ at: iso(3) });
   });
+
+  it.each([[[]], [[3]]])(
+    'AC-30: a second interrupt while a continue clears the first is kept, with prompts at %j after it',
+    (prompts) => {
+      const { root } = opened();
+      esc(root, 0);
+      onceAtLock('.continue.lock', () => expect(esc(root, 2).action).toBe('recorded'));
+      resume(root, 1);
+      expect(seam.whileWaiting).toBeNull();
+      expect(stopIn(root)).toMatchObject(interruptAt(2));
+      expect(claimIn(root)).toBeNull();
+      for (const step of prompts) prompt(root, step);
+      expect(resume(root, 4)).toContain('restart planning');
+      expect(claimIn(root)).toMatchObject({ at: iso(4) });
+    },
+  );
 
   it('after a slow continue and a newer interrupt, a prompt clears the stop and the next continue restarts', () => {
     const { root } = opened();
