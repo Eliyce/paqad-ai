@@ -251,7 +251,7 @@ describe('agent-opened questions list earlier titles', () => {
         }),
       );
       const { output, id } = await open();
-      expect(Object.keys(output).sort()).toEqual(['id', 'path']);
+      expect(Object.keys(output).sort()).toEqual(['id', 'path', 'score_check']);
       expect(id).not.toBe(waiting);
       expect(stored(id)).not.toHaveProperty('earlier_check');
     });
@@ -476,7 +476,7 @@ describe('agent-opened questions list earlier titles', () => {
       ...['a', 'b', 'c', 'd', 'e', 'f'].flatMap((key) => ['--option', `${key}=${key}`]),
     );
     const output = JSON.parse(raw);
-    expect(Object.keys(output).sort()).toEqual(['id', 'path']);
+    expect(Object.keys(output).sort()).toEqual(['id', 'path', 'score_check']);
     const refused = await run('resolve', output.id, 'a', '--always');
     expect(refused.err).toContain('no stable fingerprint');
     process.exitCode = undefined;

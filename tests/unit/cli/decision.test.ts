@@ -120,7 +120,7 @@ describe('paqad-ai decision command', () => {
   describe('earlier check on open', () => {
     it('AC-4 prints exactly id and path with no earlier answers, and the packet has no check', async () => {
       const { output } = await openQuestion('Where should nightly reports be stored');
-      expect(Object.keys(output).sort()).toEqual(['id', 'path']);
+      expect(Object.keys(output).sort()).toEqual(['id', 'path', 'score_check']);
       expect(JSON.parse(pendingBytes(output.id as string))).not.toHaveProperty('earlier_check');
     });
 

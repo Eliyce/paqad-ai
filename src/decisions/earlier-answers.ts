@@ -192,6 +192,7 @@ function titlesThatFit(id: string, path: string, eligible: EarlierTitle[]): Earl
     id,
     path,
     earlier_check: titleBlock(id, [], eligible.length),
+    score_check: { required: true, next: scoreCheckRefusal(id) },
   };
   let used = printDecisionOutput(empty).length;
   const fit: EarlierTitle[] = [];
