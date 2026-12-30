@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -55,7 +55,7 @@ describe('FR-91 two writers on one packet do not lose an improvement', () => {
   let script: string;
 
   beforeAll(async () => {
-    work = mkdtempSync(join(tmpdir(), 'paqad-writers-'));
+    work = realpathSync.native(mkdtempSync(join(tmpdir(), 'paqad-writers-')));
     root = join(work, 'project');
     mkdirSync(join(root, '.paqad/configs'), { recursive: true });
     writeFileSync(join(root, 'package.json'), '{\n  "name": "x"\n}\n');
