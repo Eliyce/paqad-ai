@@ -725,6 +725,17 @@ describe('recording an interrupt', () => {
     expect(claimIn(root)).toMatchObject({ at: iso(3) });
   });
 
+  it('AC-30: a claim a slow continue writes just before the interrupt is stored is released', () => {
+    const { root } = opened();
+    onceAtLock(`${hudUsageStopPath(root, A)}.lock`, () => resume(root, 1));
+    expect(esc(root, 2).action).toBe('recorded');
+    expect(seam.whileWaiting).toBeNull();
+    expect(stopIn(root)).toMatchObject(interruptAt(2));
+    expect(claimIn(root)).toBeNull();
+    prompt(root, 3);
+    expect(resume(root, 4)).toContain('restart planning');
+  });
+
   it('a lock left behind by an unrelated session neither delays nor fails a continue', () => {
     const { root } = opened();
     lane(root, {}, B, 'ORD-10');

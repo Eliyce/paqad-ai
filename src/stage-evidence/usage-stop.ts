@@ -391,9 +391,9 @@ export function recordUsageStop(
   if (stage === null) return { recorded: false, reason: 'no-running-stage' };
   const change = featureChangeKey(dirName);
   const interrupt = input.cause === 'interrupt';
-  if (interrupt) {
+  if (interrupt && liveStageAgents(rows).length > 0) {
     releaseClaims(projectRoot, change, stage, at);
-    if (liveStageAgents(rows).length > 0) return { recorded: false, reason: 'stage-agent-live' };
+    return { recorded: false, reason: 'stage-agent-live' };
   }
   const starts = stageStarts(rows, stage);
   const limitDropReason = (file: UsageStopFile, held: UsageStop | null): StopDropReason | null => {
@@ -402,11 +402,11 @@ export function recordUsageStop(
       atOrBefore(at, file.cleared_at) || clearedThisRun(projectRoot, change, stage, starts);
     return cleared ? 'older-than-clear' : null;
   };
-  return withUsageStopLock(projectRoot, sessionId, () => {
+  const outcome = withUsageStopLock(projectRoot, sessionId, (): RecordStopOutcome => {
     const file = readUsageStopFile(projectRoot, sessionId);
     const held = stopOfStage(file, change, stage);
     const reason = interrupt ? interruptDropReason(file, held, at) : limitDropReason(file, held);
-    if (reason !== null) return { recorded: false, reason } as const;
+    if (reason !== null) return { recorded: false, reason };
     const where = { change, stage, stopped_at: at.toISOString() };
     const stop: UsageStop = interrupt
       ? { cause: 'interrupt', ...where }
@@ -418,8 +418,10 @@ export function recordUsageStop(
           auto_resume: input.autoResume !== false,
         };
     writeUsageStopFile(projectRoot, sessionId, { ...file, stop, pending_context: null });
-    return { recorded: true, stop } as const;
+    return { recorded: true, stop };
   });
+  if (interrupt) releaseClaims(projectRoot, change, stage, at);
+  return outcome;
 }
 
 export function markAutoResumeOff(projectRoot: string, sessionId: string): boolean {
