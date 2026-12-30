@@ -134,10 +134,14 @@ export function presentRated(
   };
 }
 
+export function cardLensNumbers(scores: PacketScores, differing: number[]): number[] {
+  const ranked = [...differing].sort((a, b) => spread(scores, b) - spread(scores, a) || a - b);
+  return ranked.slice(0, CARD_ROW_LIMIT);
+}
+
 export function cardRows(packet: PresentPacket, differing: number[]): string[] {
   const scores = packet.scores as PacketScores;
-  const ranked = [...differing].sort((a, b) => spread(scores, b) - spread(scores, a) || a - b);
-  return ranked.slice(0, CARD_ROW_LIMIT).map((number) => {
+  return cardLensNumbers(scores, differing).map((number) => {
     const cells = packet.options
       .filter((option) => scores[option.option_key])
       .map((option) => {

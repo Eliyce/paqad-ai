@@ -18,6 +18,8 @@ import {
 } from '@/dashboard/approvals.js';
 import { readDecision, writeDecision } from '@/module-decisions/store.js';
 import type { ModuleDecision } from '@/module-decisions/schema.js';
+import { currentDisplayName } from '@/bundle/current.js';
+import { scoreOption } from '@/decisions/scoring/score.js';
 import { DecisionStore } from '@/planning/decision-store.js';
 import type { DecisionPacket } from '@/planning/decision-packet.js';
 
@@ -86,6 +88,22 @@ function makeProposal(over: Partial<ModuleDecision> = {}): ModuleDecision {
   };
 }
 
+import { allLenses } from './../decisions/scoring/fixtures.js';
+
+function ratedPacket(overrides: Partial<DecisionPacket> = {}): DecisionPacket {
+  const strong = scoreOption(allLenses(), 'yes');
+  const weak = scoreOption(
+    allLenses({ 5: { answers: ['no', 'no', 'yes', 'yes', 'yes'], short: 'Adds a model call' } }),
+    'yes',
+  );
+  return makePacket({
+    recommendation: 'reuse-button',
+    recommendation_reason: 'It rates highest.',
+    scores: { 'reuse-button': strong, 'make-new': weak },
+    ...overrides,
+  });
+}
+
 describe('dashboard approvals', () => {
   let root: string;
 
@@ -128,7 +146,7 @@ describe('dashboard approvals', () => {
         recommendation: null,
         requested_by: 'codex-cli',
       });
-      expect(feed.pauses[0].options[0]).toEqual({
+      expect(feed.pauses[0].options[0]).toMatchObject({
         option_key: 'reuse-button',
         label: 'Reuse Button',
         one_line_preview: 'If you pick this, we will update src/components/Button.tsx.',
@@ -156,6 +174,110 @@ describe('dashboard approvals', () => {
       expect(feed.pauses.map((p) => p.id)).toEqual([WID]);
       expect(feed.proposals).toEqual([]);
       expect(feed.pendingCount).toBe(1);
+    });
+  });
+
+  describe('the stars on the Approvals screen', () => {
+    it('shows stars, the weakest point, the comparison and Recommended by on the first option', () => {
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(ratedPacket());
+      const [item] = buildApprovalsFeed(root).pauses;
+      expect(item?.rated).toBe(true);
+      const byKey = Object.fromEntries(
+        (item?.options ?? []).map((option) => [option.option_key, option]),
+      );
+      expect(byKey['reuse-button']).toMatchObject({
+        stars: 5,
+        recommended_by: `Recommended by ${currentDisplayName()}`,
+        note: null,
+      });
+      expect(byKey['make-new']).toMatchObject({
+        stars: 3,
+        weakest: 'Adds a model call',
+        recommended_by: null,
+        note: 'Below the bar',
+      });
+      expect(item?.options[0]?.option_key).toBe('reuse-button');
+      expect(item?.compare).toHaveLength(1);
+      expect(item?.compare[0]?.cells.map((cell) => cell.score)).toEqual([5, 3]);
+      expect(item?.bar_note).toBeNull();
+    });
+
+    it('says best of these and never Recommended by when the best option is below the bar after three retries', () => {
+      const weak = scoreOption(
+        allLenses({ 5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] } }),
+        'yes',
+      );
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(
+        ratedPacket({
+          scores: { 'reuse-button': weak, 'make-new': weak },
+          retries: { count: 3, rounds: [], replaced: [] },
+        }),
+      );
+      const [item] = buildApprovalsFeed(root).pauses;
+      expect(item?.bar_note).toBe('Below the bar, best of these');
+      expect(item?.options.every((option) => option.recommended_by === null)).toBe(true);
+      expect(item?.options.find((option) => option.option_key === 'reuse-button')?.note).toBe(
+        'Below the bar, best of these',
+      );
+    });
+
+    it('AC-17 gives no stars to a stored score that does not match its answers', () => {
+      const packet = ratedPacket();
+      packet.scores!['reuse-button']!.stars = 4;
+      packet.scores!['make-new']!.stars = 5;
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(packet);
+      const [item] = buildApprovalsFeed(root).pauses;
+      expect(item?.options.every((option) => option.stars === null)).toBe(true);
+      expect(
+        item?.options.some((option) => option.note === 'Score does not match its answers'),
+      ).toBe(true);
+      expect(item?.compare).toEqual([]);
+    });
+
+    it('passes an option name and a reason through as plain text for the view to escape', () => {
+      const store = new DecisionStore(root);
+      store.initialize();
+      const packet = ratedPacket();
+      packet.options[0]!.label = 'Use <img src=x onerror=alert(1)>';
+      packet.scores!['make-new']!.lenses[4]!.short = '<script>bad()</script>';
+      store.writePending(packet);
+      const [item] = buildApprovalsFeed(root).pauses;
+      expect(item?.options.map((option) => option.label)).toContain(
+        'Use <img src=x onerror=alert(1)>',
+      );
+      expect(item?.options.map((option) => option.weakest)).toContain('<script>bad()</script>');
+    });
+
+    it('draws every option as React text, with no raw html', () => {
+      const view = readFileSync(
+        join(process.cwd(), 'graph-ui/src/views/ApprovalsView.tsx'),
+        'utf8',
+      );
+      expect(view).not.toContain('dangerouslySetInnerHTML');
+      expect(view).not.toMatch(/innerHTML/);
+    });
+
+    it('an answer from the screen is a person and the first recorded answer wins', () => {
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(ratedPacket());
+      const first = resolvePauseDecision(root, { decisionId: WID, chosenOptionKey: 'make-new' });
+      expect(first.decided_by).toBe('human');
+      const resolved = store.readResolved(WID) as DecisionPacket & {
+        decided_by?: { kind: string };
+      };
+      expect(resolved.decided_by?.kind).not.toBe('ai');
+      expect(resolved.human_response?.responded_by).toBe('dashboard');
+      expect(() =>
+        resolvePauseDecision(root, { decisionId: WID, chosenOptionKey: 'reuse-button' }),
+      ).toThrow(ApprovalNotFoundError);
+      expect(store.readResolved(WID)?.human_response?.chosen_option_key).toBe('make-new');
     });
   });
 
@@ -234,6 +356,7 @@ describe('dashboard approvals', () => {
         id: WID,
         status: 'resolved',
         chosen_option_key: 'reuse-button',
+        decided_by: 'human',
       });
       expect(store.readPending(WID)).toBeNull();
       const resolved = store.readResolved(WID);
