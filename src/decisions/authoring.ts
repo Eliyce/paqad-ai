@@ -34,7 +34,7 @@ import {
 } from './earlier-answers.js';
 import { assertScoreCheckDone } from './scoring/score-check-state.js';
 import { resolverIdentity, responderFor } from './decided-by.js';
-import { scoreCheckOnOpen } from './scoring/score-check-state.js';
+import { isUnscoredCategory, scoreCheckOnOpen } from './scoring/score-check-state.js';
 import type {
   PacketLeavesBehind,
   PacketRetries,
@@ -86,6 +86,7 @@ export interface PendingContractDecision {
   assumptions?: string[];
   sensitive?: PacketSensitive;
   recommendation_text?: string;
+  fixed?: boolean;
 }
 
 export interface ResolvedContractDecision extends Omit<PendingContractDecision, 'status'> {
@@ -110,6 +111,7 @@ export interface CreateDecisionInput {
   askAnyway?: boolean;
   agentWorded?: boolean;
   scored?: boolean;
+  fixed?: boolean;
 }
 
 export function mintDecisionId(): string {
@@ -204,7 +206,9 @@ export function createPendingDecision(
   const path = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   const check = earlierCheckOnOpen(projectRoot, packet, path, input.agentWorded === true);
   if (check !== null) packet.earlier_check = check;
-  const scoring = scoreCheckOnOpen(packet.category, input.scored === true);
+  const fixed = input.fixed === true || isUnscoredCategory(packet.category);
+  if (fixed) packet.fixed = true;
+  const scoring = scoreCheckOnOpen(packet.category, input.scored === true && !fixed);
   if (scoring !== null) {
     packet.score_check = scoring;
     packet.recommendation = null;

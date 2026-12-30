@@ -303,6 +303,7 @@ function mintForks(input: ArmInput, config: DecisionArmConfig, forks: MintableFo
       options: fork.options,
       recommendation: fork.recommendation,
       origin: 'evidence-armed',
+      scored: true,
       change: featureChangeKey(input.changeKey),
     });
     if (created.reused) {

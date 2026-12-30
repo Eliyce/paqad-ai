@@ -106,6 +106,7 @@ export function mintExpertConflictDecisions(
       options,
       recommendation,
       origin: 'expert-conflict',
+      scored: true,
       ...(dirName ? { change: featureChangeKey(dirName) } : {}),
     });
     if (reused) {

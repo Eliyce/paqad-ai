@@ -30,6 +30,7 @@ export function raiseAuthoringDecision(projectRoot: string, input: AuthoringDeci
     options: input.options,
     recommendation: input.recommendation,
     change: input.change ?? null,
+    fixed: true,
   }).id;
 }
 

@@ -5,8 +5,10 @@ import { PATHS } from '@/core/constants/paths.js';
 import {
   answerPendingDecision,
   createPendingDecision,
+  readPendingContractPacket,
   resolvePendingDecision,
 } from '@/decisions/authoring.js';
+import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
 import type { DecisionOption, DecisionPacket } from '@/planning/decision-packet.js';
 
 export function storeOptions(keys: readonly string[]): DecisionOption[] {
@@ -39,8 +41,23 @@ export function pendingStorePacket(overrides: Partial<DecisionPacket> = {}): Dec
 }
 
 export function keepAnswerAsRule(projectRoot: string, id: string, chosen: string): void {
+  if (readPendingContractPacket(projectRoot, id)?.score_check?.status === 'required') {
+    markQuestionNotRated(projectRoot, id, 'left unrated by the test');
+  }
   answerPendingDecision(projectRoot, id, chosen, '', { always: true });
   rmSync(join(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, `${id}.json`));
+}
+
+export function resolveUnrated(
+  projectRoot: string,
+  id: string,
+  chosen: string,
+  rationale = '',
+): ReturnType<typeof resolvePendingDecision> {
+  if (readPendingContractPacket(projectRoot, id)?.score_check?.status === 'required') {
+    markQuestionNotRated(projectRoot, id, 'left unrated by the test');
+  }
+  return resolvePendingDecision(projectRoot, id, chosen, rationale);
 }
 
 export function seedUnrelatedAnswer(projectRoot: string): string {

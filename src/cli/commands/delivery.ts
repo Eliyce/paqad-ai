@@ -633,6 +633,7 @@ export function resolveOpenPrDecision(
         { option_key: 'no', label: 'Commit only, no PR' },
       ],
       recommendation: normalizeChoice(defaultChoice) ? defaultChoice : 'yes',
+      fixed: true,
       change: dirName ? featureChangeKey(dirName) : null,
     });
     const choice = created.reused ? normalizeChoice(created.reused.chosen) : null;

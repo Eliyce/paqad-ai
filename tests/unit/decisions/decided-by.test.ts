@@ -11,6 +11,7 @@ import {
   reviewStateOf,
 } from '@/decisions/decided-by.js';
 import { createPendingDecision, resolvePendingDecision } from '@/decisions/authoring.js';
+import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
 import { findEarlierQuestions } from '@/decisions/earlier-answers.js';
 import { humanResponseFor, readAnyDecisionPacket } from '@/decisions/packet-shape.js';
 import { findDecisionPrecedents } from '@/planning/decision-precedents.js';
@@ -150,6 +151,7 @@ describe('AC-24 who answered is recorded', () => {
     const first = mintExpertConflictDecisions(projectRoot, merged, []);
     expect(first.minted).toHaveLength(1);
     const id = first.minted[0].id;
+    markQuestionNotRated(projectRoot, id, 'left unrated by the test');
     const resolved = resolvePendingDecision(projectRoot, id, 'add-a-cache', 'ok', {
       decidedBy: { kind: 'ai', agent: 'stage-agent' },
     });

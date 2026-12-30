@@ -133,6 +133,7 @@ export function createDecisionCommand(): Command {
           workstream: options.workstream ?? (process.env.SE_WORKSTREAM?.trim() || null),
           askAnyway: options.askAnyway === true,
           agentWorded: true,
+          scored: true,
         });
         if (result.reused) {
           const active = resolveActiveChange(options.projectRoot, options.session);

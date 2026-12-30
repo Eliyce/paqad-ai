@@ -25,6 +25,7 @@ import { pinSpecPipelineOff } from '../../../shared/spec-pipeline-off.js';
 import {
   keepAnswerAsRule,
   pendingPacketFiles,
+  resolveUnrated,
   seedUnrelatedAnswer,
 } from '../../../shared/store-packet.js';
 
@@ -102,8 +103,10 @@ describe('mintExpertConflictDecisions', () => {
       'stream the CSV in pages — db-expert',
       'generate in a background job — performance-analyst',
     ]);
-    const recommended = packet.options.find((o) => o.option_key === packet.recommendation);
-    expect(recommended?.label).toContain('generate in a background job');
+    expect(packet.recommendation).toBeNull();
+    expect((packet as unknown as { score_check: { status: string } }).score_check.status).toBe(
+      'required',
+    );
     expect(packet.context).toMatch(/\[expert-conflict-fork:[0-9a-f]{16}\]/);
     expect((packet as unknown as { change?: string }).change).toBeUndefined();
   });
@@ -122,7 +125,7 @@ describe('mintExpertConflictDecisions', () => {
     const first = mintExpertConflictDecisions(root, merged, synthesisConflicts, dirName);
     const id = first.minted[0]!.id;
     const key = pending(root)[0]!.packet.options[0]!.option_key;
-    resolvePendingDecision(root, id, key);
+    resolveUnrated(root, id, key);
     const second = mintExpertConflictDecisions(root, merged, synthesisConflicts, dirName);
     expect(second.autoResolved[0]?.source).toBe(id);
     const rows = readSessionDoc(root, DECISION_REUSE_DOC_TYPE, resolveSessionId(root)).filter(
@@ -141,11 +144,7 @@ describe('mintExpertConflictDecisions', () => {
   it('AC-15 records no change for a fork with no bundle', () => {
     const root = tempRoot();
     const first = mintExpertConflictDecisions(root, merged, synthesisConflicts);
-    resolvePendingDecision(
-      root,
-      first.minted[0]!.id,
-      pending(root)[0]!.packet.options[0]!.option_key,
-    );
+    resolveUnrated(root, first.minted[0]!.id, pending(root)[0]!.packet.options[0]!.option_key);
     mintExpertConflictDecisions(root, merged, synthesisConflicts);
     const rows = readSessionDoc(root, DECISION_REUSE_DOC_TYPE, resolveSessionId(root)).filter(
       (row) => row.kind === 'reuse',
@@ -159,7 +158,7 @@ describe('mintExpertConflictDecisions', () => {
     const id = first.minted[0]!.id;
     const packet = pending(root)[0]!.packet;
     const chosenKey = packet.options[1]!.option_key;
-    resolvePendingDecision(root, id, chosenKey, 'go async');
+    resolveUnrated(root, id, chosenKey, 'go async');
 
     const second = mintExpertConflictDecisions(root, merged, synthesisConflicts);
     expect(second.minted).toEqual([]);

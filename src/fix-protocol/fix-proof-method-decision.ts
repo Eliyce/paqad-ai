@@ -133,6 +133,7 @@ export function raiseFixProofMethodDecision(
     options: buildFixProofMethodOptions(qaEngineerFindings(projectRoot, dirName)),
     recommendation: FAILING_TEST_OPTION_KEY,
     origin: 'fix-proof',
+    fixed: true,
     change,
   });
   return { id, raised: reused === undefined };
