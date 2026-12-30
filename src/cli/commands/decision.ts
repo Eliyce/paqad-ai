@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import { Command } from 'commander';
 
@@ -23,6 +24,13 @@ import {
   listStandingAnswers,
   removeStandingAnswer,
 } from '@/decisions/standing-answers.js';
+import {
+  REPLAY_KEY_FILE,
+  extractReplayCases,
+  runReplay,
+  type ReplayKeyEntry,
+  type ReplayRatings,
+} from '@/decisions/scoring/replay.js';
 import { retryBrief } from '@/decisions/scoring/retry-brief.js';
 import { markQuestionNotRated, scoreDecision } from '@/decisions/scoring/score-check.js';
 import { writeFeatureDecisionsIndex } from '@/feature-evidence/decisions-index.js';
@@ -233,6 +241,52 @@ export function createDecisionCommand(): Command {
     .action((id: string, options: { projectRoot: string }) => {
       try {
         console.log(JSON.stringify(retryBrief(options.projectRoot, id), null, 2));
+      } catch (error) {
+        failWith(error);
+      }
+    });
+
+  const replay = command
+    .command('replay')
+    .description(
+      'Replay resolved decisions blind and count how often the stars pick the owner answer',
+    );
+
+  replay
+    .command('cases')
+    .description(
+      'Write 13 overruled and 13 accepted decisions as blind cases, the key stays in the ledger',
+    )
+    .option('--out <file>', 'Write the blind cases here as well as printing them')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action((options: { projectRoot: string; out?: string }) => {
+      try {
+        const extracted = extractReplayCases(options.projectRoot);
+        const keyPath = join(options.projectRoot, REPLAY_KEY_FILE);
+        mkdirSync(dirname(keyPath), { recursive: true });
+        writeFileSync(keyPath, `${JSON.stringify(extracted.key, null, 2)}\n`);
+        const printed = JSON.stringify({ cases: extracted.cases, short: extracted.short }, null, 2);
+        if (options.out) writeFileSync(options.out, `${printed}\n`);
+        console.log(printed);
+      } catch (error) {
+        failWith(error);
+      }
+    });
+
+  replay
+    .command('run')
+    .description('Score the agent ratings per case and print the go or no-go table')
+    .argument('<ratings-file>', 'JSON file: { cases: [{ case_id, options: [...] }] }')
+    .option('--key <file>', 'The answer key written by replay cases')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action((file: string, options: { projectRoot: string; key?: string }) => {
+      try {
+        const ratings = JSON.parse(readFileSync(file, 'utf8')) as ReplayRatings;
+        const key = JSON.parse(
+          readFileSync(options.key ?? join(options.projectRoot, REPLAY_KEY_FILE), 'utf8'),
+        ) as ReplayKeyEntry[];
+        const report = runReplay(ratings, key);
+        console.log(report.table.join('\n'));
       } catch (error) {
         failWith(error);
       }

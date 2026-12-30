@@ -13,3 +13,4 @@ export * from './sensitive.js';
 export * from './types.js';
 export * from './commit-check.js';
 export * from './retry-brief.js';
+export * from './replay.js';
