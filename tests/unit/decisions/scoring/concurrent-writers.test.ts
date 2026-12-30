@@ -62,7 +62,7 @@ describe('FR-91 two writers on one packet do not lose an improvement', () => {
     const entry = join(work, 'child.ts');
     writeFileSync(entry, ENTRY);
     await build({
-      entry: [entry],
+      entry: { child: entry.replace(/\\/g, '/') },
       outDir: work,
       format: ['cjs'],
       platform: 'node',
