@@ -1,3 +1,4 @@
+import { currentDisplayName } from '@/bundle/current.js';
 import {
   readPendingContractPacket,
   resolvePendingDecision,
@@ -43,7 +44,7 @@ export function takeAutoPick(
     projectRoot,
     id,
     verdict.pick,
-    `Decided by paqad (AI). ${why}`,
+    `Decided by ${currentDisplayName()} (AI). ${why}`,
     {
       change: packet.change ?? null,
       decidedBy: {

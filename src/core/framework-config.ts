@@ -569,7 +569,7 @@ const BASE_CONFIG_SPECS: readonly BaseConfigSpec[] = [
     group: 'policy',
     section: 'Decisions (pause-contract tuning)',
     comment:
-      'Lets paqad take its own best rated recommendation, still asks you about sensitive questions, and saves every answer in a committed decision file.',
+      'Lets the framework take its own best rated recommendation, still asks you about sensitive questions, and saves every answer in a committed decision file.',
   },
   {
     key: 'stages_mode',

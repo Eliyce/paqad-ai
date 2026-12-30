@@ -1,3 +1,4 @@
+import { currentDisplayName } from '@/bundle/current.js';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
@@ -322,7 +323,12 @@ export function createDecisionCommand(): Command {
         console.log(
           JSON.stringify(
             result.taken
-              ? { taken: true, id, chosen: result.chosen, say: 'Decided by paqad (AI)' }
+              ? {
+                  taken: true,
+                  id,
+                  chosen: result.chosen,
+                  say: `Decided by ${currentDisplayName()} (AI)`,
+                }
               : { taken: false, id, reason: result.reason },
             null,
             2,

@@ -139,7 +139,7 @@
     "src/stage-isolation/agent-writer.ts": 1,
     "src/stage-isolation/bash-write-guard.ts": 4,
     "src/stage-isolation/must-not-judge.ts": 2,
-    "src/stage-isolation/stage-agents.ts": 9,
+    "src/stage-isolation/stage-agents.ts": 14,
     "src/stage-isolation/stage-brief.ts": 5,
     "src/tech-debt/overview-block.ts": 2,
     "src/update/generated-files-cleanup.ts": 4,

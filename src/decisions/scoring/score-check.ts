@@ -101,7 +101,10 @@ function walk(
 }
 
 export function assertAgentSuppliedNothing(raw: unknown, displayName: string): void {
-  const own = new RegExp(`recommended\\s+by\\s+(?:paqad|${escapeRegExp(displayName)})`, 'i');
+  const own = new RegExp(
+    `recommended\\s+by\\s+(?:${escapeRegExp(currentDisplayName())}|${escapeRegExp(displayName)})`,
+    'i',
+  );
   walk(raw, (key, item, path) => {
     if (key !== null && AGENT_SUPPLIED_KEYS.has(key)) {
       throw new ScoringRefusal(
@@ -404,7 +407,9 @@ export function scoreDecision(
     throw new Error(`Pending decision ${id} not found, or it is not a packet that can be rated.`);
   }
   if (isUnscoredCategory(packet.category)) {
-    throw new Error(`${id} is one of paqad's own fixed questions. It gets no stars.`);
+    throw new Error(
+      `${id} is one of ${currentDisplayName()}'s own fixed questions. It gets no stars.`,
+    );
   }
   const displayName = options.displayName ?? currentDisplayName();
   try {
@@ -439,7 +444,9 @@ export function markQuestionNotRated(
   const packet = readPendingContractPacket(projectRoot, id);
   if (packet === null) throw new Error(`Pending decision ${id} not found.`);
   if (isUnscoredCategory(packet.category)) {
-    throw new Error(`${id} is one of paqad's own fixed questions. It gets no stars.`);
+    throw new Error(
+      `${id} is one of ${currentDisplayName()}'s own fixed questions. It gets no stars.`,
+    );
   }
   return markNotRated(projectRoot, packet, sanitizeAgentText(reason) || 'no reason given');
 }

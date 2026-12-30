@@ -1,3 +1,4 @@
+import { currentDisplayName } from '@/bundle/current.js';
 import { READINESS_DECISION_TITLE } from '@/visual-evidence/readiness.js';
 import { readResolvedPackets } from '@/planning/decision-precedents.js';
 import { answerReusable } from '@/planning/decision-store.js';
@@ -237,6 +238,6 @@ function replayTable(report: Omit<ReplayReport, 'table'>): string[] {
     ),
     '',
     'Between the lines, change the checks and run the replay again.',
-    'This table counts matches. The owner reads it and calls go or no-go. paqad never calls a go.',
+    `This table counts matches. The owner reads it and calls go or no-go. ${currentDisplayName()} never calls a go.`,
   ];
 }

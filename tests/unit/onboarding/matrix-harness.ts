@@ -56,6 +56,8 @@ const PROJECT_SKILL_DIRS = [
   '.aider/skills',
 ];
 const TEAM_STAGE_HELPERS = [
+  'paqad-adjudicator.md',
+  'paqad-assessor.md',
   'paqad-checks.md',
   'paqad-chief-architect.md',
   'paqad-development.md',

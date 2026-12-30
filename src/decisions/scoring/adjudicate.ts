@@ -1,3 +1,4 @@
+import { currentDisplayName } from '@/bundle/current.js';
 import {
   readPendingContractPacket,
   writePendingContractPacket,
@@ -189,7 +190,7 @@ export function adjudicate(
   );
   const stars = best.score.stars;
   const weakest = weakestPointText(best.score);
-  const name = options.displayName ?? 'paqad';
+  const name = options.displayName ?? currentDisplayName();
   const next: AdjudicationNext =
     stars >= STAR_BAR && !sensitive.sensitive ? 'take-pick' : retry.needsRetry ? 'retry' : 'person';
   const updated: PendingContractDecision = {

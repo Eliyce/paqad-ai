@@ -1,3 +1,4 @@
+import { currentDisplayName } from '@/bundle/current.js';
 import { DecisionStore } from '@/planning/decision-store.js';
 
 import { AI_RESPONDER, HUMAN_RESPONDER } from './decided-by.js';
@@ -13,7 +14,9 @@ export interface StoreAiAnswer {
 export function assertMarkedAsAi(responder: string): string {
   const name = responder.trim();
   if (name === '' || name.toLowerCase() === HUMAN_RESPONDER) {
-    throw new Error('An answer an agent or paqad records is marked as AI, never as human.');
+    throw new Error(
+      `An answer an agent or ${currentDisplayName()} records is marked as AI, never as human.`,
+    );
   }
   return name;
 }

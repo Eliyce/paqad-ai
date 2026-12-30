@@ -218,7 +218,6 @@ export interface ConfigSetResult {
   error?: string;
 }
 
-/** config set, plus the VER-2 warning when bundle.yaml manages the version. */
 export function setUpdateSetting(
   projectRoot: string,
   rawKey: string,

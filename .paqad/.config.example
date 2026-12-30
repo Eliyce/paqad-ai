@@ -100,7 +100,7 @@
 # How often paqad stops to ask you instead of making a choice itself. (env: PAQAD_DECISIONS_ASK_THRESHOLD)
 # decisions_ask_threshold=strict
 # decisions.yaml: auto
-# Lets paqad take its own best rated recommendation, still asks you about sensitive questions, and saves every answer in a committed decision file. (env: PAQAD_AUTO_DECISIONS)
+# Lets the framework take its own best rated recommendation, still asks you about sensitive questions, and saves every answer in a committed decision file. (env: PAQAD_AUTO_DECISIONS)
 # auto_decisions=false
 
 # ── authoring.yaml ──────────────────────────────────────────
