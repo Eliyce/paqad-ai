@@ -123,6 +123,7 @@ describe('the High Table agents are never a stage (AC-42)', () => {
       'paqad-expert',
       'paqad-chief-architect',
       'paqad-assessor',
+      'paqad-improver',
       'paqad-adjudicator',
     ]);
   });

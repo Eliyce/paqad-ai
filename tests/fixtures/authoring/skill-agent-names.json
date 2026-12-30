@@ -727,6 +727,11 @@
       "name": "paqad-expert"
     },
     {
+      "path": "runtime/claude-plugin/agents/paqad-improver.md",
+      "folder": "paqad-improver",
+      "name": "paqad-improver"
+    },
+    {
       "path": "runtime/claude-plugin/agents/paqad-onboarding-analyze.md",
       "folder": "paqad-onboarding-analyze",
       "name": "paqad-onboarding-analyze"

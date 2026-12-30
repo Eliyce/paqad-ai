@@ -226,6 +226,7 @@ describe('stage-agent turn limits and Report sections', () => {
     'paqad-expert': 20,
     'paqad-chief-architect': 30,
     'paqad-assessor': 25,
+    'paqad-improver': 25,
     'paqad-adjudicator': 20,
   };
   const ONBOARDING_TURNS: Record<string, number> = {

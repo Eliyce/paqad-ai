@@ -35,6 +35,7 @@
     "./runtime/claude-plugin/agents/paqad-expert.md",
     "./runtime/claude-plugin/agents/paqad-chief-architect.md",
     "./runtime/claude-plugin/agents/paqad-assessor.md",
+    "./runtime/claude-plugin/agents/paqad-improver.md",
     "./runtime/claude-plugin/agents/paqad-adjudicator.md",
     "./runtime/claude-plugin/agents/paqad-onboarding-docs.md",
     "./runtime/claude-plugin/agents/paqad-onboarding-modules.md",

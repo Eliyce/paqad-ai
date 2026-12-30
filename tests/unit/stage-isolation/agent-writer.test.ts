@@ -39,7 +39,7 @@ describe('writeStageAgents', () => {
     const home = tempDir('paqad-sa-home-');
     const written = writeStageAgents({ homeDir: home });
 
-    expect(written).toHaveLength(30);
+    expect(written).toHaveLength(32);
     const claudeDir = join(home, '.claude/agents');
     const codexDir = join(home, '.codex/agents');
     expect(readdirSync(claudeDir).sort()).toEqual([
@@ -50,6 +50,7 @@ describe('writeStageAgents', () => {
       'paqad-development.md',
       'paqad-documentation-sync.md',
       'paqad-expert.md',
+      'paqad-improver.md',
       'paqad-onboarding-analyze.md',
       'paqad-onboarding-docs.md',
       'paqad-onboarding-modules.md',
@@ -67,6 +68,7 @@ describe('writeStageAgents', () => {
       'paqad-development.toml',
       'paqad-documentation-sync.toml',
       'paqad-expert.toml',
+      'paqad-improver.toml',
       'paqad-onboarding-analyze.toml',
       'paqad-onboarding-docs.toml',
       'paqad-onboarding-modules.toml',
@@ -227,14 +229,14 @@ describe('onboarding agent effort', () => {
 describe('the Codex agents', () => {
   it('FR-14: an agent with no recipe renders no recipe line, and every stage agent names its recipe', () => {
     const rendered = renderStageAgentFiles('codex-cli');
-    expect(rendered).toHaveLength(15);
+    expect(rendered).toHaveLength(16);
     for (const agent of rendered) {
       const recipe = /Read `\.agents\/skills\/([a-z-]+)\/SKILL\.md` first/u.exec(
         agent.content,
       )?.[1];
       if (
         agent.name.startsWith('paqad-onboarding-') ||
-        /expert|chief|assessor|adjudicator/u.test(agent.name)
+        /expert|chief|assessor|improver|adjudicator/u.test(agent.name)
       ) {
         expect(recipe, agent.name).toBeUndefined();
       } else {
@@ -306,7 +308,7 @@ describe('the Codex turn-limit line (AG-007)', () => {
       (agent) =>
         !['paqad-onboarding-modules.toml', 'paqad-onboarding-scripts.toml'].includes(agent.name),
     );
-    expect(stated).toHaveLength(13);
+    expect(stated).toHaveLength(14);
     for (const agent of stated) {
       const instructions = developerInstructions(agent.content);
       expect(STATED_TURN_LIMIT.test(instructions), agent.name).toBe(true);

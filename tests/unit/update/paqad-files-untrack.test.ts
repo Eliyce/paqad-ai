@@ -80,7 +80,7 @@ describe('the one-time untrack of paqad files (FR-18 to FR-22)', () => {
   it('AC-17: untracks each committed paqad agent, keeps it on disk, and prints the line once', () => {
     committedPaqadProject();
     const result = untrackPaqadFiles(root);
-    expect(result.untracked.filter((path) => path.startsWith('.claude/agents/'))).toHaveLength(15);
+    expect(result.untracked.filter((path) => path.startsWith('.claude/agents/'))).toHaveLength(16);
     expect(result.untracked).toContain('.agents/skills/paqad-planning-recipe');
     expect(existsSync(join(root, '.claude/agents/paqad-planning.md'))).toBe(true);
     expect(git('ls-files', '--', '.claude/agents', '.agents/skills')).not.toMatch(/paqad-/u);

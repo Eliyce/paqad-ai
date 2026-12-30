@@ -88,7 +88,7 @@ describe.skipIf(!HAS_DIST)('the session-start refresh (FR-12, FR-16)', () => {
     const root = project();
     expect(run(root).status).toBe(0);
     const agents = join(root, '.claude/agents');
-    expect(readdirSync(agents).filter((name) => name.startsWith('paqad-'))).toHaveLength(15);
+    expect(readdirSync(agents).filter((name) => name.startsWith('paqad-'))).toHaveLength(16);
     unlinkSync(join(agents, 'paqad-planning.md'));
     const first = run(root);
     expect(first.status).toBe(0);

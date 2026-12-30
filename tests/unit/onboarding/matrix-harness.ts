@@ -63,6 +63,7 @@ const TEAM_STAGE_HELPERS = [
   'paqad-development.md',
   'paqad-documentation-sync.md',
   'paqad-expert.md',
+  'paqad-improver.md',
   'paqad-onboarding-analyze.md',
   'paqad-onboarding-docs.md',
   'paqad-onboarding-modules.md',

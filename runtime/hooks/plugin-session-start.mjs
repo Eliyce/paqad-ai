@@ -285,6 +285,7 @@ const HOME_STAGE_AGENTS = [
   'paqad-expert.md',
   'paqad-chief-architect.md',
   'paqad-assessor.md',
+  'paqad-improver.md',
   'paqad-adjudicator.md',
 ];
 

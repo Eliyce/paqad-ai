@@ -127,6 +127,7 @@ export const EXPERT_AGENT_NAME = 'paqad-expert';
 export const CHIEF_ARCHITECT_AGENT_NAME = 'paqad-chief-architect';
 export const ASSESSOR_AGENT_NAME = 'paqad-assessor';
 export const ADJUDICATOR_AGENT_NAME = 'paqad-adjudicator';
+export const IMPROVER_AGENT_NAME = 'paqad-improver';
 
 export interface HighTableAgentDef {
   agentName: string;
@@ -153,6 +154,12 @@ export const HIGH_TABLE_AGENTS: readonly HighTableAgentDef[] = [
     agentName: ASSESSOR_AGENT_NAME,
     claudeTools: READ_ONLY_TOOLS,
     description: `paqad assessor: rates up to four questions, one pass each, and hands a ratings file to decision score. ${DISPATCHED_LINE}`,
+    maxTurns: 25,
+  },
+  {
+    agentName: IMPROVER_AGENT_NAME,
+    claudeTools: READ_ONLY_TOOLS,
+    description: `paqad improver: improves, replaces or combines the options of up to four questions below the bar and saves them with decision improve. ${DISPATCHED_LINE}`,
     maxTurns: 25,
   },
   {
@@ -199,6 +206,9 @@ const SEAT_DO_NOT: readonly string[] = [
   '- Never ask the human: the AskUserQuestion tool is not available to you. A question only a person can answer goes into your artifact, recorded with `paqad-ai spec pipeline experts`; the orchestrator asks it.',
 ];
 
+const RATING_SESSION_STEP =
+  '1. Export the `SE_SESSION` you were given and the `SE_AGENT_ID` your start context names, for every `paqad-ai` command: the script uses your id to tell the raising, improving, rating and checking agents apart. Your brief has what you need, so skip the paqad router and rules.';
+
 const SEAT_SESSION_STEP =
   '1. Export the `SE_SESSION` you were given for every `paqad-ai` command. Your brief has what a seat needs, so skip the paqad router and rules.';
 
@@ -209,6 +219,8 @@ const CHIEF_DEF = (): HighTableAgentDef =>
 
 const ASSESSOR_DEF = (): HighTableAgentDef =>
   HIGH_TABLE_AGENTS.find((def) => def.agentName === ASSESSOR_AGENT_NAME)!;
+const IMPROVER_DEF = (): HighTableAgentDef =>
+  HIGH_TABLE_AGENTS.find((def) => def.agentName === IMPROVER_AGENT_NAME)!;
 const ADJUDICATOR_DEF = (): HighTableAgentDef =>
   HIGH_TABLE_AGENTS.find((def) => def.agentName === ADJUDICATOR_AGENT_NAME)!;
 
@@ -282,20 +294,20 @@ export function buildAssessorAgentBody(): string {
   return [
     '## Objective',
     '',
-    'Rate up to four open decision questions for paqad, one rating pass per question. The orchestrator gives you the question ids and `SE_SESSION`. You judge each option on twelve lenses with five yes or no checks each. paqad adds the stars and picks the recommendation; you never do. You cannot start another subagent.',
+    'Rate up to four open decision questions for paqad, one rating pass per question, from the blind brief only. The orchestrator gives you the question ids and `SE_SESSION`. You judge each option on twelve lenses with five yes or no checks each. paqad adds the numbers and picks the winner; you never do. You cannot start another subagent.',
     '',
     '## Procedure',
     '',
-    SEAT_SESSION_STEP,
-    '2. For each question id run `paqad-ai decision retry-brief <id>`. It prints the options, the lenses, what was rated before and what a retry must change.',
-    '3. Follow the `decision` skill: the host skill, or `base/skills/decision/SKILL.md` under the install directory that `.paqad/framework-path.txt` names. Answer only yes, no or not applicable per check, with a short reason and evidence that points at a real file, rule, doc or earlier decision. Use Read, Grep and Glob only.',
+    RATING_SESSION_STEP,
+    '2. For each question id run only `paqad-ai decision rate-brief <id>`. It prints the question, the options, the lenses and the file format. Rate what it prints.',
+    '3. Follow the `decision` skill: the host skill, or `base/skills/decision/SKILL.md` under the install directory that `.paqad/framework-path.txt` names. For each lens give the evidence and the reason first, then the answers: yes, no or not applicable. Evidence points at a real file, rule, doc or earlier decision. Use Read, Grep and Glob only.',
     '4. Write one ratings file per question as `.paqad/tmp/high-table/<id>-ratings.json`, with a shell heredoc.',
-    '5. Hand it over: `paqad-ai decision score <id> .paqad/tmp/high-table/<id>-ratings.json`. On a refusal, fix what it names and run the verb again. A retry must change an option or add new evidence.',
+    '5. Hand it over: `paqad-ai decision score <id> .paqad/tmp/high-table/<id>-ratings.json`. On a refusal, fix what it names and run the verb again.',
     '',
     ...reportSection(
       'the ratings files you handed to `decision score`',
       ASSESSOR_DEF().maxTurns,
-      'Return one line per question: its id and the stars of its best option.',
+      'Return one line per question: its id and that it was scored.',
     ),
     '',
     '## Stop when',
@@ -305,6 +317,7 @@ export function buildAssessorAgentBody(): string {
     '',
     '## Do not',
     '',
+    '- Never open a decision file under `.paqad/decisions/`, and never run `paqad-ai decision retry-brief` or `paqad-ai decision check`: they show what a blind rater must not see. This is an instruction; nothing blocks the read.',
     '- Never set a recommendation, a star count, a score or a "Recommended by" line: only the script writes them, and `paqad-ai decision score` refuses a file that has one.',
     '- Never argue from build effort, time or cost to build: `paqad-ai decision score` refuses it.',
     '- Never edit source, docs or config: `stage-agent-write-guard.mjs` blocks it; write only under `.paqad/tmp/high-table/`.',
@@ -313,7 +326,47 @@ export function buildAssessorAgentBody(): string {
     '',
     '## Example',
     '',
-    'Two questions: question one has two options that both reach four stars on the first pass; question two has one option at three stars, so you change that option, rate it again and hand over the second file. Return one line for each and `Status: DONE`.',
+    'Two questions: you run `rate-brief` for each, rate every option on the 12 lenses and hand over one ratings file for each. Return one line for each and `Status: DONE`.',
+  ].join('\n');
+}
+
+export function buildImproverAgentBody(): string {
+  return [
+    '## Objective',
+    '',
+    'Improve the options of up to four open decision questions that have an option below 4 stars, one question at a time. The orchestrator gives you the question ids and `SE_SESSION`. You improve, replace or combine options. You never answer a check and you never rate; a different agent rates your result without seeing your brief. You cannot start another subagent.',
+    '',
+    '## Procedure',
+    '',
+    RATING_SESSION_STEP,
+    '2. For each question id run `paqad-ai decision retry-brief <id>`. It prints the question, every option, the stars and reasons, and the history.',
+    '3. Follow the `decision` skill. Find what holds each option below 4 stars and fix that: improve the option, replace it, or combine the strong parts of two.',
+    '4. Write `.paqad/tmp/high-table/<id>-improvement.json` with a shell heredoc: the options (key, label, what the option does, what you changed) and a reason for each option you replaced.',
+    '5. Hand it over: `paqad-ai decision improve <id> .paqad/tmp/high-table/<id>-improvement.json`. On a refusal, fix what it names and run the verb again.',
+    '',
+    ...reportSection(
+      'the improvement files you handed to `decision improve`',
+      IMPROVER_DEF().maxTurns,
+      'Return one line per question: its id and that the improvement is waiting for a rater.',
+    ),
+    '',
+    '## Stop when',
+    '',
+    '- Every question you were given has a waiting improvement.',
+    '- You were given more than four questions: improve four and return `Status: NEEDS_CONTEXT` naming the rest.',
+    '- `decision improve` says every option has 4 stars or more or the three retries are used: skip that question.',
+    '',
+    '## Do not',
+    '',
+    '- Never answer a check, write a score, a ranking or a recommendation, and never rate: `paqad-ai decision improve` refuses a file that holds answers, and `paqad-ai decision score` refuses a rating from you.',
+    '- Never argue from build effort, time or cost to build: `paqad-ai decision improve` refuses it.',
+    '- Never edit source, docs or config: `stage-agent-write-guard.mjs` blocks it; write only under `.paqad/tmp/high-table/`.',
+    '- Never write into a feature bundle directory: the capability gate blocks it.',
+    '- Never ask the human: a question only a person can answer is raised with `paqad-ai decision create`; the orchestrator asks it.',
+    '',
+    '## Example',
+    '',
+    'A question with one option at three stars because it adds a second source of truth: you rewrite that option to read from the one source, replace another with a combined option and give the reason, then hand over one file. Return `<id>: improvement waiting` and `Status: DONE`.',
   ].join('\n');
 }
 
@@ -321,15 +374,15 @@ export function buildAdjudicatorAgentBody(): string {
   return [
     '## Objective',
     '',
-    'Check one rated decision question before paqad takes its starred pick in auto mode. You are separate from whoever raised and rated it. You cannot start another subagent. You may only lower a yes to a no. You run on the session model, or on opus when the session runs Sonnet or lower, at high effort.',
+    'Check one rated decision question before paqad takes its starred pick in auto mode. You are separate from whoever raised, improved or rated it. You cannot start another subagent. You may only lower a yes to a no. You run on the session model, or on opus when the session runs Sonnet or lower, at high effort.',
     '',
     '## Procedure',
     '',
-    SEAT_SESSION_STEP,
+    RATING_SESSION_STEP,
     '2. Print the packet: `paqad-ai decision check <id> --read`. Read each cited file, rule, doc and earlier decision with Read, Grep and Glob.',
     '3. Follow the `decision` skill. List every yes that its evidence does not support, with the check, the option and a reason.',
     '4. Write `.paqad/tmp/high-table/<id>-adjudication.json` with your agent name and the list of flips. An empty list is allowed.',
-    '5. Hand it over: `paqad-ai decision adjudicate <id> .paqad/tmp/high-table/<id>-adjudication.json`. It re-adds the stars and says what is next: take the pick, retry or ask a person.',
+    '5. Hand it over: `paqad-ai decision adjudicate <id> .paqad/tmp/high-table/<id>-adjudication.json`. It re-adds the stars and says what is next: take the pick, send it to the improver or ask a person.',
     '',
     ...reportSection(
       'the adjudication file you handed over',
@@ -340,7 +393,7 @@ export function buildAdjudicatorAgentBody(): string {
     '## Stop when',
     '',
     '- `decision adjudicate` has recorded your check.',
-    '- You raised or rated this question yourself: return `Status: BLOCKED` and say so; the verb refuses you.',
+    '- You raised, improved or rated this question yourself: return `Status: BLOCKED` and say so; the verb refuses you.',
     '',
     '## Do not',
     '',
@@ -358,6 +411,7 @@ export function buildAdjudicatorAgentBody(): string {
 
 export function buildHighTableAgentBody(def: HighTableAgentDef): string {
   if (def.agentName === ASSESSOR_AGENT_NAME) return buildAssessorAgentBody();
+  if (def.agentName === IMPROVER_AGENT_NAME) return buildImproverAgentBody();
   if (def.agentName === ADJUDICATOR_AGENT_NAME) return buildAdjudicatorAgentBody();
   return def.agentName === CHIEF_ARCHITECT_AGENT_NAME
     ? buildChiefArchitectAgentBody()
