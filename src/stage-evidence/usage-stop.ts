@@ -364,11 +364,11 @@ function releaseClaims(projectRoot: string, change: string, stage: string, at: D
   const releases = (claim: ContinueClaim | null) =>
     claim?.change === change && claim.stage === stage && Date.parse(claim.at) < at.getTime();
   for (const sessionId of usageStopSessions(projectRoot)) {
-    if (!releases(readUsageStopFile(projectRoot, sessionId).continued)) continue;
     withUsageStopLock(projectRoot, sessionId, () => {
       const file = readUsageStopFile(projectRoot, sessionId);
-      if (!releases(file.continued)) return;
-      writeUsageStopFile(projectRoot, sessionId, { ...file, continued: null });
+      if (releases(file.continued)) {
+        writeUsageStopFile(projectRoot, sessionId, { ...file, continued: null });
+      }
     });
   }
 }
@@ -653,7 +653,7 @@ type DescribedOutcome = Omit<ContinueOutcome, 'lines' | 'context' | 'spec' | 'pl
 function liveAgentLines(rows: readonly SessionLedgerRow[], sessionId: string): string[] {
   const names = liveStageAgents(rows)
     .filter((live) => live.sessionId === sessionId)
-    .map((live) => live.agentId ?? live.agent ?? 'with no id');
+    .map((live) => [live.agentId, live.agent, live.stage].find((name) => name !== null));
   if (names.length === 0) return [];
   return [
     `First check whether stage agent ${names.join(', ')} of this session still runs. If it does, wait for it. Otherwise resume it, and dispatch a new one only when the host reports it gone.`,

@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -34,11 +34,13 @@ import {
   usageStopSessionStartText,
 } from '@/stage-evidence/usage-stop.js';
 
+import { NO_CONTEXT_REFRESH_ENV, removeTempProject } from '../unit/runtime/temp-project.js';
+
 const SES = 'ses-usage-continue';
 const roots: string[] = [];
 
 afterEach(() => {
-  while (roots.length > 0) rmSync(roots.pop()!, { recursive: true, force: true });
+  while (roots.length > 0) removeTempProject(roots.pop()!);
 });
 
 function git(root: string, ...args: string[]): string {
@@ -499,7 +501,7 @@ describe('an interrupted stage continues from the last finished stage', () => {
         cwd: root,
         encoding: 'utf8',
         timeout: 30_000,
-        env: { ...process.env, PAQAD_PROJECT_ROOT: root },
+        env: { ...process.env, ...NO_CONTEXT_REFRESH_ENV, PAQAD_PROJECT_ROOT: root },
       });
       expect(result.status, result.stderr).toBe(0);
       return result.stdout;

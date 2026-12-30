@@ -579,6 +579,7 @@ describe('recording an interrupt', () => {
       ['a source that is not text', interruptInput({ source: { a: 1 } }), 1],
       ['an unknown source', interruptInput({ source: MARKER }), 1],
       ['an empty session id', interruptInput({ session_id: '  ' }), 0],
+      ['a session id that is not text', interruptInput({ session_id: 7 }), 0],
       ['an array', '[]', 1],
       ['null', 'null', 1],
       ['nothing', '', 1],
@@ -672,6 +673,31 @@ describe('recording an interrupt', () => {
       expect(esc(root, 2).action).toBe('recorded');
       expect(stopIn(root)).toMatchObject(interruptAt(2, 'specification'));
     }
+  });
+
+  it('AC-25: an interrupt hook older than a continue in another session stores nothing', () => {
+    const { root, dir } = opened();
+    esc(root, 1);
+    joinSession(root, dir);
+    resume(root, 3, B);
+    expect(esc(root, 2)).toEqual({ action: 'not-recorded', detail: 'older-than-clear' });
+    expect(stopIn(root)).toBeNull();
+    expect(claimIn(root, B)).toMatchObject({ at: iso(3) });
+  });
+
+  it('AC-34: a live agent with no id is named by its agent name, and an agent of another session is not named', () => {
+    const { root, dir } = opened();
+    agentRow(root, dir, 'started', { agent_id: undefined });
+    expect(resume(root, 1)).toContain('stage agent paqad-planning of this session');
+    const other = opened();
+    agentRow(other.root, other.dir, 'started', {}, B);
+    const outcome = continueLane(other.root, {
+      sessionId: A,
+      source: 'command',
+      feature: other.dir,
+    });
+    expect(outcome.status).toBe('continued');
+    expect(outcome.context).not.toContain('stage agent agent-7');
   });
 
   it('AC-22: one continue clears two interrupts in a row and starts the stage once', () => {
@@ -787,6 +813,17 @@ describe('reading and showing the stop', () => {
     expect(stopIn(root)).toBeNull();
     expect(shown(root)).toBe('running');
     expect(await statusLine(root)).not.toContain('at planning');
+  });
+
+  it('AC-37: an interrupt with a missing part is no stop', () => {
+    const { root, change } = opened();
+    const stop = { cause: 'interrupt', change, stage: 'planning', stopped_at: iso(1) };
+    for (const broken of [{ change: 4 }, { stage: null }, { stopped_at: 'later' }]) {
+      writeStop(root, { ...stop, ...broken });
+      expect(stopIn(root)).toBeNull();
+    }
+    writeStop(root, stop);
+    expect(stopIn(root)).toEqual(stop);
   });
 
   it('AC-41 AC-42 AC-49: status, the HUD text and the session start notice say Interrupted and the stage only', async () => {
