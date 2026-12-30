@@ -1,5 +1,23 @@
 # paqad-ai
 
+## 1.137.0
+
+Release type: minor
+
+### Minor Changes
+
+- 696b86a: When you press Esc while a stage runs in the main chat, paqad now records it and says `Interrupted` with the stage name, in the band, in `paqad-ai status` and at the next session start. Say `continue paqad` or press `Resume` to restart only that stage on your files as they are; any other prompt clears the word. This needs Claude Code 2.1.335 or later with the paqad plugin. A stage that runs in a background agent keeps showing as running after Esc.
+
+  The `Resume` button and the stop message now show only when the stop is the line the band draws, for a usage limit too. A question, a pending decision or a running subagent shows its own words.
+
+  In our test on Codex CLI 0.180.0-alpha.5.1, Codex asked to trust paqad's hooks again after every paqad release, also when no hook changed. An earlier note said it asks only when a hook changes; the router, the plugin README and the release line now say it right. The router also names the helper tools newer Codex versions have, so paqad agents are resumed and waited for with tools that exist.
+
+- dbec058: Decisions now show stars. Every question that paqad rates gets a star line on each option, the best option first, and "Recommended by" your project's name only on an option that reaches 4 stars. When an option falls below 4, a retry improves the options with one agent and rates them again with a different one that is not told it is a retry. After three retries the best option is shown with its stars and the number of retries, and a person decides.
+
+  The side panel has a new Decisions tab. It lists every waiting and decided question of the change, with waiting questions first, ten decided rows and "Show all", and the reason and evidence behind each score when you open one. An answer taken by AI is marked "Decided by paqad (AI)" and has an Overrule button that only fills the message box. The Record tab now says "AI decided D-1" or "D-1 answered". With six tabs, the High Table label reads "Table".
+
+  In Claude Code a small card above the question shows only the points where the options differ, with Compare and All reasons. The Approvals screen in the dashboard shows the same stars and comparison, and an answer given there is always recorded as a person.
+
 ## 1.136.2
 
 Release type: patch
