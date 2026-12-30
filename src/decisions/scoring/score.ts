@@ -22,6 +22,13 @@ export class ScoringRefusal extends Error {
   }
 }
 
+export class NotYetRefusal extends ScoringRefusal {
+  constructor(message: string) {
+    super(message);
+    this.name = 'NotYetRefusal';
+  }
+}
+
 export const NOT_APPLICABLE_LABEL = 'not applicable';
 
 export function lensScoreFor(lens: Lens, answers: readonly CheckAnswer[]): number {

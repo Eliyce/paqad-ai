@@ -92,10 +92,37 @@ export interface PacketUndoClass {
   rule: string;
 }
 
+export interface HeldLens {
+  option_key: string;
+  lens: number;
+}
+
 export interface RetryRound {
   round: number;
   scores: PacketScores;
   changed: Record<string, string>;
+  held?: HeldLens[];
+}
+
+export interface ImprovedOption {
+  option_key: string;
+  label: string;
+  description?: string;
+  changed?: string;
+}
+
+export interface PacketImprovement {
+  status: 'waiting';
+  agent?: string;
+  solo?: boolean;
+  options: ImprovedOption[];
+  replaced: ReplacedOptionInput[];
+  at: string;
+}
+
+export interface PacketIndependence {
+  independent: boolean;
+  reasons: string[];
 }
 
 export interface ReplacedOption {
@@ -111,6 +138,9 @@ export interface PacketRetries {
   count: number;
   rounds: RetryRound[];
   replaced: ReplacedOption[];
+  independence?: PacketIndependence;
+  improvers?: string[];
+  raters?: string[];
 }
 
 export interface PacketSensitive {

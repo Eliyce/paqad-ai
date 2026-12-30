@@ -1,8 +1,8 @@
-import { readPendingContractPacket } from '@/decisions/authoring.js';
+import { readPendingContractPacket, type PendingContractDecision } from '@/decisions/authoring.js';
 
 import { lensByNumber } from './lenses.js';
 import { MAX_RETRIES, retryStatus } from './retries.js';
-import type { OptionScore, PacketRetries, PacketScores } from './types.js';
+import type { OptionScore, PacketScores } from './types.js';
 
 export const ASSESSOR_BATCH_SIZE = 4;
 
@@ -37,6 +37,7 @@ export interface RetryBrief {
   options: BriefOption[];
   history: BriefRound[];
   replaced: { option_key: string; label: string; why: string; round: number; stars: number }[];
+  improvement_file_format: Record<string, unknown>;
   how: string[];
 }
 
@@ -59,11 +60,28 @@ function optionRows(scores: PacketScores, labels: Map<string, string>): BriefOpt
   }));
 }
 
-export function needsAssessor(
-  scores: PacketScores | undefined,
-  retries: PacketRetries | undefined,
-) {
-  return scores !== undefined && retryStatus(scores, retries).needsRetry;
+export type NextAgent = 'assessor' | 'improver';
+
+export function nextAgentFor(packet: PendingContractDecision): NextAgent | null {
+  if (packet.fixed === true) return null;
+  if (packet.scores === undefined) {
+    return packet.score_check?.status === 'required' ? 'assessor' : null;
+  }
+  if (packet.score_check?.not_rated !== undefined) return null;
+  if (packet.improvement?.status === 'waiting') return 'assessor';
+  return retryStatus(packet.scores, packet.retries).needsRetry ? 'improver' : null;
+}
+
+export function needsAssessor(packet: PendingContractDecision): boolean {
+  return nextAgentFor(packet) === 'assessor';
+}
+
+export function needsImprover(packet: PendingContractDecision): boolean {
+  return nextAgentFor(packet) === 'improver';
+}
+
+export function improverBatches(ids: readonly string[]): string[][] {
+  return assessorBatches(ids);
 }
 
 export function assessorBatches(ids: readonly string[]): string[][] {
@@ -73,6 +91,18 @@ export function assessorBatches(ids: readonly string[]): string[][] {
   }
   return batches;
 }
+
+export const IMPROVEMENT_FILE_FORMAT = {
+  options: [
+    {
+      option_key: '<an existing key, or a new one>',
+      label: '<40 characters or fewer>',
+      description: '<what the option does, in one or two sentences>',
+      changed: '<what you changed in this option>',
+    },
+  ],
+  replaced: [{ option_key: '<an option you dropped>', why: '<why it was replaced>' }],
+};
 
 export function retryBrief(projectRoot: string, id: string): RetryBrief {
   const packet = readPendingContractPacket(projectRoot, id);
@@ -112,11 +142,12 @@ export function retryBrief(projectRoot: string, id: string): RetryBrief {
       round: entry.round,
       stars: entry.stars,
     })),
+    improvement_file_format: IMPROVEMENT_FILE_FORMAT,
     how: [
-      'Find what holds each option below 4 stars. Improve it, replace it, or combine the strong parts of two.',
-      'Rate every option again on all 12 lenses with yes or no answers, a reason, a short line and evidence.',
-      'Say what changed in each option that rates higher, or point to new evidence. The script refuses a higher score with neither.',
-      `Hand the file to paqad-ai decision score ${id} <file>. Never write a score, a recommendation or Recommended by.`,
+      'You are the improver. Find what holds each option below 4 stars. Improve it, replace it, or combine the strong parts of two.',
+      'Write options only: key, label, what the option does, and what you changed. Give a reason for each option you replace.',
+      'Never answer a check, write a score, a ranking or a recommendation. A different agent rates the result without seeing this brief.',
+      `Hand the file to paqad-ai decision improve ${id} <file>. Do not rate the options yourself.`,
       'Building is free and code is a cost. Never argue from how long an option takes to build.',
     ],
   };

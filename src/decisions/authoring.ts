@@ -38,6 +38,7 @@ import { STAR_BAR } from './scoring/lenses.js';
 import { isUnscoredCategory, scoreCheckOnOpen } from './scoring/score-check-state.js';
 import type {
   PacketAdjudication,
+  PacketImprovement,
   PacketLeavesBehind,
   PacketRetries,
   PacketScores,
@@ -92,6 +93,7 @@ export interface PendingContractDecision {
   fixed?: boolean;
   opened_by?: string;
   adjudication?: PacketAdjudication;
+  improvement?: PacketImprovement;
 }
 
 export interface ResolvedContractDecision extends Omit<PendingContractDecision, 'status'> {

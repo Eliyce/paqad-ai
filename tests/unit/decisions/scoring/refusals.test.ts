@@ -15,7 +15,7 @@ import { evidenceProblem } from '@/decisions/scoring/evidence.js';
 import { assertShownTextFits } from '@/decisions/scoring/limits.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 
-import { option, scoreFile } from './fixtures.js';
+import { improveThenRate, option, scoreFile } from './fixtures.js';
 
 const WEAK = { 5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] as const, short: 'Adds a call' } };
 const CHANGE = 'change-refusals';
@@ -96,14 +96,19 @@ describe('AC-25 the thirteen refusals each stop one thing', () => {
     const id = open('Where do results live five?');
     rate(id, scoreFile(option('inline', WEAK), option('ledger')));
     expect(() => rate(id, scoreFile(option('inline'), option('ledger')))).toThrow(
-      /no change to the option and no new evidence/,
+      /until a new improvement is saved/,
     );
     for (let index = 1; index <= 3; index += 1) {
-      rate(id, scoreFile(option('inline', WEAK, { changed: `try ${index}` }), option('ledger')));
+      improveThenRate(
+        root,
+        id,
+        scoreFile(option('inline', WEAK), option('ledger')),
+        `try ${index}`,
+      );
     }
     expect(() =>
-      rate(id, scoreFile(option('inline', WEAK, { changed: 'again' }), option('ledger'))),
-    ).toThrow(/fourth retry is refused/);
+      improveThenRate(root, id, scoreFile(option('inline', WEAK), option('ledger')), 'again'),
+    ).toThrow(/fourth improvement is refused/);
   });
 
   it('refusal 6: answering a scored question before it has its stars', () => {
@@ -161,7 +166,7 @@ describe('AC-25 the thirteen refusals each stop one thing', () => {
     rate(id, scoreFile(option('inline'), option('ledger')));
     delete process.env.SE_AGENT_ID;
     expect(() => adjudicate(root, id, none, { agentId: 'rater' })).toThrow(
-      /raised or rated this question itself/,
+      /raised, improved or rated this question itself/,
     );
     expect(() => adjudicate(root, id, { ...none, pick: 'inline' }, judge)).toThrow(
       /never adds a yes/,

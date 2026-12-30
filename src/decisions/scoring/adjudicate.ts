@@ -42,7 +42,7 @@ export interface AdjudicationFile {
   flips: { option_key: string; lens: number; check: string; why: string; evidence?: unknown }[];
 }
 
-export type AdjudicationNext = 'take-pick' | 'retry' | 'person';
+export type AdjudicationNext = 'take-pick' | 'improve' | 'person';
 
 export interface AdjudicationOutcome {
   id: string;
@@ -89,9 +89,16 @@ function parseFile(raw: unknown): AdjudicationFile {
 function assertNotTheRater(packet: PendingContractDecision, agentId: string | undefined): void {
   const id = agentId?.trim();
   if (!id) return;
-  if (id === packet.opened_by || id === packet.score_check?.rated_by) {
+  const earlier = [
+    packet.opened_by,
+    packet.score_check?.rated_by,
+    ...(packet.retries?.improvers ?? []),
+    ...(packet.retries?.raters ?? []),
+    packet.improvement?.agent,
+  ];
+  if (earlier.includes(id)) {
     throw new ScoringRefusal(
-      'The Adjudicator raised or rated this question itself. A different agent has to check it.',
+      'The Adjudicator raised, improved or rated this question itself. A different agent has to check it.',
     );
   }
 }
@@ -168,7 +175,9 @@ export function adjudicate(
   }
   assertNoForbidden(raw, 'file');
   const file = parseFile(raw);
-  assertNotTheRater(packet, options.agentId ?? process.env.SE_AGENT_ID);
+  const adjudicatorId = (options.agentId ?? process.env.SE_AGENT_ID)?.trim();
+  assertNotTheRater(packet, adjudicatorId);
+  const adjudicatorUnproven = !adjudicatorId;
   const { scores, flips } = lowered(packet, packet.scores, file, projectRoot);
 
   const rankable: RankableOption[] = Object.keys(scores).map((key) => ({
@@ -192,7 +201,11 @@ export function adjudicate(
   const weakest = weakestPointText(best.score);
   const name = options.displayName ?? currentDisplayName();
   const next: AdjudicationNext =
-    stars >= STAR_BAR && !sensitive.sensitive ? 'take-pick' : retry.needsRetry ? 'retry' : 'person';
+    stars >= STAR_BAR && !sensitive.sensitive
+      ? 'take-pick'
+      : retry.needsRetry
+        ? 'improve'
+        : 'person';
   const updated: PendingContractDecision = {
     ...packet,
     scores,
@@ -200,6 +213,20 @@ export function adjudicate(
       const existing = packet.options.find((item) => item.option_key === entry.option_key)!;
       return { ...existing, trade_off: weakestPointText(entry.score) };
     }),
+    ...(adjudicatorUnproven
+      ? {
+          retries: {
+            ...(packet.retries ?? { count: 0, rounds: [], replaced: [] }),
+            independence: {
+              independent: false,
+              reasons: [
+                ...(packet.retries?.independence?.reasons ?? []),
+                'The Adjudicator had no agent id, so it could not be proven to be a different agent.',
+              ],
+            },
+          },
+        }
+      : {}),
     recommendation: best.option_key,
     recommendation_text:
       stars >= STAR_BAR

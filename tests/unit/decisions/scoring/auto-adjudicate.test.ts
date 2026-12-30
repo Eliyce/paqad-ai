@@ -15,7 +15,7 @@ import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 import { answerReusable } from '@/planning/decision-store.js';
 
-import { option, scoreFile } from './fixtures.js';
+import { improveThenRate, option, scoreFile } from './fixtures.js';
 
 const CHANGE = 'change-auto-1';
 const WEAK = {
@@ -294,18 +294,18 @@ describe('AC-21 the Adjudicator can only lower a yes to a no', () => {
     const id = rated('Raised by an agent?');
     delete process.env.SE_AGENT_ID;
     expect(() => adjudicate(root, id, file([]), { agentId: 'raiser-1' })).toThrow(
-      /raised or rated this question itself/,
+      /raised, improved or rated this question itself/,
     );
     expect(adjudicate(root, id, file([]), { agentId: 'someone-else' }).next).toBe('take-pick');
   });
 
-  it('sends the question back to a retry when the best falls below 4, and to a person when none are left', () => {
+  it('sends the question to the improver when the best falls below 4, and to a person when none are left', () => {
     const id = rated('Falls below four?');
     const flips = ['2.1', '2.2'].flatMap((check) =>
       ['inline', 'ledger'].map((key) => strike(check, 2, key)),
     );
     const outcome = adjudicate(root, id, file(flips), { agentId: 'judge' });
-    expect(outcome).toMatchObject({ stars: 3, next: 'retry' });
+    expect(outcome).toMatchObject({ stars: 3, next: 'improve' });
     expect(outcome.retry.retriesLeft).toBe(3);
 
     const spent = createPendingDecision(root, {
@@ -329,19 +329,16 @@ describe('AC-21 the Adjudicator can only lower a yes to a no', () => {
       ),
     );
     for (let index = 1; index <= 3; index += 1) {
-      scoreDecision(
+      improveThenRate(
         root,
         spent,
         scoreFile(
-          option(
-            'inline',
-            { 5: { answers: ['no', 'no', 'yes', 'yes', 'yes'], short: 'x' } } as never,
-            {
-              changed: `try ${index}`,
-            },
-          ),
+          option('inline', {
+            5: { answers: ['no', 'no', 'yes', 'yes', 'yes'], short: 'x' },
+          } as never),
           option('ledger'),
         ),
+        `try ${index}`,
       );
     }
     const last = adjudicate(root, spent, file(['2.1', '2.2'].map((c) => strike(c, 2, 'ledger'))), {

@@ -1,7 +1,9 @@
 import { STAR_BAR } from './lenses.js';
-import { ScoringRefusal } from './score.js';
+import { NotYetRefusal, ScoringRefusal, summarize } from './score.js';
 import type {
   EvidencePointer,
+  HeldLens,
+  LensScore,
   OptionScore,
   PacketRetries,
   PacketScores,
@@ -12,6 +14,7 @@ export const MAX_RETRIES = 3;
 
 export interface NextRound {
   scores: PacketScores;
+  changedKeys: ReadonlySet<string>;
   changed: Record<string, string>;
   replaced: { option_key: string; why: string }[];
   labelOf: (optionKey: string) => string;
@@ -56,21 +59,23 @@ function evidenceKey(pointer: EvidencePointer): string {
   return JSON.stringify(pointer);
 }
 
-function unjustifiedRise(
+function holdRises(
   before: OptionScore,
   after: OptionScore,
-  changed: string | undefined,
-): number | null {
-  if (changed !== undefined && changed.trim() !== '') return null;
-  for (const lens of after.lenses) {
+  optionKey: string,
+): { score: OptionScore; held: HeldLens[] } {
+  const held: HeldLens[] = [];
+  const lenses: LensScore[] = after.lenses.map((lens) => {
     const earlier = before.lenses.find((entry) => entry.lens === lens.lens);
-    if (!earlier || !lens.applicable || lens.score === null) continue;
+    if (!earlier || !lens.applicable || lens.score === null) return lens;
     const earlierScore = earlier.applicable && earlier.score !== null ? earlier.score : -1;
-    if (lens.score <= earlierScore) continue;
+    if (lens.score <= earlierScore) return lens;
     const known = new Set(earlier.evidence.map(evidenceKey));
-    if (lens.evidence.every((pointer) => known.has(evidenceKey(pointer)))) return lens.lens;
-  }
-  return null;
+    if (!lens.evidence.every((pointer) => known.has(evidenceKey(pointer)))) return lens;
+    held.push({ option_key: optionKey, lens: lens.lens });
+    return earlier;
+  });
+  return held.length === 0 ? { score: after, held } : { score: summarize(lenses), held };
 }
 
 export function firstRound(scores: PacketScores): RoundResult {
@@ -87,29 +92,31 @@ export function nextRound(
 ): RoundResult {
   const status = retryStatus(previous, retries);
   if (status.belowBar.length === 0) {
-    throw new ScoringRefusal(
+    throw new NotYetRefusal(
       'Every option already has 4 stars or more, so no retry starts and the rating stays as it is.',
     );
   }
   if (retries.count >= MAX_RETRIES) {
-    throw new ScoringRefusal(
+    throw new NotYetRefusal(
       `A fourth retry is refused. The ${MAX_RETRIES} retries are used, so the top rated option stands and a person decides.`,
     );
   }
+  const held: HeldLens[] = [];
+  const scores: PacketScores = {};
   for (const [key, score] of Object.entries(next.scores)) {
     const before = previous[key];
-    if (!before) continue;
-    const lens = unjustifiedRise(before, score, next.changed[key]);
-    if (lens !== null) {
-      throw new ScoringRefusal(
-        `Option ${key} rates higher on lens ${lens} with no change to the option and no new evidence. Say what changed or point to new evidence.`,
-      );
+    if (!before || next.changedKeys.has(key)) {
+      scores[key] = score;
+      continue;
     }
+    const outcome = holdRises(before, score, key);
+    scores[key] = outcome.score;
+    held.push(...outcome.held);
   }
   const round = retries.count + 1;
   const replaced: ReplacedOption[] = [...retries.replaced];
   for (const [key, score] of Object.entries(previous)) {
-    if (next.scores[key]) continue;
+    if (scores[key]) continue;
     const reason = next.replaced.find((entry) => entry.option_key === key)?.why?.trim();
     if (!reason) {
       throw new ScoringRefusal(
@@ -126,10 +133,14 @@ export function nextRound(
     });
   }
   return {
-    scores: next.scores,
+    scores,
     retries: {
+      ...retries,
       count: round,
-      rounds: [...retries.rounds, { round, scores: next.scores, changed: next.changed }],
+      rounds: [
+        ...retries.rounds,
+        { round, scores, changed: next.changed, ...(held.length > 0 ? { held } : {}) },
+      ],
       replaced,
     },
   };

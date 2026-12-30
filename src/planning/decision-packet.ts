@@ -2,6 +2,7 @@ import { ULID_BODY } from '@/core/ids/ulid.js';
 import type { DecisionRecord } from '@/core/types/planning.js';
 import type {
   PacketAdjudication,
+  PacketImprovement,
   PacketLeavesBehind,
   PacketRetries,
   PacketScores,
@@ -177,6 +178,7 @@ export interface DecisionPacket {
   score_check?: ScoreCheck;
   overrules?: string;
   adjudication?: PacketAdjudication;
+  improvement?: PacketImprovement;
 }
 
 export interface RulesDiscoveryTag {

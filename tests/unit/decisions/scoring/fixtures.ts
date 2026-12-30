@@ -1,3 +1,6 @@
+import { readPendingContractPacket } from '@/decisions/authoring.js';
+import { improveDecision } from '@/decisions/scoring/improve.js';
+import { scoreDecision } from '@/decisions/scoring/score-check.js';
 import type {
   CheckAnswer,
   LensRatingInput,
@@ -40,4 +43,57 @@ export function option(
 
 export function scoreFile(...options: OptionRatingInput[]): ScoreFileInput {
   return { options };
+}
+
+export interface RetryAgents {
+  improver?: string | null;
+  rater?: string | null;
+}
+
+function withAgent<T>(id: string | null | undefined, action: () => T): T {
+  const before = process.env.SE_AGENT_ID;
+  if (id === null || id === undefined) delete process.env.SE_AGENT_ID;
+  else process.env.SE_AGENT_ID = id;
+  try {
+    return action();
+  } finally {
+    if (before === undefined) delete process.env.SE_AGENT_ID;
+    else process.env.SE_AGENT_ID = before;
+  }
+}
+
+export function improvementFor(
+  projectRoot: string,
+  id: string,
+  file: ScoreFileInput,
+  tag: string,
+): { options: unknown[]; replaced: unknown[] } {
+  const packet = readPendingContractPacket(projectRoot, id)!;
+  const keys = new Set(file.options.map((entry) => entry.option_key));
+  return {
+    options: file.options.map((entry) => ({
+      option_key: entry.option_key,
+      label: `${entry.label ?? entry.option_key} ${tag}`.slice(0, 40),
+      description: `Variant ${tag}`,
+      changed: `Changed in ${tag}`,
+    })),
+    replaced: packet.options
+      .filter((entry) => !keys.has(entry.option_key))
+      .map((entry) => ({ option_key: entry.option_key, why: `Dropped in ${tag}` })),
+  };
+}
+
+export function improveThenRate(
+  projectRoot: string,
+  id: string,
+  file: ScoreFileInput,
+  tag: string,
+  agents: RetryAgents = {},
+) {
+  const improver = agents.improver === undefined ? 'improver-1' : agents.improver;
+  const rater = agents.rater === undefined ? 'rater-1' : agents.rater;
+  withAgent(improver, () =>
+    improveDecision(projectRoot, id, improvementFor(projectRoot, id, file, tag)),
+  );
+  return withAgent(rater, () => scoreDecision(projectRoot, id, file));
 }

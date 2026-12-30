@@ -35,6 +35,8 @@ import {
 import { adjudicate } from '@/decisions/scoring/adjudicate.js';
 import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
 import { overruleDecision } from '@/decisions/overrule.js';
+import { improveDecision } from '@/decisions/scoring/improve.js';
+import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { retryBrief } from '@/decisions/scoring/retry-brief.js';
 import { markQuestionNotRated, scoreDecision } from '@/decisions/scoring/score-check.js';
 import { writeFeatureDecisionsIndex } from '@/feature-evidence/decisions-index.js';
@@ -239,7 +241,7 @@ export function createDecisionCommand(): Command {
 
   command
     .command('retry-brief')
-    .description('Print the assessor brief for a question below the bar: options and full history')
+    .description('Print the improver brief for a question below the bar: options and full history')
     .argument('<id>', 'the D-<ULID> id')
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, options: { projectRoot: string }) => {
@@ -291,6 +293,41 @@ export function createDecisionCommand(): Command {
         ) as ReplayKeyEntry[];
         const report = runReplay(ratings, key);
         console.log(report.table.join('\n'));
+      } catch (error) {
+        failWith(error);
+      }
+    });
+
+  command
+    .command('rate-brief')
+    .description('Print the blind brief for the rater: question, options, lenses and file format')
+    .argument('<id>', 'the D-<ULID> id')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action((id: string, options: { projectRoot: string }) => {
+      try {
+        console.log(JSON.stringify(rateBrief(options.projectRoot, id), null, 2));
+      } catch (error) {
+        failWith(error);
+      }
+    });
+
+  command
+    .command('improve')
+    .description('Save the improver options as a waiting improvement; the rater scores it next')
+    .argument('<id>', 'the D-<ULID> id')
+    .argument('<file>', 'JSON file: { options: [...], replaced: [...] }')
+    .option('--solo', 'the host has no subagents: one agent does both steps, a person decides')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action((id: string, file: string, options: { projectRoot: string; solo?: boolean }) => {
+      try {
+        const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+        console.log(
+          JSON.stringify(
+            improveDecision(options.projectRoot, id, raw, { solo: options.solo === true }),
+            null,
+            2,
+          ),
+        );
       } catch (error) {
         failWith(error);
       }

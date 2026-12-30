@@ -1,6 +1,12 @@
 import { readContractDecisions, type PendingContractDecision } from '@/decisions/authoring.js';
 import { buildQuestionBlock, type QuestionBlock } from '@/decisions/earlier-answers.js';
-import { assessorBatches, needsAssessor } from '@/decisions/scoring/retry-brief.js';
+import {
+  assessorBatches,
+  improverBatches,
+  nextAgentFor,
+  needsAssessor,
+  needsImprover,
+} from '@/decisions/scoring/retry-brief.js';
 import { readChangeConstants } from '@/feature-evidence/feature-record.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 
@@ -17,6 +23,8 @@ export interface RoundPacket {
   earlier_check_required?: true;
   needs_rating?: true;
   needs_assessor?: true;
+  needs_improver?: true;
+  next_agent?: 'assessor' | 'improver';
   next?: string;
   question?: QuestionBlock;
 }
@@ -33,6 +41,7 @@ export interface QuestionRound {
   packets: RoundPacket[];
   batches: string[][];
   assessor_batches: string[][];
+  improver_batches: string[][];
 }
 
 export function questionRoundAhead(projectRoot: string, dirName: string): boolean {
@@ -72,6 +81,18 @@ function earlierCheckFields(packet: PendingContractDecision): Partial<RoundPacke
   return packet.suggestion ? { question: buildQuestionBlock(packet.id, packet) } : {};
 }
 
+function nextAgentFields(packet: PendingContractDecision): Partial<RoundPacket> {
+  const agent = nextAgentFor(packet);
+  if (agent === null) return {};
+  return {
+    next_agent: agent,
+    next:
+      agent === 'improver'
+        ? `Start paqad-improver for ${packet.id}: it runs paqad-ai decision retry-brief ${packet.id}, then decision improve. A different agent rates it next.`
+        : `Start paqad-assessor for ${packet.id}: it runs only paqad-ai decision rate-brief ${packet.id}, then decision score.`,
+  };
+}
+
 export function pendingRoundPackets(projectRoot: string, dirName: string): RoundPacket[] {
   const change = featureChangeKey(dirName);
   return readContractDecisions(projectRoot)
@@ -82,7 +103,9 @@ export function pendingRoundPackets(projectRoot: string, dirName: string): Round
       title: packet.title,
       recommendation: packet.recommendation,
       ...(packet.score_check?.status === 'required' ? { needs_rating: true as const } : {}),
-      ...(needsAssessor(packet.scores, packet.retries) ? { needs_assessor: true as const } : {}),
+      ...(needsAssessor(packet) ? { needs_assessor: true as const } : {}),
+      ...(needsImprover(packet) ? { needs_improver: true as const } : {}),
+      ...nextAgentFields(packet),
       ...earlierCheckFields(packet),
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
@@ -103,6 +126,9 @@ export function buildQuestionRound(projectRoot: string, dirName: string): Questi
     batches,
     assessor_batches: assessorBatches(
       packets.filter((packet) => packet.needs_assessor).map((packet) => packet.id),
+    ),
+    improver_batches: improverBatches(
+      packets.filter((packet) => packet.needs_improver).map((packet) => packet.id),
     ),
   };
 }

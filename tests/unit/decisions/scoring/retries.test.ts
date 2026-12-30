@@ -19,7 +19,14 @@ function scored(overrides: Parameters<typeof allLenses>[0] = {}) {
 }
 
 function round(scores: PacketScores, extra: Partial<NextRound> = {}): NextRound {
-  return { scores, changed: {}, replaced: [], labelOf: (key) => `Label ${key}`, ...extra };
+  return {
+    scores,
+    changedKeys: new Set<string>(),
+    changed: {},
+    replaced: [],
+    labelOf: (key) => `Label ${key}`,
+    ...extra,
+  };
 }
 
 describe('AC-7 a retry starts only when an option is below 4', () => {
@@ -49,7 +56,10 @@ describe('AC-8 exactly three retries, then the fourth is refused', () => {
       state = nextRound(
         state.scores,
         state.retries,
-        round({ a: scored(WEAK as never), b: scored() }, { changed: { a: `try ${index}` } }),
+        round(
+          { a: scored(WEAK as never), b: scored() },
+          { changedKeys: new Set(['a']), changed: { a: `try ${index}` } },
+        ),
       );
     }
     return state;
@@ -67,7 +77,11 @@ describe('AC-8 exactly three retries, then the fourth is refused', () => {
   it('refuses a fourth retry', () => {
     const state = runThree();
     expect(() =>
-      nextRound(state.scores, state.retries, round(state.scores, { changed: { a: 'again' } })),
+      nextRound(
+        state.scores,
+        state.retries,
+        round(state.scores, { changedKeys: new Set(['a']), changed: { a: 'again' } }),
+      ),
     ).toThrow(/fourth retry is refused/);
   });
 });
@@ -75,11 +89,23 @@ describe('AC-8 exactly three retries, then the fourth is refused', () => {
 describe('AC-9 a score that rises needs a changed option or new evidence', () => {
   const improved = { 5: { answers: ['yes', 'yes', 'yes', 'yes', 'yes'] as const } };
 
-  it('refuses a higher score with no change and no new evidence', () => {
+  it('AC-9 keeps the old lower lens score when nothing changed, with no refusal, and records the hold', () => {
     const first = firstRound({ a: scored(WEAK as never), b: scored() });
-    expect(() =>
-      nextRound(first.scores, first.retries, round({ a: scored(improved as never), b: scored() })),
-    ).toThrow(/rates higher on lens 5 with no change to the option and no new evidence/);
+    const next = nextRound(
+      first.scores,
+      first.retries,
+      round({ a: scored(improved as never), b: scored() }),
+    );
+    expect(next.scores.a.stars).toBe(3);
+    expect(next.scores.a.lenses.find((entry) => entry.lens === 5)!.answers).toEqual([
+      'no',
+      'no',
+      'yes',
+      'yes',
+      'yes',
+    ]);
+    expect(next.retries.rounds[1].held).toEqual([{ option_key: 'a', lens: 5 }]);
+    expect(next.retries.count).toBe(1);
   });
 
   it('accepts the rise when the option changed', () => {
@@ -89,7 +115,7 @@ describe('AC-9 a score that rises needs a changed option or new evidence', () =>
       first.retries,
       round(
         { a: scored(improved as never), b: scored() },
-        { changed: { a: 'Drops the extra call.' } },
+        { changedKeys: new Set(['a']), changed: { a: 'Drops the extra call.' } },
       ),
     );
     expect(next.retries.count).toBe(1);
@@ -110,6 +136,7 @@ describe('AC-9 a score that rises needs a changed option or new evidence', () =>
       round({ a: scored(withNew as never), b: scored() }),
     );
     expect(next.scores.a.stars).toBe(5);
+    expect(next.retries.rounds[1].held).toBeUndefined();
   });
 
   it('lets a score that stays the same or falls through unchanged', () => {
@@ -121,7 +148,7 @@ describe('AC-9 a score that rises needs a changed option or new evidence', () =>
 });
 
 describe('replaced options are kept with their scores and why', () => {
-  it('keeps a replaced option, and refuses a dropped one with no reason', () => {
+  it('keeps a replaced option with its reason, and refuses a dropped one with none', () => {
     const first = firstRound({ a: scored(WEAK as never), b: scored() });
     expect(() =>
       nextRound(first.scores, first.retries, round({ b: scored(), c: scored() })),

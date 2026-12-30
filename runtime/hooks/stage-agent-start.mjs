@@ -41,6 +41,21 @@ async function recordStart(projectRoot, payload) {
   } catch {}
 }
 
+const RATING_AGENT = /^(?:paqad:)?paqad-(?:assessor|improver|adjudicator)$/u;
+
+function startRatingAgent(projectRoot, payload) {
+  const id = typeof payload.agent_id === 'string' ? payload.agent_id.trim() : '';
+  if (!/^[A-Za-z0-9_-]{1,128}$/u.test(id)) {
+    appendHooksLog(projectRoot, `${LOG_PREFIX}: rating agent has no usable id`);
+    return;
+  }
+  const additionalContext = `Your agent id is ${id}. Run \`export SE_AGENT_ID=${id}\` with \`SE_SESSION\` before every paqad-ai command, so the script can tell the raising, improving and rating agents apart.`;
+  process.stdout.write(
+    JSON.stringify({ hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext } }),
+  );
+  appendHooksLog(projectRoot, `${LOG_PREFIX}: rating agent=${logKey(id)} given its id`);
+}
+
 const ONBOARDING_AGENT = /^(?:paqad:)?paqad-onboarding-/u;
 
 async function startOnboardingAgent(projectRoot, payload) {
@@ -131,6 +146,10 @@ async function main(input) {
       )
     ) {
       await startOnboardingAgent(projectRoot, payload);
+      return;
+    }
+    if (typeof payload.agent_type === 'string' && RATING_AGENT.test(payload.agent_type.trim())) {
+      startRatingAgent(projectRoot, payload);
       return;
     }
     await seed(projectRoot, payload);

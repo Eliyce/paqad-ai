@@ -24,7 +24,9 @@ import {
 import { ScoringRefusal } from '@/decisions/scoring/score.js';
 import { createDecisionCommand } from '@/cli/commands/decision.js';
 
-import { FILE_EVIDENCE, allLenses, option, scoreFile } from './fixtures.js';
+import { improveDecision } from '@/decisions/scoring/improve.js';
+
+import { FILE_EVIDENCE, allLenses, improveThenRate, option, scoreFile } from './fixtures.js';
 
 const OPTIONS = [
   { option_key: 'inline', label: 'In the review file' },
@@ -232,41 +234,86 @@ describe('score_check on a packet', () => {
     expect(() => scoreDecision(root, again.id, fullFile())).toThrow(/not found/);
   });
 
-  it('AC-7 keeps a retry going while an option is below 4 and AC-9 refuses an unearned rise', () => {
+  it('AC-7 keeps a retry going while an option is below 4 and AC-9 holds an unearned rise', () => {
     const id = open();
     const out = rate(id, scoreFile(option('inline', WEAK), option('ledger')));
     expect(out.retry).toMatchObject({ needsRetry: true, retriesUsed: 0, belowBar: ['inline'] });
     const improved = scoreFile(option('inline'), option('ledger'));
-    expect(() => rate(id, improved)).toThrow(/no change to the option and no new evidence/);
-    improved.options[0].changed = 'Drops the extra call on every request.';
-    const next = rate(id, improved);
+    expect(() => rate(id, improved)).toThrow(/until a new improvement is saved/);
+    expect(readPendingContractPacket(root, id)!.score_check?.refusals).toBeUndefined();
+    const next = improveThenRate(root, id, improved, 'drops-call');
     expect(next.retry).toMatchObject({ needsRetry: false, retriesUsed: 1 });
     expect(readPendingContractPacket(root, id)!.retries!.rounds).toHaveLength(2);
+  });
+
+  it('AC-9 keeps the old lens score of an option whose text did not change, and says so', () => {
+    const id = open();
+    rate(id, scoreFile(option('inline', WEAK), option('ledger')));
+    improveDecision(
+      root,
+      id,
+      {
+        options: [
+          {
+            option_key: 'inline',
+            label: 'In the review file',
+            changed: 'Rewrote the whole thing.',
+          },
+        ],
+        replaced: [],
+      },
+      { agentId: 'improver-1' },
+    );
+    process.env.SE_AGENT_ID = 'rater-1';
+    try {
+      const out = rate(id, scoreFile(option('inline'), option('ledger')));
+      expect(out.retry?.retriesUsed).toBe(1);
+    } finally {
+      delete process.env.SE_AGENT_ID;
+    }
+    const packet = readPendingContractPacket(root, id)!;
+    expect(packet.scores!.inline.stars).toBe(3);
+    expect(packet.retries!.rounds[1].held).toEqual([{ option_key: 'inline', lens: 5 }]);
+    expect(packet.retries!.rounds[1].changed).toEqual({});
+    expect(packet.score_check?.refusals).toBeUndefined();
   });
 
   it('AC-8 stops after three retries and keeps the top option with its retry count', () => {
     const id = open();
     rate(id, scoreFile(option('inline', WEAK), option('ledger')));
     for (let index = 1; index <= 3; index += 1) {
-      const file = scoreFile(option('inline', WEAK, { changed: `try ${index}` }), option('ledger'));
-      rate(id, file);
+      improveThenRate(
+        root,
+        id,
+        scoreFile(option('inline', WEAK), option('ledger')),
+        `try ${index}`,
+      );
     }
     const packet = readPendingContractPacket(root, id)!;
     expect(packet.retries!.count).toBe(3);
     expect(() =>
-      rate(id, scoreFile(option('inline', WEAK, { changed: 'again' }), option('ledger'))),
-    ).toThrow(/fourth retry is refused/);
+      improveThenRate(root, id, scoreFile(option('inline', WEAK), option('ledger')), 'again'),
+    ).toThrow(/fourth improvement is refused/);
   });
 
   it('replaces an option in a retry and keeps the old one with its scores and why', () => {
     const id = open();
     rate(id, scoreFile(option('inline', WEAK), option('ledger')));
-    const file = scoreFile(
-      option('ledger'),
-      option('merged', {}, { label: 'One file, in both places' }),
+    improveDecision(
+      root,
+      id,
+      {
+        options: [{ option_key: 'merged', label: 'One file, in both places' }],
+        replaced: [{ option_key: 'inline', why: 'It kept a second source of truth.' }],
+      },
+      { agentId: 'improver-1' },
     );
-    file.replaced = [{ option_key: 'inline', why: 'It kept a second source of truth.' }];
-    rate(id, file);
+    process.env.SE_AGENT_ID = 'rater-1';
+    try {
+      rate(id, scoreFile(option('ledger'), option('merged')));
+    } finally {
+      delete process.env.SE_AGENT_ID;
+    }
     const packet = readPendingContractPacket(root, id)!;
     expect(packet.options.map((entry) => entry.option_key).sort()).toEqual(['ledger', 'merged']);
     expect(packet.options.find((entry) => entry.option_key === 'merged')!.label).toBe(
@@ -276,6 +323,7 @@ describe('score_check on a packet', () => {
       option_key: 'inline',
       label: 'In the review file',
       round: 1,
+      why: 'It kept a second source of truth.',
     });
   });
 

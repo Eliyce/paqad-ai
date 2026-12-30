@@ -11,7 +11,7 @@ import { buildQuestionRound } from '@/spec-pipeline/round.js';
 import { openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 
-import { option, scoreFile } from './fixtures.js';
+import { improveThenRate, option, scoreFile } from './fixtures.js';
 
 const WEAK = {
   5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] as const, short: 'Adds a model call' },
@@ -61,31 +61,29 @@ describe('AC-7 the assessor brief and the round listing', () => {
     expect(brief.history).toHaveLength(1);
     expect(brief.how.join(' ')).toContain('Building is free and code is a cost');
 
-    scoreDecision(
-      root,
-      id,
-      scoreFile(option('inline', WEAK as never, { changed: 'Cuts the call' }), option('ledger')),
-    );
+    improveThenRate(root, id, scoreFile(option('inline', WEAK as never), option('ledger')), 'cut');
     const second = retryBrief(root, id);
     expect(second.retry_number).toBe(2);
     expect(second.history).toHaveLength(2);
-    expect(second.history[1].changed).toEqual({ inline: 'Cuts the call' });
+    expect(second.history[1].changed).toMatchObject({ inline: 'Changed in cut' });
+    expect(second.how.join(' ')).toContain('Never answer a check');
   });
 
   it('refuses a brief once the three retries are used', () => {
     const id = open('Third question here?');
     scoreDecision(root, id, scoreFile(option('inline', WEAK as never), option('ledger')));
     for (let index = 1; index <= 3; index += 1) {
-      scoreDecision(
+      improveThenRate(
         root,
         id,
-        scoreFile(option('inline', WEAK as never, { changed: `try ${index}` }), option('ledger')),
+        scoreFile(option('inline', WEAK as never), option('ledger')),
+        `try ${index}`,
       );
     }
     expect(() => retryBrief(root, id)).toThrow(/used its 3 retries/);
   });
 
-  it('groups up to 4 questions per assessor in the spec round', () => {
+  it('groups up to 4 questions per agent in the spec round, and says which agent is next', () => {
     expect(assessorBatches(['a', 'b', 'c', 'd', 'e'])).toEqual([['a', 'b', 'c', 'd'], ['e']]);
     const dir = openFeatureChange(root, 'ses-round', { adapter: 'claude-code', title: 'T' });
     const change = featureChangeKey(dir);
@@ -95,8 +93,12 @@ describe('AC-7 the assessor brief and the round listing', () => {
     }
     const unrated = open('Unrated question?', change);
     const round = buildQuestionRound(root, dir);
-    expect(round.assessor_batches.map((batch) => batch.length)).toEqual([4, 1]);
+    expect(round.improver_batches.map((batch) => batch.length)).toEqual([4, 1]);
+    expect(round.assessor_batches.map((batch) => batch.length)).toEqual([1]);
     expect(round.packets.find((entry) => entry.id === unrated)?.needs_rating).toBe(true);
-    expect(round.packets.find((entry) => entry.id === ids[0])?.needs_assessor).toBe(true);
+    expect(round.packets.find((entry) => entry.id === unrated)?.next_agent).toBe('assessor');
+    expect(round.packets.find((entry) => entry.id === ids[0])?.needs_improver).toBe(true);
+    expect(round.packets.find((entry) => entry.id === ids[0])?.next_agent).toBe('improver');
+    expect(round.packets.find((entry) => entry.id === ids[0])?.next).toContain('paqad-improver');
   });
 });

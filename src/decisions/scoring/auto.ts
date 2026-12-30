@@ -87,6 +87,11 @@ export function autoEligibility(
   if (packet.adjudication?.status !== 'done') {
     return refuse('The Adjudicator has not checked the stars yet.');
   }
+  if (packet.retries?.independence?.independent === false) {
+    return refuse(
+      `The retry could not be proven independent (${packet.retries.independence.reasons.join(' ')}), so a person answers.`,
+    );
+  }
   const stars = packet.scores[pick].stars;
   if (stars < STAR_BAR) {
     return refuse(
