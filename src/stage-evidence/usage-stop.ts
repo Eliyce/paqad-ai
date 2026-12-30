@@ -360,6 +360,10 @@ function interruptDropReason(
   return held.cause === 'usage_limit' && promptedSince ? null : 'already-recorded';
 }
 
+function interruptedAfter(stop: UsageStop | null, clearedAt: string): boolean {
+  return stop?.cause === 'interrupt' && Date.parse(stop.stopped_at) > Date.parse(clearedAt);
+}
+
 function releaseClaims(projectRoot: string, change: string, stage: string, at: Date): void {
   const releases = (claim: ContinueClaim | null) =>
     claim?.change === change && claim.stage === stage && Date.parse(claim.at) < at.getTime();
@@ -797,23 +801,26 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
     }
     withUsageStopLock(projectRoot, sessionId, () => {
       const file = readUsageStopFile(projectRoot, sessionId);
+      const released = interruptedAfter(latestStopOf(projectRoot, change, stage), clearedAt);
+      const stash = input.source === 'host-auto-resume' || input.stash === true;
       writeUsageStopFile(projectRoot, sessionId, {
         ...file,
-        stop: null,
+        stop: interruptedAfter(file.stop, clearedAt) ? file.stop : null,
         cleared_at: clearedAt,
-        continued: {
-          change,
-          stage,
-          session_id: sessionId,
-          at: clearedAt,
-          source: input.source,
-          base_stage: previous?.stage ?? null,
-          missing_checkpoint: previous?.missing === true,
-          changed_files: diff?.length ?? null,
-          stage_starts: stageStarts(rows, stage),
-        },
-        pending_context:
-          input.source === 'host-auto-resume' || input.stash === true ? context : null,
+        continued: released
+          ? null
+          : {
+              change,
+              stage,
+              session_id: sessionId,
+              at: clearedAt,
+              source: input.source,
+              base_stage: previous?.stage ?? null,
+              missing_checkpoint: previous?.missing === true,
+              changed_files: diff?.length ?? null,
+              stage_starts: stageStarts(rows, stage),
+            },
+        pending_context: stash && !released ? context : null,
       });
     });
     return { ...outcome, lines, context };
@@ -836,6 +843,7 @@ function clearStopOf(
   withUsageStopLock(projectRoot, sessionId, () => {
     const file = readUsageStopFile(projectRoot, sessionId);
     if (file.stop?.change !== change || file.stop.stage !== stage) return;
+    if (interruptedAfter(file.stop, clearedAt)) return;
     writeUsageStopFile(projectRoot, sessionId, { ...file, stop: null, cleared_at: clearedAt });
   });
 }

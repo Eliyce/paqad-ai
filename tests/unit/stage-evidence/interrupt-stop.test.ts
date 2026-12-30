@@ -776,6 +776,39 @@ describe('clearing an interrupt', () => {
     expect(existsSync(hudUsageStopPath(idle, A))).toBe(false);
   });
 
+  it('a slow continue that started before the interrupt keeps the stop and takes no claim', () => {
+    const { root } = opened();
+    esc(root, 2);
+    resume(root, 1);
+    expect(stopIn(root)).toMatchObject(interruptAt(2));
+    expect(claimIn(root)).toBeNull();
+    expect(shown(root)).toBe(INTERRUPT_SHOWN);
+    expect(resume(root, 3)).toContain('restart planning');
+    expect(stopIn(root)).toBeNull();
+    expect(claimIn(root)).toMatchObject({ at: iso(3) });
+  });
+
+  it('after a slow continue and a newer interrupt, a prompt clears the stop and the next continue restarts', () => {
+    const { root } = opened();
+    esc(root, 2);
+    continueLane(root, { sessionId: A, source: 'command', startedAt: t(1), stash: true });
+    expect(prompt(root, 3)).toBeNull();
+    expect(stopIn(root)).toBeNull();
+    expect(resume(root, 4)).toContain('restart planning');
+  });
+
+  it('a slow continue in another session keeps the newer interrupt of this one', () => {
+    const { root, dir } = opened();
+    esc(root, 2);
+    joinSession(root, dir);
+    resume(root, 1, B);
+    expect(stopIn(root)).toMatchObject(interruptAt(2));
+    expect(claimIn(root, B)).toBeNull();
+    prompt(root, 3);
+    expect(resume(root, 4, B)).toContain('restart planning');
+    expect(stopIn(root)).toBeNull();
+  });
+
   it('a prompt clears an interrupt whose change is no longer open in the session', () => {
     const { root } = opened();
     esc(root, 1);
