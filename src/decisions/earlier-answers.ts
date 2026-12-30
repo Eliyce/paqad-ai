@@ -1,3 +1,5 @@
+import { notRatedLine } from '@/decisions/scoring/score-check-state.js';
+import type { ScoreCheck } from '@/decisions/scoring/types.js';
 import { answerReusable } from '@/planning/decision-store.js';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -246,6 +248,7 @@ export interface StoredPendingPacket {
   earlier_check?: EarlierCheck;
   suggestion?: DecisionSuggestion;
   change?: string;
+  score_check?: ScoreCheck;
 }
 
 function pendingFile(projectRoot: string, id: string): string {
@@ -389,6 +392,7 @@ export interface QuestionBlock {
   options: QuestionEntry[];
   not_shown?: QuestionEntry[];
   other?: string;
+  not_rated?: string;
 }
 
 export const MAX_QUESTION_ENTRIES = 4;
@@ -454,10 +458,12 @@ export function buildQuestionBlock(id: string, packet: StoredPendingPacket): Que
     const notShown = entries.slice(MAX_QUESTION_ENTRIES);
     return { question, options, ...(notShown.length > 0 ? { not_shown: notShown } : {}) };
   }
+  const notRated = notRatedLine(packet.score_check);
   return {
     question,
     options,
     other: `paqad-ai decision resolve ${id} other --other "<text>"`,
+    ...(notRated !== null ? { not_rated: notRated } : {}),
   };
 }
 

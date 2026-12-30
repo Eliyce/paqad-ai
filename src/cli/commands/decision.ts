@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+
 import { Command } from 'commander';
 
 import {
@@ -21,6 +23,7 @@ import {
   listStandingAnswers,
   removeStandingAnswer,
 } from '@/decisions/standing-answers.js';
+import { markQuestionNotRated, scoreDecision } from '@/decisions/scoring/score-check.js';
 import { writeFeatureDecisionsIndex } from '@/feature-evidence/decisions-index.js';
 import { activeChangeKey, resolveActiveChange } from '@/feature-evidence/stage-ledger.js';
 import { DECISION_CATEGORIES } from '@/planning/decision-packet.js';
@@ -186,6 +189,39 @@ export function createDecisionCommand(): Command {
         failWith(error);
       }
     });
+
+  command
+    .command('score')
+    .description('Rate a question: the lens answers go in a file, the script writes the stars')
+    .argument('<id>', 'the D-<ULID> id')
+    .argument('[file]', 'JSON file with the yes or no answers, reasons and evidence')
+    .option('--not-rated <reason>', 'ask the question as not rated, with this reason')
+    .option('--project-root <path>', 'Project root', process.cwd())
+    .action(
+      (
+        id: string,
+        file: string | undefined,
+        options: { projectRoot: string; notRated?: string },
+      ) => {
+        try {
+          if (options.notRated !== undefined) {
+            console.log(
+              JSON.stringify(
+                markQuestionNotRated(options.projectRoot, id, options.notRated),
+                null,
+                2,
+              ),
+            );
+            return;
+          }
+          if (file === undefined) throw new Error('Give the score file, or --not-rated <reason>.');
+          const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
+          console.log(JSON.stringify(scoreDecision(options.projectRoot, id, raw), null, 2));
+        } catch (error) {
+          failWith(error);
+        }
+      },
+    );
 
   command
     .command('check')

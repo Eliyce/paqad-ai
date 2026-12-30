@@ -37,6 +37,7 @@ export interface LeavesBehindInput {
 
 export interface OptionRatingInput {
   option_key: string;
+  label?: string;
   lenses: LensRatingInput[];
   leaves_behind?: LeavesBehindInput;
   undo_class?: UndoClass;
@@ -53,6 +54,8 @@ export interface ScoreFileInput {
   assumptions?: string[];
   sensitive_flags?: string[];
   replaced?: ReplacedOptionInput[];
+  touches?: string[];
+  plan_flags?: string[];
 }
 
 export interface LensScore {
@@ -117,5 +120,6 @@ export interface PacketSensitive {
 export interface ScoreCheck {
   status: 'required' | 'done';
   not_rated?: string;
+  refusals?: number;
   lens_version?: string;
 }

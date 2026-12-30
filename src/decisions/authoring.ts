@@ -32,7 +32,9 @@ import {
   titleCheckFor,
   type DecisionCreateResult,
 } from './earlier-answers.js';
+import { assertScoreCheckDone } from './scoring/score-check-state.js';
 import { resolverIdentity, responderFor } from './decided-by.js';
+import { scoreCheckOnOpen } from './scoring/score-check-state.js';
 import type {
   PacketLeavesBehind,
   PacketRetries,
@@ -83,6 +85,7 @@ export interface PendingContractDecision {
   undo_class?: PacketUndoClass;
   assumptions?: string[];
   sensitive?: PacketSensitive;
+  recommendation_text?: string;
 }
 
 export interface ResolvedContractDecision extends Omit<PendingContractDecision, 'status'> {
@@ -106,6 +109,7 @@ export interface CreateDecisionInput {
   workstream?: string | null;
   askAnyway?: boolean;
   agentWorded?: boolean;
+  scored?: boolean;
 }
 
 export function mintDecisionId(): string {
@@ -200,6 +204,11 @@ export function createPendingDecision(
   const path = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   const check = earlierCheckOnOpen(projectRoot, packet, path, input.agentWorded === true);
   if (check !== null) packet.earlier_check = check;
+  const scoring = scoreCheckOnOpen(packet.category, input.scored === true);
+  if (scoring !== null) {
+    packet.score_check = scoring;
+    packet.recommendation = null;
+  }
 
   atomicWriteJson(path, withRichFields(packet));
   noteJourneyDecision(projectRoot, id);
@@ -330,6 +339,7 @@ export function resolvePendingDecision(
     throw new Error(`Pending decision ${id} not found at ${pendingPath}.`);
   }
   assertEarlierCheckDone(projectRoot, id);
+  assertScoreCheckDone(projectRoot, id);
 
   const stored = JSON.parse(readFileSync(pendingPath, 'utf8')) as StoredPacket;
   if (stored.id === undefined && stored.decision_id !== undefined) {
@@ -526,6 +536,29 @@ export function addWriteInOption(projectRoot: string, id: string, label: string)
   pending.options = [...pending.options, { option_key: key, label }];
   atomicWriteJson(pendingPath, withRichFields(pending));
   return key;
+}
+
+export function readPendingContractPacket(
+  projectRoot: string,
+  id: string,
+): PendingContractDecision | null {
+  assertContractDecisionId(id);
+  const path = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
+  if (!existsSync(path)) return null;
+  const stored = JSON.parse(readFileSync(path, 'utf8')) as StoredPacket;
+  if (stored.id === undefined) return null;
+  return stored as PendingContractDecision;
+}
+
+export function writePendingContractPacket(
+  projectRoot: string,
+  packet: PendingContractDecision,
+): void {
+  assertContractDecisionId(packet.id);
+  atomicWriteJson(
+    packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, packet.id),
+    withRichFields(packet),
+  );
 }
 
 function packetPathRelative(id: string): string {

@@ -1,0 +1,435 @@
+import { currentDisplayName } from '@/bundle/current.js';
+import {
+  readPendingContractPacket,
+  writePendingContractPacket,
+  type ContractDecisionOption,
+  type PendingContractDecision,
+} from '@/decisions/authoring.js';
+import { DECISION_CATEGORY_DEFAULTS, type DecisionCategory } from '@/planning/decision-packet.js';
+
+import { checkEvidence, sanitizeAgentText } from './evidence.js';
+import { assertNoEffortArgument } from './effort-language.js';
+import { countLeavesBehind, scriptAnswerForLessBehind } from './leaves-behind.js';
+import { LENS_VERSION, STAR_BAR } from './lenses.js';
+import { rankOptions, type RankableOption } from './order.js';
+import { firstRound, nextRound, retryStatus, type RetryStatus } from './retries.js';
+import { MAX_REFUSED_ATTEMPTS, isUnscoredCategory } from './score-check-state.js';
+import { ScoringRefusal, scoreOption, weakestPointText } from './score.js';
+import { evaluateSensitive } from './sensitive.js';
+import type {
+  LensRatingInput,
+  OptionRatingInput,
+  PacketLeavesBehind,
+  PacketScores,
+  PacketUndoClass,
+  ReplacedOptionInput,
+  ScoreFileInput,
+  UndoClass,
+} from './types.js';
+import { UNDO_CLASSES } from './types.js';
+
+export {
+  MAX_REFUSED_ATTEMPTS,
+  assertScoreCheckDone,
+  notRatedLine,
+  scoreCheckOnOpen,
+  scoreCheckRefusal,
+} from './score-check-state.js';
+
+const MIN_OPTIONS = 2;
+const MAX_OPTIONS = 5;
+const TAG_MAX_CHARS = 12;
+const SENSITIVE_FLAG_MAX = 200;
+
+const AGENT_SUPPLIED_KEYS = new Set([
+  'score',
+  'scores',
+  'stars',
+  'star',
+  'rating',
+  'recommendation',
+  'recommendation_reason',
+  'recommended',
+  'ranking',
+  'rank',
+  'total',
+  'lowest',
+  'lowest_lens',
+  'weakest',
+  'best',
+  'winner',
+  'sensitive',
+  'retries',
+  'decided_by',
+  'review',
+]);
+
+export interface ScoreOutcome {
+  id: string;
+  rated: boolean;
+  not_rated?: string;
+  recommendation?: string;
+  options?: { option_key: string; stars: number; weakest: string }[];
+  retry?: RetryStatus;
+  sensitive?: boolean;
+}
+
+export interface ScoreOptions {
+  displayName?: string;
+}
+
+export function recommendedByLabel(name: string = currentDisplayName()): string {
+  return `Recommended by ${name}`;
+}
+
+export function recommendedSuffix(name: string = currentDisplayName()): string {
+  return `(${recommendedByLabel(name)})`;
+}
+
+export function smallTag(name: string = currentDisplayName()): string | null {
+  return Array.from(name).length <= TAG_MAX_CHARS ? name : null;
+}
+
+function walk(
+  value: unknown,
+  visit: (key: string | null, item: unknown, path: string) => void,
+  path = '',
+): void {
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => walk(item, visit, `${path}[${index}]`));
+    return;
+  }
+  if (typeof value === 'object' && value !== null) {
+    for (const [key, item] of Object.entries(value)) {
+      const here = path === '' ? key : `${path}.${key}`;
+      visit(key, item, here);
+      walk(item, visit, here);
+    }
+    return;
+  }
+  visit(null, value, path);
+}
+
+export function assertAgentSuppliedNothing(raw: unknown, displayName: string): void {
+  const own = new RegExp(`recommended\\s+by\\s+(?:paqad|${escapeRegExp(displayName)})`, 'i');
+  walk(raw, (key, item, path) => {
+    if (key !== null && AGENT_SUPPLIED_KEYS.has(key)) {
+      throw new ScoringRefusal(
+        `${path} is a score, a recommendation or a flag only the script writes. Agents give only yes or no answers, a reason and evidence.`,
+      );
+    }
+    if (key === null && typeof item === 'string' && own.test(item)) {
+      throw new ScoringRefusal(
+        `${path} writes "Recommended by" in the agent's own text. Only the script writes that line.`,
+      );
+    }
+  });
+}
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function plainText(field: string, value: unknown): string {
+  if (typeof value !== 'string' || value.trim() === '')
+    throw new ScoringRefusal(`${field} is missing.`);
+  const clean = sanitizeAgentText(value);
+  if (clean === '') throw new ScoringRefusal(`${field} is empty once markup is removed.`);
+  assertNoEffortArgument(field, clean);
+  return clean;
+}
+
+function textList(field: string, value: unknown): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new ScoringRefusal(`${field} must be a list of text.`);
+  return value.map((item, index) => plainText(`${field}[${index}]`, item));
+}
+
+function cleanLens(projectRoot: string, field: string, raw: unknown): LensRatingInput {
+  if (typeof raw !== 'object' || raw === null)
+    throw new ScoringRefusal(`${field} must be an object.`);
+  const lens = raw as LensRatingInput;
+  const evidence = lens.evidence;
+  if (evidence !== undefined && !Array.isArray(evidence)) {
+    throw new ScoringRefusal(`${field}.evidence must be a list of pointers.`);
+  }
+  return {
+    lens: lens.lens,
+    ...(lens.applicable === false ? { applicable: false } : {}),
+    ...(lens.answers !== undefined ? { answers: lens.answers } : {}),
+    reason: plainText(`${field}.reason`, lens.reason),
+    evidence: (evidence ?? []).map((pointer, index) =>
+      checkEvidence(projectRoot, `${field}.evidence[${index}]`, pointer),
+    ),
+  };
+}
+
+function parseFile(raw: unknown): ScoreFileInput {
+  if (typeof raw !== 'object' || raw === null || !Array.isArray((raw as ScoreFileInput).options)) {
+    throw new ScoringRefusal('The score file must be an object with an options list.');
+  }
+  return raw as ScoreFileInput;
+}
+
+function undoFor(
+  category: string,
+  option: OptionRatingInput,
+): { class: UndoClass; stated: boolean } {
+  if (option.undo_class !== undefined) {
+    if (!UNDO_CLASSES.includes(option.undo_class)) {
+      throw new ScoringRefusal(
+        `Option ${option.option_key} undo_class must be easy, costly or cannot.`,
+      );
+    }
+    return { class: option.undo_class, stated: true };
+  }
+  const reversibility = DECISION_CATEGORY_DEFAULTS[category as DecisionCategory]?.reversibility;
+  return { class: reversibility === 'easy' ? 'easy' : 'costly', stated: false };
+}
+
+function applyRating(
+  projectRoot: string,
+  packet: PendingContractDecision,
+  file: ScoreFileInput,
+  displayName: string,
+): PendingContractDecision {
+  const inputs = file.options;
+  if (inputs.length < MIN_OPTIONS || inputs.length > MAX_OPTIONS) {
+    throw new ScoringRefusal(`A rating covers ${MIN_OPTIONS} to ${MAX_OPTIONS} options.`);
+  }
+  const seen = new Set<string>();
+  const known = new Map(packet.options.map((entry) => [entry.option_key, entry]));
+  const retrying = packet.scores !== undefined;
+  for (const input of inputs) {
+    if (typeof input.option_key !== 'string' || input.option_key.trim() === '') {
+      throw new ScoringRefusal('An option in the rating has no option_key.');
+    }
+    if (seen.has(input.option_key))
+      throw new ScoringRefusal(`Option ${input.option_key} is rated twice.`);
+    seen.add(input.option_key);
+    if (!known.has(input.option_key) && (!retrying || typeof input.label !== 'string')) {
+      throw new ScoringRefusal(
+        retrying
+          ? `Option ${input.option_key} is new, so it needs a label.`
+          : `Option ${input.option_key} is not one of the question's options.`,
+      );
+    }
+  }
+  if (!retrying) {
+    const missing = packet.options.filter((entry) => !seen.has(entry.option_key));
+    if (missing.length > 0) {
+      throw new ScoringRefusal(
+        `Option ${missing.map((entry) => entry.option_key).join(', ')} has no rating.`,
+      );
+    }
+  }
+
+  const cleaned = inputs.map((input, index) => {
+    const field = `options[${index}]`;
+    if (!Array.isArray(input.lenses)) throw new ScoringRefusal(`${field}.lenses must be a list.`);
+    return {
+      input,
+      lenses: input.lenses.map((lens, lensIndex) =>
+        cleanLens(projectRoot, `${field}.lenses[${lensIndex}]`, lens),
+      ),
+      changed:
+        input.changed === undefined ? undefined : plainText(`${field}.changed`, input.changed),
+      label: input.label === undefined ? undefined : sanitizeAgentText(input.label),
+    };
+  });
+
+  const counts = new Map(
+    cleaned.map((entry) => [
+      entry.input.option_key,
+      countLeavesBehind(entry.input.option_key, entry.input.leaves_behind),
+    ]),
+  );
+  const fullJob = new Map(
+    cleaned.map((entry) => [
+      entry.input.option_key,
+      entry.lenses.find((lens) => lens.lens === 1)?.answers?.[0] === 'yes',
+    ]),
+  );
+  const entries = [...counts].map(([option_key, count]) => ({
+    option_key,
+    net: count.net,
+    fullJob: fullJob.get(option_key) === true,
+  }));
+  const scores: PacketScores = {};
+  for (const entry of cleaned) {
+    const key = entry.input.option_key;
+    scores[key] = scoreOption(entry.lenses, scriptAnswerForLessBehind(key, entries));
+  }
+
+  const labels = new Map<string, string>(
+    packet.options.map((entry) => [entry.option_key, entry.label]),
+  );
+  for (const entry of cleaned) if (entry.label) labels.set(entry.input.option_key, entry.label);
+  const replaced: ReplacedOptionInput[] = (file.replaced ?? []).map((entry, index) => ({
+    option_key: entry.option_key,
+    why: plainText(`replaced[${index}].why`, entry.why),
+  }));
+  const changed: Record<string, string> = {};
+  for (const entry of cleaned) if (entry.changed) changed[entry.input.option_key] = entry.changed;
+
+  const round = retrying
+    ? nextRound(
+        packet.scores as PacketScores,
+        packet.retries ?? firstRound(packet.scores as PacketScores).retries,
+        {
+          scores,
+          changed,
+          replaced,
+          labelOf: (key) => labels.get(key) ?? key,
+        },
+      )
+    : firstRound(scores);
+
+  const leaves: PacketLeavesBehind = Object.fromEntries(counts);
+  const undo = new Map(
+    cleaned.map((entry) => [entry.input.option_key, undoFor(packet.category, entry.input)]),
+  );
+  const rankable: RankableOption[] = Object.keys(round.scores).map((key) => ({
+    option_key: key,
+    score: round.scores[key],
+    leaves_behind: leaves[key],
+    undo_class: undo.get(key)?.class,
+  }));
+  const ranked = rankOptions(rankable);
+  const best = ranked[0];
+  const bestUndo = undo.get(best.option_key) as { class: UndoClass; stated: boolean };
+  const undoClass: PacketUndoClass = {
+    class: bestUndo.class,
+    rule: bestUndo.stated
+      ? 'stated for the first ranked option and kept by the script'
+      : `default for ${packet.category}`,
+  };
+
+  const flags = (file.sensitive_flags ?? []).map((flag, index) => {
+    const text = plainText(`sensitive_flags[${index}]`, flag);
+    return text.slice(0, SENSITIVE_FLAG_MAX);
+  });
+  const sensitive = evaluateSensitive(
+    {
+      category: packet.category,
+      paths: file.touches,
+      planFlags: file.plan_flags,
+      undoClass: bestUndo.class,
+      scores: round.scores,
+      pickedKey: best.option_key,
+      flags,
+    },
+    packet.sensitive,
+  );
+  const options: ContractDecisionOption[] = ranked.map((entry) => {
+    const existing = known.get(entry.option_key);
+    return {
+      option_key: entry.option_key,
+      label: labels.get(entry.option_key) ?? entry.option_key,
+      ...(existing?.one_line_preview ? { one_line_preview: existing.one_line_preview } : {}),
+      ...(existing?.quality_notes ? { quality_notes: existing.quality_notes } : {}),
+      ...(existing?.evidence !== undefined ? { evidence: existing.evidence } : {}),
+      trade_off: weakestPointText(entry.score),
+    };
+  });
+  const stars = best.score.stars;
+  const weakest = weakestPointText(best.score);
+  const recommendationText =
+    stars >= STAR_BAR
+      ? `${recommendedByLabel(displayName)}: ${weakest}`
+      : `Best of these at ${stars} of 5 stars after ${round.retries.count} retries: ${weakest}`;
+
+  return {
+    ...packet,
+    options,
+    recommendation: best.option_key,
+    recommendation_text: recommendationText,
+    scores: round.scores,
+    retries: round.retries,
+    leaves_behind: leaves,
+    undo_class: undoClass,
+    assumptions: [...(packet.assumptions ?? []), ...textList('assumptions', file.assumptions)],
+    sensitive,
+    score_check: { status: 'done', lens_version: LENS_VERSION },
+  };
+}
+
+export function scoreOutcomeFor(packet: PendingContractDecision): ScoreOutcome {
+  const scores = packet.scores as PacketScores;
+  return {
+    id: packet.id,
+    rated: true,
+    recommendation: packet.recommendation ?? undefined,
+    options: packet.options.map((entry) => ({
+      option_key: entry.option_key,
+      stars: scores[entry.option_key].stars,
+      weakest: entry.trade_off ?? '',
+    })),
+    retry: retryStatus(scores, packet.retries),
+    sensitive: packet.sensitive?.sensitive === true,
+  };
+}
+
+export function markNotRated(
+  projectRoot: string,
+  packet: PendingContractDecision,
+  reason: string,
+): ScoreOutcome {
+  const next: PendingContractDecision = {
+    ...packet,
+    score_check: { status: 'done', not_rated: reason, lens_version: LENS_VERSION },
+  };
+  writePendingContractPacket(projectRoot, next);
+  return { id: packet.id, rated: false, not_rated: reason };
+}
+
+export function scoreDecision(
+  projectRoot: string,
+  id: string,
+  raw: unknown,
+  options: ScoreOptions = {},
+): ScoreOutcome {
+  const packet = readPendingContractPacket(projectRoot, id);
+  if (packet === null) {
+    throw new Error(`Pending decision ${id} not found, or it is not a packet that can be rated.`);
+  }
+  if (isUnscoredCategory(packet.category)) {
+    throw new Error(`${id} is one of paqad's own fixed questions. It gets no stars.`);
+  }
+  const displayName = options.displayName ?? currentDisplayName();
+  try {
+    assertAgentSuppliedNothing(raw, displayName);
+    const rated = applyRating(projectRoot, packet, parseFile(raw), displayName);
+    writePendingContractPacket(projectRoot, rated);
+    return scoreOutcomeFor(rated);
+  } catch (error) {
+    if (error instanceof ScoringRefusal) {
+      const refusals = (packet.score_check?.refusals ?? 0) + 1;
+      if (refusals >= MAX_REFUSED_ATTEMPTS) {
+        markNotRated(projectRoot, packet, `the rating was refused ${refusals} times`);
+        throw new ScoringRefusal(
+          `${error.message} The rating was refused ${refusals} times, so this question is asked as not rated.`,
+        );
+      }
+      writePendingContractPacket(projectRoot, {
+        ...packet,
+        score_check: { ...(packet.score_check ?? { status: 'required' }), refusals },
+      });
+      throw error;
+    }
+    return markNotRated(projectRoot, packet, 'scoring failed');
+  }
+}
+
+export function markQuestionNotRated(
+  projectRoot: string,
+  id: string,
+  reason: string,
+): ScoreOutcome {
+  const packet = readPendingContractPacket(projectRoot, id);
+  if (packet === null) throw new Error(`Pending decision ${id} not found.`);
+  if (isUnscoredCategory(packet.category)) {
+    throw new Error(`${id} is one of paqad's own fixed questions. It gets no stars.`);
+  }
+  return markNotRated(projectRoot, packet, sanitizeAgentText(reason) || 'no reason given');
+}

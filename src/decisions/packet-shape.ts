@@ -37,6 +37,7 @@ export interface ContractPacketFields {
   responded_by?: string;
   decided_by?: DecidedBy;
   review?: ReviewState;
+  recommendation_text?: string;
 }
 
 export type RichPacketFields = Omit<
@@ -72,7 +73,10 @@ export function richFieldsFor(packet: ContractPacketFields): RichPacketFields | 
     question: packet.title,
     options,
     ...(packet.recommendation
-      ? { recommendation_reason: 'Recommended by the agent that opened this decision.' }
+      ? {
+          recommendation_reason:
+            packet.recommendation_text ?? 'Recommended by the agent that opened this decision.',
+        }
       : {}),
     confidence: 1,
     requested_by: packet.origin ? `paqad-${packet.origin}` : REQUESTED_BY,
