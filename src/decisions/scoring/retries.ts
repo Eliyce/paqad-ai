@@ -55,8 +55,22 @@ export function retryStatus(
   };
 }
 
-function evidenceKey(pointer: EvidencePointer): string {
-  return JSON.stringify(pointer);
+function citedLines(score: OptionScore): Set<string> {
+  const cited = new Set<string>();
+  for (const lens of score.lenses) {
+    for (const pointer of lens.evidence) {
+      if (pointer.kind === 'file') cited.add(lineKey(pointer));
+    }
+  }
+  return cited;
+}
+
+function lineKey(pointer: EvidencePointer & { kind: 'file' }): string {
+  return `${pointer.path}:${pointer.line ?? ''}`;
+}
+
+function hasNewLine(evidence: readonly EvidencePointer[], cited: ReadonlySet<string>): boolean {
+  return evidence.some((pointer) => pointer.kind === 'file' && !cited.has(lineKey(pointer)));
 }
 
 function holdRises(
@@ -65,13 +79,13 @@ function holdRises(
   optionKey: string,
 ): { score: OptionScore; held: HeldLens[] } {
   const held: HeldLens[] = [];
+  const cited = citedLines(before);
   const lenses: LensScore[] = after.lenses.map((lens) => {
     const earlier = before.lenses.find((entry) => entry.lens === lens.lens);
     if (!earlier || !lens.applicable || lens.score === null) return lens;
     const earlierScore = earlier.applicable && earlier.score !== null ? earlier.score : -1;
     if (lens.score <= earlierScore) return lens;
-    const known = new Set(earlier.evidence.map(evidenceKey));
-    if (!lens.evidence.every((pointer) => known.has(evidenceKey(pointer)))) return lens;
+    if (hasNewLine(lens.evidence, cited)) return lens;
     held.push({ option_key: optionKey, lens: lens.lens });
     return earlier;
   });

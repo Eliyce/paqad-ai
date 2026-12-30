@@ -122,6 +122,40 @@ describe('AC-9 a score that rises needs a changed option or new evidence', () =>
     expect(next.retries.rounds[1].changed.a).toBe('Drops the extra call.');
   });
 
+  it('AC-9 holds the rise when the only evidence is a rule, a note or a line already cited', () => {
+    const first = firstRound({ a: scored(WEAK as never), b: scored() });
+    const pointers = [
+      [FILE_EVIDENCE, { kind: 'rule' as const, rule_id: 'R-1' }],
+      [{ kind: 'nothing_found' as const, search: 'extra call' }],
+      [{ ...FILE_EVIDENCE }, { kind: 'file' as const, path: 'package.json', line: 1 }],
+    ];
+    for (const evidence of pointers) {
+      const next = nextRound(
+        first.scores,
+        first.retries,
+        round({ a: scored({ 5: { ...improved[5], evidence } } as never), b: scored() }),
+      );
+      expect(next.scores.a.stars).toBe(3);
+      expect(next.retries.rounds[1].held).toEqual([{ option_key: 'a', lens: 5 }]);
+    }
+  });
+
+  it('AC-9 lets a rise stand when it cites a file and line not cited before', () => {
+    const first = firstRound({ a: scored(WEAK as never), b: scored() });
+    const next = nextRound(
+      first.scores,
+      first.retries,
+      round({
+        a: scored({
+          5: { ...improved[5], evidence: [{ kind: 'file', path: 'package.json', line: 9 }] },
+        } as never),
+        b: scored(),
+      }),
+    );
+    expect(next.scores.a.stars).toBe(5);
+    expect(next.retries.rounds[1].held).toBeUndefined();
+  });
+
   it('accepts the rise when there is new evidence', () => {
     const first = firstRound({ a: scored(WEAK as never), b: scored() });
     const withNew = {
