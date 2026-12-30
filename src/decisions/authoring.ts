@@ -53,7 +53,8 @@ import {
   type StandingAnswer,
 } from './standing-answers.js';
 
-export type ContractDecisionOrigin = 'evidence-armed' | 'expert-conflict' | 'fix-proof';
+export type ContractDecisionOrigin =
+  'evidence-armed' | 'expert-conflict' | 'fix-proof' | 'gap-question' | 'spec-question';
 
 export interface ContractDecisionOption {
   option_key: string;

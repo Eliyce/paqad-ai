@@ -657,3 +657,19 @@ describe('chief architect quality notes', () => {
     expect(validateExpertSynthesis(synthesis, merged).error).toContain('security');
   });
 });
+
+describe('AC-6 claim_qualities is optional for new questions', () => {
+  it('accepts a pick ruling with no quality notes, so the lens checks replace them', () => {
+    const synthesis = validSynthesis();
+    delete synthesis.conflicts[0]!.claim_qualities;
+    const result = validateExpertSynthesis(synthesis, merged);
+    expect(result.ok).toBe(true);
+    expect(result.artifact?.conflicts[0]?.claim_qualities).toBeUndefined();
+  });
+
+  it('still refuses quality notes that are given but incomplete', () => {
+    const synthesis = validSynthesis();
+    synthesis.conflicts[0]!.claim_qualities = qualities('denormalise for reads');
+    expect(validateExpertSynthesis(synthesis, merged).ok).toBe(false);
+  });
+});

@@ -24,6 +24,7 @@ import {
   renderExpertBrief,
   rosterEntryFor,
 } from '@/spec-pipeline/experts/brief.js';
+import { mintQuestionPackets } from '@/spec-pipeline/question-packets.js';
 import {
   hasPendingExpertConflict,
   mintExpertConflictDecisions,
@@ -585,6 +586,7 @@ export function createSpecPipelineCommand(): Command {
           deferredFromExperts = merged.deferred_from_experts;
         }
         const { answered, remaining } = autoAnswerQuestions(options.projectRoot, batch);
+        mintQuestionPackets(options.projectRoot, remaining, resolved.dirName, 'spec-question');
         const enriched: QuestionsArtifact = {
           questions: remaining,
           auto_answered: answered,
@@ -1119,6 +1121,15 @@ function createExpertsCommand(): Command {
         check.artifact.conflicts,
         resolved.dirName,
       );
+      const gapPackets = mintQuestionPackets(
+        options.projectRoot,
+        [
+          ...check.artifact.gaps.flatMap((gap) => (gap.question ? [gap.question] : [])),
+          ...check.artifact.questions,
+        ],
+        resolved.dirName,
+        'gap-question',
+      );
       const compatible = applyCompatibleRulings(
         experts?.findings ?? [],
         check.artifact.conflicts,
@@ -1162,6 +1173,7 @@ function createExpertsCommand(): Command {
           accepted: synthesis.accepted.length,
           declined: synthesis.declined.length,
           conflicts_pending: minted.length,
+          gap_questions_pending: gapPackets.filter((entry) => !entry.reused).length,
           compatible: compatible.merged,
           auto_resolved: autoResolved.length,
           gaps: synthesis.gaps.length,

@@ -337,7 +337,7 @@ function validateConflicts(raw: unknown, merged: MergedExpertNotes): ConflictRes
       ruling: 'pick',
       recommendation,
       rationale: rationale.trim(),
-      claim_qualities: qualities.notes,
+      ...(qualities.notes.length > 0 ? { claim_qualities: qualities.notes } : {}),
     });
   }
   return { ok: true, conflicts };
@@ -352,6 +352,7 @@ function validateClaimQualities(
   claims: readonly string[],
   index: number,
 ): { notes: ClaimQualities[] } | { error: string } {
+  if (raw === undefined) return { notes: [] };
   const entries = Array.isArray(raw) ? raw : [];
   const notes: ClaimQualities[] = [];
   for (const claim of claims) {
