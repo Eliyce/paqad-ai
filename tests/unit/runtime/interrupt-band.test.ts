@@ -14,7 +14,12 @@ import { recordMarkedStage } from '@/stage-evidence/live-writer.js';
 import { handleUsageHook, promptContinueContext } from '@/stage-evidence/usage-stop.js';
 
 import { layoutBand } from '../../../runtime/claude-plugin/mod/band.ts';
-import { bandIsLive, buildDesktopBand } from '../../../runtime/claude-plugin/mod/desktop-view.ts';
+import { drawDesktopBand } from '../../../runtime/claude-plugin/mod/desktop-band.tsx';
+import {
+  bandIsLive,
+  buildDesktopBand,
+  deliveryStrip,
+} from '../../../runtime/claude-plugin/mod/desktop-view.ts';
 import { IDLE_LIVE, type LiveState } from '../../../runtime/claude-plugin/mod/live.ts';
 import { buildBandView, parseSnapshot } from '../../../runtime/claude-plugin/mod/model.ts';
 import { miniStages, strip as drawStrip } from '../../../runtime/claude-plugin/mod/strip.ts';
@@ -100,6 +105,65 @@ const terminalCard = (snapshot: Parsed, live: LiveState = IDLE_LIVE) =>
 
 const specMark = (band: ReturnType<typeof card>) =>
   band.strip.stages.find((mark) => mark.label === 'Spec')?.state;
+
+(globalThis as { React?: unknown }).React = {
+  createElement: (
+    type: unknown,
+    props: Record<string, unknown> | null,
+    ...children: unknown[]
+  ) => ({
+    type,
+    props: { ...(props ?? {}), children },
+  }),
+};
+
+const ui = new Proxy({}, { get: (_target, name) => String(name) }) as never;
+
+const drawnBand = (band: ReturnType<typeof card>, tick = 0) =>
+  JSON.stringify(drawDesktopBand(ui, band, tick, {} as never)).replaceAll('\\"', '"');
+
+const MOVING = /class="[^"]*\b(pulse|spin|motion)\b/;
+
+function building(snapshot: Parsed, extra: Record<string, unknown> = {}): Parsed {
+  const states: Record<string, string> = { specification: 'complete', development: 'running' };
+  return {
+    ...snapshot,
+    stages: snapshot.stages.map((entry) => ({
+      ...entry,
+      state: states[entry.stage] ?? entry.state,
+    })),
+    signoff: { state: 'writing', ref: 'ORD-9', posted_at: null, checked_at: null, link: null },
+    ...extra,
+  } as unknown as Parsed;
+}
+
+const shipOf = (extra: Record<string, unknown>) => ({
+  commits: 0,
+  push: null,
+  pr: null,
+  pr_number: null,
+  pr_state: null,
+  pr_additions: null,
+  pr_deletions: null,
+  diff: null,
+  files_changed: null,
+  ci_detail: null,
+  inherited_count: 0,
+  commit_list: [],
+  ...extra,
+});
+
+const seatOf = (role: string, state: string) => ({ role, state, late: false, done_at: null });
+
+const TABLE = {
+  skipped: false,
+  seats: [seatOf('qa-engineer', 'writing'), seatOf('product-owner', 'done')],
+  chief: { ...seatOf('chief-architect', 'writing'), verdict: null },
+  rulings: null,
+};
+
+const signoffMark = (band: ReturnType<typeof card>) =>
+  band.strip.stages.find((mark) => mark.label === 'Sign-off')?.state;
 
 const QUESTION: LiveState = { ...IDLE_LIVE, waitingOn: 'question', waitingToolUseId: 'tu_1' };
 const SUBAGENT: LiveState = {
@@ -253,6 +317,82 @@ describe.each(Object.keys(CAUSES) as Cause[])(
       const band = card({ ...snapshotOf(), signoff } as unknown as Parsed);
       expect(specMark(band)).toBe('stopped');
       expect(band.strip.stages.map((mark) => mark.state)).not.toContain('run');
+    });
+
+    it('AC-44: with row 8 drawn a design being written is a bar not started, and Build gives the value', () => {
+      const band = card(building(snapshotOf()));
+      expect(signoffMark(band)).toBe('todo');
+      expect(band.strip.stageValue).toBe('Build · paused');
+      expect(drawnBand(band)).not.toContain('Writing design');
+    });
+
+    it('AC-44: with row 8 drawn delivery never says Editing, and the dot and the alt text agree', () => {
+      const editing: LiveState = { ...IDLE_LIVE, editing: { toolUseId: 'tu_2', file: 'a.ts' } };
+      const cases = [
+        [{ ship: null }, 'Not started', 'mut', 'todo'],
+        [{ ship: shipOf({ files_changed: 0 }) }, 'Not started', 'mut', 'todo'],
+        [{ ship: shipOf({ files_changed: 2 }) }, 'Edited, not committed', 'ink', 'done'],
+      ] as const;
+      for (const [extra, value, tone, dot] of cases) {
+        for (const live of [IDLE_LIVE, editing]) {
+          const shown = building(snapshotOf(), extra);
+          const band = card(shown, live);
+          expect(band.strip).toMatchObject({ deliveryValue: value, deliveryTone: tone });
+          expect(band.alt).toContain(`Delivery ${value}.`);
+          expect(deliveryStrip(shown, live).steps[0]).toEqual({ label: 'Edit', state: dot });
+        }
+      }
+    });
+
+    it('AC-44: with row 8 drawn nothing in the whole band moves, and a CI run in progress keeps its state', () => {
+      const pending = shipOf({
+        commits: 1,
+        push: 'pushed',
+        pr: 'open',
+        pr_number: 7,
+        pr_state: 'open',
+        ci_detail: { state: 'pending', done: 1, total: 4, jobs: [] },
+      });
+      for (const ship of [null, shipOf({ files_changed: 2 }), pending]) {
+        const shown = building(snapshotOf(), { ship, table: TABLE, delivery_plan: null });
+        for (const minimised of [false, true]) {
+          const band = card(shown, IDLE_LIVE, minimised);
+          expect(drawnBand(band)).toContain(WORD[cause]);
+          expect(drawnBand(band)).not.toMatch(MOVING);
+          expect(drawnBand(band, 1)).toBe(drawnBand(band, 0));
+        }
+      }
+      const shown = building(snapshotOf(), { ship: pending, delivery_plan: null });
+      expect(card(shown).strip).toMatchObject({
+        deliveryValue: 'PR #7 · CI running',
+        deliveryTone: 'acc',
+      });
+      expect(deliveryStrip(shown).steps.at(-1)).toEqual({ label: 'CI', state: 'run' });
+    });
+
+    it('AC-44: with row 8 drawn a table that was writing is drawn as seated and its chief as waiting', () => {
+      const band = card(building(snapshotOf(), { ship: null, table: TABLE }));
+      expect(band.strip.seats?.map((seat) => seat.state)).toEqual(['done', 'seated']);
+      expect(band.strip.chief).toBe('waiting');
+      expect(band.alt).toContain('High Table: chief waiting, 2 seats.');
+    });
+
+    it('AC-47: with a question, a decision or a subagent drawn the design, the table and delivery do not change', () => {
+      const snapshot = building(snapshotOf(), { ship: null, table: TABLE });
+      const cases: Array<[Parsed, LiveState]> = [
+        [snapshot, QUESTION],
+        [withDecision(snapshot), IDLE_LIVE],
+        [snapshot, SUBAGENT],
+      ];
+      for (const [shown, live] of cases) {
+        const band = card(shown, live);
+        expect(signoffMark(band)).toBe('run');
+        expect(band.strip.signoff?.words).toBe('Writing design');
+        expect(band.strip).toMatchObject({ deliveryValue: 'Editing', deliveryTone: 'acc' });
+        expect(band.strip.seats?.[0]?.state).toBe('writing');
+        expect(band.strip.chief).toBe('ruling');
+        expect(drawnBand(band)).toMatch(MOVING);
+      }
     });
 
     it('AC-44: with row 8 drawn the terminal says the stage is paused and runs no clock', () => {
