@@ -261,8 +261,8 @@ describe('bootstrapFramework', () => {
       const claudeAgents = join(userHome, '.claude/agents');
       const codexAgents = join(userHome, '.codex/agents');
       expect(existsSync(claudeAgents)).toBe(true);
-      expect(readdirSync(claudeAgents).filter((f) => f.endsWith('.md'))).toHaveLength(13);
-      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(13);
+      expect(readdirSync(claudeAgents).filter((f) => f.endsWith('.md'))).toHaveLength(15);
+      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(15);
       for (const name of ['paqad-expert', 'paqad-chief-architect']) {
         expect(existsSync(join(claudeAgents, `${name}.md`))).toBe(true);
         expect(existsSync(join(codexAgents, `${name}.toml`))).toBe(true);

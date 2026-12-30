@@ -284,6 +284,8 @@ const HOME_STAGE_AGENTS = [
   'paqad-documentation-sync.md',
   'paqad-expert.md',
   'paqad-chief-architect.md',
+  'paqad-assessor.md',
+  'paqad-adjudicator.md',
 ];
 
 function claudeAgentsDir(env = process.env) {

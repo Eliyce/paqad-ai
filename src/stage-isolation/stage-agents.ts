@@ -125,12 +125,15 @@ export function stageForAgentName(agentName: string): string | null {
 
 export const EXPERT_AGENT_NAME = 'paqad-expert';
 export const CHIEF_ARCHITECT_AGENT_NAME = 'paqad-chief-architect';
+export const ASSESSOR_AGENT_NAME = 'paqad-assessor';
+export const ADJUDICATOR_AGENT_NAME = 'paqad-adjudicator';
 
 export interface HighTableAgentDef {
   agentName: string;
   claudeTools: string;
   description: string;
   maxTurns: number;
+  effort?: string;
 }
 
 export const HIGH_TABLE_AGENTS: readonly HighTableAgentDef[] = [
@@ -146,12 +149,25 @@ export const HIGH_TABLE_AGENTS: readonly HighTableAgentDef[] = [
     description: `paqad High Table chair: the chief architect rules on every seat and records synthesis.json with its conflicts. ${DISPATCHED_LINE}`,
     maxTurns: 30,
   },
+  {
+    agentName: ASSESSOR_AGENT_NAME,
+    claudeTools: READ_ONLY_TOOLS,
+    description: `paqad assessor: rates up to four questions, one pass each, and hands a ratings file to decision score. ${DISPATCHED_LINE}`,
+    maxTurns: 25,
+  },
+  {
+    agentName: ADJUDICATOR_AGENT_NAME,
+    claudeTools: READ_ONLY_TOOLS,
+    description: `paqad Adjudicator: a separate read-only check that can only lower a yes to a no before auto takes a pick. ${DISPATCHED_LINE}`,
+    maxTurns: 20,
+    effort: 'high',
+  },
 ];
 
 export function isHighTableAgent(agentType: string | null | undefined): boolean {
   if (typeof agentType !== 'string') return false;
   const name = stripPluginAgentNamespace(agentType.trim());
-  return name === EXPERT_AGENT_NAME || name === CHIEF_ARCHITECT_AGENT_NAME;
+  return HIGH_TABLE_AGENTS.some((def) => def.agentName === name);
 }
 
 export const BLOCKED_REPORT_LINES: readonly string[] = [
@@ -190,6 +206,11 @@ const EXPERT_DEF = (): HighTableAgentDef =>
   HIGH_TABLE_AGENTS.find((def) => def.agentName === EXPERT_AGENT_NAME)!;
 const CHIEF_DEF = (): HighTableAgentDef =>
   HIGH_TABLE_AGENTS.find((def) => def.agentName === CHIEF_ARCHITECT_AGENT_NAME)!;
+
+const ASSESSOR_DEF = (): HighTableAgentDef =>
+  HIGH_TABLE_AGENTS.find((def) => def.agentName === ASSESSOR_AGENT_NAME)!;
+const ADJUDICATOR_DEF = (): HighTableAgentDef =>
+  HIGH_TABLE_AGENTS.find((def) => def.agentName === ADJUDICATOR_AGENT_NAME)!;
 
 export function buildExpertAgentBody(): string {
   return [
@@ -235,7 +256,7 @@ export function buildChiefArchitectAgentBody(): string {
     SEAT_SESSION_STEP,
     '2. Read the table: `paqad-ai spec pipeline experts context` (request, grounding, notes, voice warnings and merge; it records your start).',
     '3. Follow the `expert-synthesis` skill: the host skill, or `base/skills/expert-synthesis/SKILL.md` under the install directory that `.paqad/framework-path.txt` names.',
-    '4. Write the synthesis in the skill format as `.paqad/tmp/high-table/synthesis.json`. For a `pick` ruling, give every conflicting claim a `claim_qualities` entry with one line each for easy maintenance, security, cost effectiveness and usability; the verb refuses a pick without all four.',
+    '4. Write the synthesis in the skill format as `.paqad/tmp/high-table/synthesis.json`. For a `pick` ruling, give every conflicting claim a `claim_qualities` entry only when you have rated the claim; leave it out otherwise, because the assessor rates each option after the question is raised.',
     '5. Record it: `paqad-ai spec pipeline experts synthesis .paqad/tmp/high-table/synthesis.json`. Each conflict becomes a decision packet for the owner. On a refusal, fix what it names and run the verb again.',
     '',
     ...reportSection(
@@ -257,7 +278,87 @@ export function buildChiefArchitectAgentBody(): string {
   ].join('\n');
 }
 
+export function buildAssessorAgentBody(): string {
+  return [
+    '## Objective',
+    '',
+    'Rate up to four open decision questions for paqad, one rating pass per question. The orchestrator gives you the question ids and `SE_SESSION`. You judge each option on twelve lenses with five yes or no checks each. paqad adds the stars and picks the recommendation; you never do. You cannot start another subagent.',
+    '',
+    '## Procedure',
+    '',
+    SEAT_SESSION_STEP,
+    '2. For each question id run `paqad-ai decision retry-brief <id>`. It prints the options, the lenses, what was rated before and what a retry must change.',
+    '3. Follow the `decision` skill: the host skill, or `base/skills/decision/SKILL.md` under the install directory that `.paqad/framework-path.txt` names. Answer only yes, no or not applicable per check, with a short reason and evidence that points at a real file, rule, doc or earlier decision. Use Read, Grep and Glob only.',
+    '4. Write one ratings file per question as `.paqad/tmp/high-table/<id>-ratings.json`, with a shell heredoc.',
+    '5. Hand it over: `paqad-ai decision score <id> .paqad/tmp/high-table/<id>-ratings.json`. On a refusal, fix what it names and run the verb again. A retry must change an option or add new evidence.',
+    '',
+    ...reportSection(
+      'the ratings files you handed to `decision score`',
+      ASSESSOR_DEF().maxTurns,
+      'Return one line per question: its id and the stars of its best option.',
+    ),
+    '',
+    '## Stop when',
+    '',
+    '- Every question you were given has been scored, or `decision score` has marked it not rated.',
+    '- You were given more than four questions: rate four and return `Status: NEEDS_CONTEXT` naming the rest.',
+    '',
+    '## Do not',
+    '',
+    '- Never set a recommendation, a star count, a score or a "Recommended by" line: only the script writes them, and `paqad-ai decision score` refuses a file that has one.',
+    '- Never argue from build effort, time or cost to build: `paqad-ai decision score` refuses it.',
+    '- Never edit source, docs or config: `stage-agent-write-guard.mjs` blocks it; write only under `.paqad/tmp/high-table/`.',
+    '- Never write into a feature bundle directory: the capability gate blocks it.',
+    '- Never ask the human: a question only a person can answer is raised with `paqad-ai decision create`; the orchestrator asks it.',
+    '',
+    '## Example',
+    '',
+    'Two questions: question one has two options that both reach four stars on the first pass; question two has one option at three stars, so you change that option, rate it again and hand over the second file. Return one line for each and `Status: DONE`.',
+  ].join('\n');
+}
+
+export function buildAdjudicatorAgentBody(): string {
+  return [
+    '## Objective',
+    '',
+    'Check one rated decision question before paqad takes its starred pick in auto mode. You are separate from whoever raised and rated it. You cannot start another subagent. You may only lower a yes to a no. You run on the session model, or on opus when the session runs Sonnet or lower, at high effort.',
+    '',
+    '## Procedure',
+    '',
+    SEAT_SESSION_STEP,
+    '2. Print the packet: `paqad-ai decision check <id> --read`. Read each cited file, rule, doc and earlier decision with Read, Grep and Glob.',
+    '3. Follow the `decision` skill. List every yes that its evidence does not support, with the check, the option and a reason.',
+    '4. Write `.paqad/tmp/high-table/<id>-adjudication.json` with your agent name and the list of flips. An empty list is allowed.',
+    '5. Hand it over: `paqad-ai decision adjudicate <id> .paqad/tmp/high-table/<id>-adjudication.json`. It re-adds the stars and says what is next: take the pick, retry or ask a person.',
+    '',
+    ...reportSection(
+      'the adjudication file you handed over',
+      ADJUDICATOR_DEF().maxTurns,
+      'Return one line: the question id, the count of flips and what comes next.',
+    ),
+    '',
+    '## Stop when',
+    '',
+    '- `decision adjudicate` has recorded your check.',
+    '- You raised or rated this question yourself: return `Status: BLOCKED` and say so; the verb refuses you.',
+    '',
+    '## Do not',
+    '',
+    '- Never add a yes, pick an option, change a score or answer the script check 4.5: `paqad-ai decision adjudicate` refuses it.',
+    '- Never argue from build effort: `paqad-ai decision adjudicate` refuses it.',
+    '- Never edit source, docs or config: `stage-agent-write-guard.mjs` blocks it; write only under `.paqad/tmp/high-table/`.',
+    '- Never write into a feature bundle directory: the capability gate blocks it.',
+    '- Never ask the human: a question only a person can answer is raised with `paqad-ai decision create`; the orchestrator asks it.',
+    '',
+    '## Example',
+    '',
+    'A packet where one yes cites a file that does not show the claim: you list that one flip and the verb reports that the pick is still four stars or more. Return `<id>: 1 flip, take-pick` and `Status: DONE`.',
+  ].join('\n');
+}
+
 export function buildHighTableAgentBody(def: HighTableAgentDef): string {
+  if (def.agentName === ASSESSOR_AGENT_NAME) return buildAssessorAgentBody();
+  if (def.agentName === ADJUDICATOR_AGENT_NAME) return buildAdjudicatorAgentBody();
   return def.agentName === CHIEF_ARCHITECT_AGENT_NAME
     ? buildChiefArchitectAgentBody()
     : buildExpertAgentBody();

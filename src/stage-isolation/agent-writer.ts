@@ -80,6 +80,7 @@ function highTableAgentContext(def: HighTableAgentDef): Record<string, unknown> 
     tools: def.claudeTools,
     maxTurns: def.maxTurns,
     model: 'inherit',
+    effort: def.effort,
     body: buildHighTableAgentBody(def),
   };
 }
