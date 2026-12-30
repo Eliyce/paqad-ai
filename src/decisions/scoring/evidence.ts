@@ -11,16 +11,28 @@ export const SEARCH_FILE_LIMIT = 4000;
 export const SEARCH_FILE_BYTES = 1_000_000;
 
 const SKIPPED_DIRS = new Set(['node_modules', '.git', '.paqad', 'dist', 'coverage', '.next']);
+function isHiddenCharacter(code: number): boolean {
+  return (
+    code <= 0x1f ||
+    (code >= 0x7f && code <= 0x9f) ||
+    (code >= 0x200b && code <= 0x200f) ||
+    (code >= 0x202a && code <= 0x202e) ||
+    (code >= 0x2066 && code <= 0x2069) ||
+    code === 0xfeff
+  );
+}
 
-const CONTROL_CHARACTERS =
-  /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
+function replaceHidden(text: string, replacement: string): string {
+  return Array.from(text, (char) =>
+    isHiddenCharacter(char.codePointAt(0) ?? 0) ? replacement : char,
+  ).join('');
+}
 
 export function sanitizeAgentText(text: string): string {
-  return String(text)
+  return replaceHidden(String(text), ' ')
     .replace(/```[\s\S]*?```/g, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(CONTROL_CHARACTERS, ' ')
     .replace(/(^|\s)#{1,6}\s+/g, '$1')
     .replace(/(^|\s)>\s+/g, '$1')
     .replace(/[`*_~|]+/g, '')
@@ -69,9 +81,7 @@ export function cleanPointer(field: string, raw: unknown): EvidencePointer {
       throw new ScoringRefusal(`${field}.${key} must be text.`);
     }
     const text =
-      key === 'path' || key === 'scope'
-        ? item.replace(CONTROL_CHARACTERS, '').trim()
-        : sanitizeAgentText(item);
+      key === 'path' || key === 'scope' ? replaceHidden(item, '').trim() : sanitizeAgentText(item);
     if (text.length > EVIDENCE_FIELD_MAX) {
       throw new ScoringRefusal(
         `${field}.${key} is ${text.length} characters. A pointer field is at most ${EVIDENCE_FIELD_MAX}.`,
