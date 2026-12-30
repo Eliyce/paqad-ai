@@ -130,3 +130,54 @@ export function evidenceCard(rows: readonly string[], max: number): TableLine[] 
 export function evidenceRowLimit(surface: string): number {
   return surface === 'terminal' ? TERMINAL_EVIDENCE_ROWS : OTHER_EVIDENCE_ROWS;
 }
+
+export const CARD_COMPARE = 'Compare';
+export const CARD_ALL_REASONS = 'All reasons';
+export const CARD_BUTTON_ROWS = 1;
+export const CARD_ROW_LIMIT = 6;
+
+export function matchRated(texts: readonly string[], pending: readonly Pending[]): Pending | null {
+  for (const decision of pending) {
+    if (!SAFE_ID.test(decision.id) || decision.score_state !== 'rated') continue;
+    const wanted = normal(decision.question);
+    const hit = texts.some(
+      (text) => (wanted !== '' && normal(text) === wanted) || text.includes(decision.id),
+    );
+    if (hit) return decision;
+  }
+  return null;
+}
+
+export function cardFromBlock(stdout: string): string[] | null {
+  try {
+    const parsed = rec(JSON.parse(stdout));
+    const card = rec(parsed?.question)?.card;
+    if (!Array.isArray(card)) return null;
+    const lines = card.flatMap((line) => {
+      const text = str(line);
+      return text ? [text] : [];
+    });
+    return lines.length > 1 ? lines.slice(0, CARD_ROW_LIMIT) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function cardHeight(card: readonly string[]): number {
+  return card.length + CARD_BUTTON_ROWS;
+}
+
+export function cardFits(card: readonly string[], surface: string, used: number): boolean {
+  const room = evidenceRowLimit(surface) - used;
+  return room >= cardHeight(card);
+}
+
+export function cardLines(card: readonly string[]): TableLine[] {
+  return card.map((line, index): TableLine =>
+    index === 0 ? [{ text: line, dim: true }] : [{ text: line }],
+  );
+}
+
+export function decisionCheckArgs(program: string, id: string, root: string): string[] {
+  return [program, 'decision', 'check', id, '--project-root', root];
+}

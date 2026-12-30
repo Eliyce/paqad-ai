@@ -9,7 +9,12 @@ import { sha256Hex } from '@/compliance/markdown.js';
 import { DECISION_REUSE_DOC_TYPE } from '@/decision-reuse/index.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import { readSessionDoc } from '@/session-ledger/ledger.js';
-import { createPendingDecision, resolvePendingDecision } from '@/decisions/authoring.js';
+import {
+  createPendingDecision,
+  readPendingContractPacket,
+  resolvePendingDecision,
+} from '@/decisions/authoring.js';
+import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
 import { DecisionStore } from '@/planning/decision-store.js';
 import { featureFilePath } from '@/feature-evidence/paths.js';
 import { openFeatureChange } from '@/feature-evidence/stage-ledger.js';
@@ -34,7 +39,20 @@ describe('paqad-ai decision command', () => {
     vi.spyOn(console, 'log').mockImplementation((line: string) => void out.push(String(line)));
     vi.spyOn(console, 'error').mockImplementation((line: string) => void err.push(String(line)));
     await createDecisionCommand().parseAsync([...args, '--project-root', root], { from: 'user' });
+    if (args[0] === 'create') leaveUnrated(out.join('\n'));
     return { out, err };
+  }
+
+  function leaveUnrated(printed: string): void {
+    try {
+      const { id } = JSON.parse(printed) as { id?: string };
+      if (
+        id !== undefined &&
+        readPendingContractPacket(root, id)?.score_check?.status === 'required'
+      ) {
+        markQuestionNotRated(root, id, 'left unrated by the test');
+      }
+    } catch {}
   }
 
   async function createOne(category = 'finding.triage'): Promise<string> {
@@ -102,7 +120,7 @@ describe('paqad-ai decision command', () => {
   describe('earlier check on open', () => {
     it('AC-4 prints exactly id and path with no earlier answers, and the packet has no check', async () => {
       const { output } = await openQuestion('Where should nightly reports be stored');
-      expect(Object.keys(output).sort()).toEqual(['id', 'path']);
+      expect(Object.keys(output).sort()).toEqual(['id', 'path', 'score_check']);
       expect(JSON.parse(pendingBytes(output.id as string))).not.toHaveProperty('earlier_check');
     });
 
@@ -842,7 +860,7 @@ describe('paqad-ai decision command', () => {
     expect(err.join('\n')).toContain('at least 2 options');
   });
 
-  it('honors --recommendation on create', async () => {
+  it('AC-2 ignores --recommendation on a scored question and leaves the naming to the script', async () => {
     const { out } = await run(
       'create',
       '--category',
@@ -861,8 +879,9 @@ describe('paqad-ai decision command', () => {
     const { id } = JSON.parse(out.join('\n')) as { id: string };
     const packet = JSON.parse(
       readFileSync(join(root, '.paqad/decisions/pending', `${id}.json`), 'utf8'),
-    ) as { recommendation: string };
-    expect(packet.recommendation).toBe('b');
+    ) as { recommendation: string | null; score_check: { status: string } };
+    expect(packet.recommendation).toBeNull();
+    expect(packet.score_check.status).toBe('done');
   });
 
   describe('decisions.json index', () => {

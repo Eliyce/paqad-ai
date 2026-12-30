@@ -47,6 +47,10 @@ import {
   type DeliveryTicketAction,
   type ShipPatch,
 } from '@/feature-evidence/delivery.js';
+import {
+  uncommittedDecisionFiles,
+  uncommittedDecisionMessage,
+} from '@/decisions/scoring/commit-check.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import type { DecisionOptionEvidence } from '@/planning/decision-packet.js';
 import { currentFeature, recordChangeConstants } from '@/feature-evidence/stage-ledger.js';
@@ -282,6 +286,15 @@ export async function runDeliver(deps: DeliverDeps): Promise<DeliverResult> {
         ...planned,
       ].join('\n'),
     };
+  }
+
+  if (deps.dirName) {
+    const loose = await uncommittedDecisionFiles(
+      deps.projectRoot,
+      featureChangeKey(deps.dirName),
+      deps.shell,
+    );
+    if (loose.length > 0) return stopped(uncommittedDecisionMessage(loose), stepLines);
   }
 
   const pushed = await deps.shell.run('git', ['push', '--set-upstream', 'origin', branch]);
@@ -633,6 +646,7 @@ export function resolveOpenPrDecision(
         { option_key: 'no', label: 'Commit only, no PR' },
       ],
       recommendation: normalizeChoice(defaultChoice) ? defaultChoice : 'yes',
+      fixed: true,
       change: dirName ? featureChangeKey(dirName) : null,
     });
     const choice = created.reused ? normalizeChoice(created.reused.chosen) : null;

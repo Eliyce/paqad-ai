@@ -73,7 +73,11 @@ dashboard, reached through the shared `graph-ui` bundle via a hash router.
   approvals, trust, module map, rules, workflows, …).
 - `src/dashboard/scoring/**` — freshness / presence / band primitives.
 - `src/dashboard/approvals.ts` answers a decision directly, so it needs no earlier-answer check,
-  and logs how a suggestion turned out.
+  and logs how a suggestion turned out. Each waiting question carries stars, the weakest point, a
+  comparison of the lenses where the options differ, `Recommended by <display name>` on the first
+  option that reaches 4 stars, and `Below the bar` or `best of these` below it. A stored score that
+  does not match its five answers shows no stars. An answer from the screen is recorded as a person,
+  never as AI, and the first recorded answer wins.
 - `src/dashboard/approvals.ts`, `trust.ts`, `inventory.ts` — the approvals inbox,
   the read-only trust area, and the web/prompt/evidence classification.
 - `src/dashboard/write-pipeline.ts` and the `config-*.ts` editors — the audited

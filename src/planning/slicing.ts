@@ -71,6 +71,16 @@ export const SENSITIVE_PATH_PATTERNS: readonly string[] = [
   '**/*guard*',
   '**/*-gate.mjs',
   'runtime/hooks/**',
+  '**/*payment*',
+  '**/payments/**',
+  '**/*billing*',
+  '**/billing/**',
+  '**/migrations/**',
+  '**/*migration*',
+  '**/roles/**',
+  '**/*roles*',
+  '**/permissions/**',
+  '**/*permission*',
 ];
 
 const TEST_GLOB = /(^|\/)(tests?|__tests__)(\/|$)|[._-](test|spec)\b|_test\./;

@@ -692,6 +692,16 @@
       "name": "stride-threat-model"
     },
     {
+      "path": "runtime/claude-plugin/agents/paqad-adjudicator.md",
+      "folder": "paqad-adjudicator",
+      "name": "paqad-adjudicator"
+    },
+    {
+      "path": "runtime/claude-plugin/agents/paqad-assessor.md",
+      "folder": "paqad-assessor",
+      "name": "paqad-assessor"
+    },
+    {
       "path": "runtime/claude-plugin/agents/paqad-checks.md",
       "folder": "paqad-checks",
       "name": "paqad-checks"
@@ -715,6 +725,11 @@
       "path": "runtime/claude-plugin/agents/paqad-expert.md",
       "folder": "paqad-expert",
       "name": "paqad-expert"
+    },
+    {
+      "path": "runtime/claude-plugin/agents/paqad-improver.md",
+      "folder": "paqad-improver",
+      "name": "paqad-improver"
     },
     {
       "path": "runtime/claude-plugin/agents/paqad-onboarding-analyze.md",

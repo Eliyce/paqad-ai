@@ -544,18 +544,19 @@ describe('/paqad decisions lists every packet in the repo', () => {
 describe('the paqad Ledger', () => {
   for (const surface of SURFACES) {
     if (surface === 'terminal')
-      test(`opens titled paqad Ledger, with its subtitle, the five tabs and Trust shown on ${surface}`, async ($, on) => {
+      test(`opens titled paqad Ledger, with its subtitle, the six tabs and Trust shown on ${surface}`, async ($, on) => {
         const world = worldOf(on, { files: { ...ONBOARDED, [SNAPSHOT]: fileText(FULL_ORD_501) } });
         mock.clock(on, { now: NOW });
         await $.session.start(START);
         const lines = drawnLines(await $.ui.render(pane(surface)));
         expect(lines[0]).toBe('what happened, with proof');
-        expect(lines.slice(1, 6)).toEqual([
+        expect(lines.slice(1, 7)).toEqual([
           'Trust (shown)',
           'High Table',
           'Ships',
           'Record',
           'Cost',
+          'Decisions',
         ]);
         expect(world.opened).toEqual(['paqad']);
       });
@@ -1143,7 +1144,7 @@ describe('the Desktop band', () => {
       fileText({ ...writing, change: { ...(writing.change as object), dir: 'dir-ord-501' } }),
     );
     await $.tool.call({ tool: 'Edit', file_path: '/work/a.ts' } as never);
-    expect(await shownAlt()).toBe('High Table tab is shown');
+    expect(await shownAlt()).toBe('Table tab is shown');
   });
 
   test('the Ledger Button toggles the Ledger and the flags open it on Trust', async ($, on) => {
@@ -1462,7 +1463,14 @@ describe('the Desktop Ledger', () => {
     expectDesktopSafe(tree);
     const lines = drawnLines(tree);
     expect(lines[0]).toStartWith('What happened, with proof');
-    expect(lines.slice(1, 6)).toEqual(['Trust', 'High Table', 'Delivery', 'Record', 'Cost']);
+    expect(lines.slice(1, 7)).toEqual([
+      'Trust',
+      'Table',
+      'Delivery',
+      'Record',
+      'Cost',
+      'Decisions',
+    ]);
     const tabs = everyElement(tree).filter((element) =>
       String(keyOf(element)).startsWith('paqad-tab-'),
     );
@@ -1470,7 +1478,7 @@ describe('the Desktop Ledger', () => {
       expect.arrayContaining(['paqad-tab-trust', 'paqad-tab-table', 'paqad-tab-cost']),
     );
     for (const box of tabs.filter((element) => element.type === 'Box')) {
-      expect(propsOf(box).width).toBe('20%');
+      expect(propsOf(box).width).toBe('16%');
     }
     const trust = tabs.find(
       (element) => keyOf(element) === 'paqad-tab-trust' && element.type === 'Button',
@@ -1573,6 +1581,105 @@ describe('the Desktop Ledger', () => {
     expect(lines).toContain('● Approved');
   });
 
+  test('AC-16, AC-17: the Decisions tab shows 10 decided rows, opens one packet, and Overrule only fills the message box', async ($, on) => {
+    const rows = Array.from({ length: 66 }, (_, index) => ({
+      id: `D-${index}`,
+      question: `Question ${index}?`,
+      chosen: 'In the review file',
+      who: index === 65 ? 'ai' : 'human',
+      at: `2026-02-01T00:${String(index % 60).padStart(2, '0')}:00.000Z`,
+      lowest: index === 64 ? null : 4,
+      score_state: index === 64 ? 'mismatch' : 'rated',
+      review: index === 65 ? 'not reviewed' : null,
+      file: `D-${index}.json`,
+      readable: true,
+    }));
+    const packet = {
+      chosen: 'a',
+      options: [{ option_key: 'a', label: 'In the review file' }],
+      assumptions: ['One reviewer at a time'],
+      scores: {
+        a: {
+          stars: 4,
+          lowest_lens: 5,
+          missed_checks: 1,
+          lenses: [
+            {
+              lens: 5,
+              applicable: true,
+              score: 4,
+              answers: ['yes', 'yes', 'yes', 'yes', 'no'],
+              missed: ['5.5'],
+              reason: 'Adds one call',
+              evidence: [{ kind: 'file', path: 'src/a.ts', line: 3 }],
+            },
+          ],
+        },
+      },
+    };
+    worldOf(on, {
+      files: {
+        ...ONBOARDED,
+        [SNAPSHOT]: fileText({
+          ...QUIET_501,
+          decisions: {
+            pending: [
+              {
+                id: 'D-W',
+                category: 'ux-pattern',
+                question: 'Which layout?',
+                at: '2026-01-01T00:00:00.000Z',
+                file: 'D-W.json',
+                lowest: 3,
+                score_state: 'rated',
+                waits: null,
+                readable: true,
+              },
+            ],
+            resolved: 66,
+            resolved_rows: rows.reverse(),
+            elsewhere: 1,
+          },
+        }),
+        '.paqad/decisions/resolved/D-65.json': JSON.stringify(packet),
+      },
+      store: QUIET_STORE(),
+    });
+    const fills: string[] = [];
+    on('prompt.fill', ($, e) => {
+      fills.push(e.text);
+      return { isFilled: true };
+    });
+    mock.clock(on, { now: NOW });
+    await $.session.start(DESKTOP_START);
+    const tree = await desktopPane($, ['paqad-tab-decisions']);
+    expectDesktopSafe(tree);
+    const lines = drawnLines(tree);
+    expect(lines.indexOf('WAITING FOR YOU')).toBeLessThan(lines.indexOf('DECIDED'));
+    expect(lines).toContain('Waiting');
+    expect(lines).toContain('Show all 66');
+    expect(lines).toContain('Waiting in other changes: 1');
+    expect(lines.filter((line) => line.startsWith('Question ')).length).toBe(10);
+    const opened = await desktopPane($, ['paqad-tab-decisions', 'paqad-decision-D-65']);
+    const openedLines = drawnLines(opened);
+    expect(openedLines).toContain('Lowest of 1 scores: 4 of 5');
+    expect(openedLines).toContain('Adds one call');
+    expect(openedLines).toContain('Overrule');
+    const stars = everyElement(opened).filter(
+      (element) =>
+        element.type === 'Svg' &&
+        typeof propsOf(element).alt === 'string' &&
+        String(propsOf(element).alt).endsWith('out of 5'),
+    );
+    expect(stars.length).toBeGreaterThan(0);
+    expect(propsOf(stars[0]!).alt).toMatch(/^\d out of 5$/);
+    await desktopPane($, ['paqad-overrule']);
+    expect(fills).toEqual(['Overrule D-65. I choose: ']);
+    const all = drawnLines(await desktopPane($, ['paqad-show-all']));
+    expect(all.filter((line) => line.startsWith('Question ')).length).toBe(66);
+    expect(all).not.toContain('Show all 66');
+  });
+
   test('AC-22: Delivery draws one block per step with its node, and the Open PR link on the open PR', async ($, on) => {
     worldOf(on, {
       files: {
@@ -1622,7 +1729,13 @@ describe('the Desktop Ledger', () => {
     mock.clock(on, { now: NOW });
     await $.session.start(DESKTOP_START);
     const trust = await $.ui.render(pane('desktop'));
-    expect(drawnLines(trust).slice(1, 5)).toEqual(['Trust', 'Delivery', 'Record', 'Cost']);
+    expect(drawnLines(trust).slice(1, 6)).toEqual([
+      'Trust',
+      'Delivery',
+      'Record',
+      'Cost',
+      'Decisions',
+    ]);
     expectDesktopSafe(trust);
     const cost = drawnLines(await desktopPane($, ['paqad-tab-cost']));
     expect(cost).not.toContain('HIGH TABLE');
@@ -3443,6 +3556,7 @@ describe('the Trust, Ships and Record tabs', () => {
       const narrow = await mountPane($, surface, 79);
       expect((await narrow.find({ key: 'paqad-tab-table' }))?.text).toBe('Table');
       expect((await narrow.find({ key: 'paqad-tab-record' }))?.text).toBe('Rec');
+      expect((await narrow.find({ key: 'paqad-tab-decisions' }))?.text).toBe('Dec');
       await narrow.unmount();
     });
   }
@@ -3560,6 +3674,118 @@ describe('the receipt card and the verdict seal', () => {
     await $.session.start(START);
     await $.tool.call({ tool: 'Bash', command: 'paqad-ai status' } as never);
     expect(world.toasts).toEqual([]);
+  });
+});
+
+const CARD_BLOCK = JSON.stringify({
+  id: 'D-01J0',
+  question: {
+    question: PROOF_QUESTION,
+    header: '▸ paqad rated these on 12 points. They differ on 2.',
+    card: [
+      '▸ paqad rated these on 12 points. They differ on 2.',
+      'Scales: Failing test 5/5 | Manual step 2/5',
+      'Easy to maintain: Failing test 4/5 | Manual step 3/5',
+    ],
+  },
+});
+
+const RATED_PENDING = {
+  id: 'D-01J0',
+  category: 'ux-pattern',
+  question: PROOF_QUESTION,
+  at: '2026-01-01T00:00:00.000Z',
+  file: 'D-01J0.json',
+  lowest: 4,
+  score_state: 'rated',
+  waits: null,
+  readable: true,
+};
+
+const RATED_SNAPSHOT = {
+  ...GRADUATED_ORD_482,
+  decisions: { pending: [RATED_PENDING], resolved: 0, resolved_rows: [], elsewhere: 0 },
+};
+
+describe('AC-12: the card above a rated question is drawn from the printed block', () => {
+  for (const surface of SURFACES) {
+    test(`shows the paqad line, the differing rows and Compare, and asks the script for them on ${surface}`, async ($, on) => {
+      const world = worldOf(on, {
+        files: { ...ONBOARDED, [SNAPSHOT]: fileText(RATED_SNAPSHOT) },
+        band: ENGINE_ROW,
+      });
+      world.run = { exitCode: 0, stdout: CARD_BLOCK, stderr: '' };
+      mock.clock(on, { now: NOW });
+      await $.session.start(START);
+      const drawn = await $.ui.render(askQuestion(surface, PROOF_QUESTION));
+      const lines = drawnLines(drawn);
+      expect(lines).toContain('▸ paqad rated these on 12 points. They differ on 2.');
+      expect(lines).toContain('Scales: Failing test 5/5 | Manual step 2/5');
+      expect(lines).toContain('Compare');
+      expect(lines).toContain('All reasons');
+      const ask = world.runs.find((run) => run.argv.includes('check'));
+      expect(ask?.argv.slice(1, 4)).toEqual(['decision', 'check', 'D-01J0']);
+      const children = (drawn as { children?: readonly RenderNode[] }).children ?? [];
+      expect(isEngineCard(children.at(-1))).toBe(true);
+    });
+
+    test(`drops the card when the evidence leaves no room for it on ${surface}`, async ($, on) => {
+      const world = worldOf(on, {
+        files: {
+          ...ONBOARDED,
+          [SNAPSHOT]: fileText({
+            ...RATED_SNAPSHOT,
+            decisions: {
+              ...RATED_SNAPSHOT.decisions,
+              pending: [{ ...RATED_PENDING, category: 'fix.proof_method' }],
+            },
+          }),
+          [PROOF_PACKET]: proofPacket(60),
+        },
+        band: ENGINE_ROW,
+      });
+      world.run = { exitCode: 0, stdout: CARD_BLOCK, stderr: '' };
+      mock.clock(on, { now: NOW });
+      await $.session.start(START);
+      const lines = drawnLines(await $.ui.render(askQuestion(surface, PROOF_QUESTION)));
+      expect(lines).not.toContain('Compare');
+      expect(lines.some((line) => line.startsWith('Scales:'))).toBe(false);
+    });
+
+    test(`leaves the question alone when the script has no card on ${surface}`, async ($, on) => {
+      const world = worldOf(on, {
+        files: { ...ONBOARDED, [SNAPSHOT]: fileText(RATED_SNAPSHOT) },
+        band: ENGINE_ROW,
+      });
+      world.run = { exitCode: 0, stdout: '{"id":"D-01J0"}', stderr: '' };
+      mock.clock(on, { now: NOW });
+      await $.session.start(START);
+      expect(isEngineCard(await $.ui.render(askQuestion(surface, PROOF_QUESTION)))).toBe(true);
+    });
+  }
+
+  test('Compare opens the Decisions tab on that decision and All reasons opens the tab', async ($, on) => {
+    const world = worldOf(on, {
+      files: { ...ONBOARDED, [SNAPSHOT]: fileText(RATED_SNAPSHOT) },
+      band: ENGINE_ROW,
+      store: QUIET_STORE(),
+    });
+    world.run = { exitCode: 0, stdout: CARD_BLOCK, stderr: '' };
+    mock.clock(on, { now: NOW });
+    await $.session.start(DESKTOP_START);
+    const request = askQuestion('desktop', PROOF_QUESTION);
+    const mounted = await $.ui.mount({
+      plugin: PLUGIN,
+      surface: 'desktop',
+      component: 'AskUserQuestion',
+      requestId: 'ask',
+      props: (request as { props: never }).props,
+    });
+    await mounted.press({ key: 'paqad-card-compare' });
+    await mounted.unmount();
+    expect(world.opened).toContain('paqad');
+    const lines = drawnLines(await $.ui.render(pane('desktop')));
+    expect(lines).toContain('WAITING FOR YOU');
   });
 });
 

@@ -1,9 +1,10 @@
 import { costLines } from './cost';
+import { decisionLines } from './decisions-tab';
 import { stageLabel } from './model';
 import { noTableText, showsTable, SKIPPED_TEXT, tablePaneView } from './table';
 import type { TableLine, TablePaneView } from './table';
 import { statusEntryRoute, workflowCostLines } from './status-entry';
-import { recordLines, shipsLines, trustLines } from './tabs';
+import { NO_CHANGE, recordLines, shipsLines, trustLines } from './tabs';
 import type { PaqadHudSnapshot, PaqadPaneTab } from './types';
 
 export const PANE_ID = 'paqad';
@@ -16,6 +17,7 @@ export const PANE_TABS: ReadonlyArray<{ id: PaqadPaneTab; label: string; short: 
   { id: 'ships', label: 'Ships', short: 'Ships' },
   { id: 'record', label: 'Record', short: 'Rec' },
   { id: 'cost', label: 'Cost', short: 'Cost' },
+  { id: 'decisions', label: 'Decisions', short: 'Dec' },
 ];
 
 export const DEFAULT_PANE_TAB: PaqadPaneTab = 'trust';
@@ -76,6 +78,8 @@ function tabRows(snapshot: PaqadHudSnapshot | null, tab: PaqadPaneTab, now: numb
       return shipsLines(snapshot, now);
     case 'record':
       return recordLines(snapshot);
+    case 'decisions':
+      return snapshot?.active ? decisionLines(snapshot) : [[{ text: NO_CHANGE }]];
     default:
       return [];
   }

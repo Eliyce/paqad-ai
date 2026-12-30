@@ -120,19 +120,26 @@ function ledger(over: Partial<DesktopLedgerInput> = {}) {
 }
 
 describe('AC-19: the Ledger tabs', () => {
-  it('are equal whole-number widths with full labels, Delivery for ships, High Table only when it sat', () => {
+  it('AC-18 are equal whole-number widths, Table for High Table when six show, Delivery for ships, Decisions last', () => {
     const sat = ledgerTabs(open({ table: ord501Table('frozen') }), 'trust');
     expect(sat.map((tab) => [tab.id, tab.label, tab.width])).toEqual([
-      ['trust', 'Trust', '20%'],
-      ['table', 'High Table', '20%'],
-      ['ships', 'Delivery', '20%'],
-      ['record', 'Record', '20%'],
-      ['cost', 'Cost', '20%'],
+      ['trust', 'Trust', '16%'],
+      ['table', 'Table', '16%'],
+      ['ships', 'Delivery', '16%'],
+      ['record', 'Record', '16%'],
+      ['cost', 'Cost', '16%'],
+      ['decisions', 'Decisions', '16%'],
     ]);
     expect(sat.filter((tab) => tab.shown).map((tab) => tab.id)).toEqual(['trust']);
     const without = ledgerTabs(open(), 'table');
-    expect(without.map((tab) => tab.label)).toEqual(['Trust', 'Delivery', 'Record', 'Cost']);
-    expect(without.every((tab) => tab.width === '25%')).toBe(true);
+    expect(without.map((tab) => tab.label)).toEqual([
+      'Trust',
+      'Delivery',
+      'Record',
+      'Cost',
+      'Decisions',
+    ]);
+    expect(without.every((tab) => tab.width === '20%')).toBe(true);
     expect(without.find((tab) => tab.shown)?.id).toBe('trust');
     expect(ledgerTabs(open(), 'cost').find((tab) => tab.shown)?.id).toBe('cost');
     expect(sat.some((tab) => tab.label.includes('(shown)'))).toBe(false);
@@ -709,7 +716,7 @@ describe('AC-11 / AC-12: the Record names each decision, dated, newest first', (
       }),
     );
     expect(view.rows.map((row) => row.text)).toEqual([
-      'You answered D-7',
+      'D-7 answered',
       'Plan started',
       'D-7 opened: Which format?',
     ]);
@@ -824,7 +831,7 @@ describe('AC-23: the Record and Cost tabs', () => {
       'All 7 notes landed, 55 findings',
       'Chief ruled in 1m 35s: needs answers',
       '1 decision opened for you',
-      'You answered 2 decisions',
+      '2 decisions answered',
       'Spec frozen: 12 requirements, 9 criteria',
       'Commit a1c9e: stage-agent-start hook',
       'Pushed 2 commits',

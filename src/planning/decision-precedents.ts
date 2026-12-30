@@ -1,4 +1,4 @@
-import { journeyAnswerReusable } from './decision-store.js';
+import { answerReusable } from './decision-store.js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -99,7 +99,7 @@ export function findDecisionPrecedents(
 ): DecisionPrecedent[] {
   const limit = options.limit ?? DEFAULT_PRECEDENT_LIMIT;
   const floor = options.floor ?? PRECEDENT_SCORE_FLOOR;
-  const reusable = journeyAnswerReusable(projectRoot);
+  const reusable = answerReusable(projectRoot);
   const candidates = readResolvedPackets(projectRoot).filter(
     (packet) =>
       reusable(packet) &&

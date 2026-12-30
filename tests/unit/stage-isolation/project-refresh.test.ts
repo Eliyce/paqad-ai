@@ -57,8 +57,8 @@ describe('refreshCodexPluginProjectFiles', () => {
   it('AC-10 FR-16: a fresh project gets 13 agents, the ignore block and the recipes; a rerun rewrites only changed files', () => {
     const root = project();
     const first = refreshCodexPluginProjectFiles(root, { onPath });
-    expect(agents(root)).toHaveLength(13);
-    expect(first.created).toHaveLength(13);
+    expect(agents(root)).toHaveLength(16);
+    expect(first.created).toHaveLength(16);
     expect(readFileSync(join(agentsDir(root), '.gitignore'), 'utf8')).toContain('paqad-*');
     for (const name of RECIPE_NAMES) {
       expect(existsSync(join(root, '.agents/skills', name, 'SKILL.md'))).toBe(true);

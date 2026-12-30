@@ -2,7 +2,18 @@ import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
+import { currentDisplayName } from '@/bundle/current.js';
 import { recordSuggestionOutcome } from '@/decision-reuse/index.js';
+import { LENSES } from '@/decisions/scoring/lenses.js';
+import { rankOptions } from '@/decisions/scoring/order.js';
+import {
+  cardLensNumbers,
+  differingLenses,
+  recommendationState,
+} from '@/decisions/scoring/present.js';
+import { recommendedByLabel } from '@/decisions/scoring/recommended-by.js';
+import { scoresMatchAnswers, weakestLens } from '@/decisions/scoring/score.js';
+import type { PacketScores } from '@/decisions/scoring/types.js';
 import { appendModuleMapEvent } from '@/module-decisions/events.js';
 import { canTransition, isExpired, type ModuleDecision } from '@/module-decisions/schema.js';
 import { listDecisionsByState, readDecision, writeDecision } from '@/module-decisions/store.js';
@@ -11,15 +22,38 @@ import { DecisionStore } from '@/planning/decision-store.js';
 
 export const DASHBOARD_ACTOR = 'dashboard';
 
+export const SCORE_MISMATCH_NOTE = 'Score does not match its answers';
+export const BELOW_THE_BAR_WORDS = 'Below the bar';
+export const BEST_OF_THESE_WORDS = 'best of these';
+
+export interface ApprovalsOptionRating {
+  stars: number | null;
+  weakest: string | null;
+  recommended_by: string | null;
+  note: string | null;
+}
+
+export interface ApprovalsCompareRow {
+  lens: string;
+  cells: Array<{ option_key: string; score: number | null }>;
+}
+
 export interface ApprovalsPauseItem {
   kind: 'pause';
   id: string;
   category: string;
   question: string;
   context: string;
-  options: Pick<DecisionOption, 'option_key' | 'label' | 'one_line_preview' | 'trade_off'>[];
+  options: Array<
+    Pick<DecisionOption, 'option_key' | 'label' | 'one_line_preview' | 'trade_off'> &
+      ApprovalsOptionRating
+  >;
   recommendation: string | null;
   recommendation_reason: string | null;
+  rated: boolean;
+  retries: number;
+  bar_note: string | null;
+  compare: ApprovalsCompareRow[];
   requested_by: string;
   created_at: string;
   ttl_until: string;
@@ -58,21 +92,94 @@ export class ApprovalConflictError extends Error {
   }
 }
 
+function ratingOf(
+  packet: DecisionPacket,
+  scores: PacketScores | undefined,
+  optionKey: string,
+  state: ReturnType<typeof recommendationState>,
+): ApprovalsOptionRating {
+  const score = scores?.[optionKey];
+  if (!score) return { stars: null, weakest: null, recommended_by: null, note: null };
+  if (!scoresMatchAnswers(score)) {
+    return { stars: null, weakest: null, recommended_by: null, note: SCORE_MISMATCH_NOTE };
+  }
+  const weakest = weakestLens(score);
+  const first = packet.recommendation === optionKey;
+  return {
+    stars: score.stars,
+    weakest: weakest && (weakest.score ?? 5) < 5 ? (weakest.short ?? weakest.reason) : null,
+    recommended_by:
+      first && state === 'recommended' ? recommendedByLabel(currentDisplayName()) : null,
+    note:
+      score.stars < 4
+        ? first && state === 'best'
+          ? `${BELOW_THE_BAR_WORDS}, ${BEST_OF_THESE_WORDS}`
+          : BELOW_THE_BAR_WORDS
+        : null,
+  };
+}
+
+function compareRows(packet: DecisionPacket, scores: PacketScores): ApprovalsCompareRow[] {
+  return cardLensNumbers(scores, differingLenses(scores)).map((number) => ({
+    lens: LENSES.find((lens) => lens.number === number)?.name ?? `Lens ${number}`,
+    cells: packet.options
+      .filter((option) => scores[option.option_key])
+      .map((option) => {
+        const entry = scores[option.option_key]!.lenses.find((item) => item.lens === number);
+        return {
+          option_key: option.option_key,
+          score: entry && entry.applicable ? entry.score : null,
+        };
+      }),
+  }));
+}
+
+function orderedOptions(packet: DecisionPacket, scores: PacketScores | undefined) {
+  if (!scores) return packet.options;
+  const ranked = rankOptions(
+    packet.options
+      .filter((option) => scores[option.option_key])
+      .map((option) => ({
+        option_key: option.option_key,
+        score: scores[option.option_key]!,
+      })),
+  ).map((entry) => entry.option_key);
+  const rest = packet.options.filter((option) => !ranked.includes(option.option_key));
+  return [
+    ...ranked.map((key) => packet.options.find((option) => option.option_key === key)!),
+    ...rest,
+  ];
+}
+
 function pauseItem(packet: DecisionPacket): ApprovalsPauseItem {
+  const scores = packet.scores;
+  const state = recommendationState({ ...packet, options: packet.options });
+  const sound = scores !== undefined && Object.values(scores).every(scoresMatchAnswers);
+  const best = packet.recommendation ? scores?.[packet.recommendation] : undefined;
   return {
     kind: 'pause',
     id: packet.decision_id,
     category: packet.category,
     question: packet.question,
     context: packet.context,
-    options: packet.options.map((option) => ({
+    options: orderedOptions(packet, scores).map((option) => ({
       option_key: option.option_key,
       label: option.label,
       one_line_preview: option.one_line_preview,
       trade_off: option.trade_off,
+      ...ratingOf(packet, scores, option.option_key, state),
     })),
     recommendation: packet.recommendation ?? null,
     recommendation_reason: packet.recommendation_reason ?? null,
+    rated: scores !== undefined,
+    retries: packet.retries?.count ?? 0,
+    bar_note:
+      best && scoresMatchAnswers(best) && best.stars < 4
+        ? state === 'best'
+          ? `${BELOW_THE_BAR_WORDS}, ${BEST_OF_THESE_WORDS}`
+          : BELOW_THE_BAR_WORDS
+        : null,
+    compare: scores && sound ? compareRows(packet, scores) : [],
     requested_by: packet.requested_by,
     created_at: packet.created_at,
     ttl_until: packet.ttl_until,
@@ -142,6 +249,7 @@ export interface ResolvePauseResult {
   id: string;
   status: 'resolved';
   chosen_option_key: string;
+  decided_by: 'human';
 }
 
 export function resolvePauseDecision(
@@ -190,7 +298,12 @@ export function resolvePauseDecision(
     decision_id: input.decisionId,
     chosen_option_key: input.chosenOptionKey,
   });
-  return { id: input.decisionId, status: 'resolved', chosen_option_key: input.chosenOptionKey };
+  return {
+    id: input.decisionId,
+    status: 'resolved',
+    chosen_option_key: input.chosenOptionKey,
+    decided_by: 'human',
+  };
 }
 
 export interface ModuleProposalResult {

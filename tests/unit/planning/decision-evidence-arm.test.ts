@@ -12,7 +12,7 @@ import {
   type CodeKnowledgeIndex,
   type CodeKnowledgeSymbol,
 } from '@/code-knowledge/types.js';
-import { resolvePendingDecision, type PendingContractDecision } from '@/decisions/authoring.js';
+import type { PendingContractDecision } from '@/decisions/authoring.js';
 import type { DuplicationFinding } from '@/duplication/types.js';
 import type { DecisionArmConfig } from '@/planning/decision-arm-config.js';
 import {
@@ -28,6 +28,7 @@ import {
 import {
   keepAnswerAsRule,
   pendingPacketFiles,
+  resolveUnrated,
   seedUnrelatedAnswer,
 } from '../../shared/store-packet.js';
 
@@ -265,7 +266,7 @@ describe('armDecisionFromPlan', () => {
     expect(packet.category).toBe('create-vs-reuse');
     expect(packet.origin).toBe('evidence-armed');
     expect((packet as unknown as { change?: string }).change).toBe(featureChangeKey(CHANGE));
-    expect(packet.recommendation).toBe(reuseOptionKey('formatIsoDate'));
+    expect(packet.recommendation).toBeNull();
 
     const reuseOption = packet.options.find(
       (option) => option.option_key === reuseOptionKey('formatIsoDate'),
@@ -354,7 +355,7 @@ describe('armDecisionFromPlan', () => {
       config: config(),
       constructs,
     });
-    resolvePendingDecision(root, first.minted[0], CREATE_NEW_OPTION_KEY, 'different semantics');
+    resolveUnrated(root, first.minted[0], CREATE_NEW_OPTION_KEY, 'different semantics');
 
     const second = armDecisionFromPlan({
       projectRoot: root,
@@ -510,7 +511,7 @@ describe('armDecisionFromDuplicationFinding', () => {
     const packet = pendingPackets(root)[0];
     expect(packet.category).toBe('create-vs-reuse');
     expect(packet.origin).toBe('evidence-armed');
-    expect(packet.recommendation).toBe(reuseOptionKey('formatIsoDate'));
+    expect(packet.recommendation).toBeNull();
 
     const evidence = packet.options.find(
       (option) => option.option_key === reuseOptionKey('formatIsoDate'),
@@ -595,7 +596,7 @@ describe('armDecisionFromDuplicationFinding', () => {
       config: config(),
       finding: finding(),
     });
-    resolvePendingDecision(root, first.minted[0], CREATE_NEW_OPTION_KEY, 'intentional copy');
+    resolveUnrated(root, first.minted[0], CREATE_NEW_OPTION_KEY, 'intentional copy');
 
     const second = armDecisionFromDuplicationFinding({
       projectRoot: root,

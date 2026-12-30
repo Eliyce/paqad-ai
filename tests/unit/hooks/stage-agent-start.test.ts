@@ -191,6 +191,19 @@ describe('stage-agent-start.mjs', () => {
     },
   );
 
+  it.each(['paqad-assessor', 'paqad:paqad-improver', 'paqad-adjudicator'])(
+    'FR-89 tells the rating agent %s its own id so the script can tell agents apart',
+    async (agentType) => {
+      const root = onboard(tempRoot());
+      const result = await runHook(root, stagePayload({ agent_type: agentType }));
+      expect(result.exitCode).toBe(0);
+      const output = JSON.parse(result.stdout).hookSpecificOutput;
+      expect(output.hookEventName).toBe('SubagentStart');
+      expect(output.additionalContext).toContain('export SE_AGENT_ID=agent_dev_1');
+      expect(markers(root)).toEqual([]);
+    },
+  );
+
   it('prints the brief but stamps no marker when the agent id is missing', async () => {
     const root = onboard(tempRoot());
     const result = await runHook(root, stagePayload({ agent_id: undefined }));

@@ -37,6 +37,10 @@ breaks the pause. It complements `findReusableDecision` (which auto-reuses an ex
 match for automated callers, and a CLI answer never reaches the index) by only ADVISING on
 related-but-not-identical precedents the human still decides.
 
+### Stars, retries and the auto setting
+
+A question with agent-worded options is rated on 12 lenses before it is asked, and each option gets 1 to 5 stars. An option under 4 stars gets up to 3 retries, and one retry is two different fresh agents: `paqad-improver` (`decision retry-brief`, then `decision improve`) and a blind `paqad-assessor` (`decision rate-brief`, then `decision score`). The packet carries the stars, the recommendation and the retry record. `paqad-ai decision overrule` lets a person replace an AI answer, and `decision replay` rates old decisions blind. With `auto` on (default off), paqad takes its own best rated recommendation, but never a sensitive question or a retry that could not be proven independent. See [Rating and retries](../rating-and-retries.md).
+
 ### Earlier answers and standing answers
 
 A script lists earlier questions: every eligible title for a question an agent opens, and word

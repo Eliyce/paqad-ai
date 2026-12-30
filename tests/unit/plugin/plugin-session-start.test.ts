@@ -227,6 +227,7 @@ describe('one-copy handshake', () => {
       'paqad-planning.md',
       'paqad-review.md',
       'paqad-expert.md',
+      'paqad-improver.md',
       'paqad-chief-architect.md',
     ];
     for (const name of [...paqad, 'keep-me.md']) {
@@ -770,7 +771,6 @@ describe('the plugin and runtime version line', () => {
     expect(start(same.project, same.plugin)).toEqual([]);
     rmSync(join(root, 'install'), { recursive: true, force: true });
     const unread = onboarded(null);
-    // FR-12: the removed install now gives the loud checks-off line, and nothing else.
     expect(
       start(unread.project, unread.plugin).filter((line) => !line.startsWith('Checks are off')),
     ).toEqual([]);
@@ -838,13 +838,12 @@ describe('the plugin SessionStart on codex-cli', () => {
 
   it('AC-10 AC-14 FR-21 FR-22: writes 13 agents and the recipes, says the active line, and says restart only when it creates agents', async () => {
     const { project, plugin } = codexProject();
-    // FR-12: the fixture's machine link has no target, so the first start also says checks are off.
     expect(await start(project, plugin)).toEqual([
       codexActiveLine('2.0.0'),
       CODEX_RESTART_LINE,
       'Checks are off: paqad missing. Install or turn on the paqad plugin, or run paqad-ai join, then start a new session.',
     ]);
-    expect(tomls(project)).toHaveLength(13);
+    expect(tomls(project)).toHaveLength(16);
     expect(existsSync(join(project, '.agents/skills/paqad-planning-recipe/SKILL.md'))).toBe(true);
     expect(codexActiveLine('2.0.0')).toBe('paqad 2.0.0 hooks are active in this Codex session.');
     expect(await start(project, plugin)).toEqual([codexActiveLine('2.0.0')]);
@@ -858,7 +857,7 @@ describe('the plugin SessionStart on codex-cli', () => {
   it('FR-20: a project with an onboarding journey in progress gets the agents too', async () => {
     const { project, plugin } = codexProject('journey');
     await start(project, plugin);
-    expect(tomls(project)).toHaveLength(13);
+    expect(tomls(project)).toHaveLength(16);
   });
 
   it('AC-13 FR-19: a project not set up gets only the hint and nothing written; a disabled project gets nothing', async () => {
@@ -999,7 +998,7 @@ describe('the plugin SessionStart on codex-cli', () => {
     );
     await start(project, plugin, { session: 's-passive' });
     expect(existsSync(join(project, '.paqad/session/plugin-active.d/s-passive'))).toBe(true);
-    expect(tomls(project)).toHaveLength(13);
+    expect(tomls(project)).toHaveLength(16);
   });
 
   it('FR-18: skips the Claude-only steps (PATH env line, Claude settings cleanup, home agents)', async () => {
@@ -1104,7 +1103,7 @@ describe('plugin-session-start.mjs run by Codex', () => {
         expect(result.stdout).toContain(CODEX_RESTART_LINE);
         expect(
           readdirSync(join(project, '.codex/agents')).filter((n) => n.endsWith('.toml')),
-        ).toHaveLength(13);
+        ).toHaveLength(16);
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }

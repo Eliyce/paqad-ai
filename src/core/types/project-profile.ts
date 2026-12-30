@@ -164,6 +164,7 @@ export type DecisionAskThreshold = (typeof DECISION_ASK_THRESHOLDS)[number];
 
 export interface DecisionProfileConfig {
   ask_threshold?: DecisionAskThreshold;
+  auto?: boolean;
   max_pending?: number;
   ttl_overrides_days?: Partial<Record<string, number>>;
   preferred_option_keys?: Partial<Record<DecisionCategory, string>>;

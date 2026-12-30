@@ -4,12 +4,18 @@ import {
   EVIDENCE_CATEGORIES,
   OTHER_EVIDENCE_ROWS,
   TERMINAL_EVIDENCE_ROWS,
+  cardFits,
+  cardFromBlock,
+  cardHeight,
+  cardLines,
   carriesEvidence,
+  decisionCheckArgs,
   evidenceCard,
   evidenceRowLimit,
   evidenceRows,
   isOwnQuestion,
   matchPending,
+  matchRated,
   pendingPacketPath,
   questionTexts,
 } from '../../../../runtime/claude-plugin/mod/ask-evidence.ts';
@@ -125,5 +131,63 @@ describe('the evidence rows', () => {
     expect(evidenceCard(rows.slice(0, 12), TERMINAL_EVIDENCE_ROWS)).toHaveLength(12);
     expect(evidenceCard(rows.slice(0, 3), TERMINAL_EVIDENCE_ROWS)).toHaveLength(3);
     expect(evidenceCard(rows, 0)).toHaveLength(2);
+  });
+});
+
+describe('AC-12: the card above a rated question', () => {
+  const rated = {
+    id: 'D-01ABC',
+    category: 'ux-pattern',
+    question: 'Where should review results live?',
+    at: '',
+    file: '',
+    lowest: 4,
+    score_state: 'rated' as const,
+    waits: null,
+    readable: true,
+  };
+  const block = JSON.stringify({
+    question: { card: ['paqad line', 'Scales: A 5/5 | B 2/5', 'Cost: A 4/5 | B 3/5'] },
+  });
+
+  it('matches only a rated waiting question by its text or id', () => {
+    expect(matchRated(['Where should review results live?'], [rated])).toBe(rated);
+    expect(matchRated(['Other?'], [rated])).toBeNull();
+    expect(
+      matchRated(['Where should review results live?'], [{ ...rated, score_state: 'unrated' }]),
+    ).toBeNull();
+  });
+
+  it('reads the card lines from the printed block and nothing from a block without one', () => {
+    expect(cardFromBlock(block)).toEqual([
+      'paqad line',
+      'Scales: A 5/5 | B 2/5',
+      'Cost: A 4/5 | B 3/5',
+    ]);
+    expect(cardFromBlock('{"id":"D-1"}')).toBeNull();
+    expect(cardFromBlock('not json')).toBeNull();
+    expect(cardFromBlock(JSON.stringify({ question: { card: ['only the line'] } }))).toBeNull();
+  });
+
+  it('drops the card when the room under 12 rows (terminal) or 48 rows (Desktop) is too small', () => {
+    const card = cardFromBlock(block)!;
+    expect(cardHeight(card)).toBe(4);
+    expect(cardFits(card, 'terminal', 0)).toBe(true);
+    expect(cardFits(card, 'terminal', 8)).toBe(true);
+    expect(cardFits(card, 'terminal', 9)).toBe(false);
+    expect(cardFits(card, 'desktop', 44)).toBe(true);
+    expect(cardFits(card, 'desktop', 45)).toBe(false);
+  });
+
+  it('asks the script for the block and builds no card of its own', () => {
+    expect(decisionCheckArgs('/p/paqad-ai', 'D-1', '/work')).toEqual([
+      '/p/paqad-ai',
+      'decision',
+      'check',
+      'D-1',
+      '--project-root',
+      '/work',
+    ]);
+    expect(cardLines(['head', 'row'])).toEqual([[{ text: 'head', dim: true }], [{ text: 'row' }]]);
   });
 });

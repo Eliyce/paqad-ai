@@ -84,7 +84,17 @@ mints and consumes. See `references/decision-packet-contract.md`.
    paqad-ai decision suggest <id> --none --reason <text>
    ```
 
-4. **Ask.** Surface the printed `question` block through the host's interactive UI
+4. **Rate.** A question with agent-worded options is not asked until it has stars. When the output has `score_check`, the rater runs `paqad-ai decision rate-brief <id>`. It prints the question, the options, the 12 lenses with 5 checks each and the file format, and nothing about earlier stars, history or the bar. For each lens give the evidence and the reason first, then the answers: `yes`, `no` or `not applicable`. Hand the file over:
+
+   ```bash
+   paqad-ai decision score <id> <ratings-file>
+   ```
+
+   You supply only yes or no answers, reasons and evidence. paqad adds the stars, ranks the options and writes the recommendation and the "Recommended by" line; a file that carries a score, a recommendation or that line is refused, and so is a reason that argues from build effort.
+
+   **Retries.** An option under 4 stars gets up to 3 retries, and each retry is two different fresh agents, one after the other. First `paqad-improver` runs `paqad-ai decision retry-brief <id>` (options, stars, reasons and the full history), then improves, replaces or combines options and saves them with `paqad-ai decision improve <id> <file>`. It never answers a check and never rates. Then `paqad-assessor` rates the result from `rate-brief` alone, and `decision score` takes what changed from the saved improvement, not from the rater. One accepted rating is one retry. The script refuses a rating from the agent that improved, and an Adjudicator that raised, improved or rated the question. An option whose label and description did not change keeps its old lower lens score, and the hold is recorded. The question round says which agent is next (`next_agent`) and groups up to 4 questions per agent. In auto mode the `paqad-adjudicator` agent then checks the stars; it can only lower a yes to a no, and when that leaves an option under 4 the improver is next. When agents cannot be proven different (a missing agent id) or the host has no subagents (`decision improve --solo`), the retry is recorded as not independent and auto never takes that answer: a person decides. If rating keeps failing the question is asked as not rated.
+
+5. **Ask.** Surface the printed `question` block through the host's interactive UI
    (on Claude Code, the `AskUserQuestion` tray). Ask every pending packet for this
    change in one round: up to 4 packets per question call, oldest first; ids sort
    chronologically. A stage agent does not ask: it returns `paused: D-<id>` and the
@@ -92,7 +102,7 @@ mints and consumes. See `references/decision-packet-contract.md`.
    fifth option sits under `not_shown` with its command. If the person types something
    else, resolve with the listed key the text names, or ask again with the options.
 
-5. **Resolve.** Once the user answers, run the entry's command, or:
+6. **Resolve.** Once the user answers, run the entry's command, or:
 
    ```bash
    node scripts/resolve.mjs <project-root> <id> <chosen> [rationale]
@@ -101,7 +111,7 @@ mints and consumes. See `references/decision-packet-contract.md`.
    If resolve refuses and you already hold the answer, run steps 2 and 3 and resolve
    with that answer. Never ask the same question again.
 
-6. **Commit.** Stage the resolved packet with the change it justifies, so a reviewer
+7. **Commit.** Stage the resolved packet with the change it justifies, so a reviewer
    and future `git blame` can see _why_ (delivery workflow). Stage
    `.paqad/decisions/standing-answers.json` with it when a rule was added or removed.
 
@@ -111,6 +121,8 @@ mints and consumes. See `references/decision-packet-contract.md`.
   `earlier_check` with `method`, `next` and `titles` when any earlier answer is
   eligible. `older_omitted` counts the older answers left out to keep the output small.
 - `resolve.mjs` prints `{ "path" }` (the resolved file).
+- `decision score` prints the stars per option, the recommendation and whether a retry is due.
+- A decision file written by an agent records `decided_by` as AI, never as human. Overrule one with `paqad-ai decision overrule <id> <option>`; it writes a new human file and leaves the old one as it was.
 - Both exit non-zero with a message on stderr for a usage or validation error
   (missing field, fewer than two options, non-ULID id, unknown `chosen` key).
 

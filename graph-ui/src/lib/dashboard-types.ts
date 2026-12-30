@@ -40,6 +40,15 @@ export interface ApprovalsPauseOption {
   label: string;
   one_line_preview: string;
   trade_off: string;
+  stars: number | null;
+  weakest: string | null;
+  recommended_by: string | null;
+  note: string | null;
+}
+
+export interface ApprovalsCompareRow {
+  lens: string;
+  cells: Array<{ option_key: string; score: number | null }>;
 }
 
 export interface ApprovalsPauseItem {
@@ -51,6 +60,10 @@ export interface ApprovalsPauseItem {
   options: ApprovalsPauseOption[];
   recommendation: string | null;
   recommendation_reason: string | null;
+  rated: boolean;
+  retries: number;
+  bar_note: string | null;
+  compare: ApprovalsCompareRow[];
   requested_by: string;
   created_at: string;
   ttl_until: string;

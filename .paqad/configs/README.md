@@ -86,6 +86,7 @@ overrides everything. Both accept the values below as well as the older values.
 | Path | Default | Allowed values | Description | `.paqad/.config` name | Env var |
 |---|---|---|---|---|---|
 | `ask` | `often` | often \| balanced \| rarely | How often paqad stops to ask you instead of making a choice itself. | `decisions_ask_threshold` | `PAQAD_DECISIONS_ASK_THRESHOLD` |
+| `auto` | `false` | true \| false | Lets the framework take its own best rated recommendation, still asks you about sensitive questions, and saves every answer in a committed decision file. | `auto_decisions` | `PAQAD_AUTO_DECISIONS` |
 
 ### `authoring.yaml`
 

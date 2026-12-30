@@ -12,6 +12,9 @@ import { IDLE_LIVE, type LiveState } from './live';
 import { tableInstrument, type TableInstrument } from './table';
 import type {
   PaqadChief,
+  PaqadDecidedRow,
+  PaqadPendingDecision,
+  PaqadScoreState,
   PaqadCi,
   PaqadClaim,
   PaqadStartPoint,
@@ -721,6 +724,42 @@ const TIMELINE_COUNTS = [
   'criteria',
 ] as const;
 
+function scoreState(value: unknown): PaqadScoreState {
+  return value === 'rated' || value === 'mismatch' ? value : 'unrated';
+}
+
+function readPendingDecision(entry: unknown): PaqadPendingDecision {
+  const row = rec(entry);
+  return {
+    id: str(row?.id) ?? 'unknown',
+    category: str(row?.category) ?? 'unknown',
+    question: str(row?.question) ?? '',
+    at: str(row?.at) ?? '',
+    file: str(row?.file) ?? '',
+    lowest: num(row?.lowest),
+    score_state: scoreState(row?.score_state),
+    waits: str(row?.waits),
+    readable: row?.readable !== false,
+  };
+}
+
+function readDecidedRow(entry: unknown): PaqadDecidedRow {
+  const row = rec(entry);
+  const who = row?.who;
+  return {
+    id: str(row?.id) ?? 'unknown',
+    question: str(row?.question) ?? '',
+    chosen: str(row?.chosen) ?? '',
+    who: who === 'ai' || who === 'human' ? who : 'recorded',
+    at: str(row?.at) ?? '',
+    lowest: num(row?.lowest),
+    score_state: scoreState(row?.score_state),
+    review: str(row?.review),
+    file: str(row?.file) ?? '',
+    readable: row?.readable !== false,
+  };
+}
+
 function readTimelineEntry(entry: Record<string, unknown>): PaqadTimelineEntry {
   const read: PaqadTimelineEntry = {
     at: str(entry.at) ?? '',
@@ -952,12 +991,10 @@ export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot
       ? { rules: readScan(findings.rules), near_copies: readScan(findings.near_copies) }
       : null,
     decisions: {
-      pending: list(decisions?.pending).map((entry) => ({
-        id: str(rec(entry)?.id) ?? 'unknown',
-        category: str(rec(entry)?.category) ?? 'unknown',
-        question: str(rec(entry)?.question) ?? '',
-      })),
+      pending: list(decisions?.pending).map(readPendingDecision),
       resolved: num(decisions?.resolved) ?? 0,
+      resolved_rows: list(decisions?.resolved_rows).map(readDecidedRow),
+      elsewhere: num(decisions?.elsewhere) ?? 0,
     },
     last_block:
       snap.last_block === null || snap.last_block === undefined
@@ -1035,7 +1072,7 @@ function idleSnapshot(snapshot: PaqadHudSnapshot): PaqadHudSnapshot {
     bundle_files: [],
     flags: [],
     findings: null,
-    decisions: { pending: [], resolved: 0 },
+    decisions: { pending: [], resolved: 0, resolved_rows: [], elsewhere: 0 },
     plan: null,
     ship: null,
     verdict: null,

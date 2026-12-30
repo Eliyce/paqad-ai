@@ -199,7 +199,7 @@ function raiseSlicePacket(
         {
           option_key: 'redispatch',
           label: 'Dispatch the slice again',
-          trade_off: 'more build time',
+          trade_off: 'the slice gate runs again on the same files',
         },
         {
           option_key: 'drop',
@@ -210,6 +210,7 @@ function raiseSlicePacket(
       change: featureChangeKey(dirName),
       workstream: id,
       askAnyway: true,
+      fixed: true,
     });
     return created.id;
   } catch (error) {

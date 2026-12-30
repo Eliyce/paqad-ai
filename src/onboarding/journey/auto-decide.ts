@@ -1,3 +1,4 @@
+import { answerStorePacketAsAi } from '@/decisions/ai-answer.js';
 import { suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
 import { DecisionStore } from '@/planning/decision-store.js';
 
@@ -44,17 +45,12 @@ export function autoDecide(projectRoot: string, decisionId: string, now: () => D
     suggestEarlierAnswer(projectRoot, decisionId, { none: true, reason: AUTO_REASON });
   }
   const at = now().toISOString();
-  store.resolve({
+  answerStorePacketAsAi(projectRoot, {
     decisionId,
-    humanResponse: {
-      chosen_option_key: chosen,
-      intent: 'delegated',
-      explanation_rounds_used: 0,
-      responded_at: at,
-      responded_by: AUTO_RESPONDER,
-      carry_over_scope: 'none',
-      note: AUTO_REASON,
-    },
+    chosen,
+    at,
+    note: AUTO_REASON,
+    responder: AUTO_RESPONDER,
   });
   const choice = appendChoice(projectRoot, {
     ts: at,

@@ -107,6 +107,7 @@ export function openVisualEvidenceReadinessPause(input: {
       { option_key: READINESS_WAIVE_OPTION, label: 'Record a waiver for this change' },
     ],
     recommendation: 'setup',
+    fixed: true,
     change: featureChangeKey(dirName),
   });
   return reused ? null : id;

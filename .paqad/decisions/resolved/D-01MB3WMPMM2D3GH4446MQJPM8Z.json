@@ -1,0 +1,60 @@
+{
+  "id": "D-01MB3WMPMM2D3GH4446MQJPM8Z",
+  "category": "spec.expert_conflict",
+  "title": "Experts disagree on SENSITIVE_PATH_PATTERNS in src/planning/slicing.ts",
+  "context": "Chief architect: The two claims overlap and the QA test shape (match test plus near-miss negative per pattern) is additive; but the security claim carries a must-level constraint, so it is a pick. Recommend the security claim and fold the QA tests in as the proof of it.\n\nTarget: SENSITIVE_PATH_PATTERNS in src/planning/slicing.ts\n- security-auditor: Add payments, billing, migrations, roles and permissions to the sensitive paths, with tests for each, and match by path so an agent's wording cannot dodge the list. Removing a row needs the owner.\n- qa-engineer: Given a path about payments, billing, migrations, roles or permissions, when auto is on, then it counts as sensitive; each added pattern needs a match test and a near-miss negative test so ordinary paths are not caught.\n\n[expert-conflict-fork:a00e0158d44a6b63]",
+  "options": [
+    {
+      "option_key": "add-payments-billing-migrations-roles-an",
+      "label": "Add payments, billing, migrations, roles and permissions to the sensitive paths, with tests for each, and match by path so an agent's wording cannot dodge the list. Removing a row needs the owner. — security-auditor",
+      "one_line_preview": "Add payments, billing, migrations, roles and permissions to the sensitive paths, with tests for each, and match by path so an agent's wording cannot dodge the list. Removing a row needs the owner. — security-auditor",
+      "trade_off": "Easy maintenance: one pattern list that one function reads; adding a row is a one-line change with its tests Security: matching by path means an agent cannot reword a question out of the list, and rows cannot be dropped quietly Cost effectiveness: reuses the existing list, no new module Usability: a person is asked on exactly the risky paths and nothing else",
+      "quality_notes": {
+        "easy_maintenance": "one pattern list that one function reads; adding a row is a one-line change with its tests",
+        "security": "matching by path means an agent cannot reword a question out of the list, and rows cannot be dropped quietly",
+        "cost_effectiveness": "reuses the existing list, no new module",
+        "usability": "a person is asked on exactly the risky paths and nothing else"
+      },
+      "evidence": {}
+    },
+    {
+      "option_key": "given-a-path-about-payments-billing-migr",
+      "label": "Given a path about payments, billing, migrations, roles or permissions, when auto is on, then it counts as sensitive; each added pattern needs a match test and a near-miss negative test so ordinary paths are not caught. — qa-engineer",
+      "one_line_preview": "Given a path about payments, billing, migrations, roles or permissions, when auto is on, then it counts as sensitive; each added pattern needs a match test and a near-miss negative test so ordinary paths are not caught. — qa-engineer",
+      "trade_off": "Easy maintenance: a test pair per pattern shows at once when a pattern is too wide or too narrow Security: says nothing about agent wording or about who may remove a row, so it protects less alone Cost effectiveness: two small tests per pattern, cheap to run Usability: near-miss tests keep ordinary work from being stopped for a person",
+      "quality_notes": {
+        "easy_maintenance": "a test pair per pattern shows at once when a pattern is too wide or too narrow",
+        "security": "says nothing about agent wording or about who may remove a row, so it protects less alone",
+        "cost_effectiveness": "two small tests per pattern, cheap to run",
+        "usability": "near-miss tests keep ordinary work from being stopped for a person"
+      },
+      "evidence": {}
+    }
+  ],
+  "recommendation": "add-payments-billing-migrations-roles-an",
+  "created_at": "2026-12-30T16:30:57.172Z",
+  "status": "resolved",
+  "origin": "expert-conflict",
+  "change": "01MB3WCD56490YHSAR0S2AFSR8",
+  "chosen": "add-payments-billing-migrations-roles-an",
+  "rationale": "Owner decision in issue 961 (sensitive list extended). Recorded by Claude (AI) on the user's instruction to decide automatically; not a person's answer.",
+  "resolved_at": "2026-12-30T16:31:23.149Z",
+  "decision_id": "D-01MB3WMPMM2D3GH4446MQJPM8Z",
+  "fingerprint": "sha256:b11bb6d323ade833a681b5b006f483ec11d06a2b6f0f3d962acc44360d756f5d",
+  "question": "Experts disagree on SENSITIVE_PATH_PATTERNS in src/planning/slicing.ts",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-expert-conflict",
+  "task_session_id": "01MB3WCD56490YHSAR0S2AFSR8",
+  "ttl_until": "2027-01-29T16:30:57.172Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "add-payments-billing-migrations-roles-an",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-30T16:31:23.149Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner decision in issue 961 (sensitive list extended). Recorded by Claude (AI) on the user's instruction to decide automatically; not a person's answer."
+  }
+}

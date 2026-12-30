@@ -388,6 +388,7 @@
               "type": "string",
               "enum": ["strict", "balanced", "permissive"]
             },
+            "auto": { "type": "boolean" },
             "max_screens_per_task": { "type": "integer", "minimum": 1 },
             "max_pending": { "type": "integer", "minimum": 1 },
             "idle_timeout_minutes": { "type": "integer", "minimum": 1 },

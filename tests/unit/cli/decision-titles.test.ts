@@ -6,7 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createDecisionCommand } from '@/cli/commands/decision.js';
 import { resolvePauseDecision } from '@/dashboard/approvals.js';
-import { createPendingDecision, resolvePendingDecision } from '@/decisions/authoring.js';
+import {
+  createPendingDecision,
+  readPendingContractPacket,
+  resolvePendingDecision,
+} from '@/decisions/authoring.js';
+import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
 import {
   EARLIER_OUTPUT_MAX_CHARS,
   EARLIER_TITLE_LIMIT,
@@ -45,6 +50,18 @@ describe('agent-opened questions list earlier titles', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
+  function leaveUnrated(printed: string): void {
+    try {
+      const { id } = JSON.parse(printed) as { id?: string };
+      if (
+        id !== undefined &&
+        readPendingContractPacket(root, id)?.score_check?.status === 'required'
+      ) {
+        markQuestionNotRated(root, id, 'left unrated by the test');
+      }
+    } catch {}
+  }
+
   async function run(...args: string[]): Promise<{ raw: string; err: string }> {
     vi.restoreAllMocks();
     const out: string[] = [];
@@ -53,6 +70,7 @@ describe('agent-opened questions list earlier titles', () => {
     vi.spyOn(console, 'error').mockImplementation((line: string) => void err.push(String(line)));
     await createDecisionCommand().parseAsync([...args, '--project-root', root], { from: 'user' });
     vi.restoreAllMocks();
+    if (args[0] === 'create') leaveUnrated(out.join('\n'));
     return { raw: out.join('\n'), err: err.join('\n') };
   }
 
@@ -233,7 +251,7 @@ describe('agent-opened questions list earlier titles', () => {
         }),
       );
       const { output, id } = await open();
-      expect(Object.keys(output).sort()).toEqual(['id', 'path']);
+      expect(Object.keys(output).sort()).toEqual(['id', 'path', 'score_check']);
       expect(id).not.toBe(waiting);
       expect(stored(id)).not.toHaveProperty('earlier_check');
     });
@@ -458,7 +476,7 @@ describe('agent-opened questions list earlier titles', () => {
       ...['a', 'b', 'c', 'd', 'e', 'f'].flatMap((key) => ['--option', `${key}=${key}`]),
     );
     const output = JSON.parse(raw);
-    expect(Object.keys(output).sort()).toEqual(['id', 'path']);
+    expect(Object.keys(output).sort()).toEqual(['id', 'path', 'score_check']);
     const refused = await run('resolve', output.id, 'a', '--always');
     expect(refused.err).toContain('no stable fingerprint');
     process.exitCode = undefined;

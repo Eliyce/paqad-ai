@@ -1754,7 +1754,9 @@
       "type": "object",
       "required": [
         "pending",
-        "resolved"
+        "resolved",
+        "resolved_rows",
+        "elsewhere"
       ],
       "properties": {
         "pending": {
@@ -1764,7 +1766,13 @@
             "required": [
               "id",
               "category",
-              "question"
+              "question",
+              "at",
+              "file",
+              "lowest",
+              "score_state",
+              "waits",
+              "readable"
             ],
             "properties": {
               "id": {
@@ -1775,11 +1783,109 @@
               },
               "question": {
                 "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "lowest": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "score_state": {
+                "type": "string",
+                "enum": [
+                  "rated",
+                  "unrated",
+                  "mismatch"
+                ]
+              },
+              "waits": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "readable": {
+                "type": "boolean"
               }
             }
           }
         },
         "resolved": {
+          "type": "number"
+        },
+        "resolved_rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "question",
+              "chosen",
+              "who",
+              "at",
+              "lowest",
+              "score_state",
+              "review",
+              "file",
+              "readable"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "chosen": {
+                "type": "string"
+              },
+              "who": {
+                "type": "string",
+                "enum": [
+                  "ai",
+                  "human",
+                  "recorded"
+                ]
+              },
+              "at": {
+                "type": "string"
+              },
+              "lowest": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "score_state": {
+                "type": "string",
+                "enum": [
+                  "rated",
+                  "unrated",
+                  "mismatch"
+                ]
+              },
+              "review": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "file": {
+                "type": "string"
+              },
+              "readable": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "elsewhere": {
           "type": "number"
         }
       }

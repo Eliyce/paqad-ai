@@ -332,7 +332,7 @@ describe('paqad-ai join', () => {
     expect(JOIN_TEAM_SETUP_MISSING_MESSAGE).toContain('`paqad-ai update`');
   });
 
-  it('AC-40: a fresh clone with no agents gets the 13 agents and the block, and git shows none of them', async () => {
+  it('AC-40: a fresh clone with no agents gets the 16 agents and the block, and git shows none of them', async () => {
     seedOnboardedProject(root);
     mkdirSync(join(root, '.claude/agents'), { recursive: true });
     writeFileSync(
@@ -364,7 +364,7 @@ describe('paqad-ai join', () => {
     const agents = readdirSync(join(root, '.claude/agents')).filter((name) =>
       name.startsWith('paqad-'),
     );
-    expect(agents).toHaveLength(13);
+    expect(agents).toHaveLength(16);
     expect(readFileSync(join(root, '.claude/agents/.gitignore'), 'utf8')).toBe(blockBefore);
     expect(git('status', '--porcelain', '-uall', '--', '.claude/agents')).toBe('');
     expect(output.join('')).toContain('No tracked files changed.');

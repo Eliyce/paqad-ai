@@ -485,6 +485,7 @@ describe("the pane's High Table tab (FR-26, AC-59)", () => {
       'Ships',
       'Record',
       'Cost',
+      'Decisions',
     ]);
     const writing = buildPaneView(parse(ord501At('writing')), 'table', { now: NOW });
     expect(writing.tabs.find((tab) => tab.selected)?.id).toBe('table');

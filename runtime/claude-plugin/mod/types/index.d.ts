@@ -183,7 +183,34 @@ export interface JourneyView {
   continue_words?: string;
 }
 
-export type PaqadPaneTab = 'table' | 'cost' | 'trust' | 'ships' | 'record';
+export type PaqadPaneTab = 'table' | 'cost' | 'trust' | 'ships' | 'record' | 'decisions';
+
+export type PaqadScoreState = 'rated' | 'unrated' | 'mismatch';
+
+export type PaqadPendingDecision = {
+  id: string;
+  category: string;
+  question: string;
+  at: string;
+  file: string;
+  lowest: number | null;
+  score_state: PaqadScoreState;
+  waits: string | null;
+  readable: boolean;
+};
+
+export type PaqadDecidedRow = {
+  id: string;
+  question: string;
+  chosen: string;
+  who: 'ai' | 'human' | 'recorded';
+  at: string;
+  lowest: number | null;
+  score_state: PaqadScoreState;
+  review: string | null;
+  file: string;
+  readable: boolean;
+};
 
 export type TableSitting = {
   key: string;
@@ -377,8 +404,10 @@ export type PaqadHudSnapshot = {
   rules: { recorded: boolean; applicable: number | null; loaded_at: string | null };
   findings: { rules: PaqadFindingsScan; near_copies: PaqadFindingsScan } | null;
   decisions: {
-    pending: Array<{ id: string; category: string; question: string }>;
+    pending: PaqadPendingDecision[];
     resolved: number;
+    resolved_rows: PaqadDecidedRow[];
+    elsewhere: number;
   };
   last_block: PaqadLastBlock | null;
   delivery_plan: PaqadDeliveryPlan | null;
@@ -490,6 +519,8 @@ declare module 'claude-code' {
       hidden: boolean;
       bandClosed: boolean;
       tableSeat: string | null;
+      decisionOpen: string | null;
+      decisionsAll: boolean;
       tableCards: Record<string, string>;
       tick: number;
       closing: boolean;

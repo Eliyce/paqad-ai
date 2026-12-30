@@ -11,7 +11,8 @@ import { join } from 'node:path';
 import { PAQAD_VERDICT } from '@/core/constants/paqad-voice.js';
 import { appendHooksLog } from '@/core/logging/hooks-log.js';
 import { readContractDecisions, type StoredContractDecision } from '@/decisions/authoring.js';
-import { readAnyDecisionPacket } from '@/decisions/packet-shape.js';
+import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
+import { buildDecisionRows, type HudDecisions } from './decision-rows.js';
 import {
   FIX_PROOF_STATE_LABEL,
   foldFixProofState,
@@ -364,7 +365,10 @@ function decisionEvents(decisions: readonly StoredContractDecision[]): HudTimeli
     }
     const resolvedAt = str(raw.resolved_at);
     if (status === 'resolved' && isTime(resolvedAt)) {
-      events.push(event(resolvedAt, 'decision_answered', named));
+      const byAi = (raw.decided_by as { kind?: unknown } | undefined)?.kind === 'ai';
+      events.push(
+        event(resolvedAt, 'decision_answered', { ...named, ...(byAi ? { agent: 'ai' } : {}) }),
+      );
     }
   }
   return events;
@@ -703,10 +707,7 @@ export interface HudSnapshot {
   flags: HudFlag[];
   rules: { recorded: boolean; applicable: number | null; loaded_at: string | null };
   findings: HudFindings | null;
-  decisions: {
-    pending: Array<{ id: string; category: string; question: string }>;
-    resolved: number;
-  };
+  decisions: HudDecisions;
   questions: { asked: number; answered: number; auto_answered: number; deferred: number } | null;
   last_block: RuleStopRecord | null;
   delivery_plan: HudDeliveryPlan | null;
@@ -1164,23 +1165,12 @@ function changeDecisions(projectRoot: string, dirName: string | null): StoredCon
   );
 }
 
-function buildDecisions(rows: readonly StoredContractDecision[]): HudSnapshot['decisions'] {
-  const pending: HudSnapshot['decisions']['pending'] = [];
-  let resolved = 0;
-  for (const { packet, status } of rows) {
-    if (status === 'resolved') {
-      resolved += 1;
-      continue;
-    }
-    const rich = readAnyDecisionPacket(packet);
-    const raw = packet as unknown as Record<string, unknown>;
-    pending.push({
-      id: rich?.decision_id ?? str(raw.id) ?? str(raw.decision_id) ?? 'unknown',
-      category: rich?.category ?? str(raw.category) ?? 'unknown',
-      question: rich?.question ?? str(raw.title) ?? str(raw.question) ?? '',
-    });
-  }
-  return { pending, resolved };
+function buildDecisions(projectRoot: string, dirName: string | null): HudDecisions {
+  const changeKey = dirName === null ? null : featureChangeKey(dirName);
+  return buildDecisionRows(projectRoot, {
+    changeKey,
+    auto: autoAppliesToChange(projectRoot, changeKey),
+  });
 }
 
 function buildEvidenceExpected(
@@ -1877,7 +1867,7 @@ function buildHudSnapshotForRoute(
   const scope = qualifyHudChange(projectRoot, sessionId, now);
   const dirName = scope.dir;
   const decisionRows = changeDecisions(projectRoot, dirName);
-  const decisions = buildDecisions(decisionRows);
+  const decisions = buildDecisions(projectRoot, dirName);
   const lastBlock = readRuleStopRecord(projectRoot, sessionId);
 
   if (!dirName) {

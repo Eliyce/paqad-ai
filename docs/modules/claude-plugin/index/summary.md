@@ -168,6 +168,19 @@ call, so a static reader sees it:
   and keeps the finished ids per change in the `agentsFinished` atom, so the count covers the
   current change only. `Waiting for your answer` still wins, and `headline.ts` falls back to the
   snapshot headline when nothing runs.
+- It adds a Decisions tab, last in the Ledger, that lists every waiting and decided question of the
+  change. The snapshot carries `pending`, the `resolved` count, `resolved_rows` and `elsewhere`, built
+  in `src/hud/decision-rows.ts`, which adds the five recorded answers up again and marks a stored
+  score that does not match. The full packet stays out of the snapshot: `decisions-tab.ts` reads one
+  packet with `readText` when a row opens. Stars are the lowest lens, drawn by `stars(score)` in
+  `strip.ts` as one plain `Svg` with alt text and never inside a Button. `decision-lenses.ts` holds
+  the lens names and check texts only, and a test keeps them equal to the scoring lenses. With six
+  tabs the High Table label reads `Table`. The Record tab says `AI decided <id>` or `<id> answered`.
+- It draws a small card above a rated `AskUserQuestion`. The mod runs `paqad-ai decision check` and
+  draws the `card` lines of the printed block, so the scoring is never copied into the plugin. The
+  card has `Compare`, which opens the Decisions tab on that decision, and `All reasons`, which opens
+  the tab. It is dropped when the evidence rows leave under 12 rows (terminal) or 48 rows (Desktop
+  and VS Code) of room. The `preview` field of the question tool is not used.
 - It shows each stage's run on the full lane: one footnote line in the Ledger with the recipe, the
   report and the turns, such as `review · proven · DONE · 44 turns`. The words and tones are in
   [hud.md](../../../instructions/design-system/hud.md).

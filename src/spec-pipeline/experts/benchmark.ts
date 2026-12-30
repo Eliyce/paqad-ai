@@ -279,6 +279,7 @@ export function recordHighTableBenchmark(input: {
               ? SWITCH_SKILLS_OPTION
               : KEEP_SEATS_OPTION,
           change: input.change ?? null,
+          fixed: true,
         }).id;
   const record: HighTableBenchmark = {
     changes: [...input.changes],

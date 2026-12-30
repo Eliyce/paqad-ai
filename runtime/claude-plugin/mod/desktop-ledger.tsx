@@ -18,9 +18,16 @@ import {
   type WordTone,
   type WorkflowLedger,
 } from './desktop-view';
+import {
+  CANNOT_READ,
+  NOT_MATCHING,
+  type DecisionRowView,
+  type DecisionsView,
+  type OpenedDecision,
+} from './decisions-tab';
 import { NOT_COMMITTED, type JourneyLedger } from './journey-ledger';
 import { SIGNAL, STATUS_B, signalColor } from './palette';
-import { hairline, meter, nodeIcon, tabRule, tableRing } from './strip';
+import { hairline, meter, nodeIcon, stars, starsAlt, tabRule, tableRing } from './strip';
 import type { PaqadPaneTab } from './types';
 
 type D = Elements['desktop'];
@@ -30,11 +37,14 @@ export interface LedgerActions {
   answer: (text: string) => void;
   sides: () => void;
   seat: (role: string) => void;
+  decision: (id: string) => void;
+  showAll: () => void;
 }
 
 export interface LedgerState {
   sides: boolean;
   seat: string | null;
+  decision: string | null;
 }
 
 function toneColor(tone: WordTone): string | null {
@@ -524,6 +534,138 @@ function recordTab(ui: D, view: RecordView) {
   );
 }
 
+function starMark(ui: D, score: number, key: string) {
+  const { Svg } = ui;
+  return <Svg key={key} source={stars(score)} alt={starsAlt(score)} width={72} height={12} />;
+}
+
+function openedReasons(ui: D, view: OpenedDecision) {
+  const { Box, Text } = ui;
+  return view.reasons.map((entry) => (
+    <Box key={`paqad-reason-${entry.key}`} flexDirection="column" marginBottom={1}>
+      <Box flexDirection="row" alignItems="center" columnGap="sm">
+        {entry.stars === null ? (
+          <Text size="footnote" dimColor>
+            Does not apply
+          </Text>
+        ) : (
+          starMark(ui, entry.stars, `paqad-reason-stars-${entry.key}`)
+        )}
+        <Text size="footnote" weight="medium">
+          {entry.name}
+        </Text>
+      </Box>
+      {note(ui, entry.reason)}
+      {entry.evidence.map((path, index) => (
+        <Text key={`paqad-evidence-${entry.key}-${index}`} size="footnote" mono dimColor>
+          {path}
+        </Text>
+      ))}
+      {entry.missed ? note(ui, `Missed: ${entry.missed}`) : null}
+    </Box>
+  ));
+}
+
+function openedDecisionBody(ui: D, view: OpenedDecision, actions: LedgerActions) {
+  const { Box, Text, Button } = ui;
+  if (!view.readable) return note(ui, CANNOT_READ, 'paqad-opened-unreadable');
+  return (
+    <Box key={`paqad-opened-${view.id}`} flexDirection="column" marginLeft={2} rowGap="xs">
+      {view.mismatch ? word(ui, NOT_MATCHING, 'cau') : null}
+      {view.headline ? <Text size="footnote">{view.headline}</Text> : null}
+      {view.counts ? note(ui, view.counts) : null}
+      {view.retries ? note(ui, view.retries) : null}
+      {view.noScores ? note(ui, view.noScores) : null}
+      <Text size="footnote">{view.who}</Text>
+      {view.review ? note(ui, view.review) : null}
+      {view.reasons.length > 0 ? heading(ui, 'WHY EACH SCORE') : null}
+      {openedReasons(ui, view)}
+      {view.options.length > 0 ? heading(ui, 'OPTIONS') : null}
+      {view.options.map((option) => (
+        <Box key={`paqad-option-${option.key}`} flexDirection="row" columnGap="sm">
+          <Text size="footnote" weight={option.chosen ? 'semibold' : undefined}>
+            {option.label}
+          </Text>
+          {option.stars === null
+            ? null
+            : starMark(ui, option.stars, `paqad-option-stars-${option.key}`)}
+        </Box>
+      ))}
+      {view.assumptions.map((item, index) =>
+        note(ui, `Assumed: ${item}`, `paqad-assumed-${index}`),
+      )}
+      {view.wayBack ? note(ui, `Way back, ${view.wayBack}`, 'paqad-way-back') : null}
+      {view.overrule ? (
+        <Box marginTop={1}>
+          <Button key="paqad-overrule" onPress={() => actions.answer(view.overrule!)}>
+            Overrule
+          </Button>
+        </Box>
+      ) : null}
+    </Box>
+  );
+}
+
+function decisionRow(
+  ui: D,
+  entry: DecisionRowView,
+  waiting: boolean,
+  state: LedgerState,
+  opened: OpenedDecision | null,
+  actions: LedgerActions,
+) {
+  const { Box, Text, Button } = ui;
+  const open = state.decision === entry.id;
+  return row(
+    ui,
+    `paqad-decision-row-${entry.id}`,
+    <Box flexDirection="column">
+      <Box flexDirection="row" alignItems="center" columnGap="sm">
+        {entry.stars === null ? null : starMark(ui, entry.stars, `paqad-row-stars-${entry.id}`)}
+        <Text wrap="truncate-end">{entry.question}</Text>
+      </Box>
+    </Box>,
+    <Box flexDirection="row" alignItems="center" columnGap="xs">
+      {entry.right ? word(ui, entry.right, waiting ? 'att' : 'dim') : null}
+      <Button
+        plain
+        dimColor
+        key={`paqad-decision-${entry.id}`}
+        onPress={() => actions.decision(entry.id)}
+      >
+        ›
+      </Button>
+    </Box>,
+    entry.note,
+    open && opened ? openedDecisionBody(ui, opened, actions) : null,
+  );
+}
+
+function decisionsTab(
+  ui: D,
+  view: DecisionsView,
+  opened: OpenedDecision | null,
+  state: LedgerState,
+  actions: LedgerActions,
+) {
+  const { Box, Button } = ui;
+  if (view.empty) return note(ui, view.empty, 'paqad-decisions-empty');
+  return (
+    <Box flexDirection="column" rowGap="xs">
+      {view.waiting.length > 0 ? heading(ui, 'WAITING FOR YOU') : null}
+      {view.waiting.map((entry) => decisionRow(ui, entry, true, state, opened, actions))}
+      {view.decided.length > 0 ? heading(ui, 'DECIDED') : null}
+      {view.decided.map((entry) => decisionRow(ui, entry, false, state, opened, actions))}
+      {view.showAll ? (
+        <Button plain dimColor key="paqad-show-all" onPress={actions.showAll}>
+          {view.showAll}
+        </Button>
+      ) : null}
+      {view.elsewhere ? note(ui, view.elsewhere, 'paqad-decisions-elsewhere') : null}
+    </Box>
+  );
+}
+
 function costBlock(ui: D, total: string, money: string | null, lines: readonly string[]) {
   const { Box, Text } = ui;
   return (
@@ -667,6 +809,8 @@ function body(
       return recordTab(ui, ledger.record);
     case 'cost':
       return costTab(ui, ledger.cost);
+    case 'decisions':
+      return decisionsTab(ui, ledger.decisions, ledger.opened, state, actions);
     default:
       return trustTab(ui, ledger.trust);
   }

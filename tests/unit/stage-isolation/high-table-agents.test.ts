@@ -122,6 +122,9 @@ describe('the High Table agents are never a stage (AC-42)', () => {
     expect(HIGH_TABLE_AGENTS.map((def) => def.agentName)).toEqual([
       'paqad-expert',
       'paqad-chief-architect',
+      'paqad-assessor',
+      'paqad-improver',
+      'paqad-adjudicator',
     ]);
   });
 

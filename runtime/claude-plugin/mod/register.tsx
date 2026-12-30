@@ -10,11 +10,18 @@ import type {
 } from 'claude-code';
 
 import {
+  CARD_ALL_REASONS,
+  CARD_COMPARE,
+  cardFits,
+  cardFromBlock,
+  cardLines,
+  decisionCheckArgs,
   evidenceCard,
   evidenceRowLimit,
   evidenceRows,
   isOwnQuestion,
   matchPending,
+  matchRated,
   pendingPacketPath,
   questionTexts,
 } from './ask-evidence';
@@ -194,6 +201,7 @@ import type {
 } from './shell';
 import { FEATURE_ROUTE } from './status-entry';
 import { cardKey, isExpertsCall, tableCardLines, type TableLine } from './table';
+import { DECISIONS_DIRS } from './decisions-tab';
 import type { PaqadHudSnapshot, PaqadPaneTab, PaqadStatus, PaqadTone } from './types';
 
 async function recordOverride(
@@ -244,6 +252,11 @@ const onboardPendingAtom = atom(
 );
 const paneTabAtom = atom({ plugin: 'paqad', key: 'paneTab' } as const, null as PaqadPaneTab | null);
 const tableSeatAtom = atom({ plugin: 'paqad', key: 'tableSeat' } as const, null as string | null);
+const decisionOpenAtom = atom(
+  { plugin: 'paqad', key: 'decisionOpen' } as const,
+  null as string | null,
+);
+const decisionsAllAtom = atom({ plugin: 'paqad', key: 'decisionsAll' } as const, false as boolean);
 const minimisedAtom = atom({ plugin: 'paqad', key: 'minimised' } as const, false as boolean);
 const hiddenAtom = atom({ plugin: 'paqad', key: 'hidden' } as const, false as boolean);
 const closedAtom = atom({ plugin: 'paqad', key: 'bandClosed' } as const, false as boolean);
@@ -1196,6 +1209,42 @@ async function specTextOf(
   return readText($, joinPath(live.root, `${FEATURE_EVIDENCE_DIR}/${dir}/spec.md`));
 }
 
+async function openedDecisionOf(
+  $: EngineInterface,
+  snapshot: PaqadHudSnapshot | null,
+  id: string | null,
+): Promise<{ id: string; text: string | null } | null> {
+  if (!live || !snapshot || id === null) return null;
+  const done = snapshot.decisions.resolved_rows.find((row) => row.id === id);
+  const waiting = snapshot.decisions.pending.find((row) => row.id === id);
+  const file = done?.file ?? waiting?.file;
+  if (!file) return null;
+  const dir = done ? DECISIONS_DIRS.resolved : DECISIONS_DIRS.pending;
+  return { id, text: await readText($, joinPath(live.root, `${dir}/${file}`)) };
+}
+
+async function ratedCard($: EngineInterface, root: string, id: string): Promise<string[] | null> {
+  const program = await paqadProgram($);
+  if (program === null) return null;
+  try {
+    const result = await $.process.run(decisionCheckArgs(program, id, root), {
+      cwd: root,
+      timeoutMs: PAQAD_CLI_TIMEOUT_MS,
+    });
+    return cardFromBlock(result.stdout);
+  } catch {
+    return null;
+  }
+}
+
+async function compareReasons($: EngineInterface, id: string): Promise<void> {
+  try {
+    await update($, decisionOpenAtom, () => id);
+    await showLedger($, 'decisions');
+    await syncTick($);
+  } catch {}
+}
+
 async function answerInChat($: EngineInterface, text: string): Promise<void> {
   let filled = false;
   try {
@@ -1217,6 +1266,8 @@ function ledgerActions($: EngineInterface): LedgerActions {
     answer: (text) => act(() => answerInChat($, text)),
     sides: () => act(() => update($, sidesAtom, (open) => open !== true)),
     seat: (role) => act(() => update($, tableSeatAtom, (seat) => (seat === role ? null : role))),
+    decision: (id) => act(() => update($, decisionOpenAtom, (open) => (open === id ? null : id))),
+    showAll: () => act(() => update($, decisionsAllAtom, () => true)),
   };
 }
 
@@ -1899,6 +1950,11 @@ export const register: Register = (on) => {
             now: (await read($, nowAtom)) ?? 0,
             specText: tab === 'table' ? await specTextOf($, snapshot) : null,
             live: await liveState($),
+            decisionsAll: (await read($, decisionsAllAtom)) === true,
+            openedDecision:
+              tab === 'decisions'
+                ? await openedDecisionOf($, snapshot, (await read($, decisionOpenAtom)) ?? null)
+                : null,
           });
       return drawDesktopLedger(
         $.ui.resolve(e) as Elements['desktop'],
@@ -1906,6 +1962,7 @@ export const register: Register = (on) => {
         {
           sides: (await read($, sidesAtom)) === true,
           seat: (await read($, tableSeatAtom)) ?? null,
+          decision: (await read($, decisionOpenAtom)) ?? null,
         },
         ledgerActions($),
       );
@@ -2067,14 +2124,34 @@ export const register: Register = (on) => {
     const decision = matchPending(texts, pending);
     const path = decision ? pendingPacketPath(at.root, decision.id) : null;
     const rows = path ? evidenceRows(await readText($, path)) : [];
+    const shown = evidenceCard(rows, evidenceRowLimit(e.surface));
+    const rated = matchRated(texts, pending);
+    const found = rated ? await ratedCard($, at.root, rated.id) : null;
+    const card = found !== null && cardFits(found, e.surface, shown.length) ? found : null;
     const engine = await next(e);
-    if (rows.length === 0) return engine;
-    const { Box, Text } = $.ui.resolve(e);
+    if (shown.length === 0 && card === null) return engine;
+    const { Box, Text, Button } = $.ui.resolve(e);
     return (
       <Box flexDirection="column">
-        {evidenceCard(rows, evidenceRowLimit(e.surface)).map((line) =>
-          drawLine(Text, line, 'truncate'),
-        )}
+        {shown.map((line) => drawLine(Text, line, 'truncate'))}
+        {card && rated ? (
+          <Box key="paqad-card" flexDirection="column">
+            {cardLines(card).map((line) => drawLine(Text, line, 'truncate'))}
+            <Box flexDirection="row" columnGap="sm">
+              <Button key="paqad-card-compare" onPress={() => void compareReasons($, rated.id)}>
+                {CARD_COMPARE}
+              </Button>
+              <Button
+                plain
+                dimColor
+                key="paqad-card-all"
+                onPress={() => void showLedger($, 'decisions').then(() => syncTick($))}
+              >
+                {CARD_ALL_REASONS}
+              </Button>
+            </Box>
+          </Box>
+        ) : null}
         {engine as RenderElement}
       </Box>
     );

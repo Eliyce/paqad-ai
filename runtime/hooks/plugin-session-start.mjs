@@ -284,6 +284,9 @@ const HOME_STAGE_AGENTS = [
   'paqad-documentation-sync.md',
   'paqad-expert.md',
   'paqad-chief-architect.md',
+  'paqad-assessor.md',
+  'paqad-improver.md',
+  'paqad-adjudicator.md',
 ];
 
 function claudeAgentsDir(env = process.env) {
@@ -424,18 +427,12 @@ function reportVersionMismatch(pluginRoot, projectRoot, env, deps, bundled = fal
   const logLine = `paqad: plugin ${plugin} and runtime ${runtime} differ; run \`paqad-ai update\``;
   appendHooksLog(projectRoot, logLine);
   const name = bundleDisplayName(projectRoot);
-  // UPD-2: inside a bundle the fix is the bundling plugin's own update.
   const line = bundled
     ? `${name}: plugin ${plugin} and runtime ${runtime} differ; update the ${name} plugin`
     : logLine;
   (deps.print ?? ((text) => process.stdout.write(`${text}\n`)))(line);
 }
 
-/**
- * The bundle.yaml part of a session start (B3 to B5). Returns 'stop' in hint mode after
- * the one hint line, else the mode. Bundled mode repoints the bundle's own link and never
- * the machine-wide one (DEC-4).
- */
 export function bundleSessionStart(pluginRoot, env, payload, deps = {}) {
   const print = deps.print ?? ((text) => process.stdout.write(`${text}\n`));
   const projectRoot = resolveProjectRoot(env, payload);
@@ -500,7 +497,6 @@ export function runPluginSessionStart(env = process.env, payload = undefined, de
   removeDeadNpmHookLines(claudeSettingsPath(env));
   removeHomeStageAgents(claudeAgentsDir(env));
   bundleAfterOnboarded(pluginRoot, projectRoot, env, payload, deps, mode);
-  // UPD-1: no self-update inside a bundle.
   if (mode !== 'bundled') maybeRefreshVersion(pluginRoot, projectRoot, deps);
   reportVersionMismatch(pluginRoot, projectRoot, env, deps, mode === 'bundled');
 }

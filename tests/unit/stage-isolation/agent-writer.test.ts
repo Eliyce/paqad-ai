@@ -22,6 +22,7 @@ import {
   writeStageAgents,
 } from '@/stage-isolation/agent-writer';
 import { RECIPE_NAMES } from '@/stage-isolation/recipes';
+import { HIGH_TABLE_AGENTS } from '@/stage-isolation/stage-agents';
 
 const roots: string[] = [];
 function tempDir(prefix: string): string {
@@ -38,15 +39,18 @@ describe('writeStageAgents', () => {
     const home = tempDir('paqad-sa-home-');
     const written = writeStageAgents({ homeDir: home });
 
-    expect(written).toHaveLength(26);
+    expect(written).toHaveLength(32);
     const claudeDir = join(home, '.claude/agents');
     const codexDir = join(home, '.codex/agents');
     expect(readdirSync(claudeDir).sort()).toEqual([
+      'paqad-adjudicator.md',
+      'paqad-assessor.md',
       'paqad-checks.md',
       'paqad-chief-architect.md',
       'paqad-development.md',
       'paqad-documentation-sync.md',
       'paqad-expert.md',
+      'paqad-improver.md',
       'paqad-onboarding-analyze.md',
       'paqad-onboarding-docs.md',
       'paqad-onboarding-modules.md',
@@ -57,11 +61,14 @@ describe('writeStageAgents', () => {
       'paqad-specification.md',
     ]);
     expect(readdirSync(codexDir).sort()).toEqual([
+      'paqad-adjudicator.toml',
+      'paqad-assessor.toml',
       'paqad-checks.toml',
       'paqad-chief-architect.toml',
       'paqad-development.toml',
       'paqad-documentation-sync.toml',
       'paqad-expert.toml',
+      'paqad-improver.toml',
       'paqad-onboarding-analyze.toml',
       'paqad-onboarding-docs.toml',
       'paqad-onboarding-modules.toml',
@@ -165,9 +172,9 @@ describe('stage agent frontmatter', () => {
       ]),
     );
     const fixedEffort = new Set(
-      ONBOARDING_AGENTS.filter((def) => def.effort !== undefined).map(
-        (def) => `${def.agentName}.md`,
-      ),
+      [...ONBOARDING_AGENTS, ...HIGH_TABLE_AGENTS]
+        .filter((def) => def.effort !== undefined)
+        .map((def) => `${def.agentName}.md`),
     );
     for (const file of renderStageAgentFiles('claude-code', settings)) {
       if (!fixedEffort.has(file.name)) expect(file.content).not.toMatch(/^effort:/m);
@@ -222,12 +229,15 @@ describe('onboarding agent effort', () => {
 describe('the Codex agents', () => {
   it('FR-14: an agent with no recipe renders no recipe line, and every stage agent names its recipe', () => {
     const rendered = renderStageAgentFiles('codex-cli');
-    expect(rendered).toHaveLength(13);
+    expect(rendered).toHaveLength(16);
     for (const agent of rendered) {
       const recipe = /Read `\.agents\/skills\/([a-z-]+)\/SKILL\.md` first/u.exec(
         agent.content,
       )?.[1];
-      if (agent.name.startsWith('paqad-onboarding-') || /expert|chief/u.test(agent.name)) {
+      if (
+        agent.name.startsWith('paqad-onboarding-') ||
+        /expert|chief|assessor|improver|adjudicator/u.test(agent.name)
+      ) {
         expect(recipe, agent.name).toBeUndefined();
       } else {
         expect(RECIPE_NAMES, agent.name).toContain(recipe);
@@ -298,7 +308,7 @@ describe('the Codex turn-limit line (AG-007)', () => {
       (agent) =>
         !['paqad-onboarding-modules.toml', 'paqad-onboarding-scripts.toml'].includes(agent.name),
     );
-    expect(stated).toHaveLength(11);
+    expect(stated).toHaveLength(14);
     for (const agent of stated) {
       const instructions = developerInstructions(agent.content);
       expect(STATED_TURN_LIMIT.test(instructions), agent.name).toBe(true);

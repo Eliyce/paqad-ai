@@ -1,5 +1,6 @@
 import { slash } from './command-name';
 import { costLines } from './cost';
+import { CANNOT_READ, NOT_MATCHING, decidedWords, starsText } from './decisions-tab';
 import {
   buildBandView,
   flagPill,
@@ -153,14 +154,31 @@ export interface RepoDecision {
   question: string;
 }
 
+function decidedLines(snapshot: PaqadHudSnapshot): string[] {
+  const rows = snapshot.decisions.resolved_rows;
+  if (rows.length === 0) return [];
+  return [
+    'Decided:',
+    ...rows.map((row) => {
+      if (!row.readable) return `  ${row.id}: ${CANNOT_READ}`;
+      const score = row.lowest === null ? '' : ` ${starsText(row.lowest)}`;
+      const note = row.score_state === 'mismatch' ? ` (${NOT_MATCHING})` : '';
+      return `  ${row.id}${score}: ${row.question} -> ${row.chosen || 'no answer'} (${decidedWords(row.who, true)})${note}`;
+    }),
+  ];
+}
+
 function decisions(snapshot: PaqadHudSnapshot, repo: readonly RepoDecision[] | undefined): string {
   const pending = repo ?? snapshot.decisions.pending;
   const where = repo ? ' in this repo' : '';
   const done = `${snapshot.decisions.resolved} resolved for this change.`;
-  if (pending.length === 0) return `No decision is waiting${where}. ${done}`;
+  const decided = decidedLines(snapshot);
+  if (pending.length === 0)
+    return [`No decision is waiting${where}. ${done}`, ...decided].join('\n');
   return [
     `${pending.length} decision${pending.length === 1 ? '' : 's'} waiting${where}. ${done}`,
     ...pending.map((d) => `  ${d.id} (${d.category}): ${d.question || 'no question recorded'}`),
+    ...decided,
   ].join('\n');
 }
 

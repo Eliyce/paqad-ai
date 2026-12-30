@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { DashboardChrome } from '../components/DashboardChrome';
 import { actOnModuleProposal, fetchApprovals, fetchDashboard, resolvePause } from '../lib/api';
+import { compareCell, optionNote, starLabel, starText } from '../lib/approvals-stars';
 import { PAGE_WHY } from '../lib/copy';
 import type {
   ApprovalsFeed,
@@ -83,9 +84,40 @@ function PauseCard({
       <div className="mt-1 text-xs" style={{ color: 'var(--color-muted)' }}>
         Asked by {item.requested_by} · {item.category}
       </div>
+      {item.bar_note && (
+        <div className="mt-2 text-xs font-medium" style={{ color: 'var(--color-muted)' }}>
+          {item.bar_note}
+          {item.retries > 0 ? ` after ${item.retries} retries` : ''}
+        </div>
+      )}
+      {item.compare.length > 0 && (
+        <table className="mt-3 w-full text-xs" style={{ color: 'var(--color-muted)' }}>
+          <thead>
+            <tr>
+              <th className="text-left font-medium">Where they differ</th>
+              {item.options.map((option) => (
+                <th key={option.option_key} className="text-left font-medium">
+                  {option.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {item.compare.map((row) => (
+              <tr key={row.lens}>
+                <td>{row.lens}</td>
+                {item.options.map((option) => (
+                  <td key={option.option_key}>{compareCell(row, option.option_key)}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <div className="mt-3 flex flex-col gap-2">
         {item.options.map((option) => {
           const recommended = item.recommendation === option.option_key;
+          const note = optionNote(option);
           return (
             <button
               key={option.option_key}
@@ -101,14 +133,31 @@ function PauseCard({
               <span className="font-medium">
                 {busyKey === option.option_key ? 'Saving…' : option.label}
               </span>
-              {recommended && (
-                <span className="ml-2 text-xs" style={{ color: 'var(--color-accent)' }}>
-                  recommended
+              {option.stars !== null && (
+                <span className="ml-2 text-xs" role="img" aria-label={starLabel(option.stars)}>
+                  {starText(option.stars)}
                 </span>
+              )}
+              {option.recommended_by ? (
+                <span className="ml-2 text-xs" style={{ color: 'var(--color-accent)' }}>
+                  {option.recommended_by}
+                </span>
+              ) : (
+                recommended &&
+                !item.rated && (
+                  <span className="ml-2 text-xs" style={{ color: 'var(--color-accent)' }}>
+                    recommended
+                  </span>
+                )
               )}
               <span className="mt-0.5 block text-xs" style={{ color: 'var(--color-muted)' }}>
                 {option.one_line_preview} {option.trade_off}
               </span>
+              {note && (
+                <span className="mt-0.5 block text-xs" style={{ color: 'var(--color-muted)' }}>
+                  {note}
+                </span>
+              )}
             </button>
           );
         })}

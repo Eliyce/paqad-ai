@@ -834,3 +834,34 @@ export function meter(share: number | null, tone: MeterTone = 'ink'): string {
     ' preserveAspectRatio="none"',
   );
 }
+
+export const STAR_COUNT = 5;
+export const STAR_SIZE = 12;
+const STAR_GAP = 3;
+const STAR_POINTS = Array.from({ length: 10 }, (_, index) => {
+  const radius = index % 2 === 0 ? 5.5 : 2.3;
+  const angle = (Math.PI / 5) * index - Math.PI / 2;
+  return [6 + radius * Math.cos(angle), 6 + radius * Math.sin(angle)] as const;
+})
+  .map(([x, y]) => `${fixed(x)},${fixed(y)}`)
+  .join(' ');
+
+export function starsAlt(score: number): string {
+  return `${clampStars(score)} out of ${STAR_COUNT}`;
+}
+
+function clampStars(score: number): number {
+  return Math.max(0, Math.min(STAR_COUNT, Math.round(score)));
+}
+
+export function stars(score: number): string {
+  const filled = clampStars(score);
+  const step = STAR_SIZE + STAR_GAP;
+  const style = `<style>.ink{fill:${INK.ink}}.faint{fill:${INK.muted};fill-opacity:${INK.faintOpacity}}@media (prefers-color-scheme: dark){.ink{fill:${INK.inkDark}}}</style>`;
+  const body = Array.from(
+    { length: STAR_COUNT },
+    (_, index) =>
+      `<polygon class="${index < filled ? 'ink' : 'faint'}" points="${STAR_POINTS}" transform="translate(${index * step} 0)"/>`,
+  ).join('');
+  return svg(STAR_COUNT * step - STAR_GAP, STAR_SIZE, style + body);
+}

@@ -15,7 +15,9 @@ import { ulid } from '@/core/ids/ulid.js';
 import {
   earlierCheckToKeep,
   isStrictDecisionId,
+  type DecidedBy,
   type DecisionOptionEvidence,
+  type ReviewState,
   type DecisionSuggestion,
   type EarlierCheck,
 } from '@/planning/decision-packet.js';
@@ -30,6 +32,21 @@ import {
   titleCheckFor,
   type DecisionCreateResult,
 } from './earlier-answers.js';
+import { assertScoreCheckDone } from './scoring/score-check-state.js';
+import { stageAgentLiveInSession } from './agent-context.js';
+import { resolverIdentity, responderFor } from './decided-by.js';
+import { STAR_BAR } from './scoring/lenses.js';
+import { isUnscoredCategory, scoreCheckOnOpen } from './scoring/score-check-state.js';
+import type {
+  PacketAdjudication,
+  PacketImprovement,
+  PacketLeavesBehind,
+  PacketRetries,
+  PacketScores,
+  PacketSensitive,
+  PacketUndoClass,
+  ScoreCheck,
+} from './scoring/types.js';
 import { readAnyDecisionPacket, richFieldsFor, STANDING_ANSWER_RESPONDER } from './packet-shape.js';
 import {
   addStandingAnswer,
@@ -40,7 +57,8 @@ import {
   type StandingAnswer,
 } from './standing-answers.js';
 
-export type ContractDecisionOrigin = 'evidence-armed' | 'expert-conflict' | 'fix-proof';
+export type ContractDecisionOrigin =
+  'evidence-armed' | 'expert-conflict' | 'fix-proof' | 'gap-question' | 'spec-question';
 
 export interface ContractDecisionOption {
   option_key: string;
@@ -65,6 +83,18 @@ export interface PendingContractDecision {
   workstream?: string;
   earlier_check?: EarlierCheck;
   suggestion?: DecisionSuggestion;
+  score_check?: ScoreCheck;
+  scores?: PacketScores;
+  retries?: PacketRetries;
+  leaves_behind?: PacketLeavesBehind;
+  undo_class?: PacketUndoClass;
+  assumptions?: string[];
+  sensitive?: PacketSensitive;
+  recommendation_text?: string;
+  fixed?: boolean;
+  opened_by?: string;
+  adjudication?: PacketAdjudication;
+  improvement?: PacketImprovement;
 }
 
 export interface ResolvedContractDecision extends Omit<PendingContractDecision, 'status'> {
@@ -73,6 +103,10 @@ export interface ResolvedContractDecision extends Omit<PendingContractDecision, 
   rationale: string;
   resolved_at: string;
   responded_by?: string;
+  decided_by?: DecidedBy;
+  review?: ReviewState;
+  overrules?: string;
+  invariants?: { invariant_id: string; statement: string }[];
 }
 
 export interface CreateDecisionInput {
@@ -86,6 +120,8 @@ export interface CreateDecisionInput {
   workstream?: string | null;
   askAnyway?: boolean;
   agentWorded?: boolean;
+  scored?: boolean;
+  fixed?: boolean;
 }
 
 export function mintDecisionId(): string {
@@ -166,6 +202,7 @@ export function createPendingDecision(
     ...(input.origin !== undefined ? { origin: input.origin } : {}),
     ...(input.change ? { change: input.change } : {}),
     ...(input.workstream ? { workstream: input.workstream } : {}),
+    ...(process.env.SE_AGENT_ID?.trim() ? { opened_by: process.env.SE_AGENT_ID.trim() } : {}),
   };
 
   const rule = input.askAnyway
@@ -180,6 +217,13 @@ export function createPendingDecision(
   const path = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   const check = earlierCheckOnOpen(projectRoot, packet, path, input.agentWorded === true);
   if (check !== null) packet.earlier_check = check;
+  const fixed = input.fixed === true || isUnscoredCategory(packet.category);
+  if (fixed) packet.fixed = true;
+  const scoring = scoreCheckOnOpen(packet.category, input.scored === true && !fixed);
+  if (scoring !== null) {
+    packet.score_check = scoring;
+    packet.recommendation = null;
+  }
 
   atomicWriteJson(path, withRichFields(packet));
   noteJourneyDecision(projectRoot, id);
@@ -273,6 +317,7 @@ export function assertAlwaysAllowed(projectRoot: string, id: string, other?: str
 export interface AnswerDecisionOptions {
   change?: string | null;
   always?: boolean;
+  decidedBy?: DecidedBy;
 }
 
 export function answerPendingDecision(
@@ -300,18 +345,31 @@ export function resolvePendingDecision(
   id: string,
   chosen: string,
   rationale = '',
-  options: { change?: string | null } = {},
+  options: { change?: string | null; decidedBy?: DecidedBy } = {},
 ): { path: string; packet: ResolvedContractDecision } {
   assertContractDecisionId(id);
+  if (typeof chosen !== 'string' || chosen.trim() === '') {
+    throw new Error(
+      `An empty answer is not an answer. ${id} stays waiting until an option is picked.`,
+    );
+  }
+  const decidedBy =
+    options.decidedBy ?? resolverIdentity(process.env, stageAgentLiveInSession(projectRoot));
   const pendingPath = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   if (!existsSync(pendingPath)) {
+    if (existsSync(packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id))) {
+      throw new Error(
+        `${id} was already answered. The first recorded answer stands, and a later answer is refused.`,
+      );
+    }
     throw new Error(`Pending decision ${id} not found at ${pendingPath}.`);
   }
   assertEarlierCheckDone(projectRoot, id);
+  assertScoreCheckDone(projectRoot, id);
 
   const stored = JSON.parse(readFileSync(pendingPath, 'utf8')) as StoredPacket;
   if (stored.id === undefined && stored.decision_id !== undefined) {
-    return resolveStorePacket(projectRoot, id, stored, chosen, rationale);
+    return resolveStorePacket(projectRoot, id, stored, chosen, rationale, decidedBy);
   }
   const pending = stored as PendingContractDecision;
   if (!pending.options?.some((option) => option.option_key === chosen)) {
@@ -319,6 +377,7 @@ export function resolvePendingDecision(
     throw new Error(`Chosen option "${chosen}" is not one of the packet's options (${keys}).`);
   }
 
+  assertAiMayAnswer(pending, chosen, decidedBy);
   const resolved: ResolvedContractDecision = {
     ...pending,
     ...(pending.earlier_check ? { earlier_check: earlierCheckToKeep(pending.earlier_check) } : {}),
@@ -327,6 +386,10 @@ export function resolvePendingDecision(
     chosen,
     rationale,
     resolved_at: new Date().toISOString(),
+    decided_by: decidedBy,
+    ...(decidedBy.kind === 'ai'
+      ? { responded_by: responderFor(decidedBy), review: 'not reviewed' as const }
+      : {}),
   };
 
   const resolvedPath = packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id);
@@ -350,6 +413,7 @@ function resolveStorePacket(
   stored: StoredPacket,
   chosen: string,
   rationale: string,
+  decidedBy: DecidedBy,
 ): { path: string; packet: ResolvedContractDecision } {
   if (!stored.options?.some((option) => option.option_key === chosen)) {
     const keys = stored.options?.map((option) => option.option_key).join(', ') ?? '';
@@ -363,7 +427,7 @@ function resolveStorePacket(
       intent: 'explicit',
       explanation_rounds_used: 0,
       responded_at: resolvedAt,
-      responded_by: 'paqad-decision-cli',
+      responded_by: decidedBy.kind === 'ai' ? responderFor(decidedBy) : 'paqad-decision-cli',
       carry_over_scope: 'session',
       ...(rationale ? { note: rationale } : {}),
     },
@@ -499,6 +563,58 @@ export function addWriteInOption(projectRoot: string, id: string, label: string)
   pending.options = [...pending.options, { option_key: key, label }];
   atomicWriteJson(pendingPath, withRichFields(pending));
   return key;
+}
+
+export function assertAiMayAnswer(
+  packet: PendingContractDecision,
+  chosen: string,
+  decidedBy: DecidedBy,
+): void {
+  if (decidedBy.kind !== 'ai') return;
+  if (packet.sensitive?.sensitive === true) {
+    throw new Error(
+      'This question is sensitive, so only a person answers it. It is never saved as decided by AI.',
+    );
+  }
+  const stars = packet.scores?.[chosen]?.stars;
+  if (stars !== undefined && stars < STAR_BAR) {
+    throw new Error(
+      `Option ${chosen} has ${stars} stars, below the bar of ${STAR_BAR}. It is never saved as decided by AI.`,
+    );
+  }
+}
+
+export function writeResolvedContractPacket(
+  projectRoot: string,
+  packet: ResolvedContractDecision,
+): string {
+  assertContractDecisionId(packet.id);
+  const path = packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, packet.id);
+  atomicWriteJson(path, withRichFields(packet));
+  return path;
+}
+
+export function readPendingContractPacket(
+  projectRoot: string,
+  id: string,
+): PendingContractDecision | null {
+  assertContractDecisionId(id);
+  const path = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
+  if (!existsSync(path)) return null;
+  const stored = JSON.parse(readFileSync(path, 'utf8')) as StoredPacket;
+  if (stored.id === undefined) return null;
+  return stored as PendingContractDecision;
+}
+
+export function writePendingContractPacket(
+  projectRoot: string,
+  packet: PendingContractDecision,
+): void {
+  assertContractDecisionId(packet.id);
+  atomicWriteJson(
+    packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, packet.id),
+    withRichFields(packet),
+  );
 }
 
 function packetPathRelative(id: string): string {

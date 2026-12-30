@@ -3,6 +3,12 @@ import type { JourneyLedger } from './journey-ledger';
 import { ACTIVITY_LINES } from './agents';
 import { changeChip } from './band';
 import {
+  decisionsView,
+  openedDecision as openedDecisionOf,
+  type DecisionsView,
+  type OpenedDecision,
+} from './decisions-tab';
+import {
   CHANGE_SCOPE_SENTENCE,
   WHOLE_SESSION_SENTENCE,
   formatClock,
@@ -1093,7 +1099,10 @@ export const LEDGER_TABS: ReadonlyArray<{ id: PaqadPaneTab; label: string }> = [
   { id: 'ships', label: 'Delivery' },
   { id: 'record', label: 'Record' },
   { id: 'cost', label: 'Cost' },
+  { id: 'decisions', label: 'Decisions' },
 ];
+
+export const SIX_TABS = 6;
 
 export function tableSat(
   snapshot: PaqadHudSnapshot | null,
@@ -1105,7 +1114,13 @@ export function ledgerTabs(snapshot: PaqadHudSnapshot | null, shown: PaqadPaneTa
   const tabs = LEDGER_TABS.filter((tab) => tab.id !== 'table' || tableSat(snapshot));
   const picked = tabs.some((tab) => tab.id === shown) ? shown : 'trust';
   const width = `${Math.floor(100 / tabs.length)}%`;
-  return tabs.map((tab) => ({ ...tab, width, shown: tab.id === picked }));
+  const crowded = tabs.length >= SIX_TABS;
+  return tabs.map((tab) => ({
+    ...tab,
+    label: crowded && tab.id === 'table' ? 'Table' : tab.label,
+    width,
+    shown: tab.id === picked,
+  }));
 }
 
 export type { TableSitting };
@@ -1738,11 +1753,14 @@ function recordWords(snapshot: PaqadHudSnapshot, entry: PaqadTimelineEntry): str
       return entry.subject ? `${name} opened: ${entry.subject}` : `${name} opened for you`;
     }
     case 'decision_answered':
-      return entry.decision ? `You answered ${entry.decision}` : 'You answered a decision';
+      if (entry.agent === 'ai') {
+        return entry.decision ? `AI decided ${entry.decision}` : 'AI decided a decision';
+      }
+      return entry.decision ? `${entry.decision} answered` : 'A decision was answered';
     case 'decisions_opened':
       return `${plural(count, 'decision', 'decisions')} opened for you`;
     case 'decisions_answered':
-      return `You answered ${plural(count, 'decision', 'decisions')}`;
+      return `${plural(count, 'decision', 'decisions')} answered`;
     case 'spec_frozen':
       return `Spec frozen: ${plural(entry.requirements ?? 0, 'requirement', 'requirements')}, ${plural(entry.criteria ?? 0, 'criterion', 'criteria')}`;
     case 'commit':
@@ -1919,6 +1937,8 @@ export type DesktopLedger =
       delivery: DeliveryView;
       record: RecordView;
       cost: CostView | null;
+      decisions: DecisionsView;
+      opened: OpenedDecision | null;
     };
 
 export interface DesktopLedgerInput {
@@ -1929,6 +1949,8 @@ export interface DesktopLedgerInput {
   now: number;
   specText: string | null;
   live?: LiveState;
+  decisionsAll?: boolean;
+  openedDecision?: { id: string; text: string | null } | null;
 }
 
 export function buildDesktopLedger(input: DesktopLedgerInput): DesktopLedger {
@@ -1950,7 +1972,30 @@ export function buildDesktopLedger(input: DesktopLedgerInput): DesktopLedger {
     delivery: deliveryView(snapshot, input.live),
     record: recordView(snapshot),
     cost: costView(snapshot),
+    decisions: decisionsView(snapshot, input.decisionsAll === true),
+    opened: openedFor(snapshot, input.openedDecision ?? null),
   };
+}
+
+function openedFor(
+  snapshot: PaqadHudSnapshot,
+  opened: { id: string; text: string | null } | null,
+): OpenedDecision | null {
+  if (opened === null) return null;
+  const done = snapshot.decisions.resolved_rows.find((row) => row.id === opened.id);
+  if (done) {
+    return openedDecisionOf(
+      opened.text,
+      { id: done.id, who: done.who, review: done.review },
+      done.score_state,
+    );
+  }
+  const waiting = snapshot.decisions.pending.find((row) => row.id === opened.id);
+  return openedDecisionOf(
+    opened.text,
+    { id: opened.id, who: 'pending', review: null },
+    waiting?.score_state ?? 'unrated',
+  );
 }
 
 export function ledgerIsLive(ledger: DesktopLedger): boolean {

@@ -638,6 +638,7 @@ function buildProjectProfile(
       escalation_rules: [],
       decisions: {
         ask_threshold: 'strict',
+        auto: false,
       },
     },
   };
