@@ -33,6 +33,7 @@ import {
   type DecisionCreateResult,
 } from './earlier-answers.js';
 import { assertScoreCheckDone } from './scoring/score-check-state.js';
+import { stageAgentLiveInSession } from './agent-context.js';
 import { resolverIdentity, responderFor } from './decided-by.js';
 import { STAR_BAR } from './scoring/lenses.js';
 import { isUnscoredCategory, scoreCheckOnOpen } from './scoring/score-check-state.js';
@@ -352,7 +353,8 @@ export function resolvePendingDecision(
       `An empty answer is not an answer. ${id} stays waiting until an option is picked.`,
     );
   }
-  const decidedBy = options.decidedBy ?? resolverIdentity();
+  const decidedBy =
+    options.decidedBy ?? resolverIdentity(process.env, stageAgentLiveInSession(projectRoot));
   const pendingPath = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   if (!existsSync(pendingPath)) {
     if (existsSync(packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id))) {

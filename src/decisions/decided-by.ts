@@ -10,10 +10,19 @@ export interface AnswerProbe {
   human_response?: { responded_by?: unknown };
 }
 
-export function resolverIdentity(env: NodeJS.ProcessEnv = process.env): DecidedBy {
+export const UNPROVEN_AGENT = 'unproven';
+
+export function resolverIdentity(
+  env: NodeJS.ProcessEnv = process.env,
+  agentContextDetected = false,
+): DecidedBy {
   const agentId = env.SE_AGENT_ID?.trim();
   const flagged = env.PAQAD_DECIDED_BY?.trim().toLowerCase() === 'ai';
-  if (!agentId && !flagged) return { kind: 'human' };
+  const workstream = Boolean(env.SE_WORKSTREAM?.trim());
+  if (!agentId && !flagged) {
+    if (workstream || agentContextDetected) return { kind: 'ai', agent: UNPROVEN_AGENT };
+    return { kind: 'human' };
+  }
   const agent = env.PAQAD_DECIDED_AGENT?.trim() || (agentId ? 'stage-agent' : 'agent');
   const model = env.PAQAD_DECIDED_MODEL?.trim();
   return { kind: 'ai', agent, ...(model ? { model } : {}) };
