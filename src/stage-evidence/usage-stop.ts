@@ -368,6 +368,7 @@ function releaseClaims(projectRoot: string, change: string, stage: string, at: D
   const releases = (claim: ContinueClaim | null) =>
     claim?.change === change && claim.stage === stage && Date.parse(claim.at) < at.getTime();
   for (const sessionId of usageStopSessions(projectRoot)) {
+    if (!releases(readUsageStopFile(projectRoot, sessionId).continued)) continue;
     withUsageStopLock(projectRoot, sessionId, () => {
       const file = readUsageStopFile(projectRoot, sessionId);
       if (releases(file.continued)) {

@@ -41,6 +41,19 @@ import {
 
 import { removeTempProject } from '../runtime/temp-project.js';
 
+const seam = vi.hoisted(() => ({ whileWaiting: null as ((lockDir: string) => void) | null }));
+
+vi.mock('@/core/fs/file-lock.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@/core/fs/file-lock.js')>();
+  return {
+    ...real,
+    withFileLockSync: ((lockDir, fn, options) => {
+      seam.whileWaiting?.(lockDir);
+      return real.withFileLockSync(lockDir, fn, options);
+    }) as typeof real.withFileLockSync,
+  };
+});
+
 const A = 'ses-a';
 const B = 'ses-b';
 const T = 'ses-terminal';
@@ -59,6 +72,7 @@ const t = (step: number) => new Date(epoch + step * 60_000);
 const iso = (step: number) => t(step).toISOString();
 
 afterEach(() => {
+  seam.whileWaiting = null;
   vi.restoreAllMocks();
   while (roots.length > 0) removeTempProject(roots.pop()!);
 });
@@ -676,6 +690,31 @@ describe('recording an interrupt', () => {
       expect(esc(root, 2).action).toBe('recorded');
       expect(stopIn(root)).toMatchObject(interruptAt(2, 'specification'));
     }
+  });
+
+  it('a lock left behind by an unrelated session neither delays nor loses the interrupt', () => {
+    const { root } = opened();
+    lane(root, {}, B, 'ORD-10');
+    prompt(root, 1, B);
+    mkdirSync(`${hudUsageStopPath(root, B)}.lock`);
+    const before = Date.now();
+    expect(esc(root, 2).action).toBe('recorded');
+    expect(Date.now() - before).toBeLessThan(4_000);
+    expect(stopIn(root)).toMatchObject(interruptAt(2));
+  });
+
+  it('a claim renewed while the interrupt waits for the lock is kept', () => {
+    const { root } = opened();
+    resume(root, 1);
+    seam.whileWaiting = (lockDir) => {
+      if (lockDir !== `${hudUsageStopPath(root, A)}.lock`) return;
+      seam.whileWaiting = null;
+      const file = readUsageStopFile(root, A);
+      const renewed = { ...file, continued: { ...file.continued, at: iso(3) } };
+      writeFileSync(hudUsageStopPath(root, A), JSON.stringify(renewed));
+    };
+    esc(root, 2);
+    expect(claimIn(root)).toMatchObject({ at: iso(3) });
   });
 
   it('AC-25: an interrupt hook older than a continue in another session stores nothing', () => {
