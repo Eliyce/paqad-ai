@@ -922,7 +922,7 @@ describe('the generated Codex plugin hooks file', () => {
 });
 
 describe('the trust step outside the hooks', () => {
-  it('AC-5 FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
+  it('AC-3 AC-5 FR-33 FR-32 FR-30: the OpenAI README opens with the trust step and the Claude README is unchanged', async () => {
     const repoRoot = openaiRepo();
     writeFileSync(join(repoRoot, 'README.md'), '# paqad\n');
     const outDir = join(tempDir('paqad-assemble-openai-readme-'), 'plugin');
@@ -935,7 +935,17 @@ describe('the trust step outside the hooks', () => {
     expect(readme).toContain('https://learn.chatgpt.com/docs/hooks');
     expect(readme).toContain('`/hooks`');
     expect(readme).toContain('Settings > Hooks');
-    expect(readme).toContain('that changes a hook');
+    expect(readme).toContain('managed_dir');
+    expect(readme).toContain('windows_managed_dir');
+    expect(readme).toContain('Codex does not distribute the scripts');
+    expect(readme).toContain("That also stops the plugin's own hooks");
+    for (const part of [OPENAI_PLUGIN_README_NOTE, OPENAI_PLUGIN_README_TEAM]) {
+      const words = part.replace(/\n(> )?/g, ' ');
+      expect(words).toContain('after every paqad release');
+      expect(words).toContain('installed but not enforcing anything');
+      expect(words).not.toContain('that changes a hook');
+      expect(words).not.toContain('only when a release changes a hook');
+    }
     expect(readme).toContain('installed but not enforcing');
     expect(readme).toContain('0.147.0');
     const claudeOut = join(tempDir('paqad-assemble-claude-readme-'), 'plugin');

@@ -230,12 +230,29 @@ describe('agent router document · rules discovery', () => {
 });
 
 describe('the Codex trust sentence in the router', () => {
-  it('AC-1: says Codex asks again after a release that changes a hook, not after every release', () => {
-    const router = buildAgentRouterDocument();
-    expect(router).toContain('and again after a release that changes a hook.');
-    expect(router).not.toContain('after every paqad release');
-    expect(readFileSync(COMMITTED_ROUTER, 'utf8')).toContain(
-      'and again after a release that changes a hook.',
-    );
+  const routers = () => [buildAgentRouterDocument(), readFileSync(COMMITTED_ROUTER, 'utf8')];
+
+  it('AC-1: says Codex asks again after every paqad release', () => {
+    for (const router of routers()) {
+      expect(router).toContain('and again after every paqad release');
+      expect(router).not.toContain('after a release that changes a hook');
+    }
+  });
+
+  it('AC-2: keeps the missing active line, both approval places and the stop, and never says the checks are on before approval', () => {
+    for (const router of routers()) {
+      const bullet = router
+        .split('\n')
+        .find((line) => line.startsWith("- **On Codex, check that paqad's hooks run.**"))!;
+      expect(bullet).toContain('`paqad <version> hooks are active in this Codex session.`');
+      expect(bullet).toContain('`/hooks` (Codex CLI) or Settings > Hooks (Codex app)');
+      expect(bullet).toContain('installed but not enforcing anything: stop feature work');
+      expect(bullet).toContain('never say a stage was enforced');
+      expect(bullet).toContain('then start a new session');
+      expect(bullet).not.toMatch(
+        /\b(harmless|bypass|skip the review|already enforced|still enforced)\b/i,
+      );
+      expect(bullet).not.toMatch(/\d+\.\d+/);
+    }
   });
 });
