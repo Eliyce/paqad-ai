@@ -897,6 +897,27 @@ describe('clearing an interrupt', () => {
     },
   );
 
+  it('a continue that finds a newer interrupt says the stage was interrupted again and starts nothing', () => {
+    const { root, dir, change } = opened();
+    const again = `planning of ${dir} was interrupted again. Say "continue paqad" to restart it.`;
+    esc(root, 2);
+    expect(resume(root, 1)).toBe(`[paqad] ${again}`);
+    const outcome = continueLane(root, {
+      sessionId: A,
+      source: 'command',
+      startedAt: t(1),
+      stash: true,
+    });
+    expect(outcome).toMatchObject({ status: 'interrupted', dir, change, stage: 'planning' });
+    expect(outcome.lines).toEqual([again]);
+    expect(outcome.context).toBeNull();
+    expect(readUsageStopFile(root, A).pending_context).toBeNull();
+    expect(buildHudSnapshot(root, A).timeline.some((row) => row.kind === 'continue')).toBe(false);
+    const log = readFileSync(join(root, PATHS.LOGS_DIR, 'hooks.log'), 'utf8');
+    expect(log).not.toContain('usage-limit-stop: continued');
+    expect(log).toContain(`not continued ${change}/planning (command); a newer interrupt is kept`);
+  });
+
   it('after a slow continue and a newer interrupt, a prompt clears the stop and the next continue restarts', () => {
     const { root } = opened();
     esc(root, 2);

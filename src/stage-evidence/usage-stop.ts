@@ -532,7 +532,7 @@ export function usageStopSentence(stop: UsageStop, now: Date): string {
 }
 
 export type ContinueStatus =
-  'continued' | 'already-resumed' | 'nothing-to-continue' | 'closed' | 'no-change';
+  'continued' | 'interrupted' | 'already-resumed' | 'nothing-to-continue' | 'closed' | 'no-change';
 
 export interface ContinueFile {
   path: string;
@@ -768,6 +768,14 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
     stage,
   });
   if (alreadyResumed(projectRoot, rows, change, stage, now)) return already();
+  const interruptedAgain: ContinueOutcome = {
+    ...emptyOutcome('interrupted', [
+      `${stageWords(stage)} of ${dirName} was interrupted again. Say "${CONTINUE_PROMPT}" to restart it.`,
+    ]),
+    dir: dirName,
+    change,
+    stage,
+  };
   const finished = finishedStages(rows, stage);
   const previous = previousStage(projectRoot, rows, change, stage, finished);
   const diff =
@@ -802,7 +810,7 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
       if (other === safeSessionId(sessionId)) continue;
       clearStopOf(projectRoot, other, change, stage, clearedAt);
     }
-    withUsageStopLock(projectRoot, sessionId, () => {
+    const interrupted = withUsageStopLock(projectRoot, sessionId, () => {
       const file = readUsageStopFile(projectRoot, sessionId);
       const released = interruptedAfter(latestStopOf(projectRoot, change, stage), clearedAt);
       const stash = input.source === 'host-auto-resume' || input.stash === true;
@@ -825,10 +833,18 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
             },
         pending_context: stash && !released ? context : null,
       });
+      return released;
     });
-    return { ...outcome, lines, context };
+    return interrupted ? interruptedAgain : { ...outcome, lines, context };
   });
   if (claimed === null) return already();
+  if (claimed === interruptedAgain) {
+    logUsageStop(
+      projectRoot,
+      `not continued ${change}/${stage} (${input.source}); a newer interrupt is kept`,
+    );
+    return claimed;
+  }
   logUsageStop(
     projectRoot,
     `continued ${change}/${stage} (${input.source}); previous checkpoint ${previous ? (previous.missing ? 'missing' : previous.checkpoint) : 'none'}`,
