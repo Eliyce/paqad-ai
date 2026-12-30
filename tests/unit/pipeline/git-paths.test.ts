@@ -9,17 +9,23 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { collectAddedRanges } from '@/duplication/hunks.js';
 import { readChangeDiff } from '@/fix-protocol/fix-change.js';
 import { addedLinesSince } from '@/pipeline/git-paths.js';
 
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return { ...actual, mkdtempSync: vi.fn(actual.mkdtempSync) };
+});
+
 const roots: string[] = [];
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
 });
 
@@ -138,11 +144,19 @@ describe('a moved file brings no added lines', () => {
   });
 
   it('leaves no temp index behind', () => {
-    const before = readdirSync(tmpdir()).filter((name) => name.startsWith('paqad-index-')).length;
     const { root, commit } = repo();
     put(root, 'fresh.test.ts', 'it("AC-5")\n');
+    const privateTemp = mkdtempSync(join(tmpdir(), 'paqad-git-paths-temp-'));
+    roots.push(privateTemp);
+    for (const name of ['TMPDIR', 'TEMP', 'TMP']) vi.stubEnv(name, privateTemp);
+    vi.mocked(mkdtempSync).mockClear();
+
     addedLinesSince(root, { commit, worktree: null });
-    const after = readdirSync(tmpdir()).filter((name) => name.startsWith('paqad-index-')).length;
-    expect(after).toBeLessThanOrEqual(before);
+
+    const made = vi.mocked(mkdtempSync).mock.results.map((result) => String(result.value));
+    expect(made).toHaveLength(1);
+    expect(dirname(made[0])).toBe(privateTemp);
+    expect(basename(made[0])).toMatch(/^paqad-index-/);
+    expect(readdirSync(privateTemp)).toEqual([]);
   });
 });
