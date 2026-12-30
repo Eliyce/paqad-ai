@@ -1,0 +1,52 @@
+{
+  "id": "D-01MB41BJG7A5VCPNJDF9HS0TSY",
+  "category": "spec.change",
+  "title": "Split a retry into an improver and a blind assessor",
+  "context": "The owner approved in chat on 2026-12-30: one retry is two different fresh agents, paqad-improver then a blind paqad-assessor. Updates AC-7 to AC-9 and FR-10, 23, 27, 37, 59, 71, 82, 86 and adds FR-89 to FR-93.",
+  "options": [
+    {
+      "option_key": "apply",
+      "label": "Apply the change to the frozen spec",
+      "one_line_preview": "Apply the change to the frozen spec",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    },
+    {
+      "option_key": "keep",
+      "label": "Keep the frozen spec as it is",
+      "one_line_preview": "Keep the frozen spec as it is",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "apply",
+  "created_at": "2026-12-30T17:53:20.903Z",
+  "status": "resolved",
+  "change": "01MB3WCD56490YHSAR0S2AFSR8",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers splitting a retry into an improver and a blind assessor."
+  },
+  "chosen": "apply",
+  "rationale": "Approved by the owner in chat on 2026-12-30; recorded by Claude (AI) as instructed.",
+  "resolved_at": "2026-12-30T17:53:29.434Z",
+  "decision_id": "D-01MB41BJG7A5VCPNJDF9HS0TSY",
+  "fingerprint": "sha256:7d88c2add3806a450b9aa5c477f14a43ea024fe71af713be5c175d92350bff24",
+  "question": "Split a retry into an improver and a blind assessor",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB3WCD56490YHSAR0S2AFSR8",
+  "ttl_until": "2027-01-29T17:53:20.903Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "apply",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2026-12-30T17:53:29.434Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Approved by the owner in chat on 2026-12-30; recorded by Claude (AI) as instructed."
+  }
+}
