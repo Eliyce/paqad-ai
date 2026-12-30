@@ -32,6 +32,8 @@ import { refreshHudFromHook } from './lib/hud-snapshot.mjs';
 import { hookDisplayName } from './lib/display-name.mjs';
 import { taskListSentences } from './lib/task-list.mjs';
 
+const STARTED_AT = new Date();
+
 const DISPLAY_NAME = hookDisplayName();
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -166,7 +168,7 @@ async function continueContext(stdin, projectRoot, sessionId) {
     const prompt = typeof parsed?.prompt === 'string' ? parsed.prompt : '';
     const url = new URL('../../dist/stage-evidence/usage-stop.js', import.meta.url);
     const { promptContinueContext } = await import(url.href);
-    const text = promptContinueContext(projectRoot, sessionId, prompt);
+    const text = promptContinueContext(projectRoot, sessionId, prompt, STARTED_AT);
     return text ? `${text}\n` : '';
   } catch (error) {
     logHookFailure(projectRoot, 'agent-entry-prompt-gate', error, 'reading the continue context');

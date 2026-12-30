@@ -9,6 +9,7 @@ import { createStageCommand } from '@/cli/commands/stage.js';
 import { createProgram } from '@/cli/program.js';
 import { readSessionControl } from '@/feature-evidence/session-control.js';
 import { closeActiveFeature, currentFeature } from '@/feature-evidence/stage-ledger.js';
+import { handleUsageHook } from '@/stage-evidence/usage-stop.js';
 
 describe('paqad-ai resume command', () => {
   let root: string;
@@ -92,6 +93,26 @@ describe('paqad-ai resume command', () => {
     const second = await resume('--continue');
     expect(second.join('\n')).toContain('already resumed');
   });
+
+  it.each([false, true])(
+    '--continue after a newer interrupt asks for continue paqad only and exits 0, at a terminal: %s',
+    async (isTTY) => {
+      const tty = Object.getOwnPropertyDescriptor(process.stdout, 'isTTY');
+      try {
+        await stage('start', 'planning', '--title', 'Interrupted again', '--issue', '780');
+        const interrupt = { session_id: SES, hook_event_name: 'Interrupt', source: 'user' };
+        handleUsageHook(root, JSON.stringify(interrupt), new Date(Date.now() + 3_600_000));
+        Object.defineProperty(process.stdout, 'isTTY', { value: isTTY, configurable: true });
+        const lines = await resume('--continue');
+        expect(lines).toHaveLength(1);
+        expect(lines[0]).toContain('was interrupted again. Say "continue paqad" to restart it.');
+        expect(process.exitCode).toBeUndefined();
+      } finally {
+        if (tty) Object.defineProperty(process.stdout, 'isTTY', tty);
+        else delete (process.stdout as { isTTY?: boolean }).isTTY;
+      }
+    },
+  );
 
   it('RES-5: --continue with no change in the session exits non-zero; resume alone still needs --feature', async () => {
     const lines = await resume('--continue', '--json');

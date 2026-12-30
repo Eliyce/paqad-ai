@@ -133,6 +133,48 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   helpers only), SubagentStop (`stage-agent-completion.mjs`) and PostToolUse
   (`skill-activation.mjs`, matcher `Skill|Read`). The SubagentStart and PostToolUse hooks never
   block; the three edit gates stay fail-closed.
+- Last come StopFailure and Notification (usage limit) and, in the plugin's chain only, Interrupt.
+  All three run `usage-limit-stop.mjs`, which always exits 0.
+
+## Interrupted stages
+
+- **Who gets the record.** Only a session whose hooks the paqad plugin runs, on Claude Code 2.1.335
+  or later. A project on the npm hooks alone, or a plugin that stands down for them, records nothing.
+  On an older Claude Code nothing is recorded and the band stays as it was. paqad does no version
+  check, gives no warning and never guesses an interrupt from silence.
+- **What is recorded.** An `Interrupt` with `source: user` while a stage is open, whatever its
+  `reason`. `session`, `system`, a missing or an unknown source stores nothing. The stop in
+  `.paqad/session/hud/<session>.usage-stop.json` holds exactly `cause`, `change`, `stage` and
+  `stopped_at`; no hook text is kept. A stop with no `cause` is a usage limit.
+- **Hook order.** Hooks are separate processes and can finish in either order. The prompt hook
+  therefore writes its start time as `last_prompt_at`, and an interrupt that started at or before it
+  is dropped. A prompt does not clear an interrupt that is later than the start of its own hook.
+- **What clears it.** Any prompt of that session, a helper's completion notice included, or a
+  continue from any session. It is also hidden once the change is closed or missing, or the stage
+  ended or started again.
+- **What releases an older continue.** A user interrupt on the same change and stage, in every
+  session's stop file, also when the interrupt itself is not stored because a stage agent is live.
+  Without this, a second `continue paqad` after an interrupt would say `already resumed`. A continue
+  that started before a newer interrupt keeps that interrupt, takes no claim on the stage, and says
+  the stage was interrupted again and to say `continue paqad`.
+- **Limits.**
+  - Nothing is stored while a stage agent of the change is live, because the stage did not stop. A
+    stage in a background agent keeps showing as running after Esc.
+  - Whether Claude Code reports a foreground stage agent's stop on Esc is not known, so that Esc can
+    go unrecorded.
+  - Expert seats write no `started` row, so Esc while they work can show `Interrupted` at
+    specification until the next prompt or completion notice.
+  - A second session that does not hold the change stores nothing.
+  - `continue paqad` works in each case above, because it reads the open stage.
+  - An interrupt while `paqad-ai resume --continue` or the host's own auto-resume after a usage
+    limit runs, or while a stage agent is live during a continue, can still make a later continue
+    say `already resumed`. Another interrupt after the continue clears it. A new stage start clears
+    it only once the session that continued is gone.
+- **What was seen.** The input fields come from the Claude Code hooks page, not from a recording. On
+  Claude Code 2.1.302 the plugin loads, the `Interrupt` entry is ignored with a warning, and the
+  SessionStart and UserPromptSubmit hooks ran; the other hooks were not seen there. No real
+  `Interrupt` was observed. One live check on 2.1.335 or later is still needed: press Esc in an open
+  stage, see `Interrupted`, type a correction, see it clear, then say `continue paqad`.
 
 ## Testing Entry Points
 
@@ -235,6 +277,9 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   name replaces "paqad" in stage lines, hook messages, session start, agent and skill labels,
   entry files and the HUD band. Host settings, ignore blocks and hook matchers read the plugin
   id and marketplace key, and agent files use the agent prefix (default `paqad-`).
+- Every stage-agent hook matcher comes from one builder, `stageAgentMatchers`, so they cannot drift
+  apart; with the default naming it gives the same strings as before. The HUD snapshot carries
+  `display_name` only when bundle.yaml names another product.
 - The committed `framework-path.txt` holds `~/.paqad-ai/bundles/<slug>/current`, where the slug
   comes from the plugin id before "@". Session start repoints that link at the bundling
   plugin's stable data copy. A missing target gives a warning instead of a silent fallback.
@@ -367,8 +412,8 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   body code.
 - **Instruments.** STAGE shows eight labelled cells (Intake Plan Spec Build Review Checks Docs
   Deliver) with `●` done, `▸` running, `○` not yet, `–` not required, `✗` failed and `◐` marked
-  without recorded work, and a status such as `Build · 12:08` or `paused for you`. HIGH TABLE shows
-  one column per seat with a two-letter role (PO AA QA UF, on-call seats such as SA IA DO) and the
+  without recorded work, and a status such as `Build · 12:08`, `Build · paused`
+  while a stop leads, or `Build · paused for you`. HIGH TABLE shows one column per seat with a two-letter role (PO AA QA UF, on-call seats such as SA IA DO) and the
   chief `CA` after a separator, with `●` note landed, `◉` writing, `○` seated, chief `◆` ruled or `◇`
   waiting (amber when it needs answers), and a status of `n standing`, `x of y notes`, `chief is
   ruling`, `needs answers` or `spec approved`; it is not drawn on the fast lane. SHIP shows Edit

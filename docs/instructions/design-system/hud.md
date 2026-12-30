@@ -149,8 +149,8 @@ Four rows in `Box flexDirection="column" rowGap="xs"`, 6 rows high in every stat
     `PR closed` (fail), `PR state unknown`, `CI failed` (fail), `PR #N · CI running` (accent),
     `PR #N · N checks green`, `PR #N · checks green`, `PR #N`, `Push failed` (fail),
     `Pushed · <branch>`, `Edit only · no commit` (muted), `No push for this change` (muted),
-    `Not pushed`, `Editing` (accent), `Edited, not committed`, else `Not started` (muted); the CI
-    rows are skipped when the plan has no CI. Line 2 (baseline 47, 10.5 px) is the figures:
+    `Not pushed`, `Editing` (accent, never while row 8 is drawn), `Edited, not committed`,
+    else `Not started` (muted); the CI rows are skipped when the plan has no CI. Line 2 (baseline 47, 10.5 px) is the figures:
     `53 commits  +6,375 −983`, the commit count in `muted` (left out at 0), additions in
     `passText`, deletions with U+2212 in `fail`, en-US thousands. They come from `ship.diff`,
     else the PR's additions and deletions, and the line is empty with no changed line. A partly
@@ -164,7 +164,9 @@ Four rows in `Box flexDirection="column" rowGap="xs"`, 6 rows high in every stat
 ### Minimised row
 
 One row: one `Text` of `paqad` (semibold), dim footnote `   Feature   `, the light
-`● `, and footnote stage and clock (`Build · 3:01`; static states say their word); then a 64 × 4
+`● `, and footnote stage and clock (`Build · 3:01`; static states say their word, so when row 8 leads it says
+`Interrupted` or `Paused by usage limit` in the warn tone with no note, on Desktop and in the
+terminal, and not the stage name); then a 64 × 4
 mini stage Svg of the lane's stages; `Box flexGrow`; dim footnote cost; `Ledger`, plain dim `⤢`
 (restores) and `×`.
 
@@ -370,6 +372,9 @@ After `quota_auto_resume_stale` or `quota_auto_resume_disabled` the note falls b
 - **Terminal card:** the header reads `Paused by usage limit` in the warn tone followed by the dim
   note, so the line says `Paused by usage limit at <stage> · can continue at 14:05 · say "continue
   paqad"`. The minimised row reads `Paused by usage limit` in the same tone.
+- **Open stage:** the strip and the minimised row's mini stages draw it static in `caution`, and
+  the strip's STAGE value is `<Stage> · paused`. The terminal's stage status says the same words
+  and shows no clock.
 - **Alt text:** the message alt says the whole sentence, headline and note together, and the
   button's name is its word, `Resume`.
 - **Band off:** with `hud.band: false`, the next session start and `paqad-ai status` print the
@@ -380,6 +385,44 @@ After `quota_auto_resume_stale` or `quota_auto_resume_disabled` the note falls b
   `<change> stopped at <stage> and its session is gone; the last checkpoint is <stage> (<commit>).
   Say "continue paqad", or run paqad-ai resume --continue --feature <change>.` when a stage was
   left running and its session's heartbeat is gone.
+
+### Interrupted
+
+When the person interrupts Claude Code while a stage runs in the main chat, the snapshot carries
+`interrupt` and headline row 8 leads, the same static `caution` state as the usage limit: no
+breathing and no clock. It uses the usage limit's parts and adds no component, colour or token.
+
+- **Headline:** `Interrupted`. The word is the same for every way the person stopped it.
+- **Note:** `at <stage> · say "continue paqad"`, dim. It names no reset time and no auto-resume.
+- **Alt text:** `Interrupted at <stage> · say "continue paqad".`
+- **Open stage:** drawn as for the usage limit: static in `caution` in the strip and the mini
+  stages, with the value `<Stage> · paused`; the terminal says the same and shows no clock.
+- **Button:** the same `Resume` button, which only submits `continue paqad`. There is no dismiss
+  control, because any other prompt clears the word.
+- **Minimised:** `Interrupted` in the warn tone, with no note, on Desktop and in the terminal.
+- **Narrow band:** the note is cut with `…`; the word and the alt text stay whole.
+- **Band off:** `paqad-ai status` and the next session start print the same sentence.
+- **After it clears:** the running headline comes back and no confirmation line is shown. After a
+  continue the Ledger timeline has the same `continue` entry as after a usage limit.
+
+**Drawn-row rule, for both causes.** The stop headline, the `Resume` button and the stop alt text
+show only when row 8 is the row drawn. When a question, a pending decision or a subagent leads
+(rows 3, 6 and 7), the headline, the alt text and the minimised word are those of that row and
+there is no `Resume` button.
+
+While row 8 is the row drawn, nothing in the Desktop band moves:
+
+- **Sign-off:** a design being written draws its `Sign-off` bar as not yet, with no
+  `Writing design`. After `Changes requested`, Spec is not drawn as running.
+- **High Table:** a seat that was writing is drawn as seated, and a chief that was ruling as
+  waiting.
+- **DELIVERY:** it never says `Editing`. It says `Edited, not committed` when the change has edits,
+  else `Not started`. A CI run in progress on GitHub keeps its own state.
+
+When row 3, 6 or 7 leads, the band is drawn as it is without a stop.
+
+When an interrupt is recorded, and when it is not, is in
+[Claude Code, technical view](../../modules/adapter-onboarding/features/claude-code/technical.md#interrupted-stages).
 
 ### Estimate line
 
@@ -506,7 +549,8 @@ animation for it.
 Strip motion keeps its place. Every animation reads one shared clock, and a redraw starts it at
 its current phase (a negative delay), so a refresh continues the motion instead of restarting it.
 Running, paused and marked stages share one skeleton (glow, bar, sheen); a state flip only
-changes classes, and the glow and sheen show only while running.
+changes classes, and the glow and sheen show only while running. A stopped stage is a plain bar with
+no glow or sheen elements.
 
 ## Patterns
 
@@ -540,7 +584,7 @@ stage agent runs. Flags appear only after their stage has ended, never while it 
 | 3   | a question is on screen                                                          | attention       | no   | `Waiting for your answer`                                                                                 |
 | 6   | a decision packet of this change is pending                                      | attention       | no   | `Waiting for your answer`                                                                                 |
 | 7   | a subagent or background task is running                                         | accent          | yes  | a pink `SUBAGENT` pill, then the newest task's description (the alt keeps `Subagent:`), with a dim `N finished`; one dim line in the gap line's slot      |
-| 8   | a usage limit stopped the lane (`usage_stop` is set)                          | caution         | no   | `Paused by usage limit`, with the dim note naming the stage, the reset time and `say "continue paqad"` |
+| 8   | a usage limit stopped the lane (`usage_stop` is set), or the person interrupted a stage (`interrupt` is set) | caution         | no   | `Paused by usage limit`, with the dim note naming the stage, the reset time and `say "continue paqad"`; or `Interrupted`, with the dim note naming the stage and `say "continue paqad"` |
 | 9   | the PR was closed                                                                | caution         | no   | `PR #N was closed`                                                                                        |
 | 10  | CI failed on the open PR's current head                                          | fail            | no   | `CI failed on PR #N`                                                                                      |
 | 11  | the push failed                                                                  | fail            | no   | `The push failed`                                                                                         |
@@ -652,6 +696,7 @@ The Trust tab shows the proof of the work, stage by stage.
 | done                                        | green (`pass`)           | green (`passText`) with a `✓` in the same centred run |  |
 | running                                     | pink, glow, pulse, sheen | pink 650  | the stage word     |
 | running while something waits on you        | coral, no motion         | coral 650 | `<Stage> · paused` |
+| open while a stop leads (row 8)             | amber, no motion         | amber 650 | `<Stage> · paused` |
 | marked                                      | amber                    | ink       | why it is marked   |
 | failed                                      | red                      | red 650   | `<Stage> failed`   |
 | not required                                | dashed faint line        | muted     |                    |
@@ -683,11 +728,11 @@ first on a short row. At the 340 px Stage minimum the `STAGE` cap, the longest w
 | State                         | Bar                    | Words                | Colour        | Button        |
 | ----------------------------- | ---------------------- | -------------------- | ------------- | ------------- |
 | `pending` (spec not frozen)   | not yet                | none                 | none          | none          |
-| `writing` (no design yet)     | running                | `Writing design`     | `accentText`  | none          |
+| `writing` (no design yet)     | running (not yet while row 8 is drawn) | `Writing design`     | `accentText`  | none          |
 | `awaiting_sign_off`           | paused                 | `Waiting <age>`      | `cautionText` | `Check`       |
 | checking (band only)          | paused                 | `Checking…`          | `accentText`  | none          |
 | `approved`                    | done                   | `Signed off`         | `passText`    | none          |
-| `changes_requested`           | not yet, and Spec runs | `Changes requested`  | `fail`        | `View`        |
+| `changes_requested`           | not yet, and Spec runs (not while row 8 is drawn) | `Changes requested`  | `fail`        | `View`        |
 | `skipped`                     | not required           | `Sign-off skipped`   | `mutedText`   | none          |
 | `not_posted`                  | not required           | `Not posted`         | `mutedText`   | `Copy design` |
 

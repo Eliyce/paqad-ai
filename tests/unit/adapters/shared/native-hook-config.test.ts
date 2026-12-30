@@ -62,13 +62,16 @@ describe('paqad-hooks command builders', () => {
     return seen;
   };
 
-  it('buildHostHookChain renders every event in the fixed order and throws for an unknown host', () => {
+  it('buildHostHookChain renders every event of the npm route in the fixed order and throws for an unknown host', () => {
     const chain = buildHostHookChain('claude-code', ENV);
     expect(distinctEvents(chain)).toEqual([
       ...new Set(
-        PAQAD_HOOK_EVENT_ORDER.map((event) => NATIVE_HOOK_EVENTS['claude-code'].nativeEvent[event]),
+        PAQAD_HOOK_EVENT_ORDER.filter((event) => event !== 'interrupt').map(
+          (event) => NATIVE_HOOK_EVENTS['claude-code'].nativeEvent[event],
+        ),
       ),
     ]);
+    expect(PAQAD_HOOK_EVENT_ORDER.at(-1)).toBe('interrupt');
     expect(() => buildHostHookChain('nope-host', ENV)).toThrow(/no native hook event map/);
   });
 
@@ -143,13 +146,14 @@ describe('paqad-hooks command builders', () => {
     expect(start?.matcher).toBe(PAQAD_SUBAGENT_START_MATCHER);
     expect(start?.timeout).toBe(10);
     expect(start?.command).toContain('stage-agent-start.mjs');
-    expect(distinctEvents(chain).slice(-4)).toEqual([
+    expect(distinctEvents(chain).slice(-5)).toEqual([
       'SubagentStop',
       'PostToolUse',
       'StopFailure',
       'Notification',
+      'Interrupt',
     ]);
-    expect(chain.filter((hook) => hook.timeout !== undefined)).toHaveLength(7);
+    expect(chain.filter((hook) => hook.timeout !== undefined)).toHaveLength(8);
   });
 
   it('fail-closed hooks keep their block-on-failure entries and the seed hook carries none', () => {

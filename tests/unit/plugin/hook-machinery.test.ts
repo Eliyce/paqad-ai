@@ -58,7 +58,7 @@ describe('buildPluginHookChain', () => {
         hook.command,
       );
       expect(hook.onFailure).toBe(gate ? 'block' : undefined);
-      const usage = hook.nativeEvent === 'StopFailure' || hook.nativeEvent === 'Notification';
+      const usage = ['StopFailure', 'Notification', 'Interrupt'].includes(hook.nativeEvent);
       if (
         gate ||
         usage ||
@@ -77,8 +77,10 @@ describe('buildPluginHookChain', () => {
     expect(subagent?.matcher).toBe('^(paqad:)?paqad-');
   });
 
-  it('covers the same native events as the onboard-time claude-code chain', () => {
-    const pluginEvents = new Set(chain.map((h) => h.nativeEvent));
+  it('covers the same native events as the onboard-time claude-code chain, plus the plugin-only interrupt', () => {
+    const pluginEvents = new Set(
+      chain.map((h) => h.nativeEvent).filter((event) => event !== 'Interrupt'),
+    );
     const onboardEvents = new Set(buildHostHookChain('claude-code').map((h) => h.nativeEvent));
     expect([...pluginEvents].sort()).toEqual([...onboardEvents].sort());
   });
@@ -101,7 +103,9 @@ describe('buildPluginHookChain', () => {
     ).filter((pair) => !pair.endsWith(PLUGIN_SESSION_START_HOOK));
 
     expect(shipped).toContain('SubagentStart stage-agent-start.mjs');
-    expect(shipped.filter((pair) => !onboard.has(pair))).toEqual([]);
+    expect(shipped.filter((pair) => !onboard.has(pair))).toEqual([
+      'Interrupt usage-limit-stop.mjs',
+    ]);
   });
 });
 

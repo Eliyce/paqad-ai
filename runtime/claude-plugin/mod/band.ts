@@ -244,7 +244,7 @@ export function layoutBand(
   if (mode === 'closed' || mode === 'hidden') {
     return { kind: 'line', row: closedLine(mode, view) };
   }
-  const minimised = minimisedLine(snapshot, view, size.columns, context.now);
+  const minimised = minimisedLine(snapshot, view, size.columns, context.now, context.live);
   if (mode === 'minimised') return { kind: 'line', row: minimised };
   const active = snapshot?.active === true;
   const route = snapshot?.route ?? FEATURE_DEVELOPMENT;

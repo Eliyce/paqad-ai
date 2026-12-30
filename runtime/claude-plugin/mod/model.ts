@@ -1,7 +1,13 @@
 import { setBrandName } from './shell';
 import { verdictFromEarlierTurn, waitingOnHuman } from './attention';
 import { costPill, formatClock } from './cost';
-import { NO_RECORD, SUBAGENT_ROW, judgedHeadline, snapshotHeadline } from './headline';
+import {
+  NO_RECORD,
+  SUBAGENT_ROW,
+  judgedHeadline,
+  snapshotHeadline,
+  usageStopHeld,
+} from './headline';
 import { IDLE_LIVE, type LiveState } from './live';
 import { tableInstrument, type TableInstrument } from './table';
 import type {
@@ -815,6 +821,15 @@ function readUsageStop(value: unknown): Pick<PaqadHudSnapshot, 'usage_stop'> {
   };
 }
 
+function readInterrupt(value: unknown): Pick<PaqadHudSnapshot, 'interrupt'> {
+  const stop = rec(value);
+  const change = str(stop?.change);
+  const stage = str(stop?.stage);
+  const stoppedAt = str(stop?.stopped_at);
+  if (!change || !stage || !stoppedAt) return {};
+  return { interrupt: { change, stage, stopped_at: stoppedAt } };
+}
+
 function readFigures(value: unknown): PaqadEstimateFigures | null {
   const figures = rec(value);
   const wall = figures?.wall_ms;
@@ -1001,6 +1016,7 @@ export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot
     ...(typeof snap.ledger_note === 'string' ? { ledger_note: snap.ledger_note } : {}),
     ...readClosedChange(snap.closed_change),
     ...readUsageStop(snap.usage_stop),
+    ...readInterrupt(snap.interrupt),
     ...readEstimate(snap.estimate),
   };
   return scope.qualified ? parsed : idleSnapshot(parsed);
@@ -1079,6 +1095,9 @@ export function bandState(
     if (snapshot.paused.length > 0) return 'Paused';
     if (snapshot.route && snapshot.route !== 'no-workflow') return 'Working';
     return 'Ready';
+  }
+  if (usageStopHeld(snapshot) && snapshotHeadline(snapshot, 0, live).row === SUBAGENT_ROW) {
+    return 'Working';
   }
   if (judgedHeadline(snapshot)) return snapshot.headline.word ?? 'Working';
   if (snapshot.flags.some(isBranchFlag)) return 'Branch warning';

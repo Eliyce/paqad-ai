@@ -16,6 +16,7 @@ import {
 } from '@/feature-evidence/stage-ledger.js';
 import { heartbeatAlive } from '@/health/heartbeat-files.js';
 import { hudUsageStopPath, safeSessionId, writeFileAtomic } from '@/hud/files.js';
+import type { SessionLedgerRow } from '@/session-ledger/ledger.js';
 
 import {
   checkpointRefName,
@@ -23,12 +24,15 @@ import {
   readCheckpoint,
   type CheckpointDiffEntry,
 } from './checkpoint.js';
+import { liveStageAgents } from './stage-agent-holds.js';
 import { STAGE_EVIDENCE_STAGES } from './stages.js';
 
 export const USAGE_STOP_SCHEMA = 'paqad.usage-stop/1';
 export const USAGE_STOP_SUFFIX = '.usage-stop.json';
 export const USAGE_LIMIT_ERROR = 'rate_limit';
 export const USAGE_LIMIT_HEADLINE = 'Paused by usage limit';
+export const INTERRUPT_EVENT = 'Interrupt';
+export const INTERRUPT_HEADLINE = 'Interrupted';
 export const CONTINUE_PROMPT = 'continue paqad';
 export const CONTINUE_COMMAND = 'paqad-ai resume --continue';
 export const RESET_NOT_REPORTED = 'reset time not reported';
@@ -41,11 +45,14 @@ export const AUTO_RESUME_NOTIFICATIONS: readonly string[] = [
   AUTO_RESUME_DISABLED,
 ];
 
+const INTERRUPT_SOURCE_USER = 'user';
+const INTERRUPT_SOURCES_NOT_USED: readonly unknown[] = ['session', 'system'];
 const DIFF_LIST_LIMIT = 20;
 const DIFF_DEADLINE_MS = 15_000;
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
-export interface UsageStop {
+export interface UsageLimitStop {
+  cause: 'usage_limit';
   error: typeof USAGE_LIMIT_ERROR;
   change: string;
   stage: string;
@@ -53,6 +60,15 @@ export interface UsageStop {
   resets_at: string | null;
   auto_resume: boolean;
 }
+
+export interface InterruptStop {
+  cause: 'interrupt';
+  change: string;
+  stage: string;
+  stopped_at: string;
+}
+
+export type UsageStop = UsageLimitStop | InterruptStop;
 
 export type ContinueSource = 'command' | 'prompt' | 'host-auto-resume';
 
@@ -74,6 +90,7 @@ export interface UsageStopFile {
   cleared_at: string | null;
   continued: ContinueClaim | null;
   pending_context: string | null;
+  last_prompt_at: string | null;
 }
 
 const EMPTY_FILE: UsageStopFile = {
@@ -82,6 +99,7 @@ const EMPTY_FILE: UsageStopFile = {
   cleared_at: null,
   continued: null,
   pending_context: null,
+  last_prompt_at: null,
 };
 
 export type StopFailureReading =
@@ -110,15 +128,16 @@ function readStop(value: unknown): UsageStop | null {
   if (!value || typeof value !== 'object') return null;
   const stop = value as Record<string, unknown>;
   const stoppedAt = isoOrNull(stop.stopped_at);
-  if (
-    stop.error !== USAGE_LIMIT_ERROR ||
-    typeof stop.change !== 'string' ||
-    typeof stop.stage !== 'string' ||
-    stoppedAt === null
-  ) {
+  if (typeof stop.change !== 'string' || typeof stop.stage !== 'string' || stoppedAt === null) {
     return null;
   }
+  if (stop.cause === 'interrupt') {
+    return { cause: 'interrupt', change: stop.change, stage: stop.stage, stopped_at: stoppedAt };
+  }
+  const usageLimit = stop.cause === undefined || stop.cause === 'usage_limit';
+  if (!usageLimit || stop.error !== USAGE_LIMIT_ERROR) return null;
   return {
+    cause: 'usage_limit',
     error: USAGE_LIMIT_ERROR,
     change: stop.change,
     stage: stop.stage,
@@ -168,6 +187,7 @@ export function readUsageStopFile(projectRoot: string, sessionId: string): Usage
     cleared_at: isoOrNull(file.cleared_at),
     continued: readClaim(file.continued),
     pending_context: typeof file.pending_context === 'string' ? file.pending_context : null,
+    last_prompt_at: isoOrNull(file.last_prompt_at),
   };
 }
 
@@ -307,13 +327,55 @@ export type RecordStopOutcome =
   | { recorded: true; stop: UsageStop }
   | {
       recorded: false;
-      reason: 'no-open-change' | 'no-running-stage' | 'already-recorded' | 'older-than-clear';
+      reason: StopDropReason | 'no-open-change' | 'no-running-stage' | 'stage-agent-live';
     };
 
+type StopDropReason = 'already-recorded' | 'older-than-clear' | 'older-than-prompt';
+
 export interface RecordStopInput {
+  cause?: UsageStop['cause'];
   at?: Date;
   resetsAt?: string | null;
   autoResume?: boolean;
+}
+
+function atOrBefore(at: Date, mark: string | null): boolean {
+  return mark !== null && at.getTime() <= Date.parse(mark);
+}
+
+function stopOfStage(file: UsageStopFile, change: string, stage: string): UsageStop | null {
+  return file.stop?.change === change && file.stop.stage === stage ? file.stop : null;
+}
+
+function interruptDropReason(
+  file: UsageStopFile,
+  held: UsageStop | null,
+  at: Date,
+): StopDropReason | null {
+  if (atOrBefore(at, file.last_prompt_at)) return 'older-than-prompt';
+  if (atOrBefore(at, file.cleared_at)) return 'older-than-clear';
+  if (held === null) return null;
+  const promptedSince =
+    file.last_prompt_at !== null && Date.parse(file.last_prompt_at) > Date.parse(held.stopped_at);
+  return promptedSince ? null : 'already-recorded';
+}
+
+function interruptedAfter(stop: UsageStop | null, clearedAt: string): boolean {
+  return stop?.cause === 'interrupt' && Date.parse(stop.stopped_at) > Date.parse(clearedAt);
+}
+
+function releaseClaims(projectRoot: string, change: string, stage: string, at: Date): void {
+  const releases = (claim: ContinueClaim | null) =>
+    claim?.change === change && claim.stage === stage && Date.parse(claim.at) < at.getTime();
+  for (const sessionId of usageStopSessions(projectRoot)) {
+    if (!releases(readUsageStopFile(projectRoot, sessionId).continued)) continue;
+    withUsageStopLock(projectRoot, sessionId, () => {
+      const file = readUsageStopFile(projectRoot, sessionId);
+      if (releases(file.continued)) {
+        writeUsageStopFile(projectRoot, sessionId, { ...file, continued: null });
+      }
+    });
+  }
 }
 
 export function recordUsageStop(
@@ -324,39 +386,48 @@ export function recordUsageStop(
   const at = input.at ?? new Date();
   const dirName = currentFeature(projectRoot, sessionId);
   if (dirName === null) return { recorded: false, reason: 'no-open-change' };
-  const rows = readFeatureStageUnit(projectRoot, dirName) as StageRow[];
+  const rows = readFeatureStageUnit(projectRoot, dirName);
   const stage = interruptedStage(rows);
   if (stage === null) return { recorded: false, reason: 'no-running-stage' };
   const change = featureChangeKey(dirName);
+  const interrupt = input.cause === 'interrupt';
+  if (interrupt && liveStageAgents(rows).length > 0) {
+    releaseClaims(projectRoot, change, stage, at);
+    return { recorded: false, reason: 'stage-agent-live' };
+  }
   const starts = stageStarts(rows, stage);
-  return withUsageStopLock(projectRoot, sessionId, () => {
+  const limitDropReason = (file: UsageStopFile, held: UsageStop | null): StopDropReason | null => {
+    if (held?.cause === 'usage_limit') return 'already-recorded';
+    const cleared =
+      atOrBefore(at, file.cleared_at) || clearedThisRun(projectRoot, change, stage, starts);
+    return cleared ? 'older-than-clear' : null;
+  };
+  const outcome = withUsageStopLock(projectRoot, sessionId, (): RecordStopOutcome => {
     const file = readUsageStopFile(projectRoot, sessionId);
-    if (file.stop && file.stop.change === change && file.stop.stage === stage) {
-      return { recorded: false, reason: 'already-recorded' } as const;
-    }
-    if (file.cleared_at !== null && at.getTime() <= Date.parse(file.cleared_at)) {
-      return { recorded: false, reason: 'older-than-clear' } as const;
-    }
-    if (clearedThisRun(projectRoot, change, stage, starts)) {
-      return { recorded: false, reason: 'older-than-clear' } as const;
-    }
-    const stop: UsageStop = {
-      error: USAGE_LIMIT_ERROR,
-      change,
-      stage,
-      stopped_at: at.toISOString(),
-      resets_at: isoOrNull(input.resetsAt ?? null),
-      auto_resume: input.autoResume !== false,
-    };
+    const held = stopOfStage(file, change, stage);
+    const reason = interrupt ? interruptDropReason(file, held, at) : limitDropReason(file, held);
+    if (reason !== null) return { recorded: false, reason };
+    const where = { change, stage, stopped_at: at.toISOString() };
+    const stop: UsageStop = interrupt
+      ? { cause: 'interrupt', ...where }
+      : {
+          cause: 'usage_limit',
+          error: USAGE_LIMIT_ERROR,
+          ...where,
+          resets_at: isoOrNull(input.resetsAt ?? null),
+          auto_resume: input.autoResume !== false,
+        };
     writeUsageStopFile(projectRoot, sessionId, { ...file, stop, pending_context: null });
-    return { recorded: true, stop } as const;
+    return { recorded: true, stop };
   });
+  if (interrupt) releaseClaims(projectRoot, change, stage, at);
+  return outcome;
 }
 
 export function markAutoResumeOff(projectRoot: string, sessionId: string): boolean {
   return withUsageStopLock(projectRoot, sessionId, () => {
     const file = readUsageStopFile(projectRoot, sessionId);
-    if (!file.stop || !file.stop.auto_resume) return false;
+    if (file.stop?.cause !== 'usage_limit' || !file.stop.auto_resume) return false;
     writeUsageStopFile(projectRoot, sessionId, {
       ...file,
       stop: { ...file.stop, auto_resume: false },
@@ -365,13 +436,48 @@ export function markAutoResumeOff(projectRoot: string, sessionId: string): boole
   });
 }
 
-export function takePendingContinue(projectRoot: string, sessionId: string): string | null {
+function recordPrompt(
+  projectRoot: string,
+  sessionId: string,
+  prompt: string,
+  at: Date,
+): string | null {
+  const changeOpen = currentFeature(projectRoot, sessionId) !== null;
   return withUsageStopLock(projectRoot, sessionId, () => {
     const file = readUsageStopFile(projectRoot, sessionId);
-    if (file.pending_context === null) return null;
-    writeUsageStopFile(projectRoot, sessionId, { ...file, pending_context: null });
+    const clears =
+      file.stop?.cause === 'interrupt' &&
+      !isContinuePrompt(prompt) &&
+      Date.parse(file.stop.stopped_at) <= at.getTime();
+    if (!changeOpen && !clears && file.pending_context === null) return null;
+    writeUsageStopFile(projectRoot, sessionId, {
+      ...file,
+      stop: clears ? null : file.stop,
+      pending_context: null,
+      last_prompt_at: atOrBefore(at, file.last_prompt_at) ? file.last_prompt_at : at.toISOString(),
+    });
     return file.pending_context;
   });
+}
+
+function interruptShown(
+  projectRoot: string,
+  dirName: string,
+  rows: readonly StageRow[],
+  stop: InterruptStop,
+): boolean {
+  return (
+    !isBundleClosed(projectRoot, dirName) &&
+    !stageEndedAfter(rows, stop.stage, stop.stopped_at) &&
+    !stageStartedAfter(rows, stop.stage, stop.stopped_at)
+  );
+}
+
+export function usageStopMayShow(projectRoot: string, sessionId: string, stop: UsageStop): boolean {
+  if (stop.cause !== 'interrupt') return true;
+  const dirName = resolveFeatureRef(projectRoot, sessionId, stop.change);
+  if (dirName === null || featureChangeKey(dirName) !== stop.change) return false;
+  return interruptShown(projectRoot, dirName, readFeatureStageUnit(projectRoot, dirName), stop);
 }
 
 export function shownUsageStop(
@@ -382,6 +488,9 @@ export function shownUsageStop(
 ): UsageStop | null {
   const stop = readUsageStopFile(projectRoot, sessionId).stop;
   if (!stop || stop.change !== featureChangeKey(dirName)) return null;
+  if (stop.cause === 'interrupt') {
+    return interruptShown(projectRoot, dirName, rows, stop) ? stop : null;
+  }
   if (stageEndedAfter(rows, stop.stage, stop.stopped_at)) return null;
   return stop;
 }
@@ -404,9 +513,14 @@ export function stageWords(stage: string): string {
   return stage.replace(/_/g, ' ');
 }
 
+export function usageStopHeadline(stop: UsageStop): string {
+  return stop.cause === 'interrupt' ? INTERRUPT_HEADLINE : USAGE_LIMIT_HEADLINE;
+}
+
 export function usageStopNote(stop: UsageStop, now: Date): string {
   const action = `say "${CONTINUE_PROMPT}"`;
   const at = `at ${stageWords(stop.stage)}`;
+  if (stop.cause === 'interrupt') return `${at} · ${action}`;
   if (stop.resets_at === null) return `${at} · ${RESET_NOT_REPORTED} · ${action}`;
   const when = formatResetTime(stop.resets_at, now);
   if (stop.auto_resume) return `${at} · continues on its own at ${when} · or ${action}`;
@@ -414,11 +528,11 @@ export function usageStopNote(stop: UsageStop, now: Date): string {
 }
 
 export function usageStopSentence(stop: UsageStop, now: Date): string {
-  return `${USAGE_LIMIT_HEADLINE} ${usageStopNote(stop, now)}`;
+  return `${usageStopHeadline(stop)} ${usageStopNote(stop, now)}`;
 }
 
 export type ContinueStatus =
-  'continued' | 'already-resumed' | 'nothing-to-continue' | 'closed' | 'no-change';
+  'continued' | 'interrupted' | 'already-resumed' | 'nothing-to-continue' | 'closed' | 'no-change';
 
 export interface ContinueFile {
   path: string;
@@ -455,6 +569,7 @@ export interface ContinueInput {
   source: ContinueSource;
   feature?: string;
   now?: () => Date;
+  startedAt?: Date;
   stash?: boolean;
 }
 
@@ -542,9 +657,22 @@ type DescribedOutcome = Omit<ContinueOutcome, 'lines' | 'context' | 'spec' | 'pl
   plan: ContinueFile;
 };
 
-function describe(outcome: DescribedOutcome, now: Date): string[] {
+function liveAgentLines(rows: readonly SessionLedgerRow[], sessionId: string): string[] {
+  const names = liveStageAgents(rows)
+    .filter((live) => live.sessionId === sessionId)
+    .map((live) => [live.agentId, live.agent, live.stage].find((name) => name !== null));
+  if (names.length === 0) return [];
+  return [
+    `First check whether stage agent ${names.join(', ')} of this session still runs. If it does, wait for it. Otherwise resume it, and dispatch a new one only when the host reports it gone.`,
+  ];
+}
+
+function describe(outcome: DescribedOutcome, now: Date, liveAgents: readonly string[]): string[] {
   const stage = stageWords(outcome.stage!);
-  const lines = [`Continue ${outcome.dir}: restart ${stage} on the working tree as it is.`];
+  const lines = [
+    `Continue ${outcome.dir}: restart ${stage} on the working tree as it is.`,
+    ...liveAgents,
+  ];
   lines.push(
     outcome.finished.length > 0
       ? `Finished stages, not run again: ${outcome.finished.map(stageWords).join(', ')}.`
@@ -584,11 +712,19 @@ function describe(outcome: DescribedOutcome, now: Date): string[] {
   return lines;
 }
 
-function contextFor(lines: readonly string[], stage: string): string {
+function contextFor(
+  lines: readonly string[],
+  stage: string,
+  liveAgents: readonly string[],
+): string {
+  const onlyWhen =
+    liveAgents.length > 0
+      ? ' only when it has not ended and no stage agent named above still runs it or can be resumed for it'
+      : '';
   return [
     `[paqad] Continue after a stop. ${lines[0]}`,
     ...lines.slice(1).map((line) => (line.startsWith('  ') ? line : `[paqad] ${line}`)),
-    `[paqad] Run the ${stageWords(stage)} stage again (its stage begin, then its stage agent); do not run a finished stage again.`,
+    `[paqad] Run the ${stageWords(stage)} stage again (its stage begin, then its stage agent)${onlyWhen}; do not run a finished stage again.`,
   ].join('\n');
 }
 
@@ -612,7 +748,7 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
       change,
     };
   }
-  const rows = readFeatureStageUnit(projectRoot, dirName) as StageRow[];
+  const rows = readFeatureStageUnit(projectRoot, dirName);
   const stage = interruptedStage(rows);
   if (stage === null) {
     return {
@@ -632,6 +768,14 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
     stage,
   });
   if (alreadyResumed(projectRoot, rows, change, stage, now)) return already();
+  const interruptedAgain: ContinueOutcome = {
+    ...emptyOutcome('interrupted', [
+      `${stageWords(stage)} of ${dirName} was interrupted again. Say "${CONTINUE_PROMPT}" to restart it.`,
+    ]),
+    dir: dirName,
+    change,
+    stage,
+  };
   const finished = finishedStages(rows, stage);
   const previous = previousStage(projectRoot, rows, change, stage, finished);
   const diff =
@@ -652,43 +796,55 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
   const claimed = withContinueLock(projectRoot, change, () => {
     if (alreadyResumed(projectRoot, rows, change, stage, now)) return null;
     const stop = latestStopOf(projectRoot, change, stage);
-    const resetsAt = stop?.resets_at ?? null;
+    const resetsAt = stop?.cause === 'usage_limit' ? stop.resets_at : null;
     const outcome = {
       ...plan,
       resets_at: resetsAt,
       early: resetsAt !== null && now.getTime() < Date.parse(resetsAt),
     };
-    const lines = describe(outcome, now);
-    const context = contextFor(lines, stage);
-    const clearedAt = now.toISOString();
+    const liveAgents = liveAgentLines(rows, sessionId);
+    const lines = describe(outcome, now, liveAgents);
+    const context = contextFor(lines, stage, liveAgents);
+    const clearedAt = (input.startedAt ?? now).toISOString();
     for (const other of usageStopSessions(projectRoot)) {
       if (other === safeSessionId(sessionId)) continue;
       clearStopOf(projectRoot, other, change, stage, clearedAt);
     }
-    withUsageStopLock(projectRoot, sessionId, () => {
+    const interrupted = withUsageStopLock(projectRoot, sessionId, () => {
       const file = readUsageStopFile(projectRoot, sessionId);
+      const released = interruptedAfter(latestStopOf(projectRoot, change, stage), clearedAt);
+      const stash = input.source === 'host-auto-resume' || input.stash === true;
       writeUsageStopFile(projectRoot, sessionId, {
         ...file,
-        stop: null,
+        stop: interruptedAfter(file.stop, clearedAt) ? file.stop : null,
         cleared_at: clearedAt,
-        continued: {
-          change,
-          stage,
-          session_id: sessionId,
-          at: clearedAt,
-          source: input.source,
-          base_stage: previous?.stage ?? null,
-          missing_checkpoint: previous?.missing === true,
-          changed_files: diff?.length ?? null,
-          stage_starts: stageStarts(rows, stage),
-        },
-        pending_context:
-          input.source === 'host-auto-resume' || input.stash === true ? context : null,
+        continued: released
+          ? null
+          : {
+              change,
+              stage,
+              session_id: sessionId,
+              at: clearedAt,
+              source: input.source,
+              base_stage: previous?.stage ?? null,
+              missing_checkpoint: previous?.missing === true,
+              changed_files: diff?.length ?? null,
+              stage_starts: stageStarts(rows, stage),
+            },
+        pending_context: stash && !released ? context : null,
       });
+      return released;
     });
-    return { ...outcome, lines, context };
+    return interrupted ? interruptedAgain : { ...outcome, lines, context };
   });
   if (claimed === null) return already();
+  if (claimed === interruptedAgain) {
+    logUsageStop(
+      projectRoot,
+      `not continued ${change}/${stage} (${input.source}); a newer interrupt is kept`,
+    );
+    return claimed;
+  }
   logUsageStop(
     projectRoot,
     `continued ${change}/${stage} (${input.source}); previous checkpoint ${previous ? (previous.missing ? 'missing' : previous.checkpoint) : 'none'}`,
@@ -703,9 +859,14 @@ function clearStopOf(
   stage: string,
   clearedAt: string,
 ): void {
+  const clears = (file: UsageStopFile) => {
+    const stop = stopOfStage(file, change, stage);
+    return stop !== null && !interruptedAfter(stop, clearedAt);
+  };
+  if (!clears(readUsageStopFile(projectRoot, sessionId))) return;
   withUsageStopLock(projectRoot, sessionId, () => {
     const file = readUsageStopFile(projectRoot, sessionId);
-    if (file.stop?.change !== change || file.stop.stage !== stage) return;
+    if (!clears(file)) return;
     writeUsageStopFile(projectRoot, sessionId, { ...file, stop: null, cleared_at: clearedAt });
   });
 }
@@ -753,6 +914,25 @@ export interface UsageHookResult {
   detail: string | null;
 }
 
+function handleInterrupt(
+  projectRoot: string,
+  sessionId: string,
+  source: unknown,
+  at: Date,
+): UsageHookResult {
+  if (source !== INTERRUPT_SOURCE_USER) {
+    if (!INTERRUPT_SOURCES_NOT_USED.includes(source)) {
+      logUsageStop(projectRoot, 'interrupt not used: its source is missing or not known');
+    }
+    return { action: 'ignored', detail: null };
+  }
+  const outcome = recordUsageStop(projectRoot, sessionId, { cause: 'interrupt', at });
+  if (!outcome.recorded) return { action: 'not-recorded', detail: outcome.reason };
+  const where = `${outcome.stop.change}/${outcome.stop.stage}`;
+  logUsageStop(projectRoot, `interrupt recorded ${where}`);
+  return { action: 'recorded', detail: where };
+}
+
 export function handleUsageHook(
   projectRoot: string,
   raw: string,
@@ -765,9 +945,14 @@ export function handleUsageHook(
       payload = parsed as Record<string, unknown>;
     }
   } catch {}
-  const sessionId = typeof payload?.session_id === 'string' ? payload.session_id.trim() : '';
-  if (payload === null || sessionId === '') return { action: 'ignored', detail: null };
+  if (payload === null) {
+    logUsageStop(projectRoot, 'hook input not used: it could not be read');
+    return { action: 'ignored', detail: null };
+  }
+  const sessionId = typeof payload.session_id === 'string' ? payload.session_id.trim() : '';
+  if (sessionId === '') return { action: 'ignored', detail: null };
   const event = payload.hook_event_name;
+  if (event === INTERRUPT_EVENT) return handleInterrupt(projectRoot, sessionId, payload.source, at);
   if (event === 'StopFailure') {
     const reading = readStopFailure(raw);
     if (reading.kind !== 'usage-limit') {
@@ -785,6 +970,9 @@ export function handleUsageHook(
   }
   if (event === 'Notification') {
     const type = payload.notification_type;
+    if (readUsageStopFile(projectRoot, sessionId).stop?.cause === 'interrupt') {
+      return { action: 'ignored', detail: null };
+    }
     if (type === AUTO_RESUME_STALE || type === AUTO_RESUME_DISABLED) {
       return markAutoResumeOff(projectRoot, sessionId)
         ? { action: 'auto-resume-off', detail: type }
@@ -808,11 +996,12 @@ export function promptContinueContext(
   projectRoot: string,
   sessionId: string,
   prompt: string,
+  at: Date = new Date(),
 ): string | null {
-  const pending = takePendingContinue(projectRoot, sessionId);
+  const pending = recordPrompt(projectRoot, sessionId, prompt, at);
   if (pending !== null) return pending;
   if (!isContinuePrompt(prompt)) return null;
-  const outcome = continueLane(projectRoot, { sessionId, source: 'prompt' });
+  const outcome = continueLane(projectRoot, { sessionId, source: 'prompt', startedAt: at });
   return outcome.context ?? outcome.lines.map((line) => `[paqad] ${line}`).join('\n');
 }
 
@@ -820,7 +1009,8 @@ export function latestUsageStop(projectRoot: string): UsageStop | null {
   let latest: UsageStop | null = null;
   for (const sessionId of usageStopSessions(projectRoot)) {
     const stop = readUsageStopFile(projectRoot, sessionId).stop;
-    if (stop && (latest === null || stop.stopped_at > latest.stopped_at)) latest = stop;
+    if (stop === null || (latest !== null && stop.stopped_at <= latest.stopped_at)) continue;
+    if (usageStopMayShow(projectRoot, sessionId, stop)) latest = stop;
   }
   return latest;
 }

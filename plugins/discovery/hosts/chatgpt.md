@@ -78,6 +78,12 @@ until OpenAI reopens skills-only submissions. Until then, the package can still 
 tested privately through a local marketplace in the ChatGPT desktop app, or workspace-published by
 an org admin.
 
+Package check (30 December 2026). Version 1.136.2 was built and packaged with 15 skills, and
+`check_chatgpt_submission.py` passed on the zip with 0 errors and 0 warnings. The zip holds 41 `.py`
+files; the check is not a security review of them. It proves the package only, not that ChatGPT
+accepts or runs it. Nobody has installed this version in a ChatGPT workspace for this record, so
+every verdict below stays `pending`.
+
 ## Unknowns that apply to ChatGPT web
 
 Applies here: U-1, U-2, U-3, U-4, U-7, U-8, U-9, U-10, U-11, U-14, U-15, U-16, U-17, U-20. Shared

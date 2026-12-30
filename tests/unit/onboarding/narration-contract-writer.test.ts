@@ -166,7 +166,7 @@ describe('narration-contract-writer', () => {
   it('AC-47: writes the resume protocol once, with one 150000-token threshold', () => {
     const body = buildNarrationContractBody();
     const protocol =
-      "**The resume protocol.** On Claude Code resume a stage agent with `SendMessage` and its agent id; on Codex use `send_input`. A resumed agent keeps its whole conversation, so it does not re-read what it already read, and it gets no new stage brief: when it moves to another stage, the resume message tells it to run `paqad-ai stage brief <stage>`. Dispatch a fresh agent instead only when the host cannot resume, refuses the resume or reports the agent gone, or when that agent's latest completion row (its newest `stage-agent` row with `event_status: completed` for that `agent_id`, never a sum of its rows) shows `tokens_not_recarried` above 150000. A fresh dispatch hands over in its prompt the files changed so far, the decisions made and what is left. Hosts with no resume (Cursor, Gemini CLI, Copilot, Windsurf, Junie and the rest) keep the fresh-dispatch flow: every stage in a new agent, and a stage that paused dispatched again after `paqad-ai decision resolve`.";
+      "**The resume protocol.** On Claude Code resume a stage agent with `SendMessage` and its agent id; on Codex pick the tool by what your tool list has: `followup_task` when it is there, otherwise `send_input` (after `resume_agent` if the helper was closed). With neither, dispatch a fresh agent. Never resume with `send_message`: it only queues text and starts no turn. To stop a helper use `interrupt_agent`, or `close_agent` where that is the one listed. A resumed agent keeps its whole conversation, so it does not re-read what it already read, and it gets no new stage brief: when it moves to another stage, the resume message tells it to run `paqad-ai stage brief <stage>`. Dispatch a fresh agent instead only when the host cannot resume, refuses the resume or reports the agent gone, or when that agent's latest completion row (its newest `stage-agent` row with `event_status: completed` for that `agent_id`, never a sum of its rows) shows `tokens_not_recarried` above 150000. A fresh dispatch hands over in its prompt the files changed so far, the decisions made and what is left. Hosts with no resume (Cursor, Gemini CLI, Copilot, Windsurf, Junie and the rest) keep the fresh-dispatch flow: every stage in a new agent, and a stage that paused dispatched again after `paqad-ai decision resolve`.";
     expect(RESUME_HANDOVER_TOKENS).toBe(150000);
     expect(body).toContain(protocol);
     expect(body.split('**The resume protocol.**')).toHaveLength(2);
@@ -197,7 +197,7 @@ describe('narration-contract-writer', () => {
     expect(router).toContain(paused);
   });
 
-  it('AC-49: never tells a host without resume to call SendMessage or send_input', () => {
+  it('AC-11 AC-49: never tells a host without resume to call a resume tool', () => {
     const body = buildNarrationContractBody();
     const noResume = body.slice(body.indexOf('Hosts with no resume'));
     const sentence = noResume.slice(0, noResume.indexOf('\n'));
@@ -205,7 +205,70 @@ describe('narration-contract-writer', () => {
       expect(sentence).toContain(host);
     }
     expect(sentence).toContain('keep the fresh-dispatch flow');
-    expect(sentence).not.toMatch(/SendMessage|send_input/);
+    expect(sentence).not.toMatch(/SendMessage|send_input|followup_task/);
+  });
+
+  describe('the Codex helper tools', () => {
+    const texts = () => [
+      buildNarrationContractBody(),
+      readFileSync(join(process.cwd(), 'runtime/AGENT-ROUTER.md'), 'utf8'),
+    ];
+    const lineOf = (text: string, start: string) =>
+      text.split('\n').find((line) => line.startsWith(start))!;
+
+    it('AC-7: names the resume and stop tools of both Codex tool sets, each in its role', () => {
+      for (const text of texts()) {
+        const resume = lineOf(text, '**The resume protocol.**');
+        expect(resume).toContain('On Claude Code resume a stage agent with `SendMessage`');
+        expect(resume).toContain(
+          '`followup_task` when it is there, otherwise `send_input` (after `resume_agent` if the helper was closed)',
+        );
+        expect(resume).toContain('With neither, dispatch a fresh agent.');
+        expect(resume).toContain('Never resume with `send_message`');
+        expect(resume).toContain(
+          '`interrupt_agent`, or `close_agent` where that is the one listed',
+        );
+      }
+    });
+
+    it('AC-8: waits in a loop on dispatch, on review with docs and on the expert seats, and never takes one return as finished', () => {
+      const loop = 'call `wait_agent` again and again until every agent you started has returned';
+      for (const text of texts()) {
+        for (const start of [
+          '2. Dispatch the stage agent',
+          '**Review and documentation sync side by side',
+          '**Run the High Table as subagents.**',
+        ]) {
+          expect(lineOf(text, start), start).toContain(loop);
+        }
+        const dispatch = lineOf(text, '2. Dispatch the stage agent');
+        expect(dispatch).toContain('a return from `wait_agent` alone never means a stage finished');
+        expect(dispatch).toContain('A timeout is not a failure');
+        expect(dispatch).toContain('`paqad-ai stage report <agent_id>`');
+        expect(text).not.toContain('on Codex use `send_input`.');
+        expect(text).not.toContain('then `wait_agent` on both');
+      }
+    });
+
+    it('AC-9: passes fork_turns as none for every paqad agent and never names fork_context', () => {
+      for (const text of texts()) {
+        expect(text).toContain(
+          'When `spawn_agent` has `fork_turns`, pass `none` for every `paqad-*` agent (stage agents, expert seats and the chief architect)',
+        );
+        expect(text).not.toContain('fork_context');
+      }
+    });
+
+    it('AC-10: names no Codex model and no Codex version in the resume and waiting text', () => {
+      for (const text of texts()) {
+        for (const start of [
+          '**The resume protocol.**',
+          '**Review and documentation sync side by side',
+        ]) {
+          expect(lineOf(text, start)).not.toMatch(/gpt-|\b\d+\.\d+/i);
+        }
+      }
+    });
   });
 
   describe('review and documentation sync side by side', () => {
@@ -218,7 +281,7 @@ describe('narration-contract-writer', () => {
       );
       expect(PARALLEL_REVIEW_AND_DOCS_PARAGRAPH).toContain('two Agent calls in one message');
       expect(PARALLEL_REVIEW_AND_DOCS_PARAGRAPH).toContain(
-        'two `spawn_agent` calls, then `wait_agent` on both',
+        'two `spawn_agent` calls, then call `wait_agent` again and again until every agent you started has returned',
       );
       expect(PARALLEL_REVIEW_AND_DOCS_PARAGRAPH).toContain('never on the first one back');
       expect(body.indexOf(PARALLEL_REVIEW_AND_DOCS_PARAGRAPH)).toBeGreaterThan(

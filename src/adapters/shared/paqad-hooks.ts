@@ -15,7 +15,8 @@ export type PaqadHookEvent =
   | 'pre-tool-bash'
   | 'pre-tool-handback'
   | 'stop-failure'
-  | 'notification';
+  | 'notification'
+  | 'interrupt';
 
 export const PAQAD_HOOK_EVENT_ORDER: readonly PaqadHookEvent[] = [
   'pre-tool-mutation',
@@ -31,6 +32,7 @@ export const PAQAD_HOOK_EVENT_ORDER: readonly PaqadHookEvent[] = [
   'subagent-stop-any',
   'stop-failure',
   'notification',
+  'interrupt',
 ];
 
 export interface PaqadLiveHookSpec {
@@ -41,6 +43,7 @@ export interface PaqadLiveHookSpec {
   hostArgv?: boolean;
   failClosed?: boolean;
   timeoutSec?: number;
+  pluginOnly?: boolean;
   description: string;
 }
 
@@ -59,9 +62,7 @@ const PLUGIN_EXCLUDED_HOOK_FILES: ReadonlySet<string> = new Set(['silent-update.
 export const PAQAD_MUTATING_TOOL_MATCHER = 'Edit|Write|NotebookEdit';
 
 export interface AgentNaming {
-  /** The plugin namespace, the part of plugin_id before the @. */
   namespace: string;
-  /** The agent and skill file prefix, for example paqad-. */
   prefix: string;
 }
 
@@ -77,10 +78,6 @@ function escapeRegex(text: string): string {
 const STAGE_HELPERS = 'planning|specification|development|review|checks|documentation-sync';
 const ONBOARDING_AGENTS = 'onboarding-(docs|modules|rules|analyze|scripts)';
 
-/**
- * The one builder for every stage-agent hook matcher (AGT-3, FR-10). The default naming
- * gives today's strings byte for byte.
- */
 export function stageAgentMatchers(naming: AgentNaming = DEFAULT_AGENT_NAMING): {
   stageAgent: string;
   stageHelper: string;
@@ -119,6 +116,8 @@ export const PAQAD_USAGE_LIMIT_MATCHER = 'rate_limit';
 export const PAQAD_AUTO_RESUME_MATCHER =
   'quota_auto_resume_fired|quota_auto_resume_stale|quota_auto_resume_disabled';
 
+export const PAQAD_INTERRUPT_MATCHER = 'user';
+
 export const DEFAULT_HOOK_ADAPTER = 'claude-code';
 
 export interface HostHookEventMap {
@@ -133,6 +132,7 @@ export interface HostHookEventMap {
   handbackMatcher?: string;
   stopFailureMatcher?: string;
   notificationMatcher?: string;
+  interruptMatcher?: string;
 }
 
 export const NATIVE_HOOK_EVENTS: Readonly<Record<string, HostHookEventMap>> = {
@@ -151,6 +151,7 @@ export const NATIVE_HOOK_EVENTS: Readonly<Record<string, HostHookEventMap>> = {
       'pre-tool-handback': 'PreToolUse',
       'stop-failure': 'StopFailure',
       notification: 'Notification',
+      interrupt: 'Interrupt',
     },
     mutatingMatcher: PAQAD_MUTATING_TOOL_MATCHER,
     subagentMatcher: PAQAD_STAGE_AGENT_MATCHER,
@@ -162,6 +163,7 @@ export const NATIVE_HOOK_EVENTS: Readonly<Record<string, HostHookEventMap>> = {
     handbackMatcher: PAQAD_HANDBACK_TOOL_MATCHER,
     stopFailureMatcher: PAQAD_USAGE_LIMIT_MATCHER,
     notificationMatcher: PAQAD_AUTO_RESUME_MATCHER,
+    interruptMatcher: PAQAD_INTERRUPT_MATCHER,
   },
   'codex-cli': {
     nativeEvent: {
@@ -363,6 +365,15 @@ export const PAQAD_LIVE_HOOKS: readonly PaqadLiveHookSpec[] = [
     description:
       'Continue the stopped stage when the host resumes on its own, or keep the continue showing when it will not.',
   },
+  {
+    id: 'interrupt-stop',
+    event: 'interrupt',
+    hookFile: 'usage-limit-stop.mjs',
+    timeoutSec: 10,
+    pluginOnly: true,
+    description:
+      'Record a stage the person interrupted so the band can offer the one-step continue.',
+  },
 ];
 
 export interface RenderedHook {
@@ -389,9 +400,7 @@ export function renderHookCommand(
 }
 
 export interface HostHookChainOptions {
-  /** The project's agent naming; matchers follow it (AGT-3). */
   naming?: AgentNaming;
-  /** The runtime root hook commands run from, for example the bundle link (CDX-1). */
   root?: string;
 }
 
@@ -421,7 +430,7 @@ export function buildHostHookChain(
       continue;
     }
     for (const spec of PAQAD_LIVE_HOOKS) {
-      if (spec.event !== event) {
+      if (spec.event !== event || spec.pluginOnly === true) {
         continue;
       }
       const failClosed = spec.failClosed === true && adapterType === DEFAULT_HOOK_ADAPTER;
@@ -468,6 +477,9 @@ function matcherForEvent(event: PaqadHookEvent, host: HostHookEventMap): string 
   }
   if (event === 'notification') {
     return host.notificationMatcher;
+  }
+  if (event === 'interrupt') {
+    return host.interruptMatcher;
   }
   return undefined;
 }

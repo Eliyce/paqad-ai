@@ -347,7 +347,6 @@ export type PaqadSignoff = {
 };
 
 export type PaqadHudSnapshot = {
-  /** Set only when the project names another product (bundle.yaml display_name). */
   display_name?: string;
   session_id: string;
   generated_at: string;
@@ -432,6 +431,7 @@ export type PaqadHudSnapshot = {
   ledger_note?: string;
   closed_change?: { closed_at: string; word: string | null; new_commits: number };
   usage_stop?: PaqadUsageStop;
+  interrupt?: PaqadInterrupt;
   estimate?: PaqadEstimate;
 };
 
@@ -454,6 +454,12 @@ export type PaqadUsageStop = {
   stopped_at: string;
   resets_at: string | null;
   auto_resume: boolean;
+};
+
+export type PaqadInterrupt = {
+  change: string;
+  stage: string;
+  stopped_at: string;
 };
 
 export type PaqadStartPoint = {

@@ -582,7 +582,7 @@ Requirement column.
 
 | File | Path | Format id | Schema | Stability | Since | Requirement |
 | --- | --- | --- | --- | --- | --- | --- |
-| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`); optional `usage_stop` and `estimate{ total{ low, high }, basis_line, lines }` | `hud-snapshot.schema.json` | beta | 1.134.0 | RS-1 to RS-7, EST-4 |
+| HUD snapshot | `.paqad/session/hud/<session>.json` | `paqad.hud/3` (field `schema`); optional `usage_stop`, `interrupt{ change, stage, stopped_at }` and `estimate{ total{ low, high }, basis_line, lines }` | `hud-snapshot.schema.json` | beta | 1.134.0 | RS-1 to RS-7, EST-4 |
 | Heartbeat | `.paqad/session/hud/<session>.live` | `paqad.heartbeat/1` (field `schema`, with `pid`, `boot_id` and `host_id`) | `heartbeat.schema.json` | beta | 1.134.0 | HB-1 to HB-6 |
 | Change record | `.paqad/ledger/feature-evidence/<bundle>/feature.json` | `doc_type` `paqad.feature` + `schema_version` envelope | `feature.schema.json` | beta | 1.134.0 | RS-1 to RS-7 |
 | Stage ledger | `.paqad/ledger/feature-evidence/<bundle>/stage-evidence.jsonl` (one row per line) | `doc_type` `paqad.stage-evidence` + `schema_version` envelope | `stage-evidence.schema.json` (one row) | beta | 1.134.0 | RS-1 to RS-7 |
@@ -612,7 +612,7 @@ words by default and the same result as JSON with `--json`.
 | Command | What it does | JSON result | Stability | Since | Requirement |
 | --- | --- | --- | --- | --- | --- |
 | `paqad-ai doctor [--check-remotes]` | Among its checks, `checkpoint-refs` warns, with no network call, when a remote has `mirror = true` or a push or fetch refspec that reaches `refs/paqad/` (such as `refs/*`). `--check-remotes` also runs `git ls-remote` against each remote, with a 10 s limit per remote, and warns naming every `refs/paqad/` ref a remote holds; a remote that cannot be reached is reported as info, never a failure. | `{ overall_status, checks[{ name, status, detail, remediation? }], efficiency }` | beta | 1.134.0 | RES-2 |
-| `paqad-ai resume --continue [--feature <ref>] [--json]` | The one-step continue after a stop, the same on every host. It reads the change's stage rows, skips every finished stage, and names the one interrupted stage to run again on the working tree as it is. It re-reads the frozen `specification.json` and `plan.json`, and lists the files that differ from the previous stage's checkpoint. It never restores, resets, stashes or overwrites a file. A missing or pruned checkpoint is named, and the stage restarts with no diff. A stop in the first stage has no earlier checkpoint. A second continue for the same stop, from the command or the host's own auto-resume, says the stage is already resumed and starts no second run. A continue before the reported reset time warns and goes on. paqad never starts an agent itself: run from a terminal, the continue is handed to the next prompt in your AI tool. | `{ status, dir, change, stage, finished, previous{ stage, ref, checkpoint, missing }, diff[{ status, path }], spec, plan, resets_at, early, lines }` | beta | 1.134.0 | RES-5, RES-6 |
+| `paqad-ai resume --continue [--feature <ref>] [--json]` | The one-step continue after a stop, the same on every host. It reads the change's stage rows, skips every finished stage, and names the one interrupted stage to run again on the working tree as it is. It re-reads the frozen `specification.json` and `plan.json`, and lists the files that differ from the previous stage's checkpoint. It never restores, resets, stashes or overwrites a file. A missing or pruned checkpoint is named, and the stage restarts with no diff. A stop in the first stage has no earlier checkpoint. A second continue for the same stop, from the command or the host's own auto-resume, says the stage is already resumed and starts no second run. When a newer interrupt arrives while the continue runs, the status is `interrupted`, the exit code is 0, and the one line says to say "continue paqad". A continue before the reported reset time warns and goes on. paqad never starts an agent itself: run from a terminal, the continue is handed to the next prompt in your AI tool. | `{ status, dir, change, stage, finished, previous{ stage, ref, checkpoint, missing }, diff[{ status, path }], spec, plan, resets_at, early, lines }` | beta | 1.134.0 | RES-5, RES-6 |
 | `paqad-ai estimate ["<description>"] [--lane fast\|graduated\|full] [--json]` | Prints the low-to-high time, tokens and money a described change would likely take, per stage and in total, without starting anything: it creates no change, bundle or checkpoint. The range comes from this project's closed bundles on the same lane (at most the newest 50, reading only their `stage-evidence.jsonl`, `cost.json` and `feature.json`, never a transcript), weighted by change size when known; with fewer than 5 it uses paqad's shipped defaults, and past 300 ms of reading it falls back to them too. Money uses the price table in `src/cost/prices.ts`. The first line is the same sentence the band shows, with its basis in plain words ("based on 12 past full-lane changes in this project", or "based on paqad's defaults; no history here yet"). It exits 0 with no history. The estimate never blocks, pauses or asks. | `{ description, lane, basis{ kind, reason, count, line }, stages[{ stage, low, high }], total{ low, high }, currency, price_table, line }` | beta | 1.134.0 | EST-1 to EST-3, EST-6 to EST-8 |
 | `paqad-ai prune [--dry-run] [--json]` | Removes the files of ended sessions older than `housekeeping.session_keep_days`, the bundles of closed changes past both `housekeeping.ledger_keep_days` and `housekeeping.ledger_keep_changes` (always keeping the newest 5 closed full-lane bundles), and checkpoint refs under the worktree rule below. Checkpoint refs are shared across git worktrees, so housekeeping reads every worktree's ledger: a ref is kept while its change is open or paused in any worktree and removed when the change is closed in some worktree; a ref whose change has no bundle anywhere is kept when the worktrees cannot be listed or read, and otherwise removed only once the later of the change ULID's time and the checkpoint commit time is past `housekeeping.ledger_keep_days`. `--dry-run` lists exactly what the real run removes and the bytes it frees. It removes nothing while a lane runs in any worktree, and refuses a path outside `.paqad/`, a symlink, a tracked or not-ignored file and the bundle of an open or paused change. Every run appends one line to `.paqad/logs/housekeeping.log` with who started it, counts, bytes and refused paths. | `{ origin, dry_run, status, reason, items[{ kind, path, bytes }], counts, bytes, refused[{ path, reason }], remaining }` | beta | 1.134.0 | HK-1 to HK-5 |
 
@@ -651,6 +651,41 @@ the newest open changes: a stage left running whose session's heartbeat is gone
 (or missing) is named (the sweep skips a heartbeat file modified within the last
 120 s, and one with no `written_at` whose pid is running on this machine and boot) with its last checkpoint, and the same one-step continue is
 offered; "continue paqad" in the new session finds that change on its own.
+
+**Interrupted by the person.** On Claude Code 2.1.335 or later, paqad's plugin
+registers an `Interrupt` hook (matcher `user`) on the same `usage-limit-stop.mjs`.
+When the person interrupts while a stage is open, the snapshot carries the optional
+`interrupt` field with exactly `change`, `stage` and `stopped_at`. `usage_stop` keeps
+its shape and is absent for an interrupt, so a reader never takes one for the other;
+a reader that does not know `interrupt` still gets the headline `Interrupted`. The
+schema stays `paqad.hud/3`. An interrupt with any other `source` stores nothing.
+
+The stop file `.paqad/session/hud/<session>.usage-stop.json` is internal, not part
+of this surface. Its stop now has a `cause`, `usage_limit` or `interrupt`; with no
+`cause` it is a usage limit, and an unknown `cause` is no stop. `last_prompt_at` is
+when the newest prompt hook started, so an interrupt that is written late, after the
+next prompt, is dropped. No prompt, reply, `reason` or `via` text is stored.
+
+- **What clears it:** any next prompt of that session, a helper's completion notice
+  included, or a continue from any session. A usage-limit stop is not cleared by an
+  ordinary prompt. An interrupt whose change closed, or whose stage ended or started
+  again, is not shown.
+- **What releases an older continue:** a person's interrupt on the same change and
+  stage, in every session. The next `continue paqad` then restarts the stage instead
+  of saying it is already resumed. An ordinary prompt alone releases nothing.
+- **One stage, both causes:** a usage limit replaces an interrupt. An interrupt
+  replaces a usage limit only when a prompt came after that limit. Of two interrupts
+  with no prompt between them the first is kept; an interrupt after a `continue paqad`
+  prompt replaces the older one.
+- **Limits:** nothing is stored while a stage agent of the change is running, so a
+  background stage keeps showing as running. An interrupt during a foreground stage
+  agent can go unrecorded. Expert seats write no `started` row, so an interrupt while
+  they work can show `Interrupted` at specification until the next prompt or notice.
+  A second session that does not hold the change stores nothing. `continue paqad`
+  works in each case above, because it reads the open stage. An interrupt that lands
+  while a continue runs can make a later one say `already resumed`.
+- **Not seen live yet:** the hook input follows the Claude Code hooks page. No real
+  `Interrupt` event was observed, so one hand check on 2.1.335 or later is open.
 
 **Stage checkpoints (RES-1 to RES-3, RES-7, RES-8).** At each stage end paqad
 writes a commit of the whole working tree (tracked and untracked files, minus

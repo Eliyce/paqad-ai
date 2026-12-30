@@ -630,7 +630,7 @@ function runOpenAIPush(
 
 describe('the release workflow publishes the OpenAI plugin', () => {
   it.skipIf(process.platform === 'win32')(
-    'AC-2 AC-3 EC-1: the commit message says whether hooks changed, for a first release, an unchanged-hook release and a changed-hook release',
+    'AC-4 EC-1: the commit message says whether hooks changed, for a first release, an unchanged-hook release and a changed-hook release',
     () => {
       const remote = join(tempDir('paqad-openai-hooks-remote-'), 'plugin.git');
       execFileSync('git', ['init', '--quiet', '--bare', remote]);
@@ -638,8 +638,10 @@ describe('the release workflow publishes the OpenAI plugin', () => {
         execFileSync('git', ['-C', remote, 'log', '-1', '--format=%B', 'main'], {
           encoding: 'utf8',
         });
-      const yes = 'Hooks changed: yes (Codex will ask you to trust them again)';
-      const no = 'Hooks changed: no (nothing to trust again)';
+      const yes =
+        'Hooks changed: yes (Codex asks you to trust the paqad hooks again after every release)';
+      const no =
+        'Hooks changed: no (Codex asks you to trust the paqad hooks again after every release)';
       const first = runOpenAIPush(openaiWorkspace('1.2.0'), remote, '1.2.0');
       expect(first.status, first.stdout + first.stderr).toBe(0);
       expect(lastMessage()).toContain(yes);
@@ -657,6 +659,9 @@ describe('the release workflow publishes the OpenAI plugin', () => {
       );
       expect(changed.status, changed.stdout + changed.stderr).toBe(0);
       expect(lastMessage()).toContain(yes);
+      for (const run of [first, same, changed]) {
+        expect(run.stdout).not.toContain('nothing to trust again');
+      }
     },
   );
 

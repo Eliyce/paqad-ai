@@ -1,6 +1,7 @@
 import { slash } from './command-name';
 import { formatTokens } from './cost';
 import { stageStatus, STAGE_MARK, tableStatus } from './instruments';
+import { IDLE_LIVE, type LiveState } from './live';
 import { stageSegments, type BandView } from './model';
 import { shipRail } from './ship';
 import { brand, CONTROL_HOTKEYS, controlSegment, flagChip, type BandRow } from './shell';
@@ -111,6 +112,7 @@ export function minimisedLine(
   view: BandView,
   columns: number,
   now: number,
+  live: LiveState = IDLE_LIVE,
 ): BandRow {
   const tone: PaqadTone = view.tone;
   const head: BandRow = [{ text: brand(), tone, opens: 'trust', key: 'paqad-brand' }];
@@ -126,7 +128,7 @@ export function minimisedLine(
   if (snapshot?.active) {
     fields.push({
       key: 'bar',
-      segments: [{ text: ` ${stageBar(snapshot)} ${stageStatus(snapshot, now)}` }],
+      segments: [{ text: ` ${stageBar(snapshot)} ${stageStatus(snapshot, now, live)}` }],
     });
     if (showsTable(snapshot) && !snapshot.table.skipped) {
       fields.push({

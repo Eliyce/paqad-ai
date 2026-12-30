@@ -70,7 +70,11 @@ const USAGE_LIMIT_LINES: readonly HookLine[] = [
     hook: USAGE_LIMIT_HOOK,
   },
 ];
-const USAGE_LIMIT_EVENTS: readonly string[] = USAGE_LIMIT_LINES.map((line) => line.event);
+const PLUGIN_USAGE_LIMIT_LINES: readonly HookLine[] = [
+  ...USAGE_LIMIT_LINES,
+  { event: 'Interrupt', matcher: 'user', hook: USAGE_LIMIT_HOOK },
+];
+const USAGE_LIMIT_EVENTS: readonly string[] = PLUGIN_USAGE_LIMIT_LINES.map((line) => line.event);
 const USAGE_LIMIT_BLOCK = /,\n {4}"(?:StopFailure|Notification)": \[\n(?: {6}.*\n)+? {4}\]/g;
 
 const APPENDED_ENTRIES: readonly HookLine[] = [
@@ -101,10 +105,11 @@ function withoutUsageLimitHooks(hooks: HookGroups): HookGroups {
   );
 }
 
-function expectTheUsageLimitHooksLast(hooks: HookGroups): void {
-  expect(Object.keys(hooks).slice(-USAGE_LIMIT_EVENTS.length)).toEqual(USAGE_LIMIT_EVENTS);
+function expectTheUsageLimitHooksLast(hooks: HookGroups, lines: readonly HookLine[]): void {
+  const events = lines.map((line) => line.event);
+  expect(Object.keys(hooks).slice(-events.length)).toEqual(events);
   const own = Object.fromEntries(USAGE_LIMIT_EVENTS.map((event) => [event, hooks[event] ?? []]));
-  expect(flatten(own)).toEqual(USAGE_LIMIT_LINES);
+  expect(flatten(own)).toEqual(lines);
 }
 
 function isUsageLimitLine(line: RenderedHook): boolean {
@@ -494,7 +499,7 @@ describe('the stage enforcement guardrails', () => {
     expect(flatten({ [SEED_EVENT]: workHooks[SEED_EVENT] ?? [] })).toEqual([
       { event: SEED_EVENT, matcher: PAQAD_SUBAGENT_START_MATCHER, hook: 'stage-agent-start.mjs' },
     ]);
-    expectTheUsageLimitHooksLast(workHooks);
+    expectTheUsageLimitHooksLast(workHooks, PLUGIN_USAGE_LIMIT_LINES);
     expectOnlyTheActivationEntry(withoutUsageLimitHooks(workHooks));
     expect(
       Object.keys(withoutUsageLimitHooks(workHooks))
@@ -611,7 +616,7 @@ describe('the stage enforcement guardrails', () => {
             hook: 'stage-agent-start.mjs',
           },
         ]);
-        expectTheUsageLimitHooksLast(parsed.hooks);
+        expectTheUsageLimitHooksLast(parsed.hooks, USAGE_LIMIT_LINES);
         expectOnlyTheActivationEntry(withoutUsageLimitHooks(parsed.hooks));
         parsed.hooks = withoutSeedHook(parsed.hooks);
         expect(parsed.hooks).toEqual((JSON.parse(content) as { hooks: HookGroups }).hooks);
@@ -649,6 +654,7 @@ describe('the stage enforcement guardrails', () => {
       { hook: 'stage-agent-start.mjs', timeout: 10, onFailure: undefined },
       { hook: USAGE_LIMIT_HOOK, timeout: 10, onFailure: undefined },
       { hook: USAGE_LIMIT_HOOK, timeout: 10, onFailure: undefined },
+      { hook: USAGE_LIMIT_HOOK, timeout: 10, onFailure: undefined },
     ]);
     expect(
       PAQAD_LIVE_HOOKS.filter((spec) => spec.timeoutSec !== undefined).map((spec) => [
@@ -664,6 +670,7 @@ describe('the stage enforcement guardrails', () => {
       ['stage-agent-handback', 10, false],
       ['usage-limit-stop', 10, false],
       ['usage-limit-auto-resume', 10, false],
+      ['interrupt-stop', 10, false],
     ]);
   });
 

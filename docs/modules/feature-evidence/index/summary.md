@@ -590,6 +590,8 @@ existing code is open.`), so the band shows findings only as a count in the flag
   `runs`, `first_started_at` and `last_ended_at`, so a stage that ran five times shows its run count
   and full span. A stage named in the verdict's record gaps carries `record_gap`, and one whose
   stage helper gave no status line carries `no_report`; both draw marked, never done.
+- **Stopped stages.** The snapshot carries `usage_stop` for a usage limit or `interrupt` for a
+  person's interrupt, never both. Neither closes the stage or changes a verdict.
 - **Close notes.** The close row reads `closed; bundle=complete|incomplete` and the verify row
   `bundle=<state>; missing=[...]`; older rows with `verdict=` still read.
 - **Helper edits.** An edit by a stage helper (an agent name `stageForAgentName` knows) is recorded

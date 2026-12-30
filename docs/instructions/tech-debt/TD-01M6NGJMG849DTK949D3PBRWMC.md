@@ -32,4 +32,11 @@ A second, smaller hazard: `recordPlanning` uses `reject: false`, so a failed CLI
 
 ## What a fix needs
 
-Give the slow tests in `managed-route-contract.e2e.test.ts` their own 30 second timeout, as `stage-recipe-routes.e2e.test.ts` does with 60 seconds. Leave `stage-enforcement-contract.e2e.test.ts` alone, because AC-33 freezes it; if it needs more time, raise the limit through config for `tests/e2e/`. Keep the failure output of a combined run so a repeat can be read.
+Fixed: the two spec gate tests and the bundle write test in `managed-route-contract.e2e.test.ts` now have their own 30 second timeout.
+
+Still open:
+
+- `stage-enforcement-contract.e2e.test.ts` still uses the 10 second default. Leave the file alone, because AC-33 freezes it; if it needs more time, raise the limit through config for `tests/e2e/`.
+- `recordPlanning` still uses `reject: false`, so a failed CLI call shows up later as a confusing assertion.
+- `ensureBuiltDist` can still delete dist under a running test when it rebuilds.
+- Keep the failure output of a combined run so a repeat can be read.

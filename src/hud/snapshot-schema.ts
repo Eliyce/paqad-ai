@@ -32,6 +32,7 @@ import type {
   HudAcceptanceClaim,
   HudClaim,
   HudClosedChange,
+  HudInterrupt,
   HudUsageStop,
   HudEstimate,
   HudEstimateFigures,
@@ -904,6 +905,12 @@ const usageStop: JSONSchemaType<HudUsageStop> = {
   },
 };
 
+const interrupt: JSONSchemaType<HudInterrupt> = {
+  type: 'object',
+  required: needs<HudInterrupt>()(['change', 'stage', 'stopped_at']),
+  properties: { change: text, stage: text, stopped_at: text },
+};
+
 const estimateFigures: JSONSchemaType<HudEstimateFigures> = {
   type: 'object',
   required: needs<HudEstimateFigures>()(['wall_ms', 'tokens', 'usd']),
@@ -1235,6 +1242,7 @@ export const HUD_SNAPSHOT_JSON_SCHEMA: JSONSchemaType<HudSnapshot> = {
     ledger_note: optionalText,
     closed_change: { ...closedChange, nullable: true },
     usage_stop: { ...usageStop, nullable: true },
+    interrupt: { ...interrupt, nullable: true },
     estimate: { ...estimate, nullable: true },
   },
 };

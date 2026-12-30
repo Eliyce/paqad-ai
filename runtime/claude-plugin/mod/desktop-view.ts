@@ -16,7 +16,7 @@ import { estimateText, needsAnswers, roleInitials, tableStatus } from './instrum
 import { stageRuns, stageSegments, type SegmentState } from './model';
 import type { Signal } from './palette';
 import { featureScopeRow, scopeRowWords } from './scope-rows';
-import { shipRail, type ShipStepState } from './ship';
+import { shipRail, type ShipRail, type ShipStepState } from './ship';
 import {
   FEATURE_ROUTE,
   FEATURE_WORDS,
@@ -50,6 +50,7 @@ import {
   RESUME_LABEL,
   WAITING_FOR_ANSWER,
   snapshotHeadline,
+  usageStopLeads,
   usageStopSentence,
   usageStopShown,
   type DesktopHeadline,
@@ -402,11 +403,16 @@ export function stageStrip(
   signoff: SignoffView | null = null,
 ): StageStrip {
   const segments = stageSegments(snapshot);
-  const hold = paused(snapshot, live);
+  const hold: StageState | null = usageStopLeads(snapshot, live)
+    ? 'stopped'
+    : paused(snapshot, live)
+      ? 'paused'
+      : null;
   const stages = laneStages(snapshot).map(([stage, label]) => {
     const state = segments.find((segment) => segment.stage === stage)?.state ?? 'not yet';
-    const mark: StageState = state === 'running' && hold ? 'paused' : STAGE_STATE[state];
-    const respec = stage === 'specification' && signoff?.state === 'changes_requested';
+    const mark: StageState = state === 'running' && hold ? hold : STAGE_STATE[state];
+    const respec =
+      hold !== 'stopped' && stage === 'specification' && signoff?.state === 'changes_requested';
     return { stage, label, state: respec && mark !== 'fail' ? 'run' : mark };
   });
   if (signoff) {
@@ -417,14 +423,16 @@ export function stageStrip(
       state: signoff.bar,
     });
   }
-  const running = stages.find((entry) => entry.state === 'run' || entry.state === 'paused');
+  const stopped = stages.find((entry) => entry.state === 'stopped');
+  const running =
+    stopped ?? stages.find((entry) => entry.state === 'run' || entry.state === 'paused');
   const failed = stages.find((entry) => entry.state === 'fail');
   const marked = stages.find((entry) => entry.state === 'marked');
   const drawn = stages.filter((entry) => entry.state !== 'skip');
   let value = '';
   if (running) {
     value =
-      running.state === 'paused' && running.label !== SIGNOFF_LABEL
+      running.state !== 'run' && running.label !== SIGNOFF_LABEL
         ? `${running.label} · paused`
         : running.label;
   } else if (failed) value = `${failed.label} failed`;
@@ -533,13 +541,30 @@ export interface DeliveryLine {
   tone: DeliveryTone;
 }
 
+function deliveryRail(snapshot: PaqadHudSnapshot, live: LiveState): ShipRail {
+  const rail = shipRail(snapshot, live);
+  if (!usageStopLeads(snapshot, live)) return rail;
+  const edited =
+    (snapshot.ship?.files_changed ?? 0) > 0 ||
+    deliveryFigures(snapshot) !== null ||
+    snapshot.stages.some(
+      ({ stage, state }) => stage === 'development' && (state === 'complete' || state === 'redone'),
+    );
+  const steps = rail.steps.map((step) =>
+    step.label === 'Edit' && step.state === 'current'
+      ? { ...step, state: edited ? ('done' as const) : ('todo' as const) }
+      : step,
+  );
+  return { ...rail, steps };
+}
+
 export function deliveryValue(
   snapshot: PaqadHudSnapshot,
   live: LiveState = IDLE_LIVE,
 ): DeliveryLine {
   const line = (text: string, tone: DeliveryTone = 'ink'): DeliveryLine => ({ text, tone });
   if (!snapshot.active) return line('', 'mut');
-  const rail = shipRail(snapshot, live);
+  const rail = deliveryRail(snapshot, live);
   const plan = snapshot.delivery_plan;
   const ship = snapshot.ship;
   const state = (label: string) => rail.steps.find((step) => step.label === label)?.state;
@@ -587,7 +612,7 @@ export function deliveryStrip(
   snapshot: PaqadHudSnapshot,
   live: LiveState = IDLE_LIVE,
 ): DeliveryStrip {
-  const rail = shipRail(snapshot, live);
+  const rail = deliveryRail(snapshot, live);
   const steps = deliverySteps(snapshot).map((label) => ({
     label,
     state: SHIP_STATE[rail.steps.find((step) => step.label === label)?.state ?? 'todo'],
@@ -780,7 +805,8 @@ function minimisedView(
   stage: StageStrip,
 ): MinimisedView {
   const word = head.live ? stage.word : null;
-  const text = word ? (head.clock ? `${word} · ${head.clock}` : word) : stage.value || head.text;
+  const still = usageStopShown(snapshot, head) ? head.word : stage.value;
+  const text = word ? (head.clock ? `${word} · ${head.clock}` : word) : still || head.text;
   return {
     light: head.signal,
     live: head.live,
@@ -795,8 +821,11 @@ export interface ResumeView {
   prompt: string;
 }
 
-export function resumeView(snapshot: PaqadHudSnapshot): ResumeView | null {
-  return usageStopShown(snapshot) ? { label: RESUME_LABEL, prompt: CONTINUE_PROMPT } : null;
+export function resumeView(
+  snapshot: PaqadHudSnapshot,
+  head: Pick<DesktopHeadline, 'row'>,
+): ResumeView | null {
+  return usageStopShown(snapshot, head) ? { label: RESUME_LABEL, prompt: CONTINUE_PROMPT } : null;
 }
 
 export interface FeatureCard {
@@ -958,6 +987,21 @@ function readyFeatureBand(snapshot: PaqadHudSnapshot, input: DesktopBandInput): 
   };
 }
 
+function withoutLiveWork(snapshot: PaqadHudSnapshot): PaqadHudSnapshot {
+  const { signoff, table } = snapshot;
+  const rest = <T extends PaqadSeat>(seat: T): T =>
+    seat.state === 'writing' ? { ...seat, state: 'seated' } : seat;
+  return {
+    ...snapshot,
+    signoff: signoff?.state === 'writing' ? { ...signoff, state: 'pending' } : signoff,
+    table: table && {
+      ...table,
+      seats: table.seats.map(rest),
+      chief: table.chief && rest(table.chief),
+    },
+  };
+}
+
 export function buildDesktopBand(input: DesktopBandInput): DesktopBand {
   const unreadable = unreadableReason(input);
   if (unreadable) return { kind: 'unreadable', reason: unreadable, headline: UNREADABLE };
@@ -993,32 +1037,28 @@ export function buildDesktopBand(input: DesktopBandInput): DesktopBand {
   }
   const full = desktopHeadline(snapshot, input.now, live);
   const head = { ...full, text: fitLine(full.text, input.columns - HEADLINE_INSET_COLUMNS) };
-  const signoff = signoffView(snapshot.signoff, {
+  const shown = usageStopShown(snapshot, full) ? withoutLiveWork(snapshot) : snapshot;
+  const signoff = signoffView(shown.signoff, {
     now: input.now,
     check: input.signoffCheck ?? null,
     design: input.design === true,
     copiedAt: input.copiedAt ?? null,
   });
-  const strip = stripOf(
-    snapshot,
-    input.columns,
-    live,
-    input.now,
-    input.settledAtMs ?? null,
-    signoff,
-  );
+  const strip = stripOf(shown, input.columns, live, input.now, input.settledAtMs ?? null, signoff);
   const estimate = estimateText(snapshot, input.columns - HEADLINE_INSET_COLUMNS);
   const fits = input.maxRows >= cardRows(input.menuOpen) + (estimate ? 1 : 0);
   return {
     kind: 'feature',
     signoff,
-    resume: resumeView(snapshot),
+    resume: resumeView(snapshot, full),
     estimate,
     mode: mode === 'minimised' || !fits ? 'minimised' : 'card',
     menu: input.menuOpen,
     identity: identityView(snapshot, input.columns),
     headline: head,
-    headlineAlt: usageStopShown(snapshot) ? `${usageStopSentence(snapshot)}.` : headlineAlt(full),
+    headlineAlt: usageStopShown(snapshot, full)
+      ? `${usageStopSentence(snapshot)}.`
+      : headlineAlt(full),
     strip,
     alt: stripAltText(full.text, strip),
     stripAlts: stripAlts(full.text, strip),

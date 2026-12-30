@@ -21,3 +21,9 @@ closed_reason: null
 ## What
 
 FR-57: check on current Claude Code and Codex whether SubagentStart and SubagentStop fire again on a `SendMessage` / `send_input` resume, and write the observed answer into the one-development-agent issue as the issue asks. The code handles both outcomes (AC-34), but the observation is not yet recorded on the issue.
+
+## Answer so far
+
+**Codex:** answered on CLI 0.180.0-alpha.5.1, 2026-12-30, with a scripted mock model in a trusted project. After a resume with `send_input` (first tool set) or `followup_task` (second tool set) the agent id stays the same, SubagentStart writes no second `started` row, and SubagentStop runs again and writes a second `completed` row. Stable 0.178 was not run. The result is row H-13 of the [Codex harness](../../modules/claude-plugin/openai-plugin-codex-harness.md).
+
+**Claude Code:** not checked in that run, so this item stays open.

@@ -237,10 +237,13 @@ job pushes it to `Eliyce/paqad-openai-plugin`. Nobody edits that repo by hand.
 4. Trust the project too. Codex reads `.codex/agents` only in a trusted project; in an untrusted
    project the paqad stage agents are not found.
 
-Codex records trust against each hook's fingerprint, so a release asks each developer to trust the
-hooks again only when it changes a hook or a script a hook runs (each release says which), whether the upgrade came from `codex plugin marketplace upgrade` or from the
-auto-upgrade at Codex startup. The plugin README and the router say so, because untrusted
-hooks cannot speak: when the session has no `paqad <version> hooks are active in this Codex
+Codex asks each developer to trust paqad's hooks after the install, and again after every paqad
+release, also when no hook changed. This was seen on Codex CLI 0.180.0-alpha.5.1, which keeps one
+fingerprint of the whole installed plugin folder, so a change to any file in it asks again. Other
+Codex versions, stable 0.178 included, were not tested. Each release still says whether a hook, or
+a script a hook runs, changed. Codex can also refresh the marketplace by itself at startup, so the
+question can come without a manual upgrade. The plugin README and the router say so, because
+untrusted hooks cannot speak: when the session has no `paqad <version> hooks are active in this Codex
 session.` line, the agent stops feature work and asks you to trust the hooks.
 The router (`AGENT-ROUTER.md`, loaded through the `AGENTS.md` entry chain) carries the rule for Codex: with no such line, the agent never
 claims a stage was enforced, asks you to approve paqad's hooks in `/hooks` (CLI) or Settings >
@@ -283,8 +286,8 @@ to the shell (`cmd /C` on Windows, hence `commandWindows`); hooks run only once 
 trust hash covers the plugin content; agents load from `.codex/agents` in a trusted project;
 SubagentStart passes the agent's TOML `name` as `agent_type`, and shell tools reach hooks as
 `Bash`. The hands-on results live in the
-[Codex harness](../openai-plugin-codex-harness.md); until its rows pass, Codex stage-agent proof is
-not yet confirmed by hand.
+[Codex harness](../openai-plugin-codex-harness.md), with the helper tools each Codex tool set has.
+Codex stage-agent proof is not yet confirmed by hand: rows H-9 and H-10 are still open.
 
 ## Plugin options
 
