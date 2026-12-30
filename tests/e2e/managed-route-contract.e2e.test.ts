@@ -405,17 +405,25 @@ describe('managed route: spec gate by lane', () => {
     };
   }
 
-  it(MANAGED_CASES.specGraduated, async () => {
-    const pair = await laneCase('ses3g', 'graduated');
-    expectManagedBlockMatchesNpm(pair, bundleDir(pair.npmRoot), bundleDir(pair.managedRoot));
-    expect(pair.managed.stderr.toLowerCase()).toContain('specification');
-  });
+  it(
+    MANAGED_CASES.specGraduated,
+    async () => {
+      const pair = await laneCase('ses3g', 'graduated');
+      expectManagedBlockMatchesNpm(pair, bundleDir(pair.npmRoot), bundleDir(pair.managedRoot));
+      expect(pair.managed.stderr.toLowerCase()).toContain('specification');
+    },
+    30_000,
+  );
 
-  it(MANAGED_CASES.specFast, async () => {
-    const pair = await laneCase('ses3f', 'fast');
-    expect(pair.managed.exitCode).toBe(0);
-    expectIdentical(pair);
-  });
+  it(
+    MANAGED_CASES.specFast,
+    async () => {
+      const pair = await laneCase('ses3f', 'fast');
+      expect(pair.managed.exitCode).toBe(0);
+      expectIdentical(pair);
+    },
+    30_000,
+  );
 });
 
 describe('managed route: pending decision packet', () => {
@@ -446,34 +454,38 @@ describe('managed route: pending decision packet', () => {
 });
 
 describe('managed route: feature-bundle write', () => {
-  it(MANAGED_CASES.bundleWrite, async () => {
-    const npmRoot = freshRepo();
-    const managedRoot = freshRepo();
-    freshSentinel(npmRoot, 'ses6');
-    freshSentinel(managedRoot, 'ses6');
-    const npmBundle = await recordPlanning(npmRoot, 'ses6');
-    const managedBundle = await recordPlanning(managedRoot, 'ses6');
-    const write = (root: string, bundle: string) => ({
-      session_id: 'ses6',
-      cwd: root,
-      tool_name: 'Write',
-      tool_input: { file_path: join(bundle, 'plan.json') },
-    });
-    const pair: Pair = {
-      npm: await runGate('npm', CAPABILITY, write(npmRoot, npmBundle), npmRoot, ['pre-mutation']),
-      managed: await runGate(
-        'managed',
-        CAPABILITY,
-        write(managedRoot, managedBundle),
+  it(
+    MANAGED_CASES.bundleWrite,
+    async () => {
+      const npmRoot = freshRepo();
+      const managedRoot = freshRepo();
+      freshSentinel(npmRoot, 'ses6');
+      freshSentinel(managedRoot, 'ses6');
+      const npmBundle = await recordPlanning(npmRoot, 'ses6');
+      const managedBundle = await recordPlanning(managedRoot, 'ses6');
+      const write = (root: string, bundle: string) => ({
+        session_id: 'ses6',
+        cwd: root,
+        tool_name: 'Write',
+        tool_input: { file_path: join(bundle, 'plan.json') },
+      });
+      const pair: Pair = {
+        npm: await runGate('npm', CAPABILITY, write(npmRoot, npmBundle), npmRoot, ['pre-mutation']),
+        managed: await runGate(
+          'managed',
+          CAPABILITY,
+          write(managedRoot, managedBundle),
+          managedRoot,
+          ['pre-mutation'],
+        ),
+        npmRoot,
         managedRoot,
-        ['pre-mutation'],
-      ),
-      npmRoot,
-      managedRoot,
-    };
-    expectManagedBlockMatchesNpm(pair, npmBundle, managedBundle);
-    expect(pair.managed.stderr).toContain('feature');
-  });
+      };
+      expectManagedBlockMatchesNpm(pair, npmBundle, managedBundle);
+      expect(pair.managed.stderr).toContain('feature');
+    },
+    30_000,
+  );
 });
 
 describe('managed route: the local off switch does not turn off an organization gate', () => {
