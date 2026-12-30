@@ -4,7 +4,11 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { createPendingDecision, readPendingContractPacket } from '@/decisions/authoring.js';
+import {
+  createPendingDecision,
+  readPendingContractPacket,
+  writePendingContractPacket,
+} from '@/decisions/authoring.js';
 import { adjudicate } from '@/decisions/scoring/adjudicate.js';
 import { autoEligibility, recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { improveDecision } from '@/decisions/scoring/improve.js';
@@ -297,6 +301,28 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     expect(outcome.recommendation).toBe('ledger');
     expect(packetOf(id).recommendation).toBe('ledger');
     expect(packetOf(id).undo_class).toMatchObject({ class: 'easy' });
+  });
+
+  it('the Adjudicator keeps the rated order when it strikes nothing, even for an older packet', () => {
+    const id = open('Where do results live s?');
+    rateFirst(
+      root,
+      id,
+      scoreFile(
+        option('inline', {}, { undo_class: 'costly' }),
+        option('ledger', {}, { undo_class: 'easy' }),
+      ),
+    );
+    const packet = packetOf(id);
+    delete (packet.undo_class as { by_option?: unknown }).by_option;
+    writePendingContractPacket(root, packet);
+    adjudicate(
+      root,
+      id,
+      { adjudicator: { agent: 'paqad-adjudicator' }, flips: [] },
+      { agentId: 'judge' },
+    );
+    expect(packetOf(id).recommendation).toBe('ledger');
   });
 
   it('refusals shown to a rater do not mention a retry or an improver', () => {

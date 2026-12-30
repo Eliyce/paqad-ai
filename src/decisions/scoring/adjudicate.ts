@@ -196,7 +196,11 @@ function adjudicateLocked(
     leaves_behind: packet.leaves_behind?.[key],
     undo_class: packet.undo_class?.by_option?.[key],
   }));
-  const ranked = rankOptions(rankable);
+  const order = new Map(packet.options.map((entry, index) => [entry.option_key, index]));
+  const ranked =
+    flips.length === 0 && rankable.every((entry) => order.has(entry.option_key))
+      ? [...rankable].sort((a, b) => order.get(a.option_key)! - order.get(b.option_key)!)
+      : rankOptions(rankable);
   const best = ranked[0];
   const bestUndo = best.undo_class ?? packet.undo_class?.class;
   const retry = retryStatus(scores, packet.retries);
