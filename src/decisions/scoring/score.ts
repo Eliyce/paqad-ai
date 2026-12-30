@@ -164,6 +164,16 @@ export function recomputedStars(option: OptionScore): number | null {
   return rated.length === 0 ? null : Math.min(...rated);
 }
 
+export function scoresMatchAnswers(option: OptionScore): boolean {
+  const lensesMatch = option.lenses.every((entry) => {
+    const lens = lensByNumber(entry.lens);
+    if (lens === undefined) return false;
+    if (!entry.applicable) return entry.score === null;
+    return entry.score === lensScoreFor(lens, entry.answers);
+  });
+  return lensesMatch && recomputedStars(option) === option.stars;
+}
+
 export function weakestPointText(option: OptionScore): string {
   const weakest = weakestLens(option);
   if (weakest === undefined) return 'Not rated.';

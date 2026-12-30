@@ -211,7 +211,9 @@
   "findings": null,
   "decisions": {
     "pending": [],
-    "resolved": 0
+    "resolved": 0,
+    "resolved_rows": [],
+    "elsewhere": 0
   },
   "questions": null,
   "last_block": null,

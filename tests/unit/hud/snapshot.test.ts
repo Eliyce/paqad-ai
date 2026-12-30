@@ -266,13 +266,17 @@ describe('buildHudSnapshot', () => {
       track_record: null,
     });
     expect(snapshot.questions).toEqual({ asked: 2, answered: 1, auto_answered: 1, deferred: 0 });
-    expect(snapshot.decisions.pending).toEqual([
+    expect(snapshot.decisions.pending).toMatchObject([
       {
         id,
         category: 'fix.proof_method',
         question: 'How do we prove the copied phone survives a re-sync?',
+        score_state: 'unrated',
+        readable: true,
       },
     ]);
+    expect(snapshot.decisions.resolved_rows).toEqual([]);
+    expect(snapshot.decisions.elsewhere).toBe(0);
     expect(snapshot.headline).toMatchObject({
       row: 6,
       text: 'Waiting for your answer',

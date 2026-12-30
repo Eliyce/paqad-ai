@@ -25,6 +25,7 @@ import type { GateOwner } from '@/core/types/verification.js';
 import type { VerdictKind } from '@/verification/verdict-kind.js';
 
 import type { ChangeDiff } from './changed-files.js';
+import type { HudPendingDecision, HudResolvedRow } from './decision-rows.js';
 import type { HudChief, HudChiefRulings, HudSeat, HudTrackRecord } from './high-table-view.js';
 import type { RuleStopRecord } from './last-block.js';
 import type { HudVerdictRecord } from './receipt-file.js';
@@ -279,6 +280,60 @@ function rows<K extends string>(keys: readonly K[]) {
     },
   } as const;
 }
+
+const pendingDecision: JSONSchemaType<HudPendingDecision> = {
+  type: 'object',
+  required: needs<HudPendingDecision>()([
+    'id',
+    'category',
+    'question',
+    'at',
+    'file',
+    'lowest',
+    'score_state',
+    'waits',
+    'readable',
+  ]),
+  properties: {
+    id: text,
+    category: text,
+    question: text,
+    at: text,
+    file: text,
+    lowest: nullableNum,
+    score_state: { type: 'string', enum: ['rated', 'unrated', 'mismatch'] },
+    waits: nullableText,
+    readable: flag,
+  },
+};
+
+const resolvedDecision: JSONSchemaType<HudResolvedRow> = {
+  type: 'object',
+  required: needs<HudResolvedRow>()([
+    'id',
+    'question',
+    'chosen',
+    'who',
+    'at',
+    'lowest',
+    'score_state',
+    'review',
+    'file',
+    'readable',
+  ]),
+  properties: {
+    id: text,
+    question: text,
+    chosen: text,
+    who: { type: 'string', enum: ['ai', 'human', 'recorded'] },
+    at: text,
+    lowest: nullableNum,
+    score_state: { type: 'string', enum: ['rated', 'unrated', 'mismatch'] },
+    review: nullableText,
+    file: text,
+    readable: flag,
+  },
+};
 
 const table: JSONSchemaType<HudHighTable> = {
   type: 'object',
@@ -1155,10 +1210,17 @@ export const HUD_SNAPSHOT_JSON_SCHEMA: JSONSchemaType<HudSnapshot> = {
     }),
     decisions: {
       type: 'object',
-      required: needs<HudSnapshot['decisions']>()(['pending', 'resolved']),
+      required: needs<HudSnapshot['decisions']>()([
+        'pending',
+        'resolved',
+        'resolved_rows',
+        'elsewhere',
+      ]),
       properties: {
-        pending: rows(['id', 'category', 'question']),
+        pending: { type: 'array', items: pendingDecision },
         resolved: num,
+        resolved_rows: { type: 'array', items: resolvedDecision },
+        elsewhere: num,
       },
     },
     questions: orNull({
