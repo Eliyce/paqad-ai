@@ -166,9 +166,10 @@ suggestions go to `.paqad/mcp-recommendations.json`.
     specification until the next prompt or completion notice.
   - A second session that does not hold the change stores nothing.
   - `continue paqad` works in each case above, because it reads the open stage.
-  - An interrupt while `paqad-ai resume --continue` runs, or while a stage agent is live during a
-    continue, can still make a later continue say `already resumed`. Another interrupt after the
-    continue clears it. A new stage start clears it only once the session that continued is gone.
+  - An interrupt while `paqad-ai resume --continue` or the host's own auto-resume after a usage
+    limit runs, or while a stage agent is live during a continue, can still make a later continue
+    say `already resumed`. Another interrupt after the continue clears it. A new stage start clears
+    it only once the session that continued is gone.
 - **What was seen.** The input fields come from the Claude Code hooks page, not from a recording. On
   Claude Code 2.1.302 the plugin loads, the `Interrupt` entry is ignored with a warning, and the
   SessionStart and UserPromptSubmit hooks ran; the other hooks were not seen there. No real

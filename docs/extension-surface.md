@@ -682,7 +682,8 @@ next prompt, is dropped. No prompt, reply, `reason` or `via` text is stored.
   agent can go unrecorded. Expert seats write no `started` row, so an interrupt while
   they work can show `Interrupted` at specification until the next prompt or notice.
   A second session that does not hold the change stores nothing. `continue paqad`
-  works in every case, because it reads the open stage.
+  works in each case above, because it reads the open stage. An interrupt that lands
+  while a continue runs can make a later one say `already resumed`.
 - **Not seen live yet:** the hook input follows the Claude Code hooks page. No real
   `Interrupt` event was observed, so one hand check on 2.1.335 or later is open.
 
