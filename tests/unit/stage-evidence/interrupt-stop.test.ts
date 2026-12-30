@@ -581,6 +581,55 @@ describe('AC-54: the event table', () => {
   });
 });
 
+describe('AC-30: a continue after an interrupt in every order', () => {
+  type Step = 'interrupt' | 'prompt' | 'continue';
+
+  const orders = (steps: Step[]): Step[][] =>
+    steps.length === 0
+      ? [[]]
+      : [...new Set(steps)].flatMap((first) => {
+          const rest = steps.toSpliced(steps.indexOf(first), 1);
+          return orders(rest).map((order) => [first, ...order]);
+        });
+
+  const cases = [
+    ...orders(['interrupt', 'prompt', 'continue', 'interrupt']),
+    ...orders(['interrupt', 'continue', 'continue', 'interrupt']),
+  ].map((order) => ({ order, name: order.join(', ') }));
+
+  it.each(cases)('$name: the next continue restarts, and a repeated one does not', ({ order }) => {
+    for (const running of [-1, ...order.keys()]) {
+      if (running >= 0 && (order[running] !== 'continue' || !order[running + 1])) continue;
+      const { root } = opened();
+      const label = `step ${running} still runs at the next step`;
+      let interruptedAt = -1;
+      let starts = 0;
+      const go = (index: number): void => {
+        const step = order[index] ?? 'continue';
+        if (step === 'prompt') prompt(root, index);
+        if (step === 'interrupt') {
+          esc(root, index);
+          interruptedAt = index;
+          starts = 0;
+        }
+        if (step !== 'continue') return;
+        if (index === running) onceAtLock('.continue.lock', () => go(index + 1));
+        const text = resume(root, index)!;
+        const newerInterrupt = interruptedAt > index;
+        if (text.includes('restart planning') && !newerInterrupt) starts += 1;
+        expect(starts, label).toBe(newerInterrupt ? 0 : 1);
+        expect(text.includes('interrupted again'), label).toBe(newerInterrupt);
+      };
+      for (let index = 0; index < order.length + 2; index += 1) {
+        go(index);
+        if (index !== running) continue;
+        if (seam.whileWaiting === null) index += 1;
+        seam.whileWaiting = null;
+      }
+    }
+  });
+});
+
 describe('recording an interrupt', () => {
   it.each(['stop', 'permission_denied', 'rewind', 'other', 'a-later-value', undefined])(
     'AC-16 AC-39: reason %s stores the cause, the change, the stage and the time, and nothing else',
