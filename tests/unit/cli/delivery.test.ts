@@ -243,6 +243,35 @@ describe('paqad-ai deliver', () => {
     expect(featureBranch(root, dir)).toBe(before);
   });
 
+  it('AC-14 refuses to open the PR while a decision file of the change is uncommitted', async () => {
+    const dir = openFeatureChange(root, 'ses-deliver', { adapter: 'claude-code', title: 'T' });
+    const { id } = createPendingDecision(root, {
+      category: 'architecture-path',
+      title: 'Where should review results live?',
+      context: 'c',
+      options: [
+        { option_key: 'a', label: 'A' },
+        { option_key: 'b', label: 'B' },
+      ],
+      change: featureChangeKey(dir),
+    });
+    const base = okShell().shell;
+    const calls: string[] = [];
+    const shell: DeliveryShell = {
+      async run(command, args) {
+        calls.push(`${command} ${args[0]}`);
+        if (args[0] === 'status') {
+          return { stdout: `?? .paqad/decisions/pending/${id}.json\n`, stderr: '', exitCode: 0 };
+        }
+        return base.run(command, args);
+      },
+    };
+    const result = await runDeliver(baseDeps(root, { dirName: dir, shell }));
+    expect(result.exitCode).toBe(1);
+    expect(result.output).toContain('Decision files of this change are not committed yet');
+    expect(calls).not.toContain('git push');
+  });
+
   it('saves push, PR and CI on the change after a delivery', async () => {
     const dir = openFeatureChange(root, 'ses-deliver', { adapter: 'claude-code', title: 'T' });
     const result = await runDeliver(

@@ -11,3 +11,4 @@ export * from './score-check.js';
 export * from './score.js';
 export * from './sensitive.js';
 export * from './types.js';
+export * from './commit-check.js';
