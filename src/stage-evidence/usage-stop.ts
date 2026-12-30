@@ -705,11 +705,19 @@ function describe(outcome: DescribedOutcome, now: Date, liveAgents: readonly str
   return lines;
 }
 
-function contextFor(lines: readonly string[], stage: string): string {
+function contextFor(
+  lines: readonly string[],
+  stage: string,
+  liveAgents: readonly string[],
+): string {
+  const onlyWhen =
+    liveAgents.length > 0
+      ? ' only when it has not ended and no stage agent named above still runs it or can be resumed for it'
+      : '';
   return [
     `[paqad] Continue after a stop. ${lines[0]}`,
     ...lines.slice(1).map((line) => (line.startsWith('  ') ? line : `[paqad] ${line}`)),
-    `[paqad] Run the ${stageWords(stage)} stage again (its stage begin, then its stage agent); do not run a finished stage again.`,
+    `[paqad] Run the ${stageWords(stage)} stage again (its stage begin, then its stage agent)${onlyWhen}; do not run a finished stage again.`,
   ].join('\n');
 }
 
@@ -779,8 +787,9 @@ export function continueLane(projectRoot: string, input: ContinueInput): Continu
       resets_at: resetsAt,
       early: resetsAt !== null && now.getTime() < Date.parse(resetsAt),
     };
-    const lines = describe(outcome, now, liveAgentLines(rows, sessionId));
-    const context = contextFor(lines, stage);
+    const liveAgents = liveAgentLines(rows, sessionId);
+    const lines = describe(outcome, now, liveAgents);
+    const context = contextFor(lines, stage, liveAgents);
     const clearedAt = (input.startedAt ?? now).toISOString();
     for (const other of usageStopSessions(projectRoot)) {
       if (other === safeSessionId(sessionId)) continue;

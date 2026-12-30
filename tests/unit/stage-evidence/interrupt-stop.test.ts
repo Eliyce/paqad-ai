@@ -433,6 +433,9 @@ describe('AC-54: the event table', () => {
     expect(outcome.context).toMatch(
       /First check whether stage agent agent-7 .*still runs.*wait for it.*resume it.*dispatch a new one only when the host reports it gone/s,
     );
+    expect(outcome.context!.split('\n').at(-1)).toBe(
+      '[paqad] Run the planning stage again (its stage begin, then its stage agent) only when it has not ended and no stage agent named above still runs it or can be resumed for it; do not run a finished stage again.',
+    );
     expect(shown(root)).toBe('running');
   });
 
