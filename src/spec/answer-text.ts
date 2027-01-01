@@ -11,6 +11,8 @@ export interface AnsweredChoice {
   label: string;
   spec_edits: SpecEdit[] | undefined;
   from_search: boolean;
+  answered_at?: string;
+  overrules?: string;
 }
 
 export const CHOICES_HEADING = '## Choices';

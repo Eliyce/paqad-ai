@@ -23,7 +23,7 @@ import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
 import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { recoverAnswers, specLineWriter } from '@/spec/answer-lines.js';
-import { choicesBrief } from '@/spec/choice-search.js';
+import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
 import { readChoiceRecord } from '@/spec/choice-record.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { searchBlockers } from '@/spec/search-blockers.js';
@@ -231,6 +231,68 @@ describe('an answer writes its spec lines', () => {
     expect(text()).toBe(saved ? after : before);
     expect(existsSync(pending)).toBe(!saved);
     expect(journals()).toEqual([]);
+  });
+
+  it('INV-1: an answered line that is put back as it was is searched again', () => {
+    const [id] = search({ found: [finding()] }).questions;
+    answer(id!, 'Keep for ever');
+    expect(blockers()).toEqual([]);
+    writeFileSync(join(root, 'spec.md'), text().replace(KEEP, EXPIRE));
+    const [line] = blockers();
+    expect(line).toContain('The spec changed after the search');
+    expect(line).toContain(EXPIRE);
+    const brief = asFinder(root, SES, () => choicesBrief(root, dir, 'spec.md'), 'finder-2');
+    expect(brief.judge_decisions).toMatchObject([{ decision_id: id, chosen: 'Keep for ever' }]);
+    expect(brief.spec_lines.map((entry) => entry.text)).toContain(EXPIRE);
+    asFinder(
+      root,
+      SES,
+      () =>
+        recordChoices(root, dir, {
+          decisions: [{ decision_id: id, verdict: 'differs', spec_words: 'after 30 days' }],
+        }),
+      'finder-2',
+    );
+    expect(blockers()).toEqual([expect.stringContaining('Make the spec say what the chosen')]);
+  });
+
+  it('INV-1: an answer whose choice line was taken out is searched again', () => {
+    const [id] = search({ found: [finding()] }).questions;
+    answer(id!, 'Keep for ever');
+    const without = text()
+      .split('\n')
+      .filter((line) => !line.includes(`Source: ${id}`));
+    writeFileSync(join(root, 'spec.md'), [...without, 'No choices: none.', ''].join('\n'));
+    expect(blockers()[0]).toContain('How long are drafts kept?');
+  });
+
+  it('AC-57: a new heading that states behaviour is searched after an answer', () => {
+    const [id] = search({ found: [finding()] }).questions;
+    answer(id!, 'Keep for ever');
+    writeFileSync(join(root, 'spec.md'), `${text()}\n## Drafts are deleted after 30 days\n`);
+    expect(blockers()[0]).toContain('## Drafts are deleted after 30 days');
+  });
+
+  it('AC-57: the finder gets the text around a removed line', () => {
+    search({});
+    writeFileSync(join(root, 'spec.md'), text().replace(EXPIRE, ''));
+    const brief = asFinder(root, SES, () => choicesBrief(root, dir, 'spec.md'), 'finder-2');
+    expect(brief.spec_lines.map((entry) => entry.text)).toContain(HEADING);
+  });
+
+  it('AC-59: an overrule that brings the line back asks the closed second finding', () => {
+    const second = finding('Who may delete a draft?');
+    const [id] = search({ found: [finding(), second] }).questions;
+    const keep = keyOf(id!, 'Delete after 30 days');
+    answer(id!, 'Keep for ever', { decidedBy: { kind: 'ai', agent: 'paqad-auto' } });
+    expect(readChoiceRecord(root, dir)!.found[1]!.settled).toBe(true);
+    overruleDecision(root, id!, keep, 'Too much space', SES, specLineWriter(root));
+    const again = readChoiceRecord(root, dir)!.found[1]!;
+    expect(again.settled).toBeUndefined();
+    expect(readPendingContractPacket(root, again.decision_id!)!.title).toBe(
+      'Who may delete a draft?',
+    );
+    expect(blockers()).toEqual([expect.stringContaining(`Answer ${again.decision_id} first`)]);
   });
 
   it('AC-56: an overrule before the freeze takes the old lines out and writes the new ones', () => {

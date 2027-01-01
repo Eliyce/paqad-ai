@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { sharedLineText } from '@/core/text/choice-line.js';
+import { NO_CHOICES_LINE, sharedLineText } from '@/core/text/choice-line.js';
 import { slugifyAscii } from '@/core/text/trim-char.js';
 import type { SpecChoice } from '@/core/types/feature-spec.js';
 import { createPendingDecision, readContractDecisions } from '@/decisions/authoring.js';
@@ -46,7 +46,13 @@ import {
   SEARCH_ORIGIN,
   type AnsweredPacket,
 } from './choice-answers.js';
-import { applySpecEdits, isAnswerChoiceLine, type AnsweredChoice } from './answer-text.js';
+import {
+  answerChoiceText,
+  applySpecEdits,
+  CHOICES_HEADING,
+  isAnswerChoiceLine,
+  type AnsweredChoice,
+} from './answer-text.js';
 import { extractChoices } from './spec-choices.js';
 
 const QUOTE_VERDICTS: readonly QuoteVerdict[] = ['yes', 'no', 'unsure'];
@@ -64,19 +70,62 @@ export interface SpecState {
   decisions_due: string[];
 }
 
-function editKeys(answers: readonly AnsweredChoice[], side: 'before' | 'after'): Set<string> {
-  return new Set(
-    answers.flatMap((answer) =>
-      (answer.spec_edits ?? []).flatMap((edit) => {
-        const text = edit[side];
-        return text === null ? [] : [lineKey({ heading: edit.heading, text })];
-      }),
-    ),
-  );
+const maskedKey = (line: SearchLine): string =>
+  lineKey({ heading: line.heading.trimEnd(), text: maskPrivateText(line.text.trimEnd()) });
+
+const swapped = (edits: readonly SpecEdit[]): SpecEdit[] =>
+  edits.map(({ heading, before, after }) => ({ heading, before: after, after: before })).reverse();
+
+const readAt = (record: ChoiceRecord): string => record.read_at ?? record.runs.at(-1)?.at ?? '';
+
+function answersSince(record: ChoiceRecord, all: readonly AnsweredChoice[]): AnsweredChoice[] {
+  return all
+    .filter((answer) => (answer.answered_at ?? '') >= readAt(record))
+    .sort((a, b) => (a.answered_at ?? '').localeCompare(b.answered_at ?? ''));
 }
 
-const masked = (line: SearchLine): string =>
-  lineKey({ heading: line.heading, text: maskPrivateText(line.text) });
+interface ExpectedLines {
+  read: Map<string, SearchLine>;
+  written: Map<string, SearchLine>;
+}
+
+function expectedLines(
+  record: ChoiceRecord,
+  later: readonly AnsweredChoice[],
+  all: readonly AnsweredChoice[],
+): ExpectedLines {
+  const read = new Map(record.lines.map((line) => [lineKey(line), line]));
+  const written = new Map<string, SearchLine>();
+  const apply = ({ heading, before, after }: SpecEdit): void => {
+    if (before !== null) {
+      const gone = maskedKey({ heading, text: before });
+      written.delete(gone);
+      for (const [key, line] of read) if (maskedKey(line) === gone) read.delete(key);
+    }
+    if (after !== null) {
+      const line = { heading: heading.trimEnd(), text: after.trimEnd() };
+      written.set(maskedKey(line), line);
+    }
+  };
+  for (const answer of later) {
+    const old = all.find((entry) => entry.decision_id === answer.overrules);
+    swapped(old?.spec_edits ?? []).forEach(apply);
+    (answer.spec_edits ?? []).forEach(apply);
+  }
+  return { read, written };
+}
+
+function missingChoiceLines(
+  choices: readonly SpecChoice[],
+  answers: readonly AnsweredChoice[],
+): SearchLine[] {
+  const named = new Set(
+    choices.flatMap(({ source }) => (source?.kind === 'decision' ? [source.decision_id] : [])),
+  );
+  return answers
+    .filter((answer) => !named.has(answer.decision_id))
+    .map((answer) => ({ heading: CHOICES_HEADING, text: answerChoiceText(answer) }));
+}
 
 export function specState(
   markdown: string,
@@ -86,31 +135,37 @@ export function specState(
 ): SpecState {
   const current = specLines(markdown);
   const choices = extractChoices(markdown).listed;
-  const written = editKeys(answers, 'after');
-  const gone = new Set([
-    ...editKeys(answers, 'before'),
-    ...editKeys(overruled, 'before'),
-    ...editKeys(overruled, 'after'),
+  const all = [...overruled, ...answers];
+  const later = answersSince(record, all);
+  const standing = later.filter((answer) => answers.includes(answer));
+  const { read, written } = expectedLines(record, later, all);
+  const headings = new Set([
+    ...later.flatMap((answer) => (answer.spec_edits ?? []).map((edit) => edit.heading.trimEnd())),
+    ...(later.length > 0 ? [CHOICES_HEADING] : []),
   ]);
-  const headings = new Set(
-    answers.flatMap((answer) => (answer.spec_edits ?? []).map((edit) => edit.heading)),
-  );
   const exact = new Set(
-    answers.filter((answer) => answer.spec_edits !== undefined).map((a) => a.decision_id),
+    standing.filter((answer) => answer.spec_edits !== undefined).map((a) => a.decision_id),
   );
-  const withAnswer = answers.some((answer) => answer.from_search);
-  const unread = linesNotIn(current, record.lines).filter(
+  const unread = current.filter(
     (line) =>
-      !written.has(masked(line)) &&
-      !isAnswerChoiceLine(line.text, answers) &&
-      !(line.text === line.heading && (headings.has(line.text) || withAnswer)),
+      !read.has(lineKey(line)) &&
+      !written.has(maskedKey(line)) &&
+      !isAnswerChoiceLine(line.text, standing) &&
+      !(line.text === line.heading && headings.has(line.text)),
   );
-  const removed = linesNotIn(record.lines, current).filter(
-    (line) =>
-      !gone.has(masked(line)) &&
-      !isAnswerChoiceLine(line.text, overruled) &&
-      !(withAnswer && /No choices:/iu.test(line.text)),
-  );
+  const now = new Set(current.map(lineKey));
+  const nowMasked = new Set(current.map(maskedKey));
+  const removed = [
+    ...[...read].flatMap(([key, line]) =>
+      now.has(key) ||
+      isAnswerChoiceLine(line.text, overruled) ||
+      (later.length > 0 && NO_CHOICES_LINE.test(line.text))
+        ? []
+        : [line],
+    ),
+    ...[...written].flatMap(([key, line]) => (nowMasked.has(key) ? [] : [line])),
+    ...missingChoiceLines(choices, standing),
+  ];
   const changed = unread.length + removed.length > 0;
   const rewritten = new Set(
     extractChoices(unread.map((line) => line.text).join('\n')).listed.map((c) => c.choice_id),
@@ -143,6 +198,7 @@ interface BriefState {
   kind: 'full' | 'follow-up';
   spec_file: string;
   request_hash: string;
+  read_at: string;
   lines: SearchLine[];
   shown: SearchLine[];
   quotes: string[];
@@ -206,6 +262,17 @@ function around(lines: readonly SearchLine[], unread: readonly SearchLine[]): Se
   );
 }
 
+function shownLines(
+  lines: readonly SearchLine[],
+  record: ChoiceRecord,
+  state: SpecState,
+): SearchLine[] {
+  const near = new Set(
+    [...around(lines, state.unread), ...around(record.lines, state.removed)].map(lineKey),
+  );
+  return lines.filter((line) => near.has(lineKey(line)));
+}
+
 function decisionTexts(projectRoot: string, ids: readonly string[]) {
   const packets = new Map(
     readContractDecisions(projectRoot).map(({ packet }) => [packet.id, packet]),
@@ -246,8 +313,9 @@ export function choicesBrief(projectRoot: string, dirName: string, specFile?: st
     kind: full ? 'full' : 'follow-up',
     spec_file: file,
     request_hash: requestHash(request),
+    read_at: new Date().toISOString(),
     lines,
-    shown: state === null ? lines : around(lines, state.unread),
+    shown: state === null ? lines : shownLines(lines, record!, state),
     quotes: (state?.quotes_due ?? listed.filter((choice) => choice.source?.kind === 'request')).map(
       (choice) => choice.choice_id,
     ),
@@ -560,6 +628,7 @@ export function recordChoices(
   const record: ChoiceRecord = {
     spec_file: brief.spec_file,
     request_hash: brief.request_hash,
+    read_at: brief.read_at,
     runs: [...(before?.runs ?? []), { kind: brief.kind, at: now().toISOString(), ...who }],
     lines: brief.lines,
     added: before === null ? [] : [...before.added, ...linesNotIn(brief.lines, before.lines)],

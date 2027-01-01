@@ -48,6 +48,7 @@ export interface ChoiceRecord {
   spec_file: string;
   request_hash: string;
   runs: SearchRun[];
+  read_at?: string;
   lines: SearchLine[];
   added: SearchLine[];
   found: FoundChoice[];

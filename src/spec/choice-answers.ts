@@ -7,7 +7,11 @@ import type { AnsweredChoice } from './answer-text.js';
 export const SEARCH_ORIGIN = 'choice-search';
 
 export function answeredChoice(
-  packet: Pick<ResolvedContractDecision, 'id' | 'title' | 'options'> & { origin?: string },
+  packet: Pick<ResolvedContractDecision, 'id' | 'title' | 'options'> & {
+    origin?: string;
+    answered_at?: string;
+    overrules?: string;
+  },
   chosen: string,
 ): AnsweredChoice {
   const option = packet.options.find((entry) => entry.option_key === chosen);
@@ -18,6 +22,8 @@ export function answeredChoice(
     label: option?.label ?? chosen,
     spec_edits: option?.spec_edits,
     from_search: packet.origin === SEARCH_ORIGIN,
+    answered_at: packet.answered_at,
+    overrules: packet.overrules,
   };
 }
 
@@ -25,11 +31,15 @@ export interface AnsweredPacket {
   title?: string;
   question?: string;
   chosen?: string;
-  human_response?: { chosen_option_key?: string | null } | null;
+  resolved_at?: string;
+  human_response?: { chosen_option_key?: string | null; responded_at?: string } | null;
 }
 
 export const chosenOption = (packet: AnsweredPacket): string | null =>
   packet.chosen ?? packet.human_response?.chosen_option_key ?? null;
+
+export const answeredAt = (packet: AnsweredPacket): string =>
+  packet.resolved_at ?? packet.human_response?.responded_at ?? '';
 
 export const questionOf = (packet: AnsweredPacket): string => packet.title ?? packet.question ?? '';
 
@@ -47,7 +57,10 @@ export function answeredChoices(
     const answered = packet as unknown as ResolvedContractDecision;
     const chosen = chosenOption(answered);
     if (status !== 'resolved' || packet.change !== change || chosen === null) continue;
-    const answer = answeredChoice({ ...answered, title: questionOf(answered) }, chosen);
+    const answer = answeredChoice(
+      { ...answered, title: questionOf(answered), answered_at: answeredAt(answered) },
+      chosen,
+    );
     if (!writesSpecLines(answer)) continue;
     (overruledBy(projectRoot, packet.id) === null ? answers : overruled).push(answer);
   }

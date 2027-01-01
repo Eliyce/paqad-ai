@@ -231,7 +231,13 @@ export function specLineWriter(projectRoot: string): SpecLineWriter {
         settleJournal(projectRoot, journal);
       }
     });
-    askFound(projectRoot, dirName, (choice) => choice.waits_for === answer.decision_id);
+    askFound(
+      projectRoot,
+      dirName,
+      (choice) =>
+        choice.waits_for === answer.decision_id ||
+        (change.overrules !== undefined && choice.settled === true),
+    );
     return saved;
   };
 }
