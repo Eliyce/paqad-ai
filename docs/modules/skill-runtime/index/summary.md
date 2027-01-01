@@ -75,7 +75,9 @@ while risk and scope are left to the model). The reasons below are not obvious f
   that form. `create.mjs` also prints `earlier_check`, with the earlier titles and the method from
   `references/earlier-answers.md`, so listing them stays a script's job and judging them
   stays the skill's. The skill reads up to 5 in full with `paqad-ai decision check <id> --read`,
-  and it only suggests: a person approves.
+  and it only suggests: a person approves. With auto on, `resolve.mjs` refuses an answer while a step
+  is left, the same as the CLI, and takes `--early <reason>`. It also
+  refuses a question whose options write spec lines, and names `paqad-ai decision` for that.
 - **Rule scripts.** `rule-analyzer/scripts/analyze.mjs` imports the compiled engine through the
   package self-reference rather than calling a CLI verb. `record-conflicts.mjs` exists because a
   deterministic reconciler cannot decide that two rules contradict; the analyzer's semantic pass

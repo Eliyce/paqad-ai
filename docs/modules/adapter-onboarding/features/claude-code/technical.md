@@ -198,8 +198,8 @@ suggestions go to `.paqad/mcp-recommendations.json`.
   `.claude/agents/.gitignore`. It writes no launcher: teammates get paqad from the plugin and a cloud
   session from its environment setup commands. When the files still need committing, the notes add
   the cloud setup command with the team version (`cloudSetupNote`, from `teamVersion` and
-  `cloudSetupCommand` in `src/update/update-policy.ts`). The 13 paqad agents (6 stage, 2 High
-  Table, 5 onboarding) in `.claude/agents/paqad-*.md` are written for every Claude Code project,
+  `cloudSetupCommand` in `src/update/update-policy.ts`). The 17 paqad agents (6 stage, 2 High
+  Table, 3 rating, 1 choice finder, 5 onboarding) in `.claude/agents/paqad-*.md` are written for every Claude Code project,
   team setup on or off, with the managed marker, and are git-ignored by the `paqad-*` pattern, never
   committed.
 - **Where stage agents come from.** paqad's Claude Code stage and High Table agents ship in

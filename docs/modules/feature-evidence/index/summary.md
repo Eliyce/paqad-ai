@@ -81,9 +81,10 @@ change, so the live feature-development stage spine is untouched:
 | `plan.json` | always | `paqad-ai plan compile` |
 | `specification.json` | always | `paqad-ai spec freeze` |
 | `spec.md` | always | `paqad-ai spec freeze` (the signed source, header in front matter) |
-| `request.md` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai spec pipeline start` |
+| `request.md` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai stage start`, `stage begin` or `stage request` with `--request-file` (on any lane), and `paqad-ai spec pipeline start`. Later text is added and marked, never written over |
 | `clarification.json` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai spec pipeline` (label + questions) |
 | `experts.json` | `spec_pipeline_enabled` + `spec_pipeline_experts_enabled` (both on by default), graduated or full lane; the standing experts are seated only on the lanes in `spec_pipeline_experts_lanes` (default `full`), so a graduated roster may be empty | `paqad-ai spec pipeline experts` |
+| `choices.json` | checked-when-present | `paqad-ai spec choices record` (the search for choices nobody decided) |
 | `high-table.jsonl` | checked-when-present | `paqad-ai spec pipeline experts` (record, brief, context, notes, synthesis) + SubagentStop hook |
 | `cost.json` | checked-when-present | Stop and SubagentStop hooks (record-only) |
 | `decisions.json` | checked-when-present | `paqad-ai decision resolve` (decisions index) |
@@ -478,7 +479,7 @@ holds: no stage runs, every mandatory stage is complete or redone, checks are gr
 on record and no judged required gate of the work fails. It does not wait for a commit, a push, a
 pull request or CI; those live in the delivery rail. While the open PR's CI is pending it reads
 row 14 `Coding Done: Watching CI`. The merge rows are gone, and the Committed and PR open words
-fold into `Done`. Any pending decision of the change reads row 6 `Waiting for your answer`. The reasons of gates that were
+fold into `Done`. A question of this change that waits for a person reads row 6 `Waiting for your answer`; one still being rated does not. When the work is done but a question is being rated or a choice is not recorded, row 17 reads `Stages done: 1 question being rated, 1 choice not recorded` instead of Done. The reasons of gates that were
 never judged (the fast lane's implementation review) and paqad's record gaps go to the gap line as
 `paqad could not prove ...`. Rows 9 (PR closed), 10 (CI failed on the open PR's current head) and
 11 (push failed) still lead over Done. A verdict with every stage ended but one unproven reads row
@@ -511,7 +512,21 @@ already finished, and the mod draws Paqad Getting Ready only for this reason.
   (specification, development, review, checks or documentation sync; an unknown gate waits for
   checks). A gate row before its stage ended, or with no end at all, reads `not-judged`, and no
   flag derives from it.
-- **Decisions.** `decisions.pending` holds only packets whose `change` is this change's key.
+- **Decisions.** The snapshot sorts every choice of the change into four groups
+  (`src/hud/decision-rows.ts` and `src/hud/choice-rows.ts`):
+  - `not_recorded`: a choice with no decision yet, from a plan entry that is no known decision or a
+    finding of the search, such as one that waits for another answer about the same line. Each has its text, its place and, before the freeze, the next step.
+  - `rating`: a question with a step left before it reaches a person, with `step` and `retry`. The step comes from
+    the same function the decision commands use. With auto off, a question with rating steps left
+    also shows as being rated.
+  - `pending`: a question that waits for a person. With auto on, `waits_reason` says why auto did not
+    take it. A file that cannot be read stays here.
+  - `resolved_rows`, with the `resolved` count: answered questions, and who answered (`ai`, `human`, `recorded` or `earlier`).
+
+  An answered decision of another change counts only when this change's plan or spec names it, and then reads
+  `earlier`, as an answer from a standing answer does. Other open questions are only counted, in `elsewhere`. `no_choices` is true when the frozen
+  spec says no choice was made. `rating`, `not_recorded`, `no_choices` and `waits_reason` are optional, so a
+  snapshot from an older version stays valid and shows its waiting and decided groups.
 - **Ship.** `ship.commits` counts only this change's own commits (`own_shas` from
   `computeCommitSplit`); `ship.commit_list` lists every delivery commit with `own` true, false
   or (for a split written before shas were kept) null. `ship.pr` is this change's pull request
@@ -569,7 +584,7 @@ the overflow. It is `null` when neither scan left a row. A scan with no row read
 never `clean`. An open finding raises a flag (`2 rule findings are open.`, `1 near-copy of
 existing code is open.`), so the band shows findings only as a count in the flag pill.
 
-- **Who writes it.** The verbs that move a change (`decision create|resolve`, `rules load`,
+- **Who writes it.** The verbs that move a change (every `decision` verb, `spec choices record`, `rules load`,
   `lane set`, `route set`, `stage`, `plan compile`, `spec pipeline experts …`,
   `spec freeze`, `review record`, `checks run`, `delivery-link`, `deliver`) through one
   commander post-action hook, and the hooks `agent-entry-prompt-gate`, `stage-writer`,
@@ -577,6 +592,8 @@ existing code is open.`), so the band shows findings only as a count in the flag
   `capability-gate completion` at their exit, after the decision is final
   (`runtime/hooks/lib/hud-snapshot.mjs`). `capability-gate pre-mutation` does not refresh:
   it runs before every edit and nothing it records reaches the snapshot yet.
+  An answer in Approvals refreshes the snapshot too. An answer given through the decision skill's own
+  `scripts/resolve.mjs` does not pass the CLI, so it shows when the turn ends.
 - **Never changes a decision.** Every write is atomic (temp file, then rename) and
   best-effort; a failure is logged to `.paqad/logs/hook-failures.log`. Measured cost on the
   stage-writer hook: about 43 ms per run. Building the snapshot only reads the shared session
@@ -634,7 +651,7 @@ network, and starts no process.
   colour and the headline, and one plain-image Svg strip of the stages, the High Table and the
   delivery steps the change's policy takes. A live state breathes and its clock ticks on a 400 ms
   tick that runs only while something live is drawn. Close asks inline. A record paqad cannot read
-  says so in coral. The Ledger on Desktop has equal tabs (Trust, High Table, Delivery, Record, Cost),
+  says so in coral. The Ledger on Desktop has equal tabs (Trust, High Table, Delivery, Record, Cost, Decisions),
   and `Answer in chat` fills the prompt box. The full design is in
   [the HUD design doc](../../../instructions/design-system/hud.md).
 - **The live card.** While the table sits, a card is drawn over the change's first
@@ -643,7 +660,7 @@ network, and starts no process.
   then the chief's ruling in counts.
 - **The paqad Ledger** (`runtime/claude-plugin/mod/pane.ts`, the tab lines in `tabs.ts`). The pane
   is titled paqad Ledger, with the subtitle what happened, with proof, and its tabs read Trust,
-  High Table, Ships, Record and Cost. It opens on Trust unless a tab was picked, and opens itself
+  High Table, Ships, Record, Cost and Decisions. It opens on Trust unless a tab was picked, and opens itself
   once per change. Trust shows the verdict or Not judged yet, the gate ring, every gate in words
   (`pass`, `fail`, `not judged yet`, `did not run`, `not required`), the claims with the tests
   that prove them and the flags. Ships shows Edit, own commits and inherited ones marked "on the
@@ -683,8 +700,9 @@ network, and starts no process.
   `/paqad trust`, `/paqad ships` (also `/paqad delivery`) and `/paqad record` (the same lines as
   those tabs), `/paqad show` (brings a minimised, closed or hidden band back) and `/paqad hide`
   (hides it in this project). When another plugin already owns `/paqad`, the HUD still binds and
-  its command is `/paqad-hud`, with every hint naming it. `/paqad decisions` lists every pending packet
-  in the repo, labelled in this repo, while the band shows only this change's. Each answer comes
+  its command is `/paqad-hud`, with every hint naming it. `/paqad decisions` prints the
+  counts of the band, then the same four groups in the same order as the Decisions tab. Questions of other changes are
+  only counted, as `Waiting in other changes: <n>`. Each answer comes
   from files already on disk, so it costs no model turn.
 - **The `hud_view` setting.** The paqad config key `hud_view` (env `PAQAD_HUD_VIEW`, on by
   default) turns the band off. The mod reads it the same way it reads `paqad_enable`: the env
@@ -1059,13 +1077,14 @@ obvious from its code, grouped by file.
 - **`hud/receipt-file.ts`.** The Stop hook computes the full receipt but prints little of it, so
   the backstop writes it to the session's HUD files for the HUD and `/paqad receipt`. A turn that
   was not checked (a skip verdict, or no gates and no decided kind, which would otherwise derive
-  to Safe to merge) writes nothing, so the last real verdict stays on screen.
+  to Safe to merge) writes nothing, so the last real verdict stays on screen. Below the receipt it
+  lists the choices of the spec with their sources, and the decisions of the plan.
 - **`hud/refresh.ts`.** A verb path refreshes when it equals a listed path or starts with one
   followed by a space, so `spec pipeline experts` covers its subcommands.
 - **`stage-isolation/agent-writer.ts`.** Stage agents are written only at user scope
   (`~/.claude/agents`, `~/.codex/agents`) and does not use the project-scoped
   `BaseAdapter.generateAgents()`. The one project copy is `.claude/agents/paqad-*.md`: paqad writes
-  the 13 Claude agents there for every Claude Code project with a managed marker and git-ignores them
+  the 17 Claude agents there for every Claude Code project with a managed marker and git-ignores them
   by pattern, and the agent completion check skips a project copy that is an exact
   generated copy. The writer is synchronous so the synchronous `bootstrapFramework` can call it; the
   templates use no custom Handlebars helpers. The plugin build renders its Claude agents through the

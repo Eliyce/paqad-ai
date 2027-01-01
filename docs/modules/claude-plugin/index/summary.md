@@ -20,6 +20,8 @@ clones the plugin repo. A cloud session uses the npm package from its setup comm
 - Developer skills, written by hand: `onboard`, `join`, `dashboard`. `onboard` runs the
   staged onboarding journey (`paqad-ai onboarding next` in a loop) and the HUD mod shows its
   progress card; the plugin also ships the five `paqad-onboarding-*` agents the journey dispatches.
+  They are 5 of the 17 agents in `runtime/claude-plugin/agents/`: 6 stage agents, 2 High Table agents, 3 rating
+  agents, the choice finder (`paqad-choice-finder`) and these 5.
 - Product-owner discovery skills, generated from `plugins/discovery`: `start`, `discover`,
   `ask`, `refine-ticket`, `size-work`, `plan-sprint`, `get-connected`, `understand-idea`,
   `ground-in-project`, `shape-idea`, `decide-together`, `write-tickets`, `check-tickets`,
@@ -168,8 +170,16 @@ call, so a static reader sees it:
   and keeps the finished ids per change in the `agentsFinished` atom, so the count covers the
   current change only. `Waiting for your answer` still wins, and `headline.ts` falls back to the
   snapshot headline when nothing runs.
-- It adds a Decisions tab, last in the Ledger, that lists every waiting and decided question of the
-  change. The snapshot carries `pending`, the `resolved` count, `resolved_rows` and `elsewhere`, built
+- It adds a Decisions tab, last in the Ledger, that shows every choice of the change in one of four
+  groups, in this order: not recorded, being rated, waiting for you, decided. Each heading has its
+  count, and an empty group has no heading. On Claude Code Desktop the band has a button with the same counts, such as
+  `Decisions: 9 decided, 1 being rated, 2 waiting, 1 not recorded`. It opens the tab.
+  `decision-counts.ts` counts once for the band, the tab, the Record tab, the terminal list and `/paqad decisions`.
+  Only a question that waits for a person says `Waiting for your answer` and plays the sound. With
+  auto off, a question with rating steps left is also shown as being rated.
+- The tab reads these lists from the snapshot: `rating`, `pending`, `resolved_rows` with the `resolved` count,
+  `not_recorded`, `no_choices` and `elsewhere`. A snapshot from an older version has no `rating` and no
+  `not_recorded`, and shows its waiting and decided groups. The decision rows are built
   in `src/hud/decision-rows.ts`, which adds the five recorded answers up again and marks a stored
   score that does not match. The full packet stays out of the snapshot: `decisions-tab.ts` reads one
   packet with `readText` when a row opens. Stars are the lowest lens, drawn by `stars(score)` in
@@ -272,11 +282,15 @@ Hooks (app), and asks you to start a new session.
 - `hooks/hooks.json` is generated at assembly from the codex-cli hook chain with
   `${PLUGIN_ROOT}`, and each hook also carries a `commandWindows` with `%PLUGIN_ROOT%`. The Windows
   commands ship but are not tested by hand.
-- Codex plugins cannot carry agents, so the plugin's SessionStart writes the 13 paqad agents
+- Codex plugins cannot carry agents, so the plugin's SessionStart writes the 17 paqad agents
   into `.codex/agents/paqad-*.toml` and their recipes into `.agents/skills/paqad-*-recipe/`,
   both git-ignored, in any project set up for paqad (onboarded by any route, or with an
   onboarding journey in progress). It says once to restart Codex when it first writes them. In a
   project not set up, it writes nothing and adds one line pointing at `paqad-ai onboard`.
+- On Codex the edit limit of `paqad-choice-finder` is only an instruction. A Codex agent file carries
+  no tool list, so nothing stops it from editing a file with `apply_patch`. The write guard looks at
+  shell commands only. In Claude Code its tools are Read, Grep, Glob and Bash. Everywhere, paqad's own
+  commands refuse it when it tries to answer, rate, improve, check or overrule a decision, run auto or freeze the spec.
 - Codex does not put the plugin's launcher on PATH. When `paqad-ai` does not resolve,
   SessionStart says once per session how to run it from the plugin, and each agent file carries
   the same command.
