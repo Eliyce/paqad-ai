@@ -24,6 +24,8 @@ import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledg
 import { recoverAnswers, specLineWriter } from '@/spec/answer-lines.js';
 import { readChoiceFacts } from '@/spec/choice-facts.js';
 import { readChoiceRecord } from '@/spec/choice-record.js';
+import { choiceLines } from '@/spec/choice-lines.js';
+import { extractChoices } from '@/spec/spec-choices.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
 import { readSearchFacts } from '@/spec/search-facts.js';
@@ -566,6 +568,53 @@ describe('every refusal of the freeze names a way out that works', () => {
     );
     markQuestionNotRated(root, id, 'a test');
     expect(checkDecision(root, id)).toMatchObject({ question: { context: contextOf(id) } });
+  });
+
+  it('AC-83: a question hides the request words that another choice quotes', async () => {
+    const repeats = (id: string) => `- CH-1: So a draft has a title. Source: ${id}, o-1.`;
+    const named = '- FR-3: A draft has a title, always.';
+    const old = decision(['A draft has a title', 'Delete']);
+    answer(old);
+    write(specText(repeats(old), QUOTED.replace('CH-1', 'CH-2')));
+    search();
+    useFollowUps();
+    change(EXPIRE, named);
+    const signOff = choiceLines(extractChoices(text()), { local: false });
+    expect(signOff[0]).toContain('CH-1: So [request words].');
+    const [now, other] = weekQuestion.options;
+    const question = {
+      question: 'What is a draft called?',
+      choice_id: 'CH-1',
+      spec_words: named,
+      options: [now, { ...other, spec_edits: [{ heading: HEADING, before: named, after: WEEK }] }],
+    };
+    const id = await ask(question);
+    expect(contextOf(id)).toBe(
+      `The spec says now: "- FR-3: [request words], always." The answer replaces the choice CH-1: "So [request words]." It replaces ${old}, which a person answered with "[request words]".`,
+    );
+    rmSync(join(root, '.paqad/decisions/pending', `${id}.json`));
+    await choices('brief');
+    expect(pending()).toHaveLength(1);
+    expect(pending()[0]!.packet.context).not.toContain('has a title');
+  });
+
+  it('AC-83: a question hides the words that a choice taken out of the spec quotes', async () => {
+    const quoting = QUOTED.replace('CH-1', 'CH-2');
+    write(specText('- CH-1: So a draft has a title. Source: RL-12.', quoting));
+    search();
+    useFollowUps();
+    change(`${quoting}\n`, '');
+    const id = await ask({
+      ...weekQuestion,
+      choice_id: 'CH-1',
+      spec_words: quoting,
+      options: [
+        { label: '30 days', now: true },
+        { label: 'A week', spec_edits: [{ heading: HEADING, before: EXPIRE, after: WEEK }] },
+      ],
+    });
+    expect(contextOf(id)).toContain('the choice CH-1: "So [request words]."');
+    expect(contextOf(id)).not.toContain('has a title');
   });
 
   it('INV-1, INV-8: a question shows every other changed line its answer settles', async () => {

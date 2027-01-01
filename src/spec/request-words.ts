@@ -46,7 +46,7 @@ export function hideQuotes(text: string, listed: readonly SpecChoice[]): string 
     .reduce((shown, quote) => shown.replace(pattern(quote), HIDDEN), text);
 }
 
-export function sharedSpecLine(line: string): string {
+export function sharedSpecLine(line: string, listed: readonly SpecChoice[] = []): string {
   if (NO_CHOICES_LINE.test(line)) return NO_CHOICES_SHARED;
-  return hideQuotes(sharedLineText(line), extractChoices(line).listed);
+  return hideQuotes(sharedLineText(line), [...listed, ...extractChoices(line).listed]);
 }

@@ -640,9 +640,9 @@ export function openFoundDecision(
   projectRoot: string,
   dirName: string,
   found: FoundChoice,
-  separate: boolean,
+  { markdown, separate }: { markdown: string; separate: boolean },
 ): string {
-  const { category, context } = foundQuestion(projectRoot, found);
+  const { category, context } = foundQuestion(projectRoot, found, markdown);
   return (
     unsavedQuestion(projectRoot, dirName, found, context) ??
     createPendingDecision(projectRoot, {
@@ -667,7 +667,7 @@ function openFound(
   projectRoot: string,
   dirName: string,
   found: readonly FoundChoice[],
-  separate: boolean,
+  spec: { markdown: string; separate: boolean },
 ): FoundChoice[] {
   const opened: FoundChoice[] = [];
   for (const choice of found) {
@@ -677,7 +677,7 @@ function openFound(
         ? { ...choice, waits_for: first.decision_id }
         : {
             ...choice,
-            decision_id: openFoundDecision(projectRoot, dirName, choice, separate),
+            decision_id: openFoundDecision(projectRoot, dirName, choice, spec),
           },
     );
   }
@@ -739,7 +739,7 @@ export function recordChoices(
       source?.kind === 'request' ? [[id, source.quote] as const] : [],
     ),
   );
-  const opened = openFound(projectRoot, dirName, found, who.separate);
+  const opened = openFound(projectRoot, dirName, found, { markdown, separate: who.separate });
   const record: ChoiceRecord = {
     spec_file: brief.spec_file,
     request_hash: brief.request_hash,

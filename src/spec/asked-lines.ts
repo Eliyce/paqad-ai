@@ -183,7 +183,7 @@ export function askChoice(projectRoot: string, dirName: string, raw: unknown): {
       gone: state.removed.filter((entry) => after.has(maskedKey(entry))),
     },
   };
-  const asked = openFoundDecision(projectRoot, dirName, found, false);
+  const asked = openFoundDecision(projectRoot, dirName, found, { markdown, separate: false });
   writeChoiceRecord(projectRoot, dirName, {
     ...record,
     found: [...record.found, { ...found, decision_id: asked }],

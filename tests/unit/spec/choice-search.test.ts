@@ -365,6 +365,13 @@ describe('the choice search', () => {
     expect(pending()[0]!.packet.context).toMatch(/It says: \[request words\]\.$/u);
   });
 
+  it('AC-83: the context of a found line hides the words that a choice quotes', () => {
+    const line = '- FR-3: A draft has a title of 50 letters.';
+    write(SPEC.replace(EXPIRE, `${EXPIRE}\n${line}`));
+    search({ found: [{ ...FOUND, spec_words: 'of 50 letters' }] });
+    expect(pending()[0]!.packet.context).toMatch(/It says: - FR-3: \[request words\] of 50/u);
+  });
+
   it('AC-45: masks an email address and a key and keeps the finding', () => {
     const key = `ghp_${'a1B2'.repeat(6)}`;
     write(SPEC.replace('after 30 days', 'after 30 days by ann@example.com'));

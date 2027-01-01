@@ -213,9 +213,8 @@ function askFound(
 ): string[] {
   const record = readChoiceRecord(projectRoot, dirName);
   if (!record?.found.some(isDue) || !existsSync(join(projectRoot, record.spec_file))) return [];
-  const lines = new Set(
-    specLines(readFileSync(join(projectRoot, record.spec_file), 'utf8')).map(lineKey),
-  );
+  const markdown = readFileSync(join(projectRoot, record.spec_file), 'utf8');
+  const lines = new Set(specLines(markdown).map(lineKey));
   const separate = record.runs.at(-1)!.separate;
   const asked = new Map<string, string>();
   const found = record.found.map((choice) => {
@@ -227,7 +226,7 @@ function askFound(
       return { ...open, settled: true as const };
     const first = asked.get(line);
     if (first !== undefined) return { ...open, waits_for: first };
-    const id = openFoundDecision(projectRoot, dirName, open, separate);
+    const id = openFoundDecision(projectRoot, dirName, open, { markdown, separate });
     asked.set(line, id);
     return { ...open, decision_id: id };
   });
