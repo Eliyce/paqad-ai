@@ -43,6 +43,7 @@ import {
   answeredChoices,
   chosenOption,
   questionOf,
+  SEARCH_ORIGIN,
   type AnsweredPacket,
 } from './choice-answers.js';
 import { applySpecEdits, isAnswerChoiceLine, type AnsweredChoice } from './answer-text.js';
@@ -467,7 +468,7 @@ export function openFoundDecision(
     title: found.question,
     context: `The spec settles this, but nobody decided it. It says: ${maskPrivateText(sharedLineText(found.line))}`,
     options: found.options,
-    origin: 'choice-search',
+    origin: SEARCH_ORIGIN,
     change: featureChangeKey(dirName),
     agentWorded: true,
     askAnyway: true,
