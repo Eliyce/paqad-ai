@@ -134,6 +134,14 @@ describe('spec_edits', () => {
     );
   });
 
+  it('AC-54: takes a changed indentation as a change, and the same text as none', () => {
+    const edit = (after: string) => [{ heading: '## Rules', before: '- FR-1: a', after }];
+    expect(readSpecEdits('x', edit('  - FR-1: a'))).toEqual(edit('  - FR-1: a'));
+    for (const same of ['- FR-1: a', '- FR-1: a  ']) {
+      expect(() => readSpecEdits('x', edit(same))).toThrow('x[0] changes nothing.');
+    }
+  });
+
   it('AC-54: accepts an added, a changed and a removed line', () => {
     expect(readSpecEdits('x', [...KEEP, ...DROP])).toEqual([...KEEP, ...DROP]);
     expect(readSpecEdits('x', [{ heading: '## New', after: 'FR-10: a' }])).toEqual([
