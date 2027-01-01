@@ -37,6 +37,7 @@
     "./runtime/claude-plugin/agents/paqad-assessor.md",
     "./runtime/claude-plugin/agents/paqad-improver.md",
     "./runtime/claude-plugin/agents/paqad-adjudicator.md",
+    "./runtime/claude-plugin/agents/paqad-choice-finder.md",
     "./runtime/claude-plugin/agents/paqad-onboarding-docs.md",
     "./runtime/claude-plugin/agents/paqad-onboarding-modules.md",
     "./runtime/claude-plugin/agents/paqad-onboarding-rules.md",

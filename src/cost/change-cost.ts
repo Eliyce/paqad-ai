@@ -27,7 +27,7 @@ import {
 import { STAGE_EVIDENCE_STAGES } from '@/stage-evidence/stages.js';
 import {
   CHIEF_ARCHITECT_AGENT_NAME,
-  isHighTableAgent,
+  isHighTableSeat,
   stageForAgentName,
   stripPluginAgentNamespace,
 } from '@/stage-isolation/stage-agents.js';
@@ -155,7 +155,7 @@ function agentIdentity(
 ): Pick<CostSource, 'kind' | 'agent_type' | 'agent_id' | 'stage' | 'role'> {
   const name = stripPluginAgentNamespace(agentType.trim());
   let role: string | null = null;
-  if (isHighTableAgent(agentType)) {
+  if (isHighTableSeat(agentType)) {
     role = name === CHIEF_ARCHITECT_AGENT_NAME ? CHIEF_ROLE : roleFromSubagentTranscript(path);
   }
   return {

@@ -14,7 +14,7 @@ import { isSafeSessionId } from '@/stage-isolation/stage-settings.js';
 
 export const RATING_AGENT_DOC_TYPE = 'paqad.rating-agent';
 
-export type RatingAgentKind = 'assessor' | 'improver' | 'adjudicator';
+export type RatingAgentKind = 'assessor' | 'improver' | 'adjudicator' | 'choice-finder';
 
 export interface RatingAgentStart {
   kind: RatingAgentKind;
@@ -38,6 +38,14 @@ export function recordRatingAgentStart(projectRoot: string, start: RatingAgentSt
       agent_kind: start.kind,
       agent_id: start.agentId,
     });
+  }
+}
+
+export function assertNotChoiceFinder(projectRoot: string, action: string): void {
+  if (provenAgentId(projectRoot, 'choice-finder') !== undefined) {
+    throw new Error(
+      `The choice finder cannot ${action}. It hands its result to paqad-ai spec choices record.`,
+    );
   }
 }
 

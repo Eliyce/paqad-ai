@@ -16,7 +16,7 @@ import {
 } from '@/session-ledger/ledger.js';
 import {
   CHIEF_ARCHITECT_AGENT_NAME,
-  isHighTableAgent,
+  isHighTableSeat,
   stripPluginAgentNamespace,
 } from '@/stage-isolation/stage-agents.js';
 
@@ -176,7 +176,7 @@ export type HighTableUsageOutcome =
 
 export function recordHighTableUsage(input: RecordHighTableUsageInput): HighTableUsageOutcome {
   const agentType = typeof input.payload.agent_type === 'string' ? input.payload.agent_type : null;
-  if (agentType === null || !isHighTableAgent(agentType)) return 'not-high-table';
+  if (agentType === null || !isHighTableSeat(agentType)) return 'not-high-table';
   const path = input.payload.agent_transcript_path;
   if (typeof path !== 'string' || path.trim() === '') return 'no-transcript';
   const usage = readTranscriptUsage(path);

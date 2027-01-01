@@ -275,7 +275,7 @@ function ensureBinOnPath(pluginRuntime, env = process.env) {
   }
 }
 
-const HOME_STAGE_AGENTS = [
+export const HOME_STAGE_AGENTS = [
   'paqad-planning.md',
   'paqad-specification.md',
   'paqad-development.md',
@@ -287,6 +287,7 @@ const HOME_STAGE_AGENTS = [
   'paqad-assessor.md',
   'paqad-improver.md',
   'paqad-adjudicator.md',
+  'paqad-choice-finder.md',
 ];
 
 function claudeAgentsDir(env = process.env) {

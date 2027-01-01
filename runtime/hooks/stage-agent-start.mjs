@@ -41,7 +41,7 @@ async function recordStart(projectRoot, payload) {
   } catch {}
 }
 
-const RATING_AGENT = /^(?:paqad:)?paqad-(assessor|improver|adjudicator)$/u;
+const RATING_AGENT = /^(?:paqad:)?paqad-(assessor|improver|adjudicator|choice-finder)$/u;
 
 async function startRatingAgent(projectRoot, payload, kind) {
   const id = typeof payload.agent_id === 'string' ? payload.agent_id.trim() : '';

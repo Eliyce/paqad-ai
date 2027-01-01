@@ -194,7 +194,7 @@ describe('stage-agent-start.mjs', () => {
     },
   );
 
-  it.each(['paqad-assessor', 'paqad:paqad-improver', 'paqad-adjudicator'])(
+  it.each(['paqad-assessor', 'paqad:paqad-improver', 'paqad-adjudicator', 'paqad-choice-finder'])(
     'FR-89 tells the rating agent %s its own id so the script can tell agents apart',
     async (agentType) => {
       const root = onboard(tempRoot());

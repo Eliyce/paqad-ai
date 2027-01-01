@@ -60,6 +60,7 @@ const TEAM_STAGE_HELPERS = [
   'paqad-assessor.md',
   'paqad-checks.md',
   'paqad-chief-architect.md',
+  'paqad-choice-finder.md',
   'paqad-development.md',
   'paqad-documentation-sync.md',
   'paqad-expert.md',

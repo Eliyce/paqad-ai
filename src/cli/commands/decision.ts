@@ -36,6 +36,7 @@ import {
 import { adjudicate } from '@/decisions/scoring/adjudicate.js';
 import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
 import { overruleDecision } from '@/decisions/overrule.js';
+import { assertNotChoiceFinder } from '@/decisions/rating-agents.js';
 import { improveDecision } from '@/decisions/scoring/improve.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { retryBrief } from '@/decisions/scoring/retry-brief.js';
@@ -179,6 +180,7 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, chosen: string, rationale: string[], options: ResolveOptions) => {
       try {
+        assertNotChoiceFinder(options.projectRoot, 'answer a question');
         if (options.always) assertAlwaysAllowed(options.projectRoot, id, options.other);
         assertMayAnswer(options.projectRoot, id, chosen, {
           early: options.early,
@@ -234,6 +236,7 @@ export function createDecisionCommand(): Command {
         options: { projectRoot: string; notRated?: string },
       ) => {
         try {
+          assertNotChoiceFinder(options.projectRoot, 'rate a question');
           if (options.notRated !== undefined) {
             console.log(
               JSON.stringify(
@@ -334,6 +337,7 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, file: string, options: { projectRoot: string; solo?: boolean }) => {
       try {
+        assertNotChoiceFinder(options.projectRoot, 'improve a question');
         const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
         console.log(
           JSON.stringify(
@@ -355,6 +359,7 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, file: string, options: { projectRoot: string }) => {
       try {
+        assertNotChoiceFinder(options.projectRoot, 'check a rating');
         const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
         console.log(JSON.stringify(adjudicate(options.projectRoot, id, raw), null, 2));
       } catch (error) {
@@ -370,6 +375,7 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, options: { projectRoot: string; model?: string }) => {
       try {
+        assertNotChoiceFinder(options.projectRoot, 'let auto take an option');
         const result = takeAutoPick(options.projectRoot, id, { model: options.model });
         console.log(
           JSON.stringify(
@@ -411,6 +417,7 @@ export function createDecisionCommand(): Command {
         options: { projectRoot: string; session?: string },
       ) => {
         try {
+          assertNotChoiceFinder(options.projectRoot, 'overrule an answer');
           const result = overruleDecision(
             options.projectRoot,
             id,

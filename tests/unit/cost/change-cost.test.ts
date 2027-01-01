@@ -193,6 +193,28 @@ describe('computeChangeCost (AC-47)', () => {
     expect(cost.not_counted.join(' ')).toMatch(/fast mode premium/);
   });
 
+  it('AC-63: counts a choice finder run for the change and never as a High Table seat', () => {
+    const root = tempRoot();
+    writeStageRows(root, STAGES);
+    const main = writeTranscript(root, 'main', [assistant('m1', '10:10', A)]);
+    const finder = writeTranscript(root, 'agent-finder', [
+      assistant('f1', '10:12', S1, {
+        command: 'paqad-ai spec pipeline experts brief security-auditor',
+      }),
+    ]);
+    const cost = run(root, [
+      {
+        transcript_path: main,
+        agent_type: 'paqad-choice-finder',
+        agent_id: 'f',
+        agent_transcript_path: finder,
+      },
+    ]);
+    expect(cost.tokens.total).toBe(total(A) + total(S1));
+    expect(cost.by_expert).toEqual([]);
+    expect(cost.chief).toBeNull();
+  });
+
   it('charges main-session usage outside every stage to the orchestrator', () => {
     const root = tempRoot();
     writeStageRows(root, [

@@ -30,7 +30,7 @@ describe('hook matchers and ignore lines from the agent prefix (AC-13, AC-14, AC
       '^(paqad:)?paqad-onboarding-(docs|modules|rules|analyze|scripts)$',
     );
     expect(PAQAD_SUBAGENT_START_MATCHER).toBe(
-      '^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|assessor|improver|adjudicator|onboarding-(docs|modules|rules|analyze|scripts))$',
+      '^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|assessor|improver|adjudicator|choice-finder|onboarding-(docs|modules|rules|analyze|scripts))$',
     );
     expect(AGENTS_IGNORE_LINES).toEqual([
       '# paqad writes and refreshes these files itself. Never commit them.',
@@ -57,7 +57,7 @@ describe('hook matchers and ignore lines from the agent prefix (AC-13, AC-14, AC
     expect(chain.some((hook) => hook.matcher === PAQAD_STAGE_AGENT_MATCHER)).toBe(false);
   });
 
-  it.each(['assessor', 'improver', 'adjudicator'])(
+  it.each(['assessor', 'improver', 'adjudicator', 'choice-finder'])(
     'AC-3 the shipped hook files of both hosts start the %s with its id',
     (agent) => {
       const shipped = JSON.parse(readFileSync('runtime/claude-plugin/hooks.json', 'utf8')) as {

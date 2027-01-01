@@ -228,6 +228,7 @@ describe('stage-agent turn limits and Report sections', () => {
     'paqad-assessor': 25,
     'paqad-improver': 25,
     'paqad-adjudicator': 20,
+    'paqad-choice-finder': 25,
   };
   const ONBOARDING_TURNS: Record<string, number> = {
     'paqad-onboarding-docs': 60,

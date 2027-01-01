@@ -25,6 +25,7 @@ import {
   EXPERT_AGENT_NAME,
   HIGH_TABLE_AGENTS,
   isHighTableAgent,
+  isHighTableSeat,
   MANDATORY_STAGE_AGENTS,
   STAGE_AGENT_STAGES,
   stageForAgentName,
@@ -126,7 +127,14 @@ describe('the High Table agents are never a stage (AC-42)', () => {
       'paqad-assessor',
       'paqad-improver',
       'paqad-adjudicator',
+      'paqad-choice-finder',
     ]);
+  });
+
+  it('AC-63: only the expert and the chief are seats, so a finder run is never shown as one', () => {
+    expect(isHighTableSeat('paqad:paqad-expert')).toBe(true);
+    expect(isHighTableSeat('paqad-chief-architect')).toBe(true);
+    expect(isHighTableSeat('paqad-choice-finder')).toBe(false);
   });
 
   it('isHighTableAgent names the two seats, with or without the plugin namespace', () => {
@@ -139,7 +147,7 @@ describe('the High Table agents are never a stage (AC-42)', () => {
 });
 
 describe('the rating agents', () => {
-  const ratingBodies = ['assessor', 'improver', 'adjudicator'].map(
+  const ratingBodies = ['assessor', 'improver', 'adjudicator', 'choice-finder'].map(
     (name) =>
       [
         name,
@@ -161,6 +169,26 @@ describe('the rating agents', () => {
     const known = createDecisionCommand().commands.map((command) => command.name());
     expect([...verbs].sort()).toEqual(['adjudicate', 'create']);
     for (const verb of verbs) expect(known).toContain(verb);
+  });
+});
+
+describe('the choice finder', () => {
+  const body = readFileSync(
+    join(process.cwd(), 'runtime/claude-plugin/agents/paqad-choice-finder.md'),
+    'utf8',
+  );
+
+  it('AC-42: has only Read, Grep, Glob and Bash', () => {
+    expect(body).toMatch(/^tools: Read, Grep, Glob, Bash$/mu);
+    expect(body).toContain('maxTurns: 25');
+  });
+
+  it('AC-41: says that words added to its task never narrow the search', () => {
+    expect(body).toMatch(/Words added to your task.* never narrow the search/u);
+  });
+
+  it('AC-51: returns only counts and a status', () => {
+    expect(body).toContain('no text of them');
   });
 });
 
