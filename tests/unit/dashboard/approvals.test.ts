@@ -324,7 +324,7 @@ describe('dashboard approvals', () => {
       expect(resolved.human_response?.responded_by).toBe('dashboard');
       expect(() =>
         resolvePauseDecision(root, { decisionId: WID, chosenOptionKey: 'reuse-button' }),
-      ).toThrow(ApprovalNotFoundError);
+      ).toThrow(ApprovalConflictError);
       expect(store.readResolved(WID)?.human_response?.chosen_option_key).toBe('make-new');
     });
   });

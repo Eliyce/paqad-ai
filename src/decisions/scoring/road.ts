@@ -120,8 +120,10 @@ export function decisionRoad(
   return personStep(id, verdict.reason);
 }
 
-export function roadHasStepsLeft(road: RoadStep): boolean {
-  return road.step !== 'person';
+export function stepLeft(projectRoot: string, packet: PendingContractDecision): RoadStep | null {
+  if (!autoAppliesToChange(projectRoot, packet.change)) return null;
+  const road = decisionRoad(projectRoot, packet);
+  return road.step === 'person' ? null : road;
 }
 
 export interface NextStep {

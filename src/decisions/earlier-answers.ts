@@ -22,6 +22,7 @@ import {
 } from '@/planning/decision-packet.js';
 import { readResolvedPackets } from '@/planning/decision-precedents.js';
 
+import type { PendingContractDecision } from './authoring.js';
 import { readAnyDecisionPacket } from './packet-shape.js';
 
 export const EARLIER_SCORE_FLOOR = 0.5;
@@ -411,7 +412,7 @@ export interface QuestionBlock {
 
 export const MAX_QUESTION_ENTRIES = 4;
 
-function shellArg(value: string): string {
+export function shellArg(value: string): string {
   return /^[\w:.@/=-]+$/u.test(value) ? value : `'${value.replace(/'/gu, `'\\''`)}'`;
 }
 
@@ -534,7 +535,11 @@ export type DecisionCheckOutput =
       earlier_check: { required: false };
       question: QuestionBlock;
       next_step?: NextStep;
+      early?: { step_left: string; why: string };
     };
+
+export const EARLY_REASON_MISSING =
+  'An early answer needs a reason: --early <why it is answered now>.';
 
 function requirePendingFile(projectRoot: string, id: string): StoredPendingPacket {
   const packet = readPendingFile(projectRoot, id);
@@ -547,9 +552,50 @@ function requirePendingFile(projectRoot: string, id: string): StoredPendingPacke
   );
 }
 
-export function checkDecision(projectRoot: string, id: string): DecisionCheckOutput {
+function presentContext(projectRoot: string, packet: StoredPendingPacket): PresentContext {
+  return {
+    displayName: currentDisplayName(),
+    auto: autoAppliesToChange(projectRoot, packet.change),
+  };
+}
+
+function earlyCheck(
+  projectRoot: string,
+  id: string,
+  packet: StoredPendingPacket,
+  reason: string,
+): DecisionCheckOutput {
+  const left =
+    packet.id === undefined ? {} : nextStepFields(projectRoot, packet as PendingContractDecision);
+  if (left.next_step === undefined || left.next_step.step === 'person') {
+    return checkDecision(projectRoot, id);
+  }
+  if (reason.trim() === '') throw new Error(EARLY_REASON_MISSING);
+  const block = buildQuestionBlock(id, packet, presentContext(projectRoot, packet));
+  const flag = ` --early ${shellArg(reason.trim())}`;
+  const withFlag = (entry: QuestionEntry) => ({ ...entry, resolve: `${entry.resolve}${flag}` });
+  return {
+    id,
+    earlier_check: { required: false },
+    early: { step_left: left.next_step.step, why: reason.trim() },
+    question: {
+      ...block,
+      options: block.options.map(withFlag),
+      ...(block.not_shown ? { not_shown: block.not_shown.map(withFlag) } : {}),
+      ...(block.other ? { other: `${block.other}${flag}` } : {}),
+    },
+  };
+}
+
+export function checkDecision(
+  projectRoot: string,
+  id: string,
+  early?: string,
+): DecisionCheckOutput {
   const packet = requirePendingFile(projectRoot, id);
-  const road = packet.id === undefined ? {} : nextStepFields(projectRoot, packet as never);
+  if (early !== undefined) return earlyCheck(projectRoot, id, packet, early);
+  const road =
+    packet.id === undefined ? {} : nextStepFields(projectRoot, packet as PendingContractDecision);
   if (packet.earlier_check?.status === 'required') {
     return { id, earlier_check: checkBlockFor(projectRoot, id, packet.earlier_check), ...road };
   }
@@ -564,14 +610,10 @@ export function checkDecision(projectRoot: string, id: string): DecisionCheckOut
   if (road.next_step !== undefined && road.next_step.step !== 'person') {
     return { id, earlier_check: { required: false }, next_step: road.next_step };
   }
-  const context = {
-    displayName: currentDisplayName(),
-    auto: autoAppliesToChange(projectRoot, packet.change),
-  };
   return {
     id,
     earlier_check: { required: false },
-    question: buildQuestionBlock(id, packet, context),
+    question: buildQuestionBlock(id, packet, presentContext(projectRoot, packet)),
     ...road,
   };
 }

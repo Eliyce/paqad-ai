@@ -8,16 +8,17 @@ import {
   addWriteInOption,
   answerPendingDecision,
   assertAlwaysAllowed,
+  assertMayAnswer,
   createPendingDecision,
   listContractDecisions,
   type ContractDecisionOption,
 } from '@/decisions/authoring.js';
 import {
-  assertEarlierCheckDone,
   checkDecision,
   formatCreateOutput,
   printDecisionOutput,
   readEarlierAnswers,
+  shellArg,
   suggestEarlierAnswer,
 } from '@/decisions/earlier-answers.js';
 import {
@@ -103,6 +104,7 @@ interface CreateOptions {
 
 interface ResolveOptions {
   projectRoot: string;
+  early?: string;
   other?: string;
   always?: boolean;
   session?: string;
@@ -171,13 +173,21 @@ export function createDecisionCommand(): Command {
     .argument('<chosen>', 'the chosen option_key (ignored when --other is given)')
     .argument('[rationale...]', 'optional free-text rationale')
     .option('--other <text>', 'resolve to a minted write-in option with this label')
+    .option('--early <reason>', 'answer now although auto still has steps left, and say why')
     .option('--always', 'also keep this answer as a standing answer for this question')
     .option('--session <id>', 'Session whose active change the decision belongs to')
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, chosen: string, rationale: string[], options: ResolveOptions) => {
       try {
         if (options.always) assertAlwaysAllowed(options.projectRoot, id, options.other);
-        assertEarlierCheckDone(options.projectRoot, id);
+        assertMayAnswer(options.projectRoot, id, chosen, {
+          early: options.early,
+          ...(options.other
+            ? {
+                command: `paqad-ai decision resolve ${id} other --other ${shellArg(options.other)}`,
+              }
+            : {}),
+        });
         const chosenKey = options.other
           ? addWriteInOption(options.projectRoot, id, options.other)
           : chosen;
@@ -187,7 +197,11 @@ export function createDecisionCommand(): Command {
           id,
           chosenKey,
           rationale.join(' '),
-          { change: active ? active.key : null, always: options.always === true },
+          {
+            change: active ? active.key : null,
+            always: options.always === true,
+            early: options.early,
+          },
         );
         if (active) {
           writeFeatureDecisionsIndex(options.projectRoot, active.dirName, {
@@ -416,14 +430,15 @@ export function createDecisionCommand(): Command {
     .description('Print the earlier answers to check first, or the question block once checked')
     .argument('<id>', 'the D-<ULID> id')
     .option('--read <D-id...>', 'print up to 5 offered answers in full, and nothing else')
+    .option('--early <reason>', 'print the question although auto still has steps left')
     .option('--project-root <path>', 'Project root', process.cwd())
-    .action((id: string, options: { projectRoot: string; read?: string[] }) => {
+    .action((id: string, options: { projectRoot: string; read?: string[]; early?: string }) => {
       try {
         console.log(
           printDecisionOutput(
             options.read
               ? readEarlierAnswers(options.projectRoot, id, options.read)
-              : checkDecision(options.projectRoot, id),
+              : checkDecision(options.projectRoot, id, options.early),
           ),
         );
       } catch (error) {

@@ -58,6 +58,7 @@ import {
   type RulesDiscoveryTag,
 } from './decision-packet.js';
 import { aiAnswerReusable, type AnswerProbe } from '@/decisions/decided-by.js';
+import type { EarlyAnswer } from '@/decisions/scoring/types.js';
 import { lintDecisionCopy } from './decision-copy.js';
 
 interface DecisionIndexEntry {
@@ -79,6 +80,7 @@ export interface ResolveDecisionInput {
   decisionId: string;
   humanResponse: DecisionHumanResponse;
   respondedByProvider?: string;
+  earlyAnswer?: EarlyAnswer;
 }
 
 export interface ResolveExistingDecisionInput {
@@ -279,7 +281,7 @@ export class DecisionStore {
     }
 
     const resolved = this.writeResolvedPacket({
-      packet: pending,
+      packet: input.earlyAnswer ? { ...pending, early_answer: input.earlyAnswer } : pending,
       humanResponse: input.humanResponse,
       event:
         input.humanResponse.intent === 'delegated'

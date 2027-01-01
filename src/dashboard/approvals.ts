@@ -4,6 +4,9 @@ import { dirname, join } from 'node:path';
 import { PATHS } from '@/core/constants/paths.js';
 import { currentDisplayName } from '@/bundle/current.js';
 import { recordSuggestionOutcome } from '@/decision-reuse/index.js';
+import { alreadyAnsweredMessage, readPendingContractPacket } from '@/decisions/authoring.js';
+import { withPacketLock } from '@/decisions/scoring/packet-lock.js';
+import { stepLeft } from '@/decisions/scoring/road.js';
 import { LENSES } from '@/decisions/scoring/lenses.js';
 import { rankOptions } from '@/decisions/scoring/order.js';
 import {
@@ -13,11 +16,15 @@ import {
 } from '@/decisions/scoring/present.js';
 import { recommendedByLabel } from '@/decisions/scoring/recommended-by.js';
 import { scoresMatchAnswers, weakestLens } from '@/decisions/scoring/score.js';
-import type { PacketScores } from '@/decisions/scoring/types.js';
+import type { EarlyAnswer, PacketScores } from '@/decisions/scoring/types.js';
 import { appendModuleMapEvent } from '@/module-decisions/events.js';
 import { canTransition, isExpired, type ModuleDecision } from '@/module-decisions/schema.js';
 import { listDecisionsByState, readDecision, writeDecision } from '@/module-decisions/store.js';
-import type { DecisionOption, DecisionPacket } from '@/planning/decision-packet.js';
+import {
+  isStrictDecisionId,
+  type DecisionOption,
+  type DecisionPacket,
+} from '@/planning/decision-packet.js';
 import { DecisionStore } from '@/planning/decision-store.js';
 
 export const DASHBOARD_ACTOR = 'dashboard';
@@ -256,9 +263,25 @@ export function resolvePauseDecision(
   projectRoot: string,
   input: ResolvePauseInput,
 ): ResolvePauseResult {
+  if (!isStrictDecisionId(input.decisionId)) return resolvePauseLocked(projectRoot, input);
+  return withPacketLock(projectRoot, input.decisionId, () =>
+    resolvePauseLocked(projectRoot, input),
+  );
+}
+
+function earlyFromApprovals(projectRoot: string, id: string): EarlyAnswer | undefined {
+  if (!isStrictDecisionId(id)) return undefined;
+  const packet = readPendingContractPacket(projectRoot, id);
+  const left = packet === null ? null : stepLeft(projectRoot, packet);
+  return left === null ? undefined : { step_left: left.step, person_proven: true };
+}
+
+function resolvePauseLocked(projectRoot: string, input: ResolvePauseInput): ResolvePauseResult {
   const store = new DecisionStore(projectRoot);
   const result = store.readPendingResult(input.decisionId);
   if (!result.packet) {
+    const answered = alreadyAnsweredMessage(projectRoot, input.decisionId);
+    if (answered !== null) throw new ApprovalConflictError(answered);
     if (result.error) {
       throw new ApprovalConflictError(
         `Decision ${input.decisionId} cannot be resolved: ${result.error}`,
@@ -274,8 +297,10 @@ export function resolvePauseDecision(
     );
   }
 
+  const earlyAnswer = earlyFromApprovals(projectRoot, input.decisionId);
   store.resolve({
     decisionId: input.decisionId,
+    ...(earlyAnswer ? { earlyAnswer } : {}),
     humanResponse: {
       chosen_option_key: input.chosenOptionKey,
       intent: 'explicit',

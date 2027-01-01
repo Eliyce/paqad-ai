@@ -171,6 +171,11 @@ export interface PacketAdjudication {
   at: string;
 }
 
+export interface EarlyAnswer {
+  step_left: string;
+  person_proven: boolean;
+}
+
 export interface ScoreCheck {
   status: 'required' | 'done';
   not_rated?: string;

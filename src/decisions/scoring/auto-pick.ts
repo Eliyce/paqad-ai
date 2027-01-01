@@ -51,6 +51,7 @@ export function takeAutoPick(
     `Decided by ${currentDisplayName()} (AI). ${why}`,
     {
       change: packet.change ?? null,
+      byAuto: true,
       decidedBy: {
         kind: 'ai',
         agent: AUTO_AGENT,

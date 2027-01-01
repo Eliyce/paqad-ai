@@ -3,7 +3,7 @@ export const DECISION_REUSE_DOC_TYPE = 'paqad.decision-reuse';
 export const DECISION_REUSE_SCHEMA_VERSION = 1;
 
 export type DecisionReuseKind =
-  'open' | 'reuse' | 'suggestion' | 'standing-set' | 'standing-removed';
+  'open' | 'reuse' | 'suggestion' | 'standing-set' | 'standing-removed' | 'early-answer';
 
 export type DecisionReuseMatch = 'exact' | 'fingerprint' | 'intent' | 'standing' | 'similar';
 
