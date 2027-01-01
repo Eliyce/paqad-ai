@@ -66,9 +66,10 @@ describe('paqad-ai plan compile', () => {
   });
 
   it('AC-34: refuses a free-text decision and leaves plan.json as it was', async () => {
-    const dir = openFeatureChange(root, SES, { adapter: 'claude-code', model: null }).dirName;
+    const dir = openFeatureChange(root, SES, { adapter: 'claude-code' });
     await run(writeTemplate({ summary: 'First plan' }));
     const before = readFeaturePlan(root, dir);
+    expect(before!.summary).toBe('First plan');
     const errors: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((line: string) => {
       errors.push(String(line));
@@ -77,6 +78,10 @@ describe('paqad-ai plan compile', () => {
     expect(process.exitCode).toBe(1);
     expect(errors.filter((line) => line.includes('paqad-ai decision create'))).toHaveLength(1);
     expect(readFeaturePlan(root, dir)).toEqual(before);
+
+    const choices = [{ choice: 'Files are CSV', source: 'request, "export a CSV"' }];
+    await run(writeTemplate({ summary: 'Third plan', choices }));
+    expect(readFeaturePlan(root, dir)!.choices).toEqual(choices);
   });
 
   it('compiles plan.json into the active feature and deletes the transient input', async () => {

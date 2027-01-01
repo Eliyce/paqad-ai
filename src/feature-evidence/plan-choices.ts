@@ -6,6 +6,9 @@ import { slugifyAscii } from '@/core/text/trim-char.js';
 import { isContractDecisionId } from '@/decisions/authoring.js';
 import { shellArg } from '@/decisions/earlier-answers.js';
 import { replaceHidden } from '@/decisions/scoring/evidence.js';
+import { parseChoiceSource } from '@/spec/spec-choices.js';
+
+import type { PlanChoice } from './types.js';
 
 const DEFAULT_OPTIONS = ['Do what the plan says', 'Do something else'];
 
@@ -59,6 +62,25 @@ export function isKnownDecision(projectRoot: string, id: unknown): id is string 
       existsSync(join(projectRoot, dir, `${id}.json`)),
     )
   );
+}
+
+export function planChoiceErrors(choices: unknown, decisions: readonly unknown[]): string[] {
+  if (choices === undefined) return [];
+  if (!Array.isArray(choices)) return ['"choices" must be a list of { "choice", "source" }.'];
+  return (choices as Partial<PlanChoice>[]).flatMap((entry) => {
+    const text = plainText(entry?.choice);
+    const source = parseChoiceSource(typeof entry?.source === 'string' ? entry.source : '');
+    if (text !== '' && source !== null) {
+      return source.kind !== 'decision' || decisions.includes(source.decision_id)
+        ? []
+        : [
+            `The choice "${text}" names ${source.decision_id}, but "decisions" does not list it. Add the id there, or run: ${createDecisionCommand(text)}`,
+          ];
+    }
+    return [
+      `The choice "${text}" has no source: a decision id, request, "<exact words>" or a rule id. Run: ${createDecisionCommand(text)}`,
+    ];
+  });
 }
 
 export function planDecisionErrors(projectRoot: string, decisions: unknown): string[] {

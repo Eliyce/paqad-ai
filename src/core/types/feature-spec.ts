@@ -85,6 +85,22 @@ export interface FeatureSpecInvariant {
   confirmed: boolean;
 }
 
+export type ChoiceSource =
+  | { kind: 'decision'; decision_id: string; option_key: string | null }
+  | { kind: 'request'; quote: string }
+  | { kind: 'rule'; rule_id: string };
+
+export interface SpecChoice {
+  choice_id: string;
+  text: string;
+  source: ChoiceSource | null;
+}
+
+export interface SpecChoices {
+  listed: SpecChoice[];
+  none: string | null;
+}
+
 export interface FrozenSpecMetadata {
   frozen_at: string;
   spec_hash: string;
@@ -110,6 +126,7 @@ export interface FeatureSpec {
   acceptance_criteria: VerificationCriterion[];
   invariants: FeatureSpecInvariant[];
   open_questions: string[];
+  choices?: SpecChoices;
   frozen: FrozenSpecMetadata | null;
   spec_review?: SpecReviewSummary;
   non_goals?: string[];

@@ -41,6 +41,7 @@ import {
   SPEC_SOURCE_DOC_TYPE,
   type FeatureAuthoringLaneRaise,
   type FeatureLaneMove,
+  type PlanChoice,
   type PlanRecord,
   type PlanRisk,
   type PlanStep,
@@ -54,6 +55,7 @@ export interface PlanCompileInput {
   steps?: PlanStep[];
   modules_touched?: string[];
   decisions?: string[];
+  choices?: PlanChoice[];
   risks?: PlanRisk[];
   reuse?: PlanReuse;
   workstreams?: Partial<Workstream>[];
@@ -228,6 +230,7 @@ export function writeFeaturePlan(
     steps: input.steps,
     modules_touched: input.modules_touched,
     decisions: input.decisions,
+    choices: input.choices,
     risks: input.risks,
     reuse,
     now: input.now,

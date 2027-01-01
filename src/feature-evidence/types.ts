@@ -120,12 +120,18 @@ export interface PlanRisk {
   mitigation: string;
 }
 
+export interface PlanChoice {
+  choice: string;
+  source: string;
+}
+
 export interface PlanRecord extends EnvelopeHeader {
   doc_type: typeof PLAN_DOC_TYPE;
   summary: string;
   steps: PlanStep[];
   modules_touched: string[];
   decisions: string[];
+  choices?: PlanChoice[];
   risks: PlanRisk[];
   reuse?: PlanReuse;
   workstreams?: Workstream[];

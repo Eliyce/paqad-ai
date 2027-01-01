@@ -11,7 +11,11 @@ import {
   readContractDecisions,
   resolvePendingDecision,
 } from '@/decisions/authoring.js';
-import { createDecisionCommand, planDecisionErrors } from '@/feature-evidence/plan-choices.js';
+import {
+  createDecisionCommand,
+  planChoiceErrors,
+  planDecisionErrors,
+} from '@/feature-evidence/plan-choices.js';
 
 const HOSTILE = [
   `It's "quoted" text`,
@@ -83,6 +87,27 @@ describe('planDecisionErrors', () => {
     expect(planDecisionErrors(root, 'one')).toEqual([
       '"decisions" must be a list of decision ids.',
     ]);
+  });
+
+  it('AC-34: refuses a listed choice with no source or one that "decisions" does not hold', () => {
+    const id = newDecision();
+    const choices = [
+      { choice: 'Drafts go in the database', source: `${id}, db` },
+      { choice: 'Files are CSV', source: 'request, "export a CSV"' },
+      { choice: 'Commands are quoted', source: 'RL-54cd' },
+    ];
+    expect(planChoiceErrors(choices, [id])).toEqual([]);
+    expect(planChoiceErrors(undefined, [])).toEqual([]);
+
+    const [other, ...rest] = planChoiceErrors(choices, []);
+    expect(rest).toEqual([]);
+    expect(other).toContain(`names ${id}, but "decisions" does not list it`);
+    expect(other).toContain('paqad-ai decision create');
+
+    const unsourced = planChoiceErrors([{ choice: 'Drafts expire' }, null, { source: 'me' }], []);
+    expect(unsourced).toHaveLength(3);
+    for (const error of unsourced) expect(error).toContain('has no source');
+    expect(planChoiceErrors('x', [])).toHaveLength(1);
   });
 
   it.each(HOSTILE)('AC-35: the printed command makes one decision from %j', async (text) => {

@@ -20,6 +20,7 @@ import {
   type FeatureLaneSource,
   type FeatureRecord,
   type FeatureStatus,
+  type PlanChoice,
   type PlanRecord,
   type PlanRisk,
   type PlanStep,
@@ -159,6 +160,7 @@ export interface BuildPlanRecordInput extends DocumentIdentityInput {
   steps?: PlanStep[];
   modules_touched?: string[];
   decisions?: string[];
+  choices?: PlanChoice[];
   risks?: PlanRisk[];
   reuse?: PlanReuse;
   slicing?: Pick<PlanRecord, 'workstreams' | 'waves' | 'joining'>;
@@ -201,6 +203,7 @@ export function buildPlanRecord(input: BuildPlanRecordInput): PlanRecord {
       steps: input.steps ?? [],
       modules_touched: input.modules_touched ?? [],
       decisions: input.decisions ?? [],
+      ...(input.choices === undefined ? {} : { choices: input.choices }),
       risks: input.risks ?? [],
       ...(input.reuse === undefined ? {} : { reuse: input.reuse }),
       ...(input.slicing === undefined ? {} : input.slicing),

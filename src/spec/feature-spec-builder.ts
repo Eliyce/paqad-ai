@@ -8,6 +8,8 @@ import { extractObligationIndex } from '@/compliance/obligation-extractor.js';
 import type { SpecReviewReport } from '@/compliance/types.js';
 import { sha256Hex, splitLines } from '@/compliance/markdown.js';
 
+import { extractChoices } from './spec-choices.js';
+
 export const FEATURE_SPEC_SCHEMA_VERSION = '1';
 
 export interface SuggestedInvariant {
@@ -56,6 +58,7 @@ export function buildFeatureSpec(options: BuildFeatureSpecOptions): FeatureSpec 
     acceptance_criteria: criteria,
     invariants: collectInvariants(options.spec_markdown, options.suggested_invariants ?? []),
     open_questions: extractOpenQuestions(options.spec_markdown),
+    choices: extractChoices(options.spec_markdown),
     frozen: null,
     ...(() => {
       const nonGoals = extractNonGoals(options.spec_markdown);

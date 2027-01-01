@@ -34,6 +34,25 @@
       "type": "array",
       "items": { "type": "string", "minLength": 1 }
     },
+    "choices": {
+      "type": "object",
+      "required": ["listed", "none"],
+      "properties": {
+        "listed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["choice_id", "text", "source"],
+            "properties": {
+              "choice_id": { "type": "string", "pattern": "^CH-[0-9]+$" },
+              "text": { "type": "string" },
+              "source": { "type": ["object", "null"] }
+            }
+          }
+        },
+        "none": { "type": ["string", "null"] }
+      }
+    },
     "frozen": {
       "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/frozenMetadata" }]
     },

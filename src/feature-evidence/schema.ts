@@ -386,6 +386,18 @@ const PLAN_BODY_PROPERTIES = {
   },
   modules_touched: { type: 'array', items: { type: 'string', minLength: 1 } },
   decisions: { type: 'array', items: { type: 'string', minLength: 1 } },
+  choices: {
+    type: 'array',
+    items: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['choice', 'source'],
+      properties: {
+        choice: { type: 'string', minLength: 1 },
+        source: { type: 'string', minLength: 1 },
+      },
+    },
+  },
   risks: {
     type: 'array',
     items: {
