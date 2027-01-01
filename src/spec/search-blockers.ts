@@ -103,9 +103,12 @@ function additionFor(
   additions: readonly RequestAddition[],
 ): RequestAddition | undefined {
   const { source } = choice;
-  return source?.kind === 'request' && !requestHolds(first, source.quote)
-    ? additions.find((addition) => requestHolds(addition.text, source.quote))
-    : undefined;
+  if (source?.kind !== 'request' || requestHolds(first, source.quote)) return undefined;
+  let text = first;
+  return additions.find((addition) => {
+    text += addition.text;
+    return requestHolds(text, source.quote);
+  });
 }
 
 export function frozenChoices(

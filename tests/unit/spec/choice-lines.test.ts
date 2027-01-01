@@ -59,6 +59,35 @@ describe('the choices of a frozen spec in words', () => {
     ]);
   });
 
+  it.each([
+    ['fast. Delete old', '2026-12-03'],
+    ['recipes. Show', '2026-12-04'],
+    ['it fast. Delete old recipes. Show', '2026-12-04'],
+    ['Keep it fast', undefined],
+  ])('AC-33: the quote "%s" is marked with the newest addition it touches', (quote, day) => {
+    const addition = (text: string, date: string) => ({
+      text,
+      at: `${date}T10:00:00.000Z`,
+      agent_id: null,
+    });
+    const choices = frozenChoices(
+      {
+        none: null,
+        listed: [{ choice_id: 'CH-1', text: 'Old ones go.', source: { kind: 'request', quote } }],
+      },
+      searchFacts().record!,
+      {
+        first: 'Keep it fast.\n\n',
+        additions: [
+          addition('Delete old recipes.\n\n', '2026-12-03'),
+          addition('Show the newest.\n', '2026-12-04'),
+        ],
+      },
+      'alice',
+    );
+    expect(choices.listed[0]!.added_later?.at.slice(0, 10)).toBe(day);
+  });
+
   it('AC-62: says who confirmed a search that was not separate', () => {
     expect(choiceLines(frozen(false), { local: true })).toContain(
       'Search: not separate, the spec writer searched. Confirmed by alice.',
