@@ -1350,6 +1350,9 @@ modules:
       - src/workflows
       - src/stage-evidence
       - src/stage-isolation
+      - src/spec
+      - src/cli/commands/spec-choices.ts
+      - src/core/text/choice-line.ts
     features:
       - slug: routing
         name: Lane & Complexity Routing

@@ -100,6 +100,11 @@ asking are a standing answer, a fork already resolved, and the spec pipeline's h
 precedent answer, each of which writes a `paqad.decision-reuse` row, and an automated caller's
 reuse from the decision index (see [The decision index](#the-decision-index)).
 
+Before the freeze, `paqad-choice-finder` can open more packets, one for each choice nobody decided.
+They are asked together in one second round that repeats no answered question. With auto on, each
+packet of a round carries `next_step`, the one thing to do next
+(see [the whole road](../../rating-and-retries.md#the-whole-road-and-the-next-step)).
+
 ## Earlier answers
 
 1. **Find.** A packet opens with one of two kinds of check, and one open runs only one of them.

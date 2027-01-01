@@ -12,6 +12,11 @@
 | Freeze gate | `src/spec/spec-freeze.ts` |
 | Frozen spec in the feature bundle | `src/feature-evidence/artifacts.ts` (`writeFeatureSpecification`, writes `specification.json`) |
 | Freeze CLI verb | `src/cli/commands/spec.ts` (`paqad-ai spec freeze`) |
+| Choice list and sources | `src/spec/spec-choices.ts`, `src/spec/choice-blockers.ts` |
+| Choice search | `src/spec/choice-search.ts`, `src/spec/choice-record.ts`, `src/spec/search-facts.ts`, `src/spec/search-blockers.ts` |
+| Spec lines an answer writes | `src/spec/answer-lines.ts`, `src/spec/answer-text.ts`, `src/spec/choice-answers.ts` |
+| Choice lines in the report, receipt and sign-off | `src/spec/choice-lines.ts` |
+| Search CLI verbs | `src/cli/commands/spec-choices.ts` (`paqad-ai spec choices brief` and `record`) |
 | "Done" bar | `src/spec/definition-of-done.ts` |
 | Spec decision packets | `src/spec/spec-decisions.ts` |
 | Decision categories | `src/planning/decision-packet.ts` (`spec.change`, `spec.contradiction`) |
@@ -34,15 +39,16 @@ The schema sets `additionalProperties: false`, so typos are rejected like every 
 
 ## Freeze
 
-`evaluateSpecFreeze(spec, review)` returns `{ can_freeze, blockers }`. A spec freezes only when all three
+`evaluateSpecFreeze(spec, review, checks)` returns `{ can_freeze, blockers }`. A spec freezes only when all three
 sections are present, every acceptance criterion has a `proof_type`, no open questions remain, every
-invariant is human-confirmed, and no *critical* spec-review defect is still open. `freezeSpec()` stamps
+invariant is human-confirmed, no *critical* spec-review defect is still open, every choice has a proven
+source, and the search for left-out choices is done. `freezeSpec()` stamps
 `{ frozen_at, spec_hash, signed_off_by }` and throws on any blocker. `isFrozenSpecStale()` detects when
 the source markdown changed after freeze.
 
 The `specification` stage carries framework-owned strictness `require_spec_signoff: true` (escalation
 `missing_spec_signoff: stop`). Like every `require_*` flag it is merge-safe — a project override cannot
-downgrade it. The `fast` lane omits the specification stage, so trivial work is unaffected.
+downgrade it. The `fast` lane omits the specification stage. A spec that is frozen there still needs its choice list and search.
 
 The agent runs the freeze mid-turn via the CLI: `npx paqad-ai spec freeze <spec-file>
 --signed-off-by <name> --confirm-invariants` wires `buildFeatureSpec → evaluateSpecFreeze → freezeSpec
@@ -53,6 +59,60 @@ the shared header in its front matter, so `spec_hash` still checks out after you
 copy. The old `.paqad/specs/` sidecars are no longer written. The
 `--confirm-invariants` flag is the operator's sign-off act — without it, unconfirmed invariants stay
 blockers so a freeze is never implied. The verb only invokes the engine; it reimplements no freeze logic.
+
+## A source for every choice
+
+The spec lists each choice it makes, technical ones too, one per line:
+
+- `CH-1: <the choice>. Source: D-<id>, <option key>.`
+- `CH-2: <the choice>. Source: request, "<the exact words of the request>".`
+- `CH-3: <the choice>. Source: RL-<rule id>.`
+
+With nothing to list, it holds one line: `No choices: <why>`. This holds on every lane and for a
+`--manual` freeze. No option turns it off.
+
+The freeze checks each line and names every problem on its own line: no source, a decision that is
+unknown, open or overruled, a wrong option key, words that are not in the saved request, a rule the
+project does not have, a number used twice, or a list together with a "No choices:" line. With no
+list at all it prints the three forms, how to save the request and how to run the search. A refused
+freeze changes nothing. A spec that was already frozen is not asked for a list or a search.
+
+## The search before the freeze
+
+When everything else passes, the freeze asks for a search by `paqad-choice-finder`, an agent that
+did not write the spec. The specification agent hands back and the main session starts the finder.
+
+1. `paqad-ai spec choices brief <spec-file>` prints the saved request, the spec lines, the listed
+   choices, the text of each chosen option and what counts as a choice.
+2. The finder writes `.paqad/tmp/high-table/choices.json` and runs
+   `paqad-ai spec choices record` on it. It gives a verdict on each request quote (`yes`, `no`,
+   `unsure`) and on each named decision (`same`, `differs`, `unsure`), and lists each choice nobody
+   decided with two to four options. Exactly one option is what the spec does now.
+3. The result is saved whole or refused whole, as `choices.json` in the change's bundle. Once saved, the
+   result file under `.paqad/tmp/` is deleted. When the result is refused the file stays, so the
+   finder can fix it and run the command again. A file outside `.paqad/tmp/` is never deleted.
+4. Each found choice becomes a rated question, masked for email addresses and keys. Two findings on
+   the same spec line wait for each other. All questions are asked in one second round.
+5. Each answer writes its exact spec lines and a `CH-` line that names the decision. The same freeze
+   command then passes, with no new search for those lines.
+
+The freeze stays refused while a found choice is open, a quote has no `yes`, or a decision has no
+`same`. Any other edit after the search needs a follow-up search of just the changed lines. There are two of
+those at most, and then the refusal quotes the changed line: put it back, or ask it as a question.
+Changes in blank lines, spaces at line ends and line breaks do not count. A changed request starts a
+new full search.
+
+The finder needs an id the start hook saved, and it must not have worked on the spec or raised a
+decision it judges. After two runs with no saved result the spec stays open and the person is told.
+Nobody else does the search. On a host without separate agents the spec writer searches. That search is saved as not
+separate, a person confirms the list with the sign-off (`--signed-off-by <name>`), and auto never
+takes those questions.
+
+The frozen spec, the receipt, the report and the sign-off show every choice with its source, and
+whether the search was separate. The sign-off leaves out request quotes, which stay in the local record.
+
+An answer that is overruled before the freeze takes its lines out and puts the new ones in. After
+the freeze it opens the existing spec change question.
 
 ## The "done" bar
 

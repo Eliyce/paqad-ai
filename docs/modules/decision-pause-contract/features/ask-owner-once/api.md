@@ -35,7 +35,8 @@ export function buildQuestionRound(projectRoot: string, dirName: string): Questi
 | `decision check <id> --read <D-id> ...` | Prints up to 5 offered answers in full. Writes nothing. Exits 1 and prints no answer for an id not offered, more than 5 ids, or a packet with no `earlier_check`. A repeated id counts once. |
 | `decision suggest <id> --earlier <D-id> --option <key> --reason <text>` | Records the earlier answer that fits. The key belongs to the open question. |
 | `decision suggest <id> --none --reason <text>` | Records that none fits. |
-| `decision resolve <id> <key> [--always]` | Resolves. Refuses while the check is required. `--always` also keeps a standing answer. |
+| `decision check <id> --early <reason>` | Prints the question although auto still has a step left, with `--early` in each answer command. |
+| `decision resolve <id> <key> [--always] [--early <reason>]` | Resolves. Refuses while the check is required, and with auto on while any step is left, unless `--early` gives a reason. `--always` also keeps a standing answer. |
 | `decision standing list` | Lists standing answers. |
 | `decision standing remove <id>` | Removes one. Refused for a stage agent. |
 

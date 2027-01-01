@@ -22,7 +22,8 @@ The pipeline writes straight into the change's evidence bundle. There is no sepa
 
 | Bundle file | Written by | Contents |
 |---|---|---|
-| `request.md` | `start` | The request text, with the bundle header in YAML front matter. |
+| `request.md` | `stage start`, `stage begin` or `stage request` with `--request-file`, or the pipeline's `start` | The request text, with the bundle header in YAML front matter. See [The saved request](#the-saved-request). |
+| `choices.json` | `spec choices record` | The search for choices nobody decided: each run, the lines read, the found choices and the verdicts. |
 | `clarification.json` | `start` (label), `record questions` | A `label` section (value, signals, question budget) and a `questions` section (asked, auto-answered, deferred, counts). |
 | `experts.json` | `experts record`, `experts notes`, `experts synthesis` | A `roster` section (role, reason, lens, budget, `brief_hash`, tokens used), a `findings` section holding each `EX-*` finding once, and a `synthesis` section that refers to findings by id only. |
 | `high-table.jsonl` | `experts record`, `experts brief`, `experts context`, `experts notes`, `experts synthesis`, the SubagentStop hook | One row per High Table event (`seated`, `writing`, `done`, `usage`), see [The High Table](#the-high-table-issue-639-part-13). Optional: a change that never seats the table has none. |
@@ -31,6 +32,26 @@ The pipeline writes straight into the change's evidence bundle. There is no sepa
 The facts that only belong in `specification.json` (the task, the grounding, the trace, the finish outcome, and the working `spec.md`) stage under `.paqad/tmp/spec-pipeline/<ULID>/` until the freeze. The staging dir is keyed by the change ULID, so a bundle rename leaves nothing behind.
 
 Expert briefs are never stored. `paqad-ai spec pipeline experts brief <role>` prints a brief rebuilt from `request.md`, the grounding, the clarity label and the roster entry, and refuses when its hash no longer matches the roster's `brief_hash`. `paqad-ai spec pipeline experts context` prints what the need detector and the chief architect read, with the expert merge recomputed in memory.
+
+## The saved request
+
+The text of the request is saved with the change, so a choice can quote it. Pass it with
+`paqad-ai stage start planning --request-file <file>`. When planning or specification starts without
+a saved text, paqad prints the command that saves it later: `paqad-ai stage request --request-file <file>`.
+Saving it later reopens no stage and starts no second change.
+
+The first text always stays. Text that is sent later is added below it and marked with its date and
+the id of the agent that saved it. The same text sent twice is saved once. At the freeze, a choice that quotes only an
+addition is marked as added later, and the sign-off shows that mark.
+
+## Choices in the plan
+
+A plan lists its choices under `choices`, each as `{ "choice", "source" }`, with the same three
+sources as the spec. `decisions` holds only ids of decisions that exist, open or answered.
+`paqad-ai plan compile` refuses a sentence, an unknown id, a choice with no source, or a choice whose
+decision is not in `decisions`. It prints one line for each, with the `decision create` command to
+run, and leaves `plan.json` as it was. An older plan that holds sentences still opens, and shows
+them as not recorded.
 
 ## Flags
 
@@ -71,6 +92,11 @@ The `chief-architect` is never picked; it runs once any expert fired. The model 
 - There is no `specification.md`. The feature report renders the spec from `specification.json`.
 - The completeness gate **fails closed** under strict adoption for a non-pipeline spec with no manual reason, on the graduated and full lanes.
 
+- On every lane, and with `--manual` too, the freeze needs a source for each choice and a search for
+  left-out choices by `paqad-choice-finder`. The search runs last, after all other checks pass, and it can lead to one
+  second question round. See
+  [the spec and done bar](../spec-and-done-bar/technical.md#the-search-before-the-freeze).
+
 ## Metrics
 
 `paqad-ai spec pipeline metrics` works the run's numbers out from the bundle: grounding sparsity and path, the clarity label, question counts, spec size, tokens per step and per expert, ceiling warnings, and which freeze checks would fire. It reads the `specification.json` `pipeline` section (or the staged finish before freeze), `clarification.json`, `experts.json` and the `spec-step` rows.
@@ -95,7 +121,7 @@ The frozen `specification.json` pipeline section keeps a `findings` snapshot of 
 
 ## The High Table
 
-The experts and the chief architect sit at the High Table. Each seated expert can run as its own host subagent, `paqad-expert`, with its role given in the prompt, and the chief runs as `paqad-chief-architect`. Several seats can then write at once. Both agents are read-only: each writes one artifact under `.paqad/tmp/` and hands it to a `paqad-ai spec pipeline experts` verb. Install and update write them at user scope beside the six stage agents, but they are never stages: only the six `paqad-<stage>` agents add a `stage-agent` row or count as an isolated stage (`stageForAgentName` in `src/stage-isolation/stage-agents.ts`).
+The experts and the chief architect sit at the High Table. Each seated expert can run as its own host subagent, `paqad-expert`, with its role given in the prompt, and the chief runs as `paqad-chief-architect`. Several seats can then write at once. Both agents are read-only: each writes one artifact under `.paqad/tmp/` and hands it to a `paqad-ai spec pipeline experts` verb. Install and update write them at user scope beside the six stage agents, but they are never stages. `paqad-choice-finder` and the three rating agents are installed the same way. They are no High Table seats: their tokens count for the change, and they never appear in the table. Only the six `paqad-<stage>` agents add a `stage-agent` row or count as an isolated stage (`stageForAgentName` in `src/stage-isolation/stage-agents.ts`).
 
 `experts.json` is rewritten whole, so it cannot say when a seat started or finished. `high-table.jsonl` does, with one stamped row per event (`src/spec-pipeline/high-table.ts`):
 

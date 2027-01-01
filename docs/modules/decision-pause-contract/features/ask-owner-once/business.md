@@ -17,6 +17,13 @@ lives at [`technical.md`](./technical.md) and the commands at [`api.md`](./api.m
   change waits for the spec questions step and is asked there together, up to 4 at a time,
   back to back. That includes the module the change belongs to, the fix proof method and the
   visual-evidence readiness question.
+- **A second round only for left-out choices.** Before the spec is frozen, a separate agent looks
+  for choices nobody decided. If it finds any, they are rated and asked together in one second
+  round. Most changes should not need it. No answered question is asked again. Your answer writes
+  the spec lines.
+- **With auto on, you get only what auto may not take.** paqad rates, improves and checks each
+  question first, and says why one still comes to you. You can answer sooner, on purpose, with
+  `--early` and a reason, or in Approvals.
 - **Agreeing expert claims are merged, not asked.** When experts say things that can all be true
   at once, the chief architect writes one merged claim instead of a question. The round opens
   with "The experts agreed on N points after merging overlaps" and lists those merged claims so
@@ -49,8 +56,9 @@ lives at [`technical.md`](./technical.md) and the commands at [`api.md`](./api.m
   answer to the same expert disagreement, a spec question with a close precedent, and an
   automated question that matches an answer in the decision index.
 - If you answer only part of a round, the rest stay pending and the next round asks only those.
-- On the fast lane, or with the spec pipeline off, there is no round, so the readiness question
-  is still asked straight away.
+- On the fast lane, or with the spec pipeline off, there is no first round, so the readiness question
+  is still asked straight away. A choice the search finds there is asked at once too.
+- No message makes paqad settle a choice without a source, not "settle choices yourself" and not auto.
 - Questions raised during development about a spec change or contradiction are always asked at once.
 - Nine sensitive kinds of question can never have a standing answer, such as a spec change, an
   architecture path or consent over personal data. A stage agent cannot set or remove one.

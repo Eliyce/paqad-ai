@@ -157,6 +157,11 @@ owning session stops between steps with the next step not started, it nudges onc
 - `src/workflows`
 - `src/stage-evidence`
 - `src/stage-isolation`
+- `src/spec`, `src/cli/commands/spec-choices.ts` and `src/core/text/choice-line.ts`
+
+Before the freeze, the specification stage can hand back naming `paqad-choice-finder`. The main
+session starts it, asks what it found in one second round, and the same freeze command runs again.
+See [the search before the freeze](../features/spec-and-done-bar/technical.md#the-search-before-the-freeze).
 
 ## Features
 

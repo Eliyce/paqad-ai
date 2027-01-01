@@ -60,3 +60,29 @@ Source: `src/cli/commands/*.ts`. Regenerate when adding/removing commands.
 | `managed-settings` | `src/cli/commands/managed-settings.ts` | Print or write (`--write <dir>`) the Claude Code managed settings that enforce paqad on every machine; needs `enterprise.enabled=true` |
 | `skill`            | `src/cli/commands/skill.ts`         | Take a new or edited skill through its gated pipeline: `justify`, `intake`, `evidence`, `draft`, `lint`, `test`, `eval plan`/`record`, `trigger plan`/`record`, `release`, then `learn`, `drift`, `catalog`; `status` and `improve` show and resume the gates, `override` records an owner-approved skip from a resolved decision |
 | `agent`            | `src/cli/commands/agent.ts`         | Take a new or edited agent through its gated pipeline: `justify`, `intake` (`--preset explore` for the cheap-tier `Explore` override), `evidence`, `draft`, `lint`, `test`, `eval plan`/`record`, `delegation plan`/`record`, `release`, then `learn`, `drift`, `regression`, `memory-consolidate`, `catalog`; `status` and `improve` show and resume the gates, `override <name> <stage> --reason` asks for an owner-approved skip and `--decision` records it. `spec pipeline experts benchmark --changes <a,b,c> [--results <file>]` measures the High Table form |
+
+## Plan, spec and decisions of a change
+
+| Command            | File                                | Purpose                                        |
+| ------------------ | ----------------------------------- | ---------------------------------------------- |
+| `stage start planning --request-file <file>` | `src/cli/commands/stage.ts` | Start the stage and save the text of the request with the change. `stage begin` takes the same option |
+| `stage request --request-file <file>` | `src/cli/commands/stage.ts` | Save the request later, or add to it. The first text stays, and an addition is marked with its date and agent id |
+| `plan compile`     | `src/cli/commands/plan.ts`          | Record the plan. Refuses a `decisions` entry that is no known decision id, and a choice with no source, and prints the `decision create` command for each |
+| `spec choices brief [spec-file]` | `src/cli/commands/spec-choices.ts` | Print what the choice finder reads: the request, the spec lines, the listed choices and the file format |
+| `spec choices record <result-file>` | `src/cli/commands/spec-choices.ts` | Save one search result and open a rated question for each found choice. A result file under `.paqad/tmp/` is deleted once saved and kept when refused |
+| `spec freeze`      | `src/cli/commands/spec.ts`          | Freeze the spec. Needs a source for every choice, or one `No choices:` line, and a finished search, on every lane and with `--manual` |
+| `decision check <id> [--early <reason>]` | `src/cli/commands/decision.ts` | Print the one next step, or the question when a person has to answer. `--early` prints the question now |
+| `decision resolve <id> <key> [--early <reason>]` | `src/cli/commands/decision.ts` | Save the answer and the spec lines it writes. With auto on it refuses while a step is left, unless `--early` gives a reason |
+| `decision score`, `decision auto` | `src/cli/commands/decision.ts` | Rate the options, or let auto take the best one. With auto on, both name the next step |
+
+The choice finder is refused when it runs `spec freeze` or a `decision` verb that answers, rates,
+improves, checks, overrules or takes an option.
+
+## In the Claude Code session
+
+| Command            | File                                | Purpose                                        |
+| ------------------ | ----------------------------------- | ---------------------------------------------- |
+| `/paqad decisions` | `runtime/claude-plugin/mod/commands.ts` | Print the counts, then every choice of this change in four groups: not recorded, being rated, waiting for you, decided. Questions of other changes are only counted |
+
+The first line reads like `Decisions: 9 decided, 1 being rated, 2 waiting, 1 not recorded.` With no
+choice it reads `No decisions yet.`

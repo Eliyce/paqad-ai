@@ -39,7 +39,18 @@ related-but-not-identical precedents the human still decides.
 
 ### Stars, retries and the auto setting
 
-A question with agent-worded options is rated on 12 lenses before it is asked, and each option gets 1 to 5 stars. An option under 4 stars gets up to 3 retries, and one retry is two different fresh agents: `paqad-improver` (`decision retry-brief`, then `decision improve`) and a blind `paqad-assessor` (`decision rate-brief`, then `decision score`). The packet carries the stars, the recommendation and the retry record. `paqad-ai decision overrule` lets a person replace an AI answer, and `decision replay` rates old decisions blind. With `auto` on (default off), paqad takes its own best rated recommendation, but never a sensitive question or a retry that could not be proven independent. See [Rating and retries](../rating-and-retries.md).
+A question with agent-worded options is rated on 13 points before it is asked, and each option gets 1 to 5 stars. Two of the points are privacy: for users and for the business. An option under 4 stars gets up to 3 retries, and one retry is two different fresh agents: `paqad-improver` (`decision retry-brief`, then `decision improve`) and a blind `paqad-assessor` (`decision rate-brief`, then `decision score`). The packet carries the stars, the recommendation and the retry record. `paqad-ai decision overrule` lets a person replace an AI answer, and `decision replay` rates old decisions blind. With `auto` on (default off), paqad takes its own best rated recommendation, but never a sensitive question, a rating without the two privacy points, or one where a different agent could not be proven. While auto is on, paqad names one next step for each question and refuses an answer until the steps are done, unless a person answers early on purpose. See [Rating and retries](../rating-and-retries.md).
+
+### Every choice has a source
+
+A plan and a spec name a source for each choice: a decision with its option key, quoted words of
+the request, or a project rule. A choice with no source becomes a packet, technical ones too. A
+separate agent, `paqad-choice-finder`, searches the spec for choices nobody decided before the
+freeze. Each one it finds becomes a rated question with the origin `choice-search`. An option can hold `spec_edits`, the exact
+spec lines it writes. The answer saves those lines and the decision together, or neither: a
+journal under `.paqad/tmp/answer-lines/` lets the next `paqad-ai decision`, `spec choices` or `spec freeze` command
+finish or undo a write that was cut off. The freeze side is on the
+[spec and done bar](../../feature-development-workflow/features/spec-and-done-bar/technical.md#a-source-for-every-choice) page.
 
 ### Earlier answers and standing answers
 
