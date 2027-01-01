@@ -39,6 +39,7 @@ import {
   readChoiceRecord,
   specLines,
   writeChoiceRecord,
+  type ChoiceRecord,
   type FoundChoice,
 } from './choice-record.js';
 import { openFoundDecision } from './choice-search.js';
@@ -117,13 +118,18 @@ function releaseWaiting(projectRoot: string, dirName: string): void {
   askFound(projectRoot, dirName, isReleased);
 }
 
-function specAfter(markdown: string, change: SpecLineChange): string {
+function specAfter(markdown: string, change: SpecLineChange, record: ChoiceRecord | null): string {
   const answer = answeredChoice(change.packet, change.chosen);
   if (!change.overrules)
-    return writeChoiceLine(applySpecEdits(markdown, answer.spec_edits ?? []), answer);
+    return writeChoiceLine(applySpecEdits(markdown, answer.spec_edits ?? []), answer, {
+      choice_id: record?.found.find((entry) => entry.decision_id === answer.decision_id)?.asked
+        ?.choice_id,
+    });
   const old = answeredChoice(change.overrules.packet, change.overrules.chosen);
   const undone = undoSpecEdits(markdown, old.spec_edits ?? []);
-  return writeChoiceLine(applySpecEdits(undone, answer.spec_edits ?? []), answer, old.decision_id);
+  return writeChoiceLine(applySpecEdits(undone, answer.spec_edits ?? []), answer, {
+    decision_id: old.decision_id,
+  });
 }
 
 function traceAfter(raw: string, before: string, after: string, id: string): string {
@@ -153,7 +159,7 @@ function fileChanges(projectRoot: string, dirName: string, change: SpecLineChang
   }
   const files = specs.map((path) => {
     const before = readFileSync(join(projectRoot, path), 'utf8');
-    return { path, before, after: specAfter(before, change) };
+    return { path, before, after: specAfter(before, change, record) };
   });
   const trace = stagedFilePath(dirName, 'trace');
   if (existsSync(join(projectRoot, trace))) {
@@ -201,7 +207,8 @@ function askFound(
     const open: FoundChoice = { ...choice, decision_id: null, waits_for: null };
     delete open.settled;
     const line = lineKey({ heading: choice.heading, text: choice.line });
-    if (!lines.has(line)) return { ...open, settled: true as const };
+    if (lines.has(line) === (choice.asked?.removed ?? false))
+      return { ...open, settled: true as const };
     const first = asked.get(line);
     if (first !== undefined) return { ...open, waits_for: first };
     const id = openFoundDecision(projectRoot, dirName, open, separate);

@@ -34,6 +34,14 @@ export interface FoundOption {
   spec_edits: SpecEdit[];
 }
 
+export interface AskedLines {
+  choice_id: string | null;
+  replaces: string | null;
+  removed: boolean;
+  kept: SearchLine[];
+  gone: SearchLine[];
+}
+
 export interface FoundChoice {
   heading: string;
   line: string;
@@ -42,6 +50,7 @@ export interface FoundChoice {
   decision_id: string | null;
   waits_for: string | null;
   settled?: true;
+  asked?: AskedLines;
 }
 
 export interface ChoiceRecord {
@@ -56,6 +65,17 @@ export interface ChoiceRecord {
   decisions: Record<string, { verdict: DecisionVerdict; spec_words: string }>;
   read_as_settled: { text: string; why: string }[];
 }
+
+export const ASK_COMMAND = 'paqad-ai spec choices ask';
+
+export const followUpsUsed = (record: ChoiceRecord): number =>
+  record.runs.filter((run) => run.kind === 'follow-up').length;
+
+export const searchesUsedUp = (record: ChoiceRecord): boolean =>
+  followUpsUsed(record) >= MAX_FOLLOW_UPS;
+
+export const askChoiceStep = (choiceId: string): string =>
+  `Ask it as a question: run ${ASK_COMMAND}, which prints what to write, and give "choice_id": "${choiceId}". The answer becomes its source with no new search.`;
 
 export function requestHash(request: string): string {
   return sha256Hex(request.replace(/\s+/gu, ' ').trim());

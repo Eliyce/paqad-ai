@@ -2,6 +2,7 @@ import type { SpecChoice, SpecChoices } from '@/core/types/feature-spec.js';
 
 import type { RequestAddition } from '@/spec-pipeline/run-store.js';
 
+import { askChoiceStep, searchesUsedUp } from './choice-record.js';
 import type { SearchFacts } from './search-blockers.js';
 import { CHOICE_LINE_FORMS, NO_CHOICES_FORM } from './spec-choices.js';
 
@@ -28,35 +29,59 @@ export function requestHolds(request: string, quote: string): boolean {
   return squeezed(request).includes(squeezed(quote));
 }
 
-function decisionBlocker(
+interface Problem {
+  says: string;
+  fix?: string;
+  keeps_line?: true;
+}
+
+function decisionProblem(
   choiceId: string,
   id: string,
   key: string | null,
   fact: DecisionFact | undefined,
-): string | null {
-  if (fact === undefined) return `${choiceId} names ${id}, but there is no such decision.`;
+): Problem | null {
+  const says = `${choiceId} names ${id}`;
+  if (fact === undefined) return { says: `${says}, but there is no such decision.` };
   if (fact.state === 'unreadable') {
-    return `${choiceId} names ${id}, but its decision file cannot be read. Put the file back first.`;
+    return {
+      says: `${says}, but its decision file cannot be read.`,
+      fix: 'Put the file back first.',
+      keeps_line: true,
+    };
   }
   if (fact.state === 'open') {
-    return `${choiceId} names ${id}, which is not answered yet. Answer it first.`;
+    return {
+      says: `${says}, which is not answered yet.`,
+      fix: `Answer ${id} first.`,
+      keeps_line: true,
+    };
   }
   if (fact.state === 'overruled') {
-    return `${choiceId} names ${id}, which was overruled by ${fact.overruled_by}. Name that decision instead.`;
+    return {
+      says: `${says}, which was overruled by ${fact.overruled_by}.`,
+      fix: 'Name that decision instead.',
+    };
   }
   if (key === fact.chosen) return null;
   return key === null
-    ? `${choiceId} names ${id} without its option. Add the chosen option key: ${fact.chosen}.`
-    : `${choiceId} says ${id} chose "${key}", but it was answered with "${fact.chosen}".`;
+    ? {
+        says: `${says} without its option.`,
+        fix: `Add the chosen option key: ${fact.chosen}.`,
+      }
+    : { says: `${choiceId} says ${id} chose "${key}", but it was answered with "${fact.chosen}".` };
 }
 
-function sourceBlocker(choice: SpecChoice, facts: ChoiceFacts): string | null {
+function sourceProblem(choice: SpecChoice, facts: ChoiceFacts): Problem | null {
   const { choice_id: id, source } = choice;
   if (source === null) {
-    return `${id} has no source. End the line with one of: "Source: D-<id>, <option key>.", 'Source: request, "<exact words>".' or "Source: RL-<rule id>.". If nothing settles it, ask it with paqad-ai decision create.`;
+    return {
+      says: `${id} has no source.`,
+      fix: `End the line with one of: "Source: D-<id>, <option key>.", 'Source: request, "<exact words>".' or "Source: RL-<rule id>.". If nothing settles it, ask it with paqad-ai decision create.`,
+    };
   }
   if (source.kind === 'decision') {
-    return decisionBlocker(
+    return decisionProblem(
       id,
       source.decision_id,
       source.option_key,
@@ -66,12 +91,25 @@ function sourceBlocker(choice: SpecChoice, facts: ChoiceFacts): string | null {
   if (source.kind === 'rule') {
     return facts.rules.has(source.rule_id.toLowerCase())
       ? null
-      : `${id} names the rule ${source.rule_id}, but this project has no such rule.`;
+      : { says: `${id} names the rule ${source.rule_id}, but this project has no such rule.` };
   }
-  if (facts.request === null) return `${id} quotes the request. ${facts.request_missing}`;
+  if (facts.request === null) {
+    return { says: `${id} quotes the request.`, fix: facts.request_missing, keeps_line: true };
+  }
   return requestHolds(facts.request, source.quote)
     ? null
-    : `${id} quotes "${source.quote}", but these words are not in the saved request.`;
+    : {
+        says: `${id} quotes "${source.quote}", but these words are not in the saved request.`,
+      };
+}
+
+function sourceBlocker(choice: SpecChoice, facts: ChoiceFacts): string | null {
+  const problem = sourceProblem(choice, facts);
+  if (problem === null) return null;
+  const { record, request_changed: changed } = facts.search;
+  const usedUp = record !== null && !changed && searchesUsedUp(record);
+  const fix = usedUp && !problem.keeps_line ? askChoiceStep(choice.choice_id) : problem.fix;
+  return fix === undefined ? problem.says : `${problem.says} ${fix}`;
 }
 
 export function missingListBlocker(facts: ChoiceFacts): string {

@@ -7,8 +7,15 @@ import type {
 import type { RequestAddition } from '@/spec-pipeline/run-store.js';
 
 import type { FoundState } from './choice-facts.js';
-import { MAX_FOLLOW_UPS, type ChoiceRecord } from './choice-record.js';
-import { followUpsUsed, lineQuotes, usedUpMessage, type SpecState } from './choice-search.js';
+import {
+  ASK_COMMAND,
+  askChoiceStep,
+  MAX_FOLLOW_UPS,
+  searchesUsedUp,
+  type ChoiceRecord,
+  type SearchLine,
+} from './choice-record.js';
+import { lineQuotes, usedUpMessage, type SpecState } from './choice-search.js';
 import { requestHolds } from './choice-blockers.js';
 
 export interface UnansweredChoice {
@@ -16,6 +23,7 @@ export interface UnansweredChoice {
   decision_id: string | null;
   waits_for: string | null;
   state: Exclude<FoundState, 'settled'>;
+  asked?: boolean;
 }
 
 export interface SearchFacts {
@@ -31,6 +39,11 @@ export const ASK_AGAIN_COMMAND = 'paqad-ai spec choices brief';
 
 const words = (text: string): string => (text === '' ? '' : ` The spec says "${text}".`);
 
+const askOr = (id: string, record: ChoiceRecord, other: string): string =>
+  searchesUsedUp(record)
+    ? askChoiceStep(id)
+    : `${other} Or run ${ASK_COMMAND} with "choice_id": "${id}"; its answer needs no search.`;
+
 function verdictBlockers(choices: SpecChoices, record: ChoiceRecord): string[] {
   return choices.listed.flatMap(({ choice_id: id, source }) => {
     if (source?.kind === 'request') {
@@ -38,16 +51,29 @@ function verdictBlockers(choices: SpecChoices, record: ChoiceRecord): string[] {
       return verdict === 'yes'
         ? []
         : [
-            `${id} quotes "${source.quote}", and the search says ${verdict === 'no' ? 'it does not settle' : 'it is not sure it settles'} this choice.${words(spec_words)} Ask it with paqad-ai decision create, or change the spec line.`,
+            `${id} quotes "${source.quote}", and the search says ${verdict === 'no' ? 'it does not settle' : 'it is not sure it settles'} this choice.${words(spec_words)} ${askOr(id, record, 'Change the spec line; the next search judges it again.')}`,
           ];
     }
     if (source?.kind !== 'decision') return [];
     const found = record.decisions[source.decision_id];
     if (found === undefined || found.verdict === 'same') return [];
     return [
-      `${id}: the search says the spec ${found.verdict === 'differs' ? 'differs from' : 'may differ from'} the chosen option of ${source.decision_id}.${words(found.spec_words)} Make the spec say what the chosen option says; the next search judges it again.`,
+      `${id}: the search says the spec ${found.verdict === 'differs' ? 'differs from' : 'may differ from'} the chosen option of ${source.decision_id}.${words(found.spec_words)} ${askOr(id, record, 'Make the spec say what the chosen option says; the next search judges it again.')}`,
     ];
   });
+}
+
+function dueBlockers(choices: SpecChoices, state: SpecState): string[] {
+  const due = new Set([
+    ...state.quotes_due.map((entry) => entry.choice_id),
+    ...choices.listed.flatMap(({ choice_id: id, source }) =>
+      source?.kind === 'decision' && state.decisions_due.includes(source.decision_id) ? [id] : [],
+    ),
+  ]);
+  return [...due].map(
+    (id) =>
+      `${id} has no verdict for the spec as it is now, and the ${MAX_FOLLOW_UPS} searches after the first one are used. ${askChoiceStep(id)}`,
+  );
 }
 
 export function confirmList(spec: FeatureSpec, record: ChoiceRecord): string {
@@ -62,7 +88,7 @@ export function confirmList(spec: FeatureSpec, record: ChoiceRecord): string {
 }
 
 function unansweredLine(found: UnansweredChoice): string {
-  const start = `The search found "${found.question}".`;
+  const start = `${found.asked ? 'You asked' : 'The search found'} "${found.question}".`;
   if (found.state === 'waiting') return `${start} It waits until ${found.waits_for} is answered.`;
   if (found.state === 'open') {
     return `${start} Answer ${found.decision_id} first; its answer writes the spec lines.`;
@@ -88,7 +114,9 @@ export function searchBlockers(spec: FeatureSpec, facts: SearchFacts): string[] 
   const changed = [...state.unread, ...state.removed];
   const due = [...state.quotes_due.map((entry) => entry.choice_id), ...state.decisions_due];
   if (changed.length + due.length > 0) {
-    if (followUpsUsed(record) >= MAX_FOLLOW_UPS) return [usedUpMessage(state)];
+    if (searchesUsedUp(record)) {
+      return changed.length > 0 ? [usedUpMessage(state)] : dueBlockers(spec.choices!, state);
+    }
     return [
       `${changed.length > 0 ? `The spec changed after the search: ${lineQuotes(changed)}.` : `The search has no verdict for ${due.join(', ')}.`} ${facts.run_search}`,
     ];
@@ -118,6 +146,7 @@ export function frozenChoices(
   record: ChoiceRecord,
   request: { first: string; additions: readonly RequestAddition[] },
   signedBy: string,
+  kept: readonly SearchLine[] = [],
 ): SpecChoices {
   const separate = record.runs.every((run) => run.separate);
   const search: FrozenSearch = {
@@ -126,7 +155,7 @@ export function frozenChoices(
     runs: record.runs.length,
     searched_at: record.runs.at(-1)!.at,
     confirmed_by: separate ? null : signedBy,
-    lines_added_later: record.added.map((line) => line.text.trim()),
+    lines_added_later: [...record.added, ...kept].map((line) => line.text.trim()),
     read_as_settled: record.read_as_settled,
   };
   return {

@@ -1,0 +1,555 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { createSpecChoicesCommand } from '@/cli/commands/spec-choices.js';
+import {
+  addWriteInOption,
+  createPendingDecision,
+  readContractDecisions,
+  readPendingContractPacket,
+  resolvePendingDecision,
+} from '@/decisions/authoring.js';
+import { suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
+import { overruleDecision } from '@/decisions/overrule.js';
+import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
+import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
+import { recoverAnswers, specLineWriter } from '@/spec/answer-lines.js';
+import { readChoiceFacts } from '@/spec/choice-facts.js';
+import { readChoiceRecord } from '@/spec/choice-record.js';
+import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
+import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
+import { readSearchFacts } from '@/spec/search-facts.js';
+import { writeRequest } from '@/spec-pipeline/run-store.js';
+
+import { searchSpec } from '../../shared/choice-list.js';
+
+const SES = 'ses_way_out';
+const REQUEST = 'Keep a list of drafts. A draft has a title.';
+const HEADING = '## Functional requirements';
+const LIST = '- FR-1: The page lists drafts.';
+const EXPIRE = '- FR-2: A draft is deleted after 30 days.';
+const KEEP = '- FR-2: A draft is kept for ever.';
+const WEEK = '- FR-2: A draft is deleted after a week.';
+const QUOTED = '- CH-1: Drafts have titles. Source: request, "A draft has a title".';
+const MAX_STEPS = 12;
+
+type Pick = 'now' | 'other' | 'back';
+
+const specText = (...choices: string[]): string =>
+  [
+    '# Drafts',
+    '',
+    HEADING,
+    '',
+    LIST,
+    EXPIRE,
+    '',
+    '## Acceptance criteria',
+    '',
+    '- AC-1: Given a draft, when the page opens, then it shows. (proof: automated)',
+    '',
+    '## Invariants',
+    '',
+    '- INV-1: A draft never shows to others.',
+    '',
+    '## Choices',
+    '',
+    ...choices,
+    '',
+  ].join('\n');
+
+interface Line {
+  heading: string;
+  text: string;
+}
+interface Form {
+  changed_lines: Line[];
+  removed_lines: Line[];
+  choices: { choice_id: string }[];
+}
+
+describe('every refusal of the freeze names a way out that works', () => {
+  let root: string;
+  let dir: string;
+
+  beforeEach(() => {
+    vi.stubEnv('SE_SESSION', SES);
+    vi.stubEnv('SE_AGENT_ID', '');
+    root = mkdtempSync(join(tmpdir(), 'paqad-way-out-'));
+    mkdirSync(join(root, '.paqad'), { recursive: true });
+    openFeatureChange(root, SES, { adapter: 'claude-code', title: 'Drafts', ulidSeed: 5 });
+    dir = currentFeature(root, SES)!;
+    writeRequest(root, dir, REQUEST);
+    write(specText(QUOTED));
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    process.exitCode = undefined;
+    rmSync(root, { recursive: true, force: true });
+  });
+
+  const write = (text: string) => writeFileSync(join(root, 'spec.md'), text);
+  const text = () => readFileSync(join(root, 'spec.md'), 'utf8');
+  const change = (from: string, to: string) => {
+    expect(text()).toContain(from);
+    write(text().replace(from, to));
+  };
+  let known = '';
+  const search = (result: Record<string, unknown> = {}) => {
+    known = text();
+    return searchSpec(root, SES, 'spec.md', result);
+  };
+  const pending = () => readContractDecisions(root).filter(({ status }) => status === 'pending');
+
+  function freeze() {
+    const markdown = text();
+    const built = buildFeatureSpec({
+      spec_id: 'S-1',
+      spec_file: 'spec.md',
+      spec_markdown: markdown,
+    });
+    const spec = {
+      ...built,
+      invariants: built.invariants.map((entry) => ({ ...entry, confirmed: true })),
+    };
+    const facts = readSearchFacts({
+      projectRoot: root,
+      dirName: dir,
+      spec,
+      markdown,
+      request: REQUEST,
+      signedBy: null,
+    });
+    const checks = { choices: readChoiceFacts(root, dir, spec.choices!, facts) };
+    return { spec, checks, blockers: evaluateSpecFreeze(spec, null, checks).blockers };
+  }
+  const blockers = (): string[] => {
+    recoverAnswers(root);
+    return freeze().blockers;
+  };
+
+  async function choices(...args: string[]): Promise<{ out: string; error: string }> {
+    const out: string[] = [];
+    const error: string[] = [];
+    vi.spyOn(console, 'log').mockImplementation((line: unknown) => void out.push(String(line)));
+    vi.spyOn(console, 'error').mockImplementation((line: unknown) => void error.push(String(line)));
+    await createSpecChoicesCommand().parseAsync([...args, '--project-root', root], {
+      from: 'user',
+    });
+    process.exitCode = undefined;
+    return { out: out.join('\n'), error: error.join('\n') };
+  }
+
+  function useFollowUps(): void {
+    for (const words of ['The page lists the drafts.', 'The page lists drafts.']) {
+      change(/- FR-1: .*/u.exec(text())![0], `- FR-1: ${words}`);
+      search();
+    }
+  }
+
+  const followUps = () =>
+    readChoiceRecord(root, dir)!.runs.filter((run) => run.kind === 'follow-up').length;
+
+  function decision(options = ['Keep for ever', 'Delete']): string {
+    return createPendingDecision(root, {
+      category: 'architecture-path',
+      title: 'How long are drafts kept?',
+      context: 'Drafts pile up.',
+      options: options.map((label, index) => ({ option_key: `o-${index + 1}`, label })),
+    }).id;
+  }
+
+  function answer(id: string, label?: string): void {
+    const packet = readPendingContractPacket(root, id)!;
+    if (packet.earlier_check?.status === 'required') {
+      suggestEarlierAnswer(root, id, { none: true, reason: 'another matter' });
+    }
+    if (packet.score_check?.status === 'required') markQuestionNotRated(root, id, 'a test');
+    const option = packet.options.find((entry) => entry.label === label) ?? packet.options[0]!;
+    resolvePendingDecision(root, id, option.option_key, '', { specLines: specLineWriter(root) });
+    known = text();
+  }
+
+  async function form(): Promise<Form> {
+    return JSON.parse((await choices('ask')).out) as Form;
+  }
+
+  async function ask(question: Record<string, unknown>): Promise<string> {
+    const file = join(root, '.paqad/tmp/high-table/question.json');
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, JSON.stringify(question));
+    const { out, error } = await choices('ask', file);
+    expect(error).toBe('');
+    expect(existsSync(file)).toBe(false);
+    return (JSON.parse(out) as { asked: string }).asked;
+  }
+
+  const addLine = { heading: HEADING, before: null, after: '- FR-9: Another way.' };
+
+  async function askAsPrinted(message: string, pick: Pick): Promise<void> {
+    const printed = await form();
+    const choice = /"choice_id": "(CH-\d+)"/u.exec(message)?.[1];
+    const [added] = printed.changed_lines;
+    const [gone] = printed.removed_lines;
+    const line = added ?? gone;
+    const isChoice = line !== undefined && line.text.includes('CH-');
+    const plainEdit = (): object => {
+      if (line === undefined || isChoice || line.text === line.heading) return addLine;
+      return added === undefined
+        ? { heading: line.heading, before: null, after: line.text }
+        : { heading: added.heading, before: added.text, after: gone?.text ?? null };
+    };
+    const id = await ask({
+      ...(choice === undefined ? {} : { choice_id: choice }),
+      ...(choice === undefined ? { spec_words: line!.text } : {}),
+      question: 'Which way is right?',
+      options: [
+        { label: 'As the spec says now', now: true },
+        { label: 'The other way', spec_edits: [plainEdit()] },
+      ],
+    });
+    answer(id, pick === 'other' ? 'The other way' : 'As the spec says now');
+  }
+
+  async function follow(message: string, pick: Pick): Promise<void> {
+    const open = /Answer (D-[0-9A-Z]{26}) first/u.exec(message)?.[1];
+    if (open !== undefined) return answer(open);
+    if (pick === 'back' && message.includes('Put the line back as it was')) return write(known);
+    if (message.includes('paqad-ai spec choices ask')) return askAsPrinted(message, pick);
+    if (message.includes('To ask it again, run: paqad-ai spec choices brief')) {
+      const { error } = await choices('brief');
+      expect(error).toBe('');
+      return;
+    }
+    if (message.includes('Hand back and name paqad-choice-finder')) return void search();
+    if (message.includes('Give each choice its own number')) {
+      const at = text().lastIndexOf('- CH-1:');
+      return write(`${text().slice(0, at)}- CH-7:${text().slice(at + 7)}`);
+    }
+    if (message.includes('Keep one of them')) {
+      return write(text().replace(/\nNo choices:.*/u, ''));
+    }
+    throw new Error(`The message names no step this test knows: ${message}`);
+  }
+
+  async function walk(pick: Pick): Promise<string[]> {
+    const seen: string[] = [];
+    while (seen.length < MAX_STEPS) {
+      const [message] = blockers();
+      if (message === undefined) return seen;
+      seen.push(message);
+      await follow(message, pick);
+    }
+    throw new Error(`The freeze is still closed after:\n${seen.join('\n')}`);
+  }
+
+  const words = 'The page lists';
+  const followed = (id: string) => `- CH-2: Drafts stay. Source: ${id}, o-1.`;
+  const lastVerdict = (verdicts: Record<string, unknown>) => {
+    change(LIST, '- FR-1: The page lists the drafts.');
+    search(verdicts);
+    change('- FR-1: The page lists the drafts.', LIST);
+    search(verdicts);
+  };
+  const answeredDecision = (): string => {
+    const id = decision();
+    answer(id);
+    write(specText(QUOTED, followed(id)));
+    return id;
+  };
+  const named = (source: string) => {
+    useFollowUps();
+    change(QUOTED, `- CH-1: Drafts have titles.${source}`);
+  };
+  const FOUND = {
+    spec_words: 'A draft is deleted after 30 days.',
+    question: 'How long are drafts kept?',
+    options: [
+      { label: 'Delete after 30 days', now: true },
+      {
+        label: 'Keep for ever',
+        spec_edits: [{ heading: HEADING, before: EXPIRE, after: KEEP }],
+      },
+    ],
+  };
+  const overruledAnswer = (): void => {
+    const id = decision();
+    resolvePendingDecision(root, id, 'o-1', '', { decidedBy: { kind: 'ai', agent: 'auto' } });
+    write(specText(QUOTED, followed(id)));
+    search();
+    useFollowUps();
+    overruleDecision(root, id, 'o-2', 'Too much space', SES, specLineWriter(root));
+  };
+
+  const refusals: Record<string, () => void> = {
+    'no search yet': () => undefined,
+    'a changed line with a follow-up left': () => {
+      search();
+      change(EXPIRE, WEEK);
+    },
+    'an open question': () => void search({ found: [FOUND] }),
+    'two questions on one line': () =>
+      void search({ found: [FOUND, { ...FOUND, question: 'Who deletes a draft?' }] }),
+    'a lost question': () => {
+      const [id] = search({ found: [FOUND] }).questions;
+      rmSync(join(root, '.paqad/decisions/pending', `${id}.json`));
+    },
+    'a no for a quote, follow-ups left': () =>
+      void search({ quotes: [{ choice_id: 'CH-1', verdict: 'no', spec_words: words }] }),
+    'a no for a quote on the last search': () => {
+      const quotes = [{ choice_id: 'CH-1', verdict: 'no', spec_words: words }];
+      search({ quotes });
+      lastVerdict({ quotes });
+    },
+    'an unsure for a quote on the last search': () => {
+      search({ quotes: [{ choice_id: 'CH-1', verdict: 'unsure', spec_words: words }] });
+      lastVerdict({ quotes: [{ choice_id: 'CH-1', verdict: 'unsure', spec_words: words }] });
+    },
+    'a decision the spec differs from on the last search': () => {
+      const decision_id = answeredDecision();
+      search();
+      lastVerdict({ decisions: [{ decision_id, verdict: 'differs', spec_words: words }] });
+    },
+    'the same decision after the author fixed the line': () => {
+      const decision_id = answeredDecision();
+      search();
+      lastVerdict({ decisions: [{ decision_id, verdict: 'differs', spec_words: words }] });
+      change(EXPIRE, KEEP);
+    },
+    'a third edit': () => {
+      search();
+      useFollowUps();
+      change(EXPIRE, WEEK);
+    },
+    'a third edit that adds a line': () => {
+      search();
+      useFollowUps();
+      change(EXPIRE, `${EXPIRE}\n- FR-3: A draft has a colour.`);
+    },
+    'a third edit that removes a line': () => {
+      search();
+      useFollowUps();
+      change(`${EXPIRE}\n`, '');
+    },
+    'a third edit that adds a heading': () => {
+      search();
+      useFollowUps();
+      write(`${text()}\n## Drafts are deleted at night\n`);
+    },
+    'a third edit of a line other choices were judged on': () => {
+      search({
+        quotes: [
+          { choice_id: 'CH-1', verdict: 'yes', spec_words: 'A draft is deleted after 30 days.' },
+        ],
+      });
+      useFollowUps();
+      change(EXPIRE, WEEK);
+    },
+    'a choice line that lost its source': () => {
+      search();
+      named('');
+    },
+    'a choice line with an unknown decision': () => {
+      search();
+      named(` Source: D-01JAAAAAAAAAAAAAAAAAAAAAAA, a.`);
+    },
+    'a choice line with an unknown rule': () => {
+      search();
+      named(' Source: RL-aaaa.');
+    },
+    'a choice line with words the request does not hold': () => {
+      search();
+      named(' Source: request, "Delete old drafts".');
+    },
+    'a choice line that names a decision made by hand': () => {
+      search();
+      const id = decision();
+      answer(id);
+      named(` Source: ${id}, o-1.`);
+    },
+    'a choice line with the wrong option': () => {
+      search();
+      const id = decision();
+      answer(id);
+      named(` Source: ${id}, o-2.`);
+    },
+    'a choice line with an overruled answer': overruledAnswer,
+    'one number for two choices': () => {
+      search();
+      useFollowUps();
+      change(QUOTED, `${QUOTED}\n- CH-1: Titles are short. Source: request, "has a title".`);
+    },
+    'choices and a "No choices:" line': () => {
+      search();
+      useFollowUps();
+      write(`${text()}\nNo choices: none.\n`);
+    },
+    'a new choice line with no source': () => {
+      search();
+      useFollowUps();
+      change(QUOTED, `${QUOTED}\n- CH-2: Drafts go.`);
+    },
+  };
+
+  describe.each(Object.keys(refusals))('AC-48, AC-58: %s', (name) => {
+    it.each(['now', 'other', 'back'] as const)(
+      'ends in a passed freeze, picking %s',
+      async (pick) => {
+        refusals[name]!();
+        expect(blockers().length).toBeGreaterThan(0);
+        await walk(pick);
+        expect(blockers()).toEqual([]);
+        expect(followUps()).toBeLessThanOrEqual(2);
+        expect(pending()).toEqual([]);
+      },
+    );
+  });
+
+  async function thirdEdit(): Promise<void> {
+    search();
+    useFollowUps();
+    change(EXPIRE, WEEK);
+  }
+  const weekQuestion = {
+    spec_words: WEEK,
+    question: 'How long are drafts kept?',
+    options: [
+      { label: 'A week', now: true },
+      { label: '30 days', spec_edits: [{ heading: HEADING, before: WEEK, after: EXPIRE }] },
+    ],
+  };
+
+  it('AC-58: the answer keeps the new line, and the frozen record lists it as added later', async () => {
+    await thirdEdit();
+    answer(await ask(weekQuestion), 'A week');
+    expect(text()).toContain(WEEK);
+    const { spec, checks } = freeze();
+    const frozen = freezeSpec(spec, {
+      signed_off_by: 'alice',
+      frozen_at: '2026-12-01T00:00:00.000Z',
+      checks,
+    });
+    expect(frozen.choices!.search!.lines_added_later).toContain(WEEK);
+    expect(frozen.choices!.listed.at(-1)!.text).toBe('How long are drafts kept? A week.');
+  });
+
+  it('AC-58: the answer puts the old line back', async () => {
+    await thirdEdit();
+    answer(await ask(weekQuestion), '30 days');
+    expect(text()).toContain(EXPIRE);
+    expect(text()).not.toContain(WEEK);
+    expect(blockers()).toEqual([]);
+  });
+
+  it('INV-1: an answer settles only its own line, and only while the spec still says it', async () => {
+    await thirdEdit();
+    change(LIST, '- FR-1: The page lists old drafts.');
+    const id = await ask(weekQuestion);
+    expect(blockers()).toEqual([expect.stringContaining(`Answer ${id} first`)]);
+    answer(id, 'A week');
+    expect(blockers()).toEqual([expect.stringContaining('The page lists old drafts.')]);
+    change('- FR-1: The page lists old drafts.', LIST);
+    expect(blockers()).toEqual([]);
+    const settled = text();
+    change(WEEK, `${WEEK}\n${EXPIRE}`);
+    expect(blockers()).toEqual([expect.stringContaining(EXPIRE)]);
+    write(settled);
+    change(WEEK, EXPIRE);
+    expect(blockers()).toEqual([expect.stringContaining(WEEK)]);
+    change(EXPIRE, '- FR-2: A draft is deleted at once.');
+    expect(blockers()).toEqual([expect.stringContaining('deleted at once')]);
+  });
+
+  it('AC-56: an overruled answer about a changed line brings the other line in', async () => {
+    await thirdEdit();
+    const id = await ask(weekQuestion);
+    markQuestionNotRated(root, id, 'a test');
+    const [week, month] = readPendingContractPacket(root, id)!.options;
+    resolvePendingDecision(root, id, week!.option_key, '', {
+      decidedBy: { kind: 'ai', agent: 'paqad-auto' },
+      specLines: specLineWriter(root),
+    });
+    expect(blockers()).toEqual([]);
+    overruleDecision(root, id, month!.option_key, 'Too short', SES, specLineWriter(root));
+    expect(text()).toContain(EXPIRE);
+    expect(blockers()).toEqual([]);
+  });
+
+  it('AC-58: a later answer on the same line makes the earlier choice due again', async () => {
+    await thirdEdit();
+    answer(await ask(weekQuestion), 'A week');
+    const day = '- FR-2: A draft is deleted after a day.';
+    change(WEEK, day);
+    answer(
+      await ask({
+        ...weekQuestion,
+        spec_words: day,
+        question: 'Is a day enough?',
+        options: [
+          { label: 'A day', now: true },
+          { label: 'A week', spec_edits: [{ heading: HEADING, before: day, after: WEEK }] },
+        ],
+      }),
+      'A day',
+    );
+    expect(blockers()).toEqual([expect.stringContaining('"choice_id": "CH-2"')]);
+    await walk('now');
+    expect(text()).not.toContain('How long are drafts kept?');
+  });
+
+  it('AC-48: a write-in answer names no lines, so its choice is asked again with them', async () => {
+    await thirdEdit();
+    const id = await ask(weekQuestion);
+    markQuestionNotRated(root, id, 'a test');
+    const key = addWriteInOption(root, id, 'Two weeks');
+    resolvePendingDecision(root, id, key, '', { specLines: specLineWriter(root) });
+    expect(blockers()[0]).toContain(WEEK);
+    await walk('now');
+    expect(blockers()).toEqual([]);
+  });
+
+  it('AC-57: a changed line is searched, not asked, while a follow-up is left', async () => {
+    search();
+    change(EXPIRE, WEEK);
+    const file = join(root, 'question.json');
+    writeFileSync(file, JSON.stringify(weekQuestion));
+    expect((await choices('ask', file)).error).toContain('search it first');
+    expect(pending()).toEqual([]);
+  });
+
+  it.each([
+    ['a line that did not change', { ...weekQuestion, spec_words: words }, /changed line/],
+    ['neither a line nor a choice', { ...weekQuestion, spec_words: undefined }, /spec_words/],
+    ['a choice that is not there', { ...weekQuestion, choice_id: 'CH-9' }, /CH-9 is not in/],
+    ['no option for now', { ...weekQuestion, options: [weekQuestion.options[1]] }, /two to four/],
+    ['no object', [], /one object/],
+  ])('AC-58: refuses a question about %s', async (_name, question, problem) => {
+    await thirdEdit();
+    const file = join(root, 'question.json');
+    writeFileSync(file, JSON.stringify(question));
+    expect((await choices('ask', file)).error).toMatch(problem);
+    expect(pending()).toEqual([]);
+    expect(existsSync(file)).toBe(true);
+  });
+
+  it('AC-58: one line is asked once at a time', async () => {
+    await thirdEdit();
+    const id = await ask(weekQuestion);
+    const file = join(root, 'question.json');
+    writeFileSync(file, JSON.stringify(weekQuestion));
+    expect((await choices('ask', file)).error).toContain(`${id} already asks about this line`);
+    expect(pending()).toHaveLength(1);
+  });
+
+  it('AC-58: a lost question about a changed line is asked again', async () => {
+    await thirdEdit();
+    const id = await ask(weekQuestion);
+    rmSync(join(root, '.paqad/decisions/pending', `${id}.json`));
+    await walk('now');
+    expect(text()).toContain(WEEK);
+  });
+});

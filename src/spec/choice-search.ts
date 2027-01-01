@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { NO_CHOICES_LINE, sharedLineText } from '@/core/text/choice-line.js';
+import { CHOICE_LINE, NO_CHOICES_LINE, sharedLineText } from '@/core/text/choice-line.js';
 import { slugifyAscii } from '@/core/text/trim-char.js';
 import type { SpecChoice } from '@/core/types/feature-spec.js';
 import { createPendingDecision, readContractDecisions } from '@/decisions/authoring.js';
@@ -24,13 +24,16 @@ import {
 } from '@/spec-pipeline/run-store.js';
 
 import {
+  ASK_COMMAND,
   lineKey,
   linesNotIn,
   MAX_FOLLOW_UPS,
   readChoiceRecord,
   requestHash,
+  searchesUsedUp,
   specLines,
   writeChoiceRecord,
+  type AskedLines,
   type ChoiceRecord,
   type DecisionVerdict,
   type FoundChoice,
@@ -68,9 +71,10 @@ export interface SpecState {
   removed: SearchLine[];
   quotes_due: SpecChoice[];
   decisions_due: string[];
+  kept: SearchLine[];
 }
 
-const maskedKey = (line: SearchLine): string =>
+export const maskedKey = (line: SearchLine): string =>
   lineKey({ heading: line.heading.trimEnd(), text: maskPrivateText(line.text.trimEnd()) });
 
 const swapped = (edits: readonly SpecEdit[]): SpecEdit[] =>
@@ -87,7 +91,18 @@ function answersSince(record: ChoiceRecord, all: readonly AnsweredChoice[]): Ans
 interface ExpectedLines {
   read: Map<string, SearchLine>;
   written: Map<string, SearchLine>;
+  kept: Set<string>;
+  taken: SearchLine[];
+  stale: Set<string>;
 }
+
+function askedOf(record: ChoiceRecord, answer: AnsweredChoice): AskedLines | undefined {
+  return record.found.find(
+    ({ decision_id: id }) => id !== null && (id === answer.decision_id || id === answer.overrules),
+  )?.asked;
+}
+
+const choiceIdOf = (line: string): string | undefined => CHOICE_LINE.exec(line)?.[1];
 
 function expectedLines(
   record: ChoiceRecord,
@@ -96,23 +111,47 @@ function expectedLines(
 ): ExpectedLines {
   const read = new Map(record.lines.map((line) => [lineKey(line), line]));
   const written = new Map<string, SearchLine>();
-  const apply = ({ heading, before, after }: SpecEdit): void => {
-    if (before !== null) {
-      const gone = maskedKey({ heading, text: before });
-      written.delete(gone);
-      for (const [key, line] of read) if (maskedKey(line) === gone) read.delete(key);
-    }
-    if (after !== null) {
-      const line = { heading: heading.trimEnd(), text: after.trimEnd() };
-      written.set(maskedKey(line), line);
-    }
+  const kept = new Set<string>();
+  const taken: SearchLine[] = [];
+  const owned = new Map<string, string>();
+  const drop = (line: SearchLine, by: string): void => {
+    const gone = maskedKey(line);
+    if (owned.get(gone) === by) owned.delete(gone);
+    written.delete(gone);
+    for (const [key, entry] of read) if (maskedKey(entry) === gone) read.delete(key);
+  };
+  const write = (line: SearchLine, owner: string): void => {
+    written.set(maskedKey(line), { heading: line.heading.trimEnd(), text: line.text.trimEnd() });
+    owned.set(maskedKey(line), owner);
+  };
+  const apply = ({ heading, before, after }: SpecEdit, owner: string): void => {
+    if (before !== null) drop({ heading, text: before }, owner);
+    if (after !== null) write({ heading, text: after }, owner);
   };
   for (const answer of later) {
+    const id = answer.decision_id;
     const old = all.find((entry) => entry.decision_id === answer.overrules);
-    swapped(old?.spec_edits ?? []).forEach(apply);
-    (answer.spec_edits ?? []).forEach(apply);
+    swapped(old?.spec_edits ?? []).forEach((edit) => apply(edit, id));
+    const asked = askedOf(record, answer);
+    for (const [key, line] of read) {
+      if (asked?.choice_id && choiceIdOf(line.text) === asked.choice_id) read.delete(key);
+    }
+    if (asked !== undefined && answer.spec_edits !== undefined) {
+      asked.gone.forEach((line) => drop(line, id));
+      asked.kept.forEach((line) => write(line, id));
+      asked.kept.forEach((line) => kept.add(maskedKey(line)));
+      taken.push(
+        ...asked.gone,
+        ...answer.spec_edits.flatMap(({ heading, before }) =>
+          before === null ? [] : [{ heading, text: before }],
+        ),
+      );
+    }
+    (answer.spec_edits ?? []).forEach((edit) => apply(edit, id));
   }
-  return { read, written };
+  const lost = taken.map(maskedKey).filter((key) => !written.has(key));
+  const stale = new Set(lost.flatMap((key) => owned.get(key) ?? []));
+  return { read, written, kept, taken, stale };
 }
 
 function missingChoiceLines(
@@ -122,9 +161,13 @@ function missingChoiceLines(
   const named = new Set(
     choices.flatMap(({ source }) => (source?.kind === 'decision' ? [source.decision_id] : [])),
   );
+  const next = Math.max(0, ...choices.map(({ choice_id: id }) => Number(id.slice(3)))) + 1;
   return answers
     .filter((answer) => !named.has(answer.decision_id))
-    .map((answer) => ({ heading: CHOICES_HEADING, text: answerChoiceText(answer) }));
+    .map((answer, index) => ({
+      heading: CHOICES_HEADING,
+      text: `- CH-${next + index}: ${answerChoiceText(answer)}`,
+    }));
 }
 
 export function specState(
@@ -138,13 +181,16 @@ export function specState(
   const all = [...overruled, ...answers];
   const later = answersSince(record, all);
   const standing = later.filter((answer) => answers.includes(answer));
-  const { read, written } = expectedLines(record, later, all);
+  const replaced = new Set(standing.map((answer) => askedOf(record, answer)?.replaces));
+  const { read, written, kept, taken, stale } = expectedLines(record, later, all);
   const headings = new Set([
     ...later.flatMap((answer) => (answer.spec_edits ?? []).map((edit) => edit.heading.trimEnd())),
     ...(later.length > 0 ? [CHOICES_HEADING] : []),
   ]);
   const exact = new Set(
-    standing.filter((answer) => answer.spec_edits !== undefined).map((a) => a.decision_id),
+    standing
+      .filter((answer) => answer.spec_edits !== undefined && !stale.has(answer.decision_id))
+      .map((answer) => answer.decision_id),
   );
   const unread = current.filter(
     (line) =>
@@ -159,40 +205,47 @@ export function specState(
     ...[...read].flatMap(([key, line]) =>
       now.has(key) ||
       isAnswerChoiceLine(line.text, overruled) ||
-      (later.length > 0 && NO_CHOICES_LINE.test(line.text))
+      (choices.length > 0 && NO_CHOICES_LINE.test(line.text))
         ? []
         : [line],
     ),
     ...[...written].flatMap(([key, line]) => (nowMasked.has(key) ? [] : [line])),
-    ...missingChoiceLines(choices, standing),
+    ...missingChoiceLines(
+      choices,
+      standing.filter((answer) => !replaced.has(answer.decision_id)),
+    ),
   ];
   const changed = unread.length + removed.length > 0;
   const rewritten = new Set(
     extractChoices(unread.map((line) => line.text).join('\n')).listed.map((c) => c.choice_id),
   );
+  const lostWords = (words: string): boolean =>
+    taken.some((line) => requestHolds(line.text, words)) && !requestHolds(markdown, words);
   const standsOn = (id: string, quote: string): boolean => {
     const judged = record.quotes[id];
-    if (judged?.quote !== quote || rewritten.has(id)) return false;
+    if (judged?.quote !== quote || rewritten.has(id) || lostWords(judged.spec_words)) return false;
     return !changed || (judged.verdict === 'yes' && requestHolds(markdown, judged.spec_words));
+  };
+  const isDue = (id: string): boolean => {
+    const judged = record.decisions[id];
+    return (
+      !exact.has(id) && (judged === undefined || stale.has(id) || lostWords(judged.spec_words))
+    );
   };
   return {
     unread,
     removed,
+    kept: current.filter((line) => kept.has(maskedKey(line))),
     quotes_due: choices.filter(
       ({ choice_id: id, source }) => source?.kind === 'request' && !standsOn(id, source.quote),
     ),
     decisions_due: choices.flatMap(({ source }) =>
-      source?.kind === 'decision' &&
-      (changed ||
-        (!exact.has(source.decision_id) && record.decisions[source.decision_id] === undefined))
+      source?.kind === 'decision' && (changed || isDue(source.decision_id))
         ? [source.decision_id]
         : [],
     ),
   };
 }
-
-export const followUpsUsed = (record: ChoiceRecord): number =>
-  record.runs.filter((run) => run.kind === 'follow-up').length;
 
 interface BriefState {
   kind: 'full' | 'follow-up';
@@ -344,8 +397,23 @@ export function lineQuotes(lines: readonly SearchLine[]): string {
     .join(', ');
 }
 
+const isListedAgain = (line: SearchLine, unread: readonly SearchLine[]): boolean =>
+  unread.some((entry) => choiceIdOf(entry.text) === choiceIdOf(line.text));
+
 export function usedUpMessage(state: SpecState): string {
-  return `The spec was searched ${MAX_FOLLOW_UPS} more times and changed again: ${lineQuotes([...state.unread, ...state.removed])}. Put the line back as it was, or ask it as a question with paqad-ai decision create. Only a changed request starts a new full search.`;
+  const { unread, removed } = state;
+  const changed = [...unread, ...removed];
+  const start = `The spec was searched ${MAX_FOLLOW_UPS} more times`;
+  const end = `The answer settles it with no new search. Only a changed request starts a new full search.`;
+  if (changed.length === 0) {
+    const due = [...state.quotes_due.map((entry) => entry.choice_id), ...state.decisions_due];
+    return `${start}, and there is no verdict for ${due.join(', ')}. Ask about it as a question: run ${ASK_COMMAND}, which prints what to write. ${end}`;
+  }
+  const onlyChoices =
+    unread.every((line) => choiceIdOf(line.text) !== undefined) &&
+    removed.every((line) => isListedAgain(line, unread));
+  const steps = onlyChoices ? 'Ask it' : 'Put the line back as it was, or ask it';
+  return `${start} and changed again: ${lineQuotes(changed)}. ${steps} as a question: run ${ASK_COMMAND}, which prints what to write. ${end}`;
 }
 
 function assertFollowUpDue(record: ChoiceRecord, state: SpecState): void {
@@ -355,7 +423,7 @@ function assertFollowUpDue(record: ChoiceRecord, state: SpecState): void {
     state.quotes_due.length +
     state.decisions_due.length;
   if (due === 0) throw new Error('Nothing in the spec changed since the last search.');
-  if (followUpsUsed(record) >= MAX_FOLLOW_UPS) throw new Error(usedUpMessage(state));
+  if (searchesUsedUp(record)) throw new Error(usedUpMessage(state));
 }
 
 function list(raw: Record<string, unknown>, key: string): Record<string, unknown>[] {
@@ -389,7 +457,12 @@ function assertNoQuote(field: string, text: string, markdown: string): void {
   }
 }
 
-function sharedText(field: string, value: unknown, markdown: string, limit?: number): string {
+export function sharedText(
+  field: string,
+  value: unknown,
+  markdown: string,
+  limit?: number,
+): string {
   const text = plain(field, value, limit);
   assertNoQuote(field, text, markdown);
   return text;
@@ -401,7 +474,7 @@ const maskEdit = (edit: SpecEdit): SpecEdit => ({
   after: edit.after === null ? null : maskPrivateText(edit.after),
 });
 
-function foundOptions(field: string, value: unknown, markdown: string): FoundOption[] {
+export function foundOptions(field: string, value: unknown, markdown: string): FoundOption[] {
   if (!Array.isArray(value) || value.length < 2 || value.length > 4) {
     throw new Error(`${field}.options must hold two to four options.`);
   }
@@ -552,12 +625,15 @@ export function openFoundDecision(
   found: FoundChoice,
   separate: boolean,
 ): string {
+  const start = found.asked?.removed
+    ? 'This line was taken out of the spec after the search:'
+    : 'The spec settles this, but nobody decided it. It says:';
   return (
     unsavedQuestion(projectRoot, dirName, found) ??
     createPendingDecision(projectRoot, {
       category: 'intake.requirement',
       title: found.question,
-      context: `The spec settles this, but nobody decided it. It says: ${maskPrivateText(sharedLineText(found.line))}`,
+      context: `${start} ${maskPrivateText(sharedLineText(found.line))}`,
       options: found.options,
       origin: SEARCH_ORIGIN,
       change: featureChangeKey(dirName),

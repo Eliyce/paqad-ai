@@ -117,6 +117,7 @@ export function freezeSpec(spec: FeatureSpec, input: FreezeSpecInput): FeatureSp
       search.record!,
       { first: request!.slice(0, request!.length - added), additions },
       input.signed_off_by,
+      search.state!.kept,
     ),
     frozen,
     ...(specReview === undefined ? {} : { spec_review: specReview }),

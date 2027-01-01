@@ -31,10 +31,10 @@ export function isAnswerChoiceLine(line: string, answers: readonly AnsweredChoic
   return text !== undefined && answers.some((answer) => answerChoiceText(answer) === text);
 }
 
-function namesDecision(line: string, id: string): boolean {
+export function decisionNamedBy(line: string): string | null {
   const text = CHOICE_LINE.exec(line)?.[2];
   const source = text === undefined ? null : parseChoiceSource(text.split(/\sSource:\s*/u).at(-1)!);
-  return source?.kind === 'decision' && source.decision_id === id;
+  return source?.kind === 'decision' ? source.decision_id : null;
 }
 
 function sectionEnd(lines: readonly string[], start: number): number {
@@ -101,11 +101,15 @@ export function undoSpecEdits(markdown: string, edits: readonly SpecEdit[]): str
 export function writeChoiceLine(
   markdown: string,
   answer: AnsweredChoice,
-  replaces: string | null = null,
+  replaces: { decision_id?: string; choice_id?: string | null } = {},
 ): string {
   return edited(markdown, (lines) => {
-    if (lines.some((line) => namesDecision(line, answer.decision_id))) return;
-    const old = replaces === null ? -1 : lines.findIndex((line) => namesDecision(line, replaces));
+    if (lines.some((line) => decisionNamedBy(line) === answer.decision_id)) return;
+    const old = lines.findIndex(
+      (line) =>
+        (replaces.decision_id !== undefined && decisionNamedBy(line) === replaces.decision_id) ||
+        (replaces.choice_id && CHOICE_LINE.exec(line)?.[1] === replaces.choice_id),
+    );
     if (old >= 0) {
       const id = CHOICE_LINE.exec(lines[old]!)![1]!;
       lines[old] = `- ${id}: ${answerChoiceText(answer)}`;

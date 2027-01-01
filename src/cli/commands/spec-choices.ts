@@ -5,6 +5,8 @@ import { Command } from 'commander';
 
 import { explicitSessionHint, resolveSessionId } from '@/rag-ledger/session.js';
 import { currentFeature } from '@/feature-evidence/stage-ledger.js';
+import { assertNotChoiceFinder } from '@/decisions/rating-agents.js';
+import { askChoice, askForm } from '@/spec/asked-lines.js';
 import { askLostChoices, recoverAnswers } from '@/spec/answer-lines.js';
 import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
@@ -34,6 +36,14 @@ function run(options: ChoicesOptions, action: (dirName: string) => unknown): voi
 function removeWorkingCopy(projectRoot: string, resultFile: string): void {
   const inside = relative(resolve(join(projectRoot, WORKING_FILES_DIR)), resolve(resultFile));
   if (!inside.startsWith('..') && !isAbsolute(inside)) rmSync(resultFile, { force: true });
+}
+
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    throw new Error(`could not read "${file}" as JSON`);
+  }
 }
 
 export function createSpecChoicesCommand(): Command {
@@ -70,15 +80,28 @@ export function createSpecChoicesCommand(): Command {
     .option(...session)
     .action((resultFile: string, options: ChoicesOptions) => {
       run(options, (dirName) => {
-        let raw: unknown;
-        try {
-          raw = JSON.parse(readFileSync(resultFile, 'utf8'));
-        } catch {
-          throw new Error(`could not read "${resultFile}" as JSON`);
-        }
-        const recorded = recordChoices(options.projectRoot, dirName, raw);
+        const recorded = recordChoices(options.projectRoot, dirName, readJson(resultFile));
         removeWorkingCopy(options.projectRoot, resultFile);
         return recorded;
+      });
+    });
+
+  command
+    .command('ask')
+    .description('Ask about one spec line or choice; the answer settles it with no new search')
+    .argument(
+      '[question-file]',
+      'The JSON file with the question; leave it out to see what to write',
+    )
+    .option(...projectRoot)
+    .option(...session)
+    .action((questionFile: string | undefined, options: ChoicesOptions) => {
+      run(options, (dirName) => {
+        assertNotChoiceFinder(options.projectRoot, 'ask its own question');
+        if (questionFile === undefined) return askForm(options.projectRoot, dirName);
+        const asked = askChoice(options.projectRoot, dirName, readJson(questionFile));
+        removeWorkingCopy(options.projectRoot, questionFile);
+        return asked;
       });
     });
 

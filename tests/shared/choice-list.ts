@@ -35,7 +35,7 @@ export function searchFacts(markdown = '', overrides: Partial<SearchFacts> = {})
       read_as_settled: [],
     },
     request_changed: false,
-    state: { unread: [], removed: [], quotes_due: [], decisions_due: [] },
+    state: { unread: [], removed: [], quotes_due: [], decisions_due: [], kept: [] },
     unanswered: [],
     run_search: 'Run the search.',
     signed_by: null,

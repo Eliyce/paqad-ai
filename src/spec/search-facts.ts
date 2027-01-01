@@ -48,9 +48,11 @@ function unansweredChoices(
 ): UnansweredChoice[] {
   const found = record?.found ?? [];
   const known = new Set(found.map((choice) => choice.decision_id));
-  const listed = found.flatMap(({ question, decision_id, waits_for, settled }) => {
+  const listed = found.flatMap(({ question, decision_id, waits_for, settled, asked }) => {
     const state = foundState(projectRoot, { decision_id, waits_for, settled });
-    return state === 'settled' ? [] : [{ question, decision_id, waits_for, state }];
+    return state === 'settled'
+      ? []
+      : [{ question, decision_id, waits_for, state, asked: asked !== undefined }];
   });
   const change = featureChangeKey(dirName);
   const unlisted = readContractDecisions(projectRoot).filter(
