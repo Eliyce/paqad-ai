@@ -12,6 +12,7 @@ import { basename, dirname, join, relative } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
 import { withFileLockSync } from '@/core/fs/file-lock.js';
+import { toPosixPath } from '@/core/path-utils.js';
 import type { SpecLineChange, SpecLineWriter } from '@/decisions/spec-line-writer.js';
 import { mintDecisionId } from '@/decisions/authoring.js';
 import { maskPrivateText } from '@/decisions/mask-private-text.js';
@@ -75,7 +76,7 @@ function readJournal(projectRoot: string, path: string): Journal {
     const journal = JSON.parse(readFileSync(path, 'utf8')) as Journal | null;
     if (Array.isArray(journal?.files)) return journal;
   } catch {}
-  const file = relative(projectRoot, path);
+  const file = toPosixPath(relative(projectRoot, path));
   throw new Error(
     `${file} cannot be read. It holds the spec lines of an answer that was stopped halfway. Delete this file, check that the spec says what the answer to ${basename(path, '.json')} chose, then run the command again.`,
   );
