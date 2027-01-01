@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { answerPendingDecision } from 'paqad-ai';
+import { answerQuestion } from 'paqad-ai';
 
 const args = process.argv.slice(2);
 const always = args.includes('--always');
@@ -15,7 +15,8 @@ if (help || !projectRoot || !id || !chosen) {
 }
 
 try {
-  const { path, rule } = answerPendingDecision(projectRoot, id, chosen, rationaleParts.join(' '), {
+  const { path, rule } = answerQuestion(projectRoot, id, chosen, {
+    rationale: rationaleParts.join(' '),
     always,
     ...(early === undefined ? {} : { early }),
   });

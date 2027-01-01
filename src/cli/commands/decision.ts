@@ -4,21 +4,12 @@ import { dirname, join } from 'node:path';
 
 import { Command } from 'commander';
 
-import {
-  addWriteInOption,
-  answerPendingDecision,
-  assertAlwaysAllowed,
-  assertMayAnswer,
-  createPendingDecision,
-  listContractDecisions,
-  type ContractDecisionOption,
-} from '@/decisions/authoring.js';
+import { listContractDecisions, type ContractDecisionOption } from '@/decisions/authoring.js';
+import { answerQuestion, openQuestion } from '@/decisions/question-verbs.js';
 import {
   checkDecision,
-  formatCreateOutput,
   printDecisionOutput,
   readEarlierAnswers,
-  shellArg,
   suggestEarlierAnswer,
 } from '@/decisions/earlier-answers.js';
 import {
@@ -42,9 +33,6 @@ import { improveDecision } from '@/decisions/scoring/improve.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { retryBrief } from '@/decisions/scoring/retry-brief.js';
 import { markQuestionNotRated, scoreDecision } from '@/decisions/scoring/score-check.js';
-import { writeFeatureDecisionsIndex } from '@/feature-evidence/decisions-index.js';
-import { activeChangeKey, resolveActiveChange } from '@/feature-evidence/stage-ledger.js';
-import { DECISION_CATEGORIES } from '@/planning/decision-packet.js';
 
 function collectOption(
   value: string,
@@ -55,32 +43,6 @@ function collectOption(
     throw new Error(`--option must be <key>=<label>, got "${value}"`);
   }
   return [...previous, { option_key: value.slice(0, eq), label: value.slice(eq + 1) }];
-}
-
-function editDistance(a: string, b: string): number {
-  const rows = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
-  for (let i = 0; i <= a.length; i++) rows[i][0] = i;
-  for (let j = 0; j <= b.length; j++) rows[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
-    }
-  }
-  return rows[a.length][b.length];
-}
-
-function nearestCategory(input: string): string {
-  let best: string = DECISION_CATEGORIES[0];
-  let bestDist = Infinity;
-  for (const category of DECISION_CATEGORIES) {
-    const dist = editDistance(input, category);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = category;
-    }
-  }
-  return best;
 }
 
 function fail(message: string): void {
@@ -138,35 +100,8 @@ export function createDecisionCommand(): Command {
     .option('--session <id>', 'Session whose active change the packet belongs to')
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((options: CreateOptions) => {
-      if (!(DECISION_CATEGORIES as readonly string[]).includes(options.category)) {
-        fail(
-          `Unknown category "${options.category}". Did you mean "${nearestCategory(options.category)}"? ` +
-            `Valid categories: ${DECISION_CATEGORIES.join(', ')}.`,
-        );
-        return;
-      }
       try {
-        const result = createPendingDecision(options.projectRoot, {
-          category: options.category,
-          title: options.title,
-          context: options.context,
-          options: options.option ?? [],
-          recommendation: options.recommendation ?? null,
-          change: activeChangeKey(options.projectRoot, options.session),
-          workstream: options.workstream ?? (process.env.SE_WORKSTREAM?.trim() || null),
-          askAnyway: options.askAnyway === true,
-          agentWorded: true,
-          scored: true,
-        });
-        if (result.reused) {
-          const active = resolveActiveChange(options.projectRoot, options.session);
-          if (active) {
-            writeFeatureDecisionsIndex(options.projectRoot, active.dirName, {
-              sessionId: active.sessionId,
-            });
-          }
-        }
-        console.log(printDecisionOutput(formatCreateOutput(options.projectRoot, result)));
+        console.log(openQuestion(options.projectRoot, options));
       } catch (error) {
         failWith(error);
       }
@@ -185,40 +120,17 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, chosen: string, rationale: string[], options: ResolveOptions) => {
       try {
-        assertNotChoiceFinder(options.projectRoot, 'answer a question');
-        if (options.always) assertAlwaysAllowed(options.projectRoot, id, options.other);
-        assertMayAnswer(options.projectRoot, id, chosen, {
-          early: options.early,
-          ...(options.other
-            ? {
-                command: `paqad-ai decision resolve ${id} other --other ${shellArg(options.other)}`,
-              }
-            : {}),
+        const {
+          path,
+          chosen: key,
+          rule,
+        } = answerQuestion(options.projectRoot, id, chosen, {
+          ...options,
+          rationale: rationale.join(' '),
         });
-        const chosenKey = options.other
-          ? addWriteInOption(options.projectRoot, id, options.other)
-          : chosen;
-        const active = resolveActiveChange(options.projectRoot, options.session);
-        const { path, rule } = answerPendingDecision(
-          options.projectRoot,
-          id,
-          chosenKey,
-          rationale.join(' '),
-          {
-            change: active ? active.key : null,
-            always: options.always === true,
-            early: options.early,
-            specLines: specLineWriter(options.projectRoot),
-          },
-        );
-        if (active) {
-          writeFeatureDecisionsIndex(options.projectRoot, active.dirName, {
-            sessionId: active.sessionId,
-          });
-        }
         console.log(
           JSON.stringify(
-            { path, chosen: chosenKey, ...(rule ? { standing_answer: rule.id } : {}) },
+            { path, chosen: key, ...(rule ? { standing_answer: rule.id } : {}) },
             null,
             2,
           ),

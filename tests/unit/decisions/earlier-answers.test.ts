@@ -307,8 +307,7 @@ describe('AC-67 only the CLI create action and create.mjs pass the flag', () => 
     const passing = files.filter((file) => /agentWorded:/u.test(readFileSync(file, 'utf8')));
     const relativePaths = passing.map((file) => relative(cwd, file).replace(/\\/gu, '/'));
     expect(relativePaths.sort()).toEqual([
-      'runtime/base/skills/decision/scripts/create.mjs',
-      'src/cli/commands/decision.ts',
+      'src/decisions/question-verbs.ts',
       'src/spec/choice-search.ts',
     ]);
     for (const file of files) {
