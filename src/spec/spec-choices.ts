@@ -1,8 +1,7 @@
 import { splitLines } from '@/compliance/markdown.js';
+import { CHOICE_LINE, NO_CHOICES_LINE } from '@/core/text/choice-line.js';
 import type { ChoiceSource, SpecChoice, SpecChoices } from '@/core/types/feature-spec.js';
 
-const CHOICE_LINE = /^\s*(?:[-*+]\s+)?(?:\*\*)?(CH-\d+)(?:\*\*)?\s*[:.)-]?\s*(.*)$/u;
-const NO_CHOICES_LINE = /^\s*(?:[-*+]\s+)?(?:\*\*)?No choices:(?:\*\*)?\s*(.*\S)\s*$/iu;
 const SOURCE_MARK = /(?:^|\s)Source:\s*(?=D-|RL-|request\b)/u;
 
 const DECISION_SOURCE = /^(D-[0-9A-Z]{26})(?:,\s*([^\s,]+?))?\.?$/u;
@@ -38,10 +37,6 @@ function parseChoice(id: string, rest: string): SpecChoice {
         source: parseChoiceSource(rest.slice(mark.index + mark[0].length)),
       }
     : { choice_id: id, text: rest.trim(), source: null };
-}
-
-export function isChoiceLine(line: string): boolean {
-  return CHOICE_LINE.test(line) || NO_CHOICES_LINE.test(line);
 }
 
 export function extractChoices(markdown: string): SpecChoices {

@@ -1,5 +1,8 @@
 import type { ContractDecisionOption } from '@/decisions/authoring.js';
 
+import { sameSpecEdits } from '@/decisions/spec-edits.js';
+import type { SpecEdit } from '@/planning/decision-packet.js';
+
 import type { PacketImprovement } from './types.js';
 
 export interface ResultingOption {
@@ -8,6 +11,11 @@ export interface ResultingOption {
   description?: string;
   changed: boolean;
   note?: string;
+  spec_edits?: SpecEdit[];
+}
+
+function editsField(edits: SpecEdit[] | undefined): { spec_edits?: SpecEdit[] } {
+  return edits === undefined ? {} : { spec_edits: edits };
 }
 
 function norm(text: string | undefined): string {
@@ -23,6 +31,7 @@ export function resultingOptions(
       option_key: entry.option_key,
       label: entry.label,
       ...(entry.one_line_preview ? { description: entry.one_line_preview } : {}),
+      ...editsField(entry.spec_edits),
       changed: false,
     }));
   }
@@ -37,15 +46,19 @@ export function resultingOptions(
           option_key: entry.option_key,
           label: entry.label,
           ...(entry.one_line_preview ? { description: entry.one_line_preview } : {}),
+          ...editsField(entry.spec_edits),
           changed: false,
         };
       }
       const description = next.description ?? entry.one_line_preview;
+      const edits = next.spec_edits ?? entry.spec_edits;
       return {
         option_key: entry.option_key,
         label: next.label,
         ...(description ? { description } : {}),
+        ...editsField(edits),
         changed:
+          !sameSpecEdits(edits, entry.spec_edits) ||
           norm(next.label) !== norm(entry.label) ||
           norm(description) !== norm(entry.one_line_preview),
         ...(next.changed ? { note: next.changed } : {}),
@@ -58,6 +71,7 @@ export function resultingOptions(
       option_key: entry.option_key,
       label: entry.label,
       ...(entry.description ? { description: entry.description } : {}),
+      ...editsField(entry.spec_edits),
       changed: true,
       ...(entry.changed ? { note: entry.changed } : {}),
     }));

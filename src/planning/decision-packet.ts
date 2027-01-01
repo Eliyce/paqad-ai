@@ -86,7 +86,14 @@ export interface DecisionOptionEvidence {
   findings?: string[];
 }
 
+export interface SpecEdit {
+  heading: string;
+  before: string | null;
+  after: string | null;
+}
+
 export interface DecisionOption {
+  spec_edits?: SpecEdit[];
   option_key: string;
   label: string;
   one_line_preview: string;

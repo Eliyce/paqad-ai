@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { extractChoices, isChoiceLine, parseChoiceSource } from '@/spec/spec-choices.js';
+import { isChoiceLine } from '@/core/text/choice-line.js';
+import { extractChoices, parseChoiceSource } from '@/spec/spec-choices.js';
 
 const ID = 'D-01JAAAAAAAAAAAAAAAAAAAAAAA';
 

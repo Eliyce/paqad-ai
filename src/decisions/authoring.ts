@@ -18,6 +18,7 @@ import {
   isStrictDecisionId,
   type DecidedBy,
   type DecisionOptionEvidence,
+  type SpecEdit,
   type ReviewState,
   type DecisionSuggestion,
   type EarlierCheck,
@@ -73,6 +74,7 @@ export interface ContractDecisionOption {
   trade_off?: string;
   quality_notes?: Record<string, string>;
   evidence?: DecisionOptionEvidence;
+  spec_edits?: SpecEdit[];
 }
 
 export interface PendingContractDecision {
@@ -563,6 +565,7 @@ function contractOption(option: ContractDecisionOption): ContractDecisionOption 
     ...(option.trade_off ? { trade_off: option.trade_off } : {}),
     ...(option.quality_notes ? { quality_notes: { ...option.quality_notes } } : {}),
     ...(option.evidence !== undefined ? { evidence: option.evidence } : {}),
+    ...(option.spec_edits !== undefined ? { spec_edits: option.spec_edits } : {}),
   };
 }
 

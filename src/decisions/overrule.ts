@@ -72,7 +72,11 @@ export function overruleDecision(
     category: old.category,
     title: old.title,
     context: old.context,
-    options: old.options.map((option) => ({ option_key: option.option_key, label: option.label })),
+    options: old.options.map((option) => ({
+      option_key: option.option_key,
+      label: option.label,
+      ...(option.spec_edits !== undefined ? { spec_edits: option.spec_edits } : {}),
+    })),
     recommendation: null,
     created_at: new Date().toISOString(),
     status: 'resolved',

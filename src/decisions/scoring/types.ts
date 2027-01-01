@@ -1,3 +1,4 @@
+import type { SpecEdit } from '@/planning/decision-packet.js';
 export type CheckAnswer = 'yes' | 'no' | 'unknown';
 
 export const CHECK_ANSWERS: readonly CheckAnswer[] = ['yes', 'no', 'unknown'];
@@ -111,6 +112,7 @@ export interface ImprovedOption {
   label: string;
   description?: string;
   changed?: string;
+  spec_edits?: SpecEdit[];
 }
 
 export interface PacketImprovement {

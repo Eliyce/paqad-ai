@@ -52,7 +52,7 @@ export interface ApprovalsPauseItem {
   question: string;
   context: string;
   options: Array<
-    Pick<DecisionOption, 'option_key' | 'label' | 'one_line_preview' | 'trade_off'> &
+    Pick<DecisionOption, 'option_key' | 'label' | 'one_line_preview' | 'trade_off' | 'spec_edits'> &
       ApprovalsOptionRating
   >;
   recommendation: string | null;
@@ -174,6 +174,7 @@ function pauseItem(packet: DecisionPacket): ApprovalsPauseItem {
       label: option.label,
       one_line_preview: option.one_line_preview,
       trade_off: option.trade_off,
+      ...(option.spec_edits !== undefined ? { spec_edits: option.spec_edits } : {}),
       ...ratingOf(packet, scores, option.option_key, state),
     })),
     recommendation: packet.recommendation ?? null,

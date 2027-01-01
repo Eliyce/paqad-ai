@@ -5,10 +5,12 @@ import {
 } from '@/decisions/authoring.js';
 
 import { provenAgentId } from '@/decisions/rating-agents.js';
+import { readSpecEdits } from '@/decisions/spec-edits.js';
+import type { SpecEdit } from '@/planning/decision-packet.js';
 
 import { agentRoles } from './agent-roles.js';
 import { OPTION_NAME_MAX, assertWithin } from './limits.js';
-import { resultingOptions } from './improvement.js';
+import { resultingOptions, type ResultingOption } from './improvement.js';
 import { withPacketLock } from './packet-lock.js';
 import { MAX_RETRIES, retryStatus } from './retries.js';
 import { plainText } from './score-check.js';
@@ -84,6 +86,30 @@ function parse(raw: unknown): { options: unknown[]; replaced: unknown[] } {
   return { options: file.options, replaced: (file.replaced as unknown[] | undefined) ?? [] };
 }
 
+function specEdits(field: string, value: unknown): SpecEdit[] {
+  try {
+    return readSpecEdits(field, value);
+  } catch (error) {
+    throw new NotYetRefusal((error as Error).message);
+  }
+}
+
+function assertSpecEditsGiven(
+  packet: PendingContractDecision,
+  improved: readonly ImprovedOption[],
+  resulting: readonly ResultingOption[],
+): void {
+  if (!packet.options.some((option) => option.spec_edits !== undefined)) return;
+  for (const option of improved) {
+    const changed = resulting.find((entry) => entry.option_key === option.option_key)?.changed;
+    if (changed && option.spec_edits === undefined) {
+      throw new NotYetRefusal(
+        `Option ${option.option_key} changed, so give its spec_edits: the exact spec lines that fit it now.`,
+      );
+    }
+  }
+}
+
 function build(
   packet: PendingContractDecision,
   raw: unknown,
@@ -110,6 +136,9 @@ function build(
         : {}),
       ...(item.changed !== undefined
         ? { changed: plainText(`${field}.changed`, item.changed) }
+        : {}),
+      ...(item.spec_edits !== undefined
+        ? { spec_edits: specEdits(`${field}.spec_edits`, item.spec_edits) }
         : {}),
     };
   });
@@ -141,7 +170,9 @@ function build(
     replaced,
     at: (options.now ?? (() => new Date()))().toISOString(),
   };
-  const total = resultingOptions(packet.options, improvement).length;
+  const resulting = resultingOptions(packet.options, improvement);
+  assertSpecEditsGiven(packet, improved, resulting);
+  const total = resulting.length;
   if (total < MIN_OPTIONS || total > MAX_OPTIONS) {
     throw new NotYetRefusal(`A question keeps ${MIN_OPTIONS} to ${MAX_OPTIONS} options.`);
   }

@@ -410,15 +410,15 @@ function applyRating(
   );
   const options: ContractDecisionOption[] = ranked.map((entry) => {
     const existing = known.get(entry.option_key);
-    const description =
-      resulting.find((item) => item.option_key === entry.option_key)?.description ??
-      existing?.one_line_preview;
+    const result = resulting.find((item) => item.option_key === entry.option_key);
+    const description = result?.description ?? existing?.one_line_preview;
     return {
       option_key: entry.option_key,
       label: labels.get(entry.option_key) ?? entry.option_key,
       ...(description ? { one_line_preview: description } : {}),
       ...(existing?.quality_notes ? { quality_notes: existing.quality_notes } : {}),
       ...(existing?.evidence !== undefined ? { evidence: existing.evidence } : {}),
+      ...(result?.spec_edits !== undefined ? { spec_edits: result.spec_edits } : {}),
       trade_off: weakestPointText(entry.score),
     };
   });

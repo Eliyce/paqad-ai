@@ -19,6 +19,7 @@ import {
   type DecisionPacket,
   type DecisionSuggestion,
   type EarlierCheck,
+  type SpecEdit,
 } from '@/planning/decision-packet.js';
 import { readResolvedPackets } from '@/planning/decision-precedents.js';
 
@@ -248,7 +249,7 @@ export interface StoredPendingPacket {
   category: string;
   title?: string;
   question?: string;
-  options: { option_key: string; label: string }[];
+  options: { option_key: string; label: string; spec_edits?: SpecEdit[] }[];
   recommendation?: string | null;
   recommendation_reason?: string;
   earlier_check?: EarlierCheck;
@@ -395,6 +396,7 @@ export interface QuestionEntry {
   resolve: string;
   always?: true;
   line?: string;
+  spec_edits?: SpecEdit[];
 }
 
 export interface QuestionBlock {
@@ -500,7 +502,11 @@ export function buildQuestionBlock(
     (packet.suggestion && suggestedEntries(id, packet, packet.suggestion)) ??
     packet.options.map((option) => plainEntry(id, option));
   const question = rated?.question ?? packet.title ?? packet.question ?? '';
-  const options = entries.slice(0, MAX_QUESTION_ENTRIES);
+  const edits = new Map(packet.options.map((option) => [option.option_key, option.spec_edits]));
+  const options = entries.slice(0, MAX_QUESTION_ENTRIES).map((entry) => {
+    const lines = edits.get(entry.option_key);
+    return lines === undefined ? entry : { ...entry, spec_edits: lines };
+  });
   if (packet.id === undefined) {
     const notShown = entries.slice(MAX_QUESTION_ENTRIES);
     return { question, options, ...(notShown.length > 0 ? { not_shown: notShown } : {}) };

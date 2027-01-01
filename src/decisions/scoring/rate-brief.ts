@@ -1,5 +1,7 @@
 import { readPendingContractPacket } from '@/decisions/authoring.js';
 
+import type { SpecEdit } from '@/planning/decision-packet.js';
+
 import { LENSES } from './lenses.js';
 import { resultingOptions } from './improvement.js';
 import { canRateAgain } from './rate-again.js';
@@ -9,6 +11,7 @@ export interface RateBriefOption {
   option_key: string;
   label: string;
   description: string;
+  spec_edits?: SpecEdit[];
 }
 
 export interface RateBriefLens {
@@ -85,6 +88,7 @@ export function rateBrief(projectRoot: string, id: string): RateBrief {
       option_key: entry.option_key,
       label: entry.label,
       description: entry.description ?? '',
+      ...(entry.spec_edits !== undefined ? { spec_edits: entry.spec_edits } : {}),
     }))
     .sort((a, b) => a.option_key.localeCompare(b.option_key));
   return {
