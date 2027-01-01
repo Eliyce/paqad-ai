@@ -14,7 +14,7 @@
 | Freeze CLI verb | `src/cli/commands/spec.ts` (`paqad-ai spec freeze`) |
 | Choice list and sources | `src/spec/spec-choices.ts`, `src/spec/choice-blockers.ts` |
 | Choice search | `src/spec/choice-search.ts`, `src/spec/choice-record.ts`, `src/spec/search-facts.ts`, `src/spec/search-blockers.ts` |
-| Question about a line after the search | `src/spec/asked-lines.ts` |
+| Question about a line after the search | `src/spec/asked-lines.ts`, `src/spec/asked-context.ts` (what the question shows) |
 | Copied request words in shared files | `src/spec/request-words.ts` |
 | Spec lines an answer writes | `src/spec/answer-lines.ts`, `src/spec/answer-text.ts`, `src/spec/choice-answers.ts` |
 | Choice lines in the report, receipt and sign-off | `src/spec/choice-lines.ts` |
@@ -130,7 +130,10 @@ The finder needs an id the start hook saved, and it must not have worked on the 
 decision it judges. After two runs with no saved result the spec stays open and the person is told.
 Nobody else does the search. On a host without separate agents the spec writer searches. That search is saved as not
 separate, a person confirms the list with the sign-off (`--signed-off-by <name>`), and auto never
-takes those questions.
+takes those questions. The same holds for every question from `spec choices ask`, on every host. A command
+the script knows comes from an agent cannot save an answer to either kind.
+
+When `choices.json` is damaged, the spec counts as not searched.
 
 The frozen spec, the receipt, the report and the sign-off show every choice with its source, and
 whether the search was separate. When the AI signs, its sign-off is a decision file that git tracks.
@@ -146,11 +149,25 @@ no new search. Every refusal that needs it names the command.
 1. Without a file it prints the changed lines, the removed lines, the listed choices and what to write.
 2. The file holds one question. Give `choice_id` for a `CH-` line, `spec_words` for a changed or
    removed line, or both. Exactly one option is what the spec does now. Every other option gives the
-   spec lines it writes.
+   spec lines it writes. An edit that changes nothing is refused.
 3. `paqad-ai spec choices ask <file>` opens a rated question and prints its id as `asked`. A file
    under `.paqad/tmp/` is deleted once the question is open.
 4. The answer writes its lines. With a `choice_id` it replaces that `CH-` line, so the decision becomes
    its source. Without one it adds a new `CH-` line. Then run the same freeze again.
+
+The context of the question shows what the answer settles:
+
+- the changed or removed line it asks about;
+- the `CH-` choice it replaces, with its number;
+- the decision behind that choice, the option it took, and whether a person or the AI answered it. When
+  that decision has no saved answer, the context says so;
+- every other changed or removed line that an option edits or gives back.
+
+Only a person answers, also with auto on. The main session asks and saves the answer. The script stops
+an agent it can recognize, but it cannot prove that a person gave the answer the main session saves.
+
+When the replaced decision has a category that is always sensitive, the new question keeps that
+category. Otherwise it is `intake.requirement`.
 
 It works for a changed or removed line, for a quote or a decision with no good verdict, and for a
 `CH-` line whose source does not hold. A line that is not a `CH-` line can also be put back as it was.
@@ -173,11 +190,16 @@ quote the spec lists. Capital letters and punctuation between the words do not m
 - A shorter quote is refused when at least two of its words have four letters or more, and the spec
   does not use the same words outside its choice list.
 - A spec line that an option writes may keep a quote the old line already had. It may not add one.
+  In `spec choices ask`, an option may also give back a line that was searched before and is now gone, letter
+  for letter, even when it holds a quote. The decision file then holds those words.
 
 The question is then written again in other words. In the AI sign-off and the receipt file, a listed
 choice that repeats such a quote shows `[request words]` in its place. There a short quote is hidden
-also when the spec uses it elsewhere. The context of a found question hides the quote of its own line
-the same way.
+also when the spec uses it elsewhere. The quote with the most words is hidden first, so a short quote inside
+it leaves no part of it visible. Each spec line in the context of a question hides its own quote the same way.
+
+The reason in a `No choices:` line can repeat the request too. Shared files show
+`No choices. The reason is in the local record.` in its place. The report still shows the reason.
 
 ### Overruled answers
 

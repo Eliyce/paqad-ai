@@ -69,7 +69,9 @@ Auto takes only a rated option with 4 stars or more, after the last check. It re
 - a rating has no point 13 or 14, because it was made before the privacy points existed
 - an agent id is missing for a rating, an improvement or the last check
 - the best option is under 4 stars
-- the agent that wrote the spec found the choice itself, because no separate agent could run
+- an agent that works on the spec raised the question itself: no separate agent could run the search, or it came from `paqad-ai spec choices ask`
+
+For the last one, `decision resolve` also refuses an answer from a command the script knows comes from an agent.
 
 What stops the assessor from opening the decision file itself is the agent's instruction only. Nothing blocks the read.
 

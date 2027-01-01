@@ -31,7 +31,7 @@ export function buildQuestionRound(projectRoot: string, dirName: string): Questi
 | Command | What it does |
 | --- | --- |
 | `decision create ... [--ask-anyway]` | Opens a packet and prints `earlier_check` with the earlier titles when any earlier answer is eligible. Prints `reused: true` when a standing answer settled it. `--ask-anyway` asks this one time, with the same check. |
-| `decision check <id>` | While the check is required, prints the titles or candidates and the method. Once done, prints the `question` block. |
+| `decision check <id>` | While the check is required, prints the titles or candidates and the method. Once done, prints the `question` block, with `context` when an option writes spec lines. |
 | `decision check <id> --read <D-id> ...` | Prints up to 5 offered answers in full. Writes nothing. Exits 1 and prints no answer for an id not offered, more than 5 ids, or a packet with no `earlier_check`. A repeated id counts once. |
 | `decision suggest <id> --earlier <D-id> --option <key> --reason <text>` | Records the earlier answer that fits. The key belongs to the open question. |
 | `decision suggest <id> --none --reason <text>` | Records that none fits. |
@@ -81,6 +81,9 @@ The `question` block's shape depends on how the packet was opened. A packet from
 has no `other`, holds up to four entries and lists a fifth option under `not_shown` with its
 resolve command. `--other` on a store-shape packet is refused with `This question takes only its
 listed options, so --other can't be used. Pick one of them.`
+
+When an option of a `decision create` or choice search packet holds `spec_edits`, the block also has `context`. For a question from `spec choices ask`
+it names every spec line the answer settles, so show it in full before asking.
 
 ## Synthesis rulings
 

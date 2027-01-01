@@ -1083,6 +1083,7 @@ obvious from its code, grouped by file.
   to Safe to merge) writes nothing, so the last real verdict stays on screen. Below the receipt it
   lists the choices of the spec with their sources, and the decisions of the plan. It leaves out request
   quotes and search verdicts, and shows `[request words]` where a spec choice repeats a quote.
+  For a spec with no choices it says so, and that the reason is in the local record.
 - **`hud/refresh.ts`.** A verb path refreshes when it equals a listed path or starts with one
   followed by a space, so `spec pipeline experts` covers its subcommands.
 - **`stage-isolation/agent-writer.ts`.** Stage agents are written only at user scope

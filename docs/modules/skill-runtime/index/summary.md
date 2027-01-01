@@ -75,7 +75,8 @@ while risk and scope are left to the model). The reasons below are not obvious f
   that form. `create.mjs` also prints `earlier_check`, with the earlier titles and the method from
   `references/earlier-answers.md`, so listing them stays a script's job and judging them
   stays the skill's. The skill reads up to 5 in full with `paqad-ai decision check <id> --read`,
-  and it only suggests: a person approves. Both scripts use the same code as the commands
+  and it only suggests: a person approves. When the printed question has a `context`, the skill shows it
+  in full before it asks. Both scripts use the same code as the commands
   (`src/decisions/question-verbs.ts`). So `create.mjs` refuses an unknown category and names the
   nearest one, ties the question to the active change, and asks for a rating with `score_check`. It
   takes `--session` and `--workstream`. `resolve.mjs` takes neither and finds the change from the

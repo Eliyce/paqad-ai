@@ -52,7 +52,15 @@ freeze. Each one it finds becomes a rated question with the origin `choice-searc
 spec lines it writes. The answer saves those lines and the decision together, or neither: a
 journal under `.paqad/tmp/answer-lines/` lets the next `paqad-ai decision`, `spec choices` or `spec freeze` command
 finish or undo a write that was cut off. It also asks a finding that waited for that answer.
-After the last search, `paqad-ai spec choices ask` asks about a changed line, so its answer settles it. The freeze side is on the
+After the last search, `paqad-ai spec choices ask` asks about a changed line, so its answer settles it.
+Only a person answers that question, also with auto on. When an option writes spec lines, the `question` block of `paqad-ai decision check`
+also prints `context`. Show it in full before asking: for such a question it names every line the answer settles.
+
+Commands that write search results, questions or spec lines take turns, so two at once do not overwrite
+each other. When a journal file cannot be read, the `decision`, `spec choices` and `spec freeze` commands
+stop and name it. Delete that file, check that the spec says what the answer chose, then run the command again.
+
+The freeze side is on the
 [spec and done bar](../../feature-development-workflow/features/spec-and-done-bar/technical.md#a-source-for-every-choice) page.
 
 ### Earlier answers and standing answers
