@@ -103,13 +103,14 @@ export function linesNotIn(lines: readonly SearchLine[], other: readonly SearchL
 }
 
 export function readChoiceRecord(projectRoot: string, dirName: string): ChoiceRecord | null {
-  let parsed: Record<string, unknown>;
+  let parsed: Record<string, unknown> | null;
   try {
     const raw = readFileSync(join(projectRoot, featureFilePath(dirName, 'choices')), 'utf8');
-    parsed = JSON.parse(raw) as Record<string, unknown>;
+    parsed = JSON.parse(raw) as Record<string, unknown> | null;
   } catch {
     return null;
   }
+  if (!Array.isArray(parsed?.found)) return null;
   for (const key of ENVELOPE_HEADER_KEYS) delete parsed[key];
   return parsed as unknown as ChoiceRecord;
 }

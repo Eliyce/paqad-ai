@@ -8,7 +8,7 @@ import {
   unlinkSync,
   writeFileSync,
 } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
 import { withFileLockSync } from '@/core/fs/file-lock.js';
@@ -70,8 +70,19 @@ function writeWhole(path: string, text: string): void {
 const journalPath = (projectRoot: string, id: string): string =>
   join(projectRoot, JOURNAL_DIR, `${id}.json`);
 
+function readJournal(projectRoot: string, path: string): Journal {
+  try {
+    const journal = JSON.parse(readFileSync(path, 'utf8')) as Journal | null;
+    if (Array.isArray(journal?.files)) return journal;
+  } catch {}
+  const file = relative(projectRoot, path);
+  throw new Error(
+    `${file} cannot be read. It holds the spec lines of an answer that was stopped halfway. Delete this file, check that the spec says what the answer to ${basename(path, '.json')} chose, then run the command again.`,
+  );
+}
+
 function settleJournal(projectRoot: string, path: string): void {
-  const journal = JSON.parse(readFileSync(path, 'utf8')) as Journal;
+  const journal = readJournal(projectRoot, path);
   const name = `${journal.decision_id}.json`;
   const saved = existsSync(join(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, name));
   for (const file of journal.files) {

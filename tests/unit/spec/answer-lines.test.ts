@@ -410,4 +410,35 @@ describe('an answer writes its spec lines', () => {
       /Nothing in the spec changed/,
     );
   });
+
+  it.each(['{}', '[]', 'null', '{"found": 1}', '{"fou'])(
+    'AC-53, AC-59: a damaged choices.json of another change counts as missing: %s',
+    (damaged) => {
+      const other = 'another-change-01MB8AM73JP9BFXGCTS4BVXRKC';
+      const folder = join(root, '.paqad/ledger/feature-evidence', other);
+      mkdirSync(folder, { recursive: true });
+      writeFileSync(join(folder, 'choices.json'), damaged);
+      expect(readChoiceRecord(root, other)).toBeNull();
+      const [id] = search({ found: [finding()] }).questions;
+      recoverAnswers(root);
+      answer(id!, 'Keep for ever');
+      expect(blockers()).toEqual([]);
+    },
+  );
+
+  it.each(['{"decision_id": "D-', 'null', '{}'])(
+    'AC-53: an unreadable journal is named with what to do: %s',
+    (damaged) => {
+      const [id] = search({ found: [finding()] }).questions;
+      const path = '.paqad/tmp/answer-lines/D-1.json';
+      mkdirSync(join(root, path, '..'), { recursive: true });
+      writeFileSync(join(root, path), damaged);
+      expect(() => recoverAnswers(root)).toThrow(
+        `${path} cannot be read. It holds the spec lines of an answer that was stopped halfway. Delete this file`,
+      );
+      rmSync(join(root, path));
+      answer(id!, 'Keep for ever');
+      expect(blockers()).toEqual([]);
+    },
+  );
 });
