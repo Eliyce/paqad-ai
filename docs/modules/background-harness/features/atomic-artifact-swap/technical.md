@@ -56,10 +56,19 @@ writers:
 - When they give up they remove the temp file, so a failed write leaves nothing next to the
   target. The rename error is the one the caller sees.
 
-These writers use it: the HUD files (`src/hud/files.ts`), the site-map progress store, the
-checks report store, decision authoring, the feature record, the feature report writer,
-`rules-loaded.json` and the spec-pipeline run store. `buildAndSwap` itself still does a plain
-`rename`.
+These writers use it:
+
+- **Decisions and specs:** decision files, standing answers, the saved choice search, the spec lines an
+  answer writes with their journal, the spec-pipeline run store and the expert benchmark record.
+- **Feature evidence:** the feature record, the feature report and `rules-loaded.json`.
+- **Checks and rules:** the checks report store, the check run history, rule discovery files and rule
+  file edits.
+- **Project files:** the project profile, the site-map progress store, the traceability map, and the
+  files of the skill and agent authoring pipelines.
+- **Install and session:** the HUD files, the last update record and the framework copy. The plugin
+  session start hook has its own copy of the retry.
+
+`buildAndSwap` itself still does a plain `rename`.
 
 ## Tests
 
