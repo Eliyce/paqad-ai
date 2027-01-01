@@ -293,12 +293,76 @@ describe('the choice search', () => {
         ],
       },
     ],
+    [
+      'options[1].spec_edits[0].after',
+      {
+        options: [
+          FOUND.options[0],
+          {
+            label: 'Titles too',
+            spec_edits: [
+              {
+                heading: '## Functional requirements',
+                before: EXPIRE,
+                after: '- FR-2: A draft has a title.',
+              },
+            ],
+          },
+        ],
+      },
+    ],
   ])('AC-83: refuses a found choice whose %s repeats a request quote', (field, change) => {
     brief();
     expect(() => record({ quotes: [quote], found: [{ ...FOUND, ...change }] })).toThrow(
       `found[0].${field} repeats words of the request`,
     );
     expect(pending()).toEqual([]);
+  });
+
+  const short = (words: string, question: string, more = '') => {
+    write(SPEC.replace('"A draft has a title"', `"${words}"`).replace(EXPIRE, `${EXPIRE}${more}`));
+    writeRequest(root, dir, `Keep a ${words}.`);
+    brief();
+    return () => record({ quotes: [quote], found: [{ ...FOUND, question }] });
+  };
+  it('AC-83: a short quote used whole is refused, an everyday word is not', () => {
+    expect(short('list of drafts', 'Is the list of drafts cleaned?')).toThrow(/repeats words/);
+    expect(short('blue', 'Is a blue draft deleted?')).not.toThrow();
+  });
+
+  it.each([
+    ['30 days', 'Is 30 days enough?', ''],
+    ['list of drafts', 'Is the list of drafts cleaned?', '\n- FR-3: The list of drafts is short.'],
+  ])('AC-83: the words "%s" that the spec itself needs stay usable', (words, question, more) => {
+    expect(short(words, question, more)).not.toThrow();
+  });
+
+  it('AC-83: an option may keep request words that its spec line already holds', () => {
+    const line = '- FR-3: A draft has a title of 50 letters.';
+    write(SPEC.replace(EXPIRE, `${EXPIRE}\n${line}`));
+    const after = line.replace('50', '80');
+    search({
+      found: [
+        {
+          spec_words: 'of 50 letters',
+          question: 'How long is the longest name?',
+          options: [
+            { label: '50 letters', now: true },
+            {
+              label: '80 letters',
+              spec_edits: [{ heading: '## Functional requirements', before: line, after }],
+            },
+          ],
+        },
+      ],
+    });
+    expect(pending()).toHaveLength(1);
+  });
+
+  it('AC-83: the context of a choice line that equals its quote leaves the quote out', () => {
+    write(SPEC.replace('CH-1: Drafts have titles.', 'CH-1: A draft has a title.'));
+    search({ found: [{ ...FOUND, spec_words: 'CH-1: A draft has a title.' }] });
+    expect(pending()[0]!.packet.context).toMatch(/It says: \[request words\]\.$/u);
   });
 
   it('AC-45: masks an email address and a key and keeps the finding', () => {

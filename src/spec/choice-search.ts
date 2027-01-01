@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CHOICE_LINE, NO_CHOICES_LINE, sharedLineText } from '@/core/text/choice-line.js';
+import { CHOICE_LINE, NO_CHOICES_LINE } from '@/core/text/choice-line.js';
 import { slugifyAscii } from '@/core/text/trim-char.js';
 import type { SpecChoice } from '@/core/types/feature-spec.js';
 import { createPendingDecision, readContractDecisions } from '@/decisions/authoring.js';
@@ -56,6 +56,7 @@ import {
   isAnswerChoiceLine,
   type AnsweredChoice,
 } from './answer-text.js';
+import { repeatedQuotes, sharedSpecLine } from './request-words.js';
 import { extractChoices } from './spec-choices.js';
 
 const QUOTE_VERDICTS: readonly QuoteVerdict[] = ['yes', 'no', 'unsure'];
@@ -441,20 +442,21 @@ function plain(field: string, value: unknown, limit = 300): string {
   return text;
 }
 
-const QUOTE_WORDS_MIN = 4;
-
 function assertNoQuote(field: string, text: string, markdown: string): void {
-  const repeats = extractChoices(markdown).listed.some(
-    ({ source }) =>
-      source?.kind === 'request' &&
-      source.quote.split(/\s+/u).length >= QUOTE_WORDS_MIN &&
-      requestHolds(text.toLowerCase(), source.quote.toLowerCase()),
-  );
-  if (repeats) {
+  if (repeatedQuotes(text, markdown).length > 0) {
     throw new Error(
       `${field} repeats words of the request, and a decision file is shared. Say it in your own words.`,
     );
   }
+}
+
+function assertNoQuoteInLines(field: string, edits: readonly SpecEdit[], markdown: string): void {
+  edits.forEach(({ heading, before, after }, index) => {
+    const known = new Set(repeatedQuotes(before ?? '', markdown));
+    const added = repeatedQuotes(after ?? '', markdown).filter((quote) => !known.has(quote));
+    if (added.length > 0) assertNoQuote(`${field}[${index}].after`, after!, markdown);
+    if (!markdown.includes(heading)) assertNoQuote(`${field}[${index}].heading`, heading, markdown);
+  });
 }
 
 export function sharedText(
@@ -485,6 +487,7 @@ export function foundOptions(field: string, value: unknown, markdown: string): F
     const edits = item.now === true ? [] : readSpecEdits(`${at}.spec_edits`, item.spec_edits);
     if (item.now !== true && edits.length === 0) throw new Error(`${at}.spec_edits is empty.`);
     applySpecEdits(markdown, edits);
+    assertNoQuoteInLines(`${at}.spec_edits`, edits, markdown);
     return {
       option_key: slugifyAscii(label) || `option-${index + 1}`,
       label,
@@ -633,7 +636,7 @@ export function openFoundDecision(
     createPendingDecision(projectRoot, {
       category: 'intake.requirement',
       title: found.question,
-      context: `${start} ${maskPrivateText(sharedLineText(found.line))}`,
+      context: `${start} ${maskPrivateText(sharedSpecLine(found.line))}`,
       options: found.options,
       origin: SEARCH_ORIGIN,
       change: featureChangeKey(dirName),

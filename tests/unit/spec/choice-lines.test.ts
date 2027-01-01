@@ -105,6 +105,28 @@ describe('the choices of a frozen spec in words', () => {
     expect(text).toContain('Quotes words added to the request on 2026-12-03');
   });
 
+  it('AC-62, AC-83: a shared file lists a choice without the request words it repeats', () => {
+    const listed: SpecChoices['listed'] = [
+      ['CH-1', 'A draft has a title.', 'A draft has a title'],
+      ['CH-2', 'Show the List  of Drafts first.', 'list of drafts'],
+      ['CH-3', 'The button is blue.', 'blue'],
+      ['CH-4', 'Gone after 30 days.', '30 days'],
+    ].map(([id, text, quote]) => ({
+      choice_id: id!,
+      text: text!,
+      source: { kind: 'request', quote: quote! },
+    }));
+    expect(choiceLines({ none: null, listed }, { local: false })).toEqual([
+      'CH-1: [request words]. Source: request.',
+      'CH-2: Show the [request words] first. Source: request.',
+      'CH-3: The button is blue. Source: request.',
+      'CH-4: Gone after 30 days. Source: request.',
+    ]);
+    expect(choiceLines({ none: null, listed }, { local: true })[0]).toContain(
+      'CH-1: A draft has a title. Source: request, "A draft has a title"',
+    );
+  });
+
   it('AC-62: shows the "No choices:" line, and nothing for an older spec', () => {
     const none = { none: 'the request says it all.', listed: [] };
     expect(choiceLines(none, { local: true })).toEqual(['No choices: the request says it all.']);

@@ -1,5 +1,7 @@
 import type { SpecChoice, SpecChoices } from '@/core/types/feature-spec.js';
 
+import { hideQuotes } from './request-words.js';
+
 const day = (at: string): string => at.slice(0, 10);
 
 function sourceWords({ source }: SpecChoice, local: boolean): string {
@@ -9,10 +11,10 @@ function sourceWords({ source }: SpecChoice, local: boolean): string {
   return local ? `request, "${source.quote}"` : 'request';
 }
 
-function choiceLine(choice: SpecChoice, local: boolean): string {
+function choiceLine(choice: SpecChoice, local: boolean, listed: readonly SpecChoice[]): string {
   const added = choice.added_later;
   return [
-    `${choice.choice_id}: ${choice.text}`,
+    `${choice.choice_id}: ${local ? choice.text : hideQuotes(choice.text, listed)}`,
     `Source: ${sourceWords(choice, local)}.`,
     ...(local && choice.verdict ? [`Search verdict: ${choice.verdict}.`] : []),
     ...(added
@@ -31,7 +33,7 @@ export function choiceLines(
   const { search } = choices;
   return [
     ...(choices.none === null ? [] : [`No choices: ${choices.none}`]),
-    ...choices.listed.map((choice) => choiceLine(choice, local)),
+    ...choices.listed.map((choice) => choiceLine(choice, local, choices.listed)),
     ...(search
       ? [
           search.separate
