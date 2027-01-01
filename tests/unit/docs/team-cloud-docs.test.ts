@@ -99,13 +99,13 @@ describe('AC-53: the first-session journey follows the plugin and cloud setup an
 });
 
 describe('AC-54: the cloud branch of the first-session journey', () => {
-  it('lists the setup commands, the 13 agents at start, then the first prompt dispatching planning', () => {
+  it('lists the setup commands, the 17 agents at start, then the first prompt dispatching planning', () => {
     const steps = (readJourney(REPO, 'team-bootstrap-first-session')?.steps ?? []).filter(
       (step) => step.variant?.group === 'cloud',
     );
     expect(steps).toHaveLength(3);
     expect(steps[0]?.action).toContain(`npm i -g paqad-ai@<version> && ${CLOUD_TAIL}`);
-    expect(steps[1]?.expect).toMatch(/13 paqad stage agents are already in `~\/\.claude\/agents`/u);
+    expect(steps[1]?.expect).toMatch(/17 paqad agents are already in `~\/\.claude\/agents`/u);
     expect(steps[2]?.expect).toMatch(/dispatches `paqad-planning`/u);
   });
 });
