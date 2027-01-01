@@ -510,6 +510,121 @@ describe('minimise, close and hide', () => {
   }
 });
 
+const bodyLineOf = (drawn: RenderNode): RenderElement => {
+  const body = everyElement(drawn).find((element) => keyOf(element) === 'paqad-body')!;
+  return everyElement(body).find((element) => element.type === 'Text')!;
+};
+
+const RATING_ROW = {
+  id: 'D-R',
+  category: 'ux-pattern',
+  question: 'Which layout?',
+  at: '2026-01-01T00:00:00.000Z',
+  file: 'D-R.json',
+  lowest: null,
+  score_state: 'unrated',
+  waits: null,
+  readable: true,
+  step: 'assessor',
+  retry: null,
+};
+
+describe('the decision count in the band', () => {
+  const countOf = async ($: Parameters<Parameters<typeof test>[1]>[0], bodyColumns = 93) => {
+    const drawn = await $.ui.render(band('desktop', { bodyColumns }));
+    return textOf(everyElement(drawn).find((each) => keyOf(each) === 'paqad-decision-count')!);
+  };
+  const withChoices = (decisions: Record<string, unknown>, generated = '01') =>
+    fileText({ ...QUIET_501, generated_at: `2026-10-18T09:00:${generated}.000Z`, decisions });
+
+  test('AC-71: pressing the count opens the Ledger on the Decisions tab, or switches an open one to it', async ($, on) => {
+    const world = worldOf(on, {
+      files: { ...ONBOARDED, [SNAPSHOT]: withChoices({ resolved: 4 }) },
+      store: QUIET_STORE(),
+    });
+    mock.clock(on, { now: NOW });
+    await $.session.start(DESKTOP_START);
+    const press = async (key: string) => {
+      const mounted = await $.ui.mount({
+        plugin: PLUGIN,
+        surface: 'desktop',
+        component: 'AbovePrompt',
+        props: band('desktop').props,
+      } as never);
+      await mounted.press({ key });
+      await mounted.unmount();
+    };
+    await press('paqad-decision-count');
+    expect(world.opened).toContain('paqad');
+    expect(drawnLines(await $.ui.render(pane('desktop')))).toContain('DECIDED (4)');
+    expect(drawnLines(await desktopPane($, ['paqad-tab-trust']))).not.toContain('DECIDED (4)');
+    await press('paqad-decision-count');
+    expect(drawnLines(await $.ui.render(pane('desktop')))).toContain('DECIDED (4)');
+  });
+
+  test('AC-74: a decision command changes the open tab and the band, and the shown tab stays', async ($, on) => {
+    const world = worldOf(on, {
+      files: { ...ONBOARDED, [SNAPSHOT]: withChoices({ resolved: 0 }) },
+      store: QUIET_STORE(),
+    });
+    mock.clock(on, { now: NOW });
+    await $.session.start(DESKTOP_START);
+    await desktopPane($, ['paqad-tab-decisions']);
+    const waiting = { ...RATING_ROW, step: undefined, retry: undefined };
+    const decided = { ...RATING_ROW, chosen: 'Left', who: 'ai', review: 'not reviewed' };
+    const steps: Array<[string, Record<string, unknown>, string, string]> = [
+      ['create', { rating: [RATING_ROW] }, '1 being rated', 'Rating'],
+      [
+        'score',
+        { rating: [{ ...RATING_ROW, step: 'improver', retry: 1 }] },
+        '1 being rated',
+        'Improving (retry 1 of 3)',
+      ],
+      ['improve', { rating: [RATING_ROW] }, '1 being rated', 'Rating'],
+      [
+        'adjudicate',
+        { rating: [{ ...RATING_ROW, step: 'adjudicator' }] },
+        '1 being rated',
+        'Last check',
+      ],
+      ['check', { pending: [waiting] }, '1 waiting', 'Waiting'],
+      ['auto', { resolved: 1, resolved_rows: [decided] }, '1 decided', 'AI'],
+      [
+        'overrule',
+        { resolved: 1, resolved_rows: [{ ...decided, who: 'human' }] },
+        '1 decided',
+        'A person',
+      ],
+    ];
+    for (const [index, [verb, decisions, count, word]] of steps.entries()) {
+      world.put(SNAPSHOT, withChoices(decisions, String(10 + index)));
+      await $.tool.call({ tool: 'Bash', command: `paqad-ai decision ${verb} D-R` } as never);
+      expect(await countOf($)).toBe(`Decisions: ${count}`);
+      const lines = drawnLines(await $.ui.render(pane('desktop')));
+      expect(lines).toContain('Which layout?');
+      expect(lines).toContain(word);
+    }
+  });
+
+  test('AC-72: a question being rated or a choice not recorded makes no sound and never waits for you', async ($, on) => {
+    const open = {
+      rating: [RATING_ROW],
+      not_recorded: [{ key: 'plan-1', text: 'A sentence', place: 'The plan', next: null }],
+    };
+    const world = worldOf(on, {
+      files: { ...ONBOARDED, [SNAPSHOT]: fileText({ ...ALL_GREEN, decisions: open }) },
+      store: QUIET_STORE(),
+    });
+    mock.clock(on, { now: NOW });
+    await $.session.start(DESKTOP_START);
+    expect(textOf(await $.ui.render(band('desktop')))).not.toContain('Waiting for your answer');
+    expect(world.toasts.filter((text) => text === DONE_WORDS)).toEqual([]);
+    world.put(SNAPSHOT, fileText({ ...ALL_GREEN, decisions: { resolved: 2 } }));
+    await $.tool.call({ tool: 'Bash', command: 'paqad-ai decision auto D-R' } as never);
+    expect(world.toasts.filter((text) => text === DONE_WORDS)).toHaveLength(1);
+  });
+});
+
 describe('/paqad decisions reads the snapshot and no packet file', () => {
   test('packets of other changes are only counted, in their own line', async ($, on) => {
     worldOf(on, {
@@ -722,6 +837,7 @@ describe('the Desktop band', () => {
       'paqad-ledger',
       'paqad-minimise',
       'paqad-close',
+      'paqad-decision-count',
     ]);
     for (const element of elements) {
       const props = propsOf(element);
@@ -4512,8 +4628,8 @@ describe('live subagents in the band', () => {
     await $.session.start(DESKTOP_START);
     const rows = (drawn: RenderNode) =>
       cardRowsOf(drawn).map((row, index) => (index === 1 ? 'message' : row.type));
-    const body = (drawn: RenderNode) => [textOf(cardRowsOf(drawn)[2]!)];
-    const CARD = ['Box', 'message', 'Text', 'Box'];
+    const body = (drawn: RenderNode) => [textOf(bodyLineOf(drawn))];
+    const CARD = ['Box', 'message', 'Box', 'Box'];
     const before = await $.ui.render(band('desktop'));
     expect(rows(before)).toEqual(CARD);
     expect(body(before)).toEqual([gap]);
@@ -4544,11 +4660,12 @@ describe('live subagents in the band', () => {
     worldOf(on, { files: { ...ONBOARDED, [SNAPSHOT]: fileText(FAST_ORD_490) } });
     mock.clock(on, { now: NOW });
     await $.session.start(DESKTOP_START);
-    const rows = cardRowsOf(await $.ui.render(band('desktop')));
-    expect(rows).toHaveLength(4);
-    expect(textOf(rows[2]!)).toBe(' ');
-    expect(propsOf(rows[2]!).dimColor).toBe(true);
-    expect(propsOf(rows[2]!).size).toBe('footnote');
+    const drawn = await $.ui.render(band('desktop'));
+    expect(cardRowsOf(drawn)).toHaveLength(4);
+    expect(textOf(bodyLineOf(drawn))).toBe(' ');
+    const line = bodyLineOf(drawn);
+    expect(propsOf(line).dimColor).toBe(true);
+    expect(propsOf(line).size).toBe('footnote');
   });
 
   test('a subagent message that is only a system reminder never reaches the body line', async ($, on) => {

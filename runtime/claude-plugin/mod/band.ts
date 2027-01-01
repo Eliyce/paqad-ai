@@ -1,4 +1,5 @@
 import { formatTokens } from './cost';
+import { choicesOpen } from './decision-counts';
 import './instruments';
 import { journeyHeader, journeyLine, journeyStalled } from './journey-card';
 import { journeyBandShown, journeyWord, type JourneyView } from './journey-model';
@@ -142,6 +143,7 @@ export function allGreenNow(snapshot: PaqadHudSnapshot | null): boolean {
   return (
     snapshot?.active === true &&
     snapshot.decisions.pending.length === 0 &&
+    !choicesOpen(snapshot) &&
     shipRail(snapshot).allGreen
   );
 }

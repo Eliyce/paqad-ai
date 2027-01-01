@@ -2,7 +2,7 @@ import type { JourneyBandModel } from './journey-model';
 import type { JourneyLedger } from './journey-ledger';
 import { ACTIVITY_LINES } from './agents';
 import { changeChip } from './band';
-import { COUNT_NONE, countWords } from './decision-counts';
+import { COUNT_NONE, choicesOpen, countWords } from './decision-counts';
 import {
   decisionsView,
   openedDecision as openedDecisionOf,
@@ -641,7 +641,7 @@ export const SETTLE_WINDOW_MS = 10_000;
 export function settledChange(
   snapshot: PaqadHudSnapshot | null,
 ): { key: string; endedAt: number | null } | null {
-  if (!snapshot?.active) return null;
+  if (!snapshot?.active || choicesOpen(snapshot)) return null;
   const required = snapshot.stages.filter((stage) => stage.mandatory);
   const ended = (state: string) => state === 'complete' || state === 'redone';
   if (required.length === 0 || !required.every((stage) => ended(stage.state))) return null;
@@ -850,6 +850,7 @@ export interface FeatureCard {
   stripAlts: StripAlts;
   minimised: MinimisedView;
   activity: string[];
+  count: string | null;
 }
 
 export type DesktopBand =
@@ -992,6 +993,7 @@ function readyFeatureBand(snapshot: PaqadHudSnapshot, input: DesktopBandInput): 
     stripAlts: stripAlts(GETTING_READY, strip),
     minimised: minimisedView(blank, head, stageStrip(blank, IDLE_LIVE)),
     activity: [],
+    count: null,
   };
 }
 
@@ -1072,6 +1074,7 @@ export function buildDesktopBand(input: DesktopBandInput): DesktopBand {
     stripAlts: stripAlts(full.text, strip),
     minimised: minimisedView(snapshot, head, stageStrip(snapshot, live, signoff)),
     activity: full.activity.slice(0, ACTIVITY_LINES),
+    count: snapshot.active ? countWords(snapshot, input.columns) : null,
   };
 }
 

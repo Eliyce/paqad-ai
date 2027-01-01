@@ -1257,6 +1257,7 @@ function desktopActions($: EngineInterface): BandActions {
   return {
     ledger: act(() => toggleLedger($)),
     flags: act(() => showLedger($, DEFAULT_PANE_TAB)),
+    decisions: act(() => showLedger($, 'decisions')),
     minimise: act(async () => {
       await closing(false);
       await setMinimised($, true);

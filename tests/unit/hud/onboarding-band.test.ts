@@ -44,6 +44,7 @@ const noop = () => undefined;
 const actions = {
   ledger: noop,
   flags: noop,
+  decisions: noop,
   minimise: noop,
   expand: noop,
   close: noop,

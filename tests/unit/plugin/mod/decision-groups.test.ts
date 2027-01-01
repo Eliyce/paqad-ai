@@ -12,7 +12,16 @@ import {
   drawDesktopLedger,
   type LedgerActions,
 } from '../../../../runtime/claude-plugin/mod/desktop-ledger.tsx';
-import { buildDesktopLedger } from '../../../../runtime/claude-plugin/mod/desktop-view.ts';
+import {
+  drawDesktopBand,
+  type BandActions,
+} from '../../../../runtime/claude-plugin/mod/desktop-band.tsx';
+import {
+  buildDesktopBand,
+  buildDesktopLedger,
+  cardRows,
+} from '../../../../runtime/claude-plugin/mod/desktop-view.ts';
+import { IDLE_LIVE, type LiveState } from '../../../../runtime/claude-plugin/mod/live.ts';
 import { parseSnapshot } from '../../../../runtime/claude-plugin/mod/model.ts';
 import { SIGNAL } from '../../../../runtime/claude-plugin/mod/palette.ts';
 import { linesText, recordLines } from '../../../../runtime/claude-plugin/mod/tabs.ts';
@@ -107,6 +116,28 @@ function drawTab(
   });
   return drawDesktopLedger(ui, ledger, { sides: false, seat: null, decision: open }, on);
 }
+
+function drawBand(
+  snapshot: PaqadHudSnapshot,
+  columns = 93,
+  extra: { live?: LiveState; actions?: Partial<BandActions>; maxRows?: number } = {},
+) {
+  const band = buildDesktopBand({
+    snapshot,
+    unbound: false,
+    unavailable: false,
+    now: NOW,
+    turnStartedAt: null,
+    ...(extra.live ? { live: extra.live } : {}),
+    visibility: { minimised: false, closed: false, hidden: false },
+    menuOpen: false,
+    columns,
+    maxRows: extra.maxRows ?? 6,
+  });
+  return drawDesktopBand(ui, band, 0, (extra.actions ?? {}) as BandActions);
+}
+
+const countOf = (drawn: unknown) => texts(byKey(drawn, 'paqad-decision-count')).join('');
 
 const HEADINGS = [
   'NOT RECORDED (3)',
@@ -299,6 +330,7 @@ describe('the four groups of the Decisions tab', () => {
       '4 decided, 4 being rated, 1 waiting, 3 not recorded',
     );
     expect(texts(drawTab(snapshot, null, null, 'record'))).toContain(counts);
+    expect(countOf(drawBand(snapshot))).toBe(counts);
   });
 
   it('AC-75: in a narrow Ledger only the question is cut, never the state word or the sign', () => {
@@ -318,6 +350,56 @@ describe('the four groups of the Decisions tab', () => {
     }
   });
 
+  it('AC-70: the band counts each group at the right end of the body line', () => {
+    const snapshot = snapshotOf(EVERY);
+    expect(countOf(drawBand(snapshot))).toBe(
+      'Decisions: 4 decided, 4 being rated, 1 waiting, 3 not recorded',
+    );
+    expect(countOf(drawBand(snapshot, 80))).toContain('Decisions: ');
+    for (const columns of [79, 57]) {
+      expect(countOf(drawBand(snapshot, columns))).toBe(
+        '4 decided, 4 rating, 1 waiting, 3 not recorded',
+      );
+    }
+    expect(countOf(drawBand(snapshotOf({ ...EVERY, rating: [], not_recorded: [] })))).toBe(
+      'Decisions: 4 decided, 1 waiting',
+    );
+    expect(countOf(drawBand(snapshotOf({})))).toBe('No decisions yet');
+    const closed = { ...snapshot, active: false };
+    expect(byKey(drawBand(closed), 'paqad-decision-count')).toBeUndefined();
+  });
+
+  it('AC-70: only the text on the left is cut, in every state, and the card stays 6 rows', () => {
+    const agents = {
+      running: [{ id: 'a1', status: 'running', description: 'Read the docs' }],
+      finished: 0,
+      lines: ['Bash: a very long line of work that has to be cut somewhere'],
+    };
+    expect(cardRows(false)).toBe(6);
+    for (const live of [IDLE_LIVE, { ...IDLE_LIVE, agents } as LiveState]) {
+      const drawn = drawBand(snapshotOf(EVERY), 57, { live });
+      const card = byKey(drawn, 'paqad-band')!;
+      const rows = (card.props.children as unknown[]).filter((each) => each !== null);
+      expect(rows).toHaveLength(4);
+      const body = byKey(drawn, 'paqad-body')!;
+      const [left, right] = body.props.children as Array<{ props: Raw }>;
+      expect(left!.props).toMatchObject({ flexGrow: 1, minWidth: 0 });
+      expect(byKey(left, 'paqad-gap')!.props.wrap).toBe('truncate-end');
+      expect(right!.props).toMatchObject({ flexShrink: 0 });
+      const button = byKey(right, 'paqad-decision-count')!;
+      expect(button).toMatchObject({ type: 'Button', props: { plain: true, dimColor: true } });
+      expect(button.props).not.toHaveProperty('hotkey');
+      expect(elements(button).some((element) => element.type === 'Svg')).toBe(false);
+    }
+  });
+
+  it('AC-71: the count is a button that calls the Decisions action', () => {
+    const decisions = vi.fn();
+    const drawn = drawBand(snapshotOf(EVERY), 93, { actions: { decisions } });
+    (byKey(drawn, 'paqad-decision-count')!.props.onPress as () => void)();
+    expect(decisions).toHaveBeenCalledOnce();
+  });
+
   it('AC-77: a snapshot of an older version shows its waiting and decided groups and counts', () => {
     const old = snapshotOf({
       pending: [row('D-W')],
@@ -328,6 +410,7 @@ describe('the four groups of the Decisions tab', () => {
     const lines = texts(drawTab(old));
     expect(lines).toContain('WAITING FOR YOU (1)');
     expect(lines).toContain('DECIDED (1)');
+    expect(countOf(drawBand(old))).toBe('Decisions: 1 decided, 1 waiting');
     expect(lines.join('\n')).not.toMatch(/NOT RECORDED|BEING RATED/);
     const older = snapshotOf({ pending: [], resolved: 4 });
     expect(texts(drawTab(older))).toContain('DECIDED (4)');

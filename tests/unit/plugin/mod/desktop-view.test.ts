@@ -959,6 +959,12 @@ describe('AC-12: the glow fires only when the last stage just ended', () => {
     expect(settledChange(parse({ ...FULL_ORD_501, active: false }))).toBeNull();
   });
 
+  it('AC-72: a question being rated or a choice not recorded holds the glow back', () => {
+    for (const open of [{ rating: [{ id: 'D-R' }] }, { not_recorded: [{ key: 'plan-1' }] }]) {
+      expect(settledChange(parse({ ...FULL_ORD_501, decisions: open }))).toBeNull();
+    }
+  });
+
   it('starts the glow at the first sighting only within 10 s of the end', () => {
     const end = Date.parse('2026-10-18T08:59:57.000Z');
     expect(SETTLE_WINDOW_MS).toBe(10_000);
