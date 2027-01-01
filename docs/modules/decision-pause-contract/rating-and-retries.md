@@ -71,7 +71,7 @@ Auto takes only a rated option with 4 stars or more, after the last check. It re
 - the best option is under 4 stars
 - an agent that works on the spec raised the question itself: no separate agent could run the search, or it came from `paqad-ai spec choices ask`
 
-For the last one, `decision resolve` also refuses an answer from a command the script knows comes from an agent.
+For the last one, `decision resolve` also refuses an answer from a command the script knows comes from an agent. If a stopped agent still counts as running, a person can answer in Approvals.
 
 What stops the assessor from opening the decision file itself is the agent's instruction only. Nothing blocks the read.
 

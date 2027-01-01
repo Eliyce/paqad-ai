@@ -131,7 +131,8 @@ decision it judges. After two runs with no saved result the spec stays open and 
 Nobody else does the search. On a host without separate agents the spec writer searches. That search is saved as not
 separate, a person confirms the list with the sign-off (`--signed-off-by <name>`), and auto never
 takes those questions. The same holds for every question from `spec choices ask`, on every host. A command
-the script knows comes from an agent cannot save an answer to either kind.
+the script knows comes from an agent cannot save an answer to either kind. If a stopped
+agent still counts as running, a person can answer in Approvals.
 
 When `choices.json` is damaged, the spec counts as not searched.
 
@@ -196,7 +197,8 @@ quote the spec lists. Capital letters and punctuation between the words do not m
 The question is then written again in other words. In the AI sign-off and the receipt file, a listed
 choice that repeats such a quote shows `[request words]` in its place. There a short quote is hidden
 also when the spec uses it elsewhere. The quote with the most words is hidden first, so a short quote inside
-it leaves no part of it visible. Each spec line in the context of a question hides its own quote the same way.
+it leaves no part of it visible. In the context of a question, each spec line and the option name of a replaced decision
+hide the quotes of all listed choices the same way. A removed choice line the question covers counts too.
 
 The reason in a `No choices:` line can repeat the request too. Shared files show
 `No choices. The reason is in the local record.` in its place. The report still shows the reason.
