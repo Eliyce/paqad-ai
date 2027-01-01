@@ -230,7 +230,7 @@ describe('the Record tab', () => {
     );
     expect(lines).toEqual([
       'Plan         recorded in plan.json',
-      'Decisions    1 waiting, 4 resolved',
+      'Decisions    4 decided, 1 waiting',
       '  D-1 (fix.proof_method) How to prove it?',
       'Rules        12 apply, loaded',
       'Receipt      written, see /paqad receipt',
@@ -241,7 +241,7 @@ describe('the Record tab', () => {
     const lines = text(recordLines(parse({ ...FAST_ORD_490, rules: { recorded: false } })));
     expect(lines).toEqual([
       NO_PLAN,
-      'Decisions    0 resolved',
+      'Decisions    No decisions yet',
       'Rules        not loaded yet',
       'Receipt      not yet, written at the end of a turn',
     ]);

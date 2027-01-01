@@ -232,12 +232,16 @@ describe('parseSnapshot', () => {
           lowest: null,
           score_state: 'unrated',
           waits: null,
+          waits_reason: null,
           readable: true,
         },
       ],
       resolved: 0,
       resolved_rows: [],
       elsewhere: 0,
+      rating: [],
+      not_recorded: [],
+      no_choices: false,
     });
     expect(odd.last_block).toEqual({ text: 'RULE-1 stopped an edit.' });
     expect(odd.ship).toEqual({

@@ -1,16 +1,29 @@
+import { countWords, decisionCounts } from './decision-counts';
 import { DECISION_LENSES } from './decision-lenses';
 import { slash } from './command-name';
 import { brand } from './shell';
 import type { TableLine } from './table';
-import type { PaqadDecidedRow, PaqadHudSnapshot, PaqadPendingDecision } from './types';
+import type {
+  PaqadDecidedRow,
+  PaqadHudSnapshot,
+  PaqadNotRecordedChoice,
+  PaqadPendingDecision,
+  PaqadRatingDecision,
+} from './types';
 
-export const DECISIONS_EMPTY = 'No decisions for this change yet.';
+export const DECISIONS_EMPTY = 'No choices recorded for this change yet.';
+export const NO_CHOICE_MADE = 'The spec says no choice was made.';
 export const DECIDED_LIMIT = 10;
 export const NOT_MATCHING = 'Score does not match its answers';
 export const CANNOT_READ = 'Cannot be read';
 export const NO_REASON = 'No reason recorded';
 export const NO_SCORES = 'Not rated. This decision has no scores.';
+export const NOT_RATED_YET = 'Not rated yet.';
 export const WAITING_WORD = 'Waiting';
+export const NOT_RECORDED_WORD = 'Not recorded';
+export const RECOMMENDED_WORD = 'Recommended';
+export const NOTHING_NEEDED = 'Nothing is needed from you.';
+export const MAX_RETRIES = 3;
 export const STAR_BAR = 4;
 export const DECISIONS_DIRS = {
   pending: '.paqad/decisions/pending',
@@ -20,6 +33,7 @@ export const DECISIONS_DIRS = {
 export function decidedWords(who: PaqadDecidedRow['who'], narrow = false): string {
   if (who === 'ai') return narrow ? 'AI' : `Decided by ${brand()} (AI)`;
   if (who === 'human') return 'A person';
+  if (who === 'earlier') return 'Earlier answer';
   return 'Recorded as human';
 }
 
@@ -36,6 +50,25 @@ export function waitsWords(waits: string | null): string | null {
   return null;
 }
 
+export function stepWords(row: Pick<PaqadRatingDecision, 'step' | 'retry'>): string {
+  if (row.step === 'earlier-answers') return 'Checking earlier answers';
+  if (row.step === 'improver') {
+    return row.retry === null ? 'Improving' : `Improving (retry ${row.retry} of ${MAX_RETRIES})`;
+  }
+  return row.step === 'adjudicator' || row.step === 'auto' ? 'Last check' : 'Rating';
+}
+
+export function answerNowWords(id: string): string {
+  return `To answer it now, tell Claude your choice for ${id} and why it cannot wait.`;
+}
+
+export interface GroupHeadings {
+  notRecorded: string;
+  rating: string;
+  waiting: string;
+  decided: string;
+}
+
 export interface DecisionRowView {
   key: string;
   id: string;
@@ -49,7 +82,12 @@ export interface DecisionRowView {
 }
 
 export interface DecisionsView {
+  counts: string;
+  headings: GroupHeadings;
+  hasDecided: boolean;
   empty: string | null;
+  notRecorded: PaqadNotRecordedChoice[];
+  rating: DecisionRowView[];
   waiting: DecisionRowView[];
   decided: DecisionRowView[];
   showAll: string | null;
@@ -68,7 +106,7 @@ function rowNote(
   return { stars: null, note: null };
 }
 
-function waitingRow(row: PaqadPendingDecision): DecisionRowView {
+function waitingRow(row: PaqadPendingDecision, right = WAITING_WORD): DecisionRowView {
   if (!row.readable) {
     return {
       key: row.id,
@@ -78,7 +116,7 @@ function waitingRow(row: PaqadPendingDecision): DecisionRowView {
       question: row.id,
       stars: null,
       note: CANNOT_READ,
-      right: WAITING_WORD,
+      right,
       readable: false,
     };
   }
@@ -91,7 +129,7 @@ function waitingRow(row: PaqadPendingDecision): DecisionRowView {
     question: row.question,
     stars: score.stars,
     note: [waitsWords(row.waits), score.note].filter(Boolean).join('. ') || null,
-    right: WAITING_WORD,
+    right,
     readable: true,
   };
 }
@@ -131,12 +169,25 @@ export function showAllWords(total: number): string {
 
 export function decisionsView(snapshot: PaqadHudSnapshot | null, expanded: boolean): DecisionsView {
   const decisions = snapshot?.decisions;
-  const waiting = (decisions?.pending ?? []).map(waitingRow);
+  const counts = decisionCounts(snapshot);
+  const waiting = (decisions?.pending ?? []).map((row) => waitingRow(row));
+  const rating = (decisions?.rating ?? []).map((row) => waitingRow(row, stepWords(row)));
   const rows = decisions?.resolved_rows ?? [];
   const decided = (expanded ? rows : rows.slice(0, DECIDED_LIMIT)).map(decidedRow);
   const elsewhere = decisions?.elsewhere ?? 0;
+  const total = counts.notRecorded + counts.rating + counts.waiting + counts.decided;
   return {
-    empty: waiting.length + rows.length === 0 ? DECISIONS_EMPTY : null,
+    counts: countWords(snapshot),
+    headings: {
+      notRecorded: `Not recorded (${counts.notRecorded})`,
+      rating: `Being rated (${counts.rating})`,
+      waiting: `Waiting for you (${counts.waiting})`,
+      decided: `Decided (${counts.decided})`,
+    },
+    hasDecided: counts.decided > 0,
+    empty: total > 0 ? null : decisions?.no_choices ? NO_CHOICE_MADE : DECISIONS_EMPTY,
+    notRecorded: decisions?.not_recorded ?? [],
+    rating,
     waiting,
     decided,
     showAll: !expanded && rows.length > DECIDED_LIMIT ? showAllWords(rows.length) : null,
@@ -148,31 +199,63 @@ export function starsText(score: number): string {
   return `${score}/5`;
 }
 
-function rowLine(row: DecisionRowView, word: string | null): TableLine {
+function rowLine(row: DecisionRowView, word: string | null, tone?: 'warn'): TableLine {
   const score = row.stars === null ? '' : `${starsText(row.stars)}  `;
   return [
     { text: `  ${row.id}  `, dim: true },
     { text: `${score}${row.question}` },
     ...(row.note ? [{ text: `  ${row.note}`, dim: true }] : []),
-    ...(word ? [{ text: `  ${word}`, tone: 'warn' as const }] : []),
+    ...(word ? [{ text: `  ${word}`, ...(tone ? { tone } : { dim: true }) }] : []),
   ];
+}
+
+function notRecordedLines(choice: PaqadNotRecordedChoice, full: boolean): TableLine[] {
+  const row: TableLine = [
+    { text: `  ${choice.text}` },
+    { text: `  ${choice.place}`, dim: true },
+    { text: `  ${NOT_RECORDED_WORD}`, tone: 'warn' },
+  ];
+  return full && choice.next ? [row, [{ text: `    ${choice.next}`, dim: true }]] : [row];
+}
+
+function groupLines(heading: string, rows: readonly TableLine[]): TableLine[] {
+  return [[{ text: heading, dim: true }], ...rows];
 }
 
 export function decisionLines(snapshot: PaqadHudSnapshot | null, expanded = false): TableLine[] {
   const view = decisionsView(snapshot, expanded);
-  if (view.empty) return [[{ text: view.empty }]];
-  const lines: TableLine[] = [];
-  if (view.waiting.length > 0) {
-    lines.push([{ text: 'Waiting for you', dim: true }]);
-    lines.push(...view.waiting.map((row) => rowLine(row, WAITING_WORD)));
-  }
-  if (view.decided.length > 0) {
-    lines.push([{ text: 'Decided', dim: true }]);
+  const counts = decisionCounts(snapshot);
+  const lines: TableLine[] = view.empty ? [[{ text: view.empty }]] : [];
+  if (counts.notRecorded > 0) {
     lines.push(
-      ...view.decided.map((row) => {
-        const who = row.right ? `  ${row.right}` : '';
-        return [...rowLine(row, null), ...(who ? [{ text: who, dim: true }] : [])];
-      }),
+      ...groupLines(
+        view.headings.notRecorded,
+        view.notRecorded.flatMap((choice) => notRecordedLines(choice, expanded)),
+      ),
+    );
+  }
+  if (counts.rating > 0) {
+    lines.push(
+      ...groupLines(
+        view.headings.rating,
+        view.rating.map((row) => rowLine(row, row.right)),
+      ),
+    );
+  }
+  if (counts.waiting > 0) {
+    lines.push(
+      ...groupLines(
+        view.headings.waiting,
+        view.waiting.map((row) => rowLine(row, row.right, 'warn')),
+      ),
+    );
+  }
+  if (counts.decided > 0) {
+    lines.push(
+      ...groupLines(
+        view.headings.decided,
+        view.decided.map((row) => rowLine(row, row.right)),
+      ),
     );
   }
   if (view.showAll) {
@@ -215,6 +298,7 @@ export interface OptionLine {
   key: string;
   label: string;
   chosen: boolean;
+  recommended: boolean;
   stars: number | null;
 }
 
@@ -234,6 +318,15 @@ export interface OpenedDecision {
   wayBack: string | null;
   noScores: string | null;
   overrule: string | null;
+  guide: string[];
+}
+
+export interface OpenedRow {
+  id: string;
+  who: PaqadDecidedRow['who'] | 'pending' | 'rating';
+  review: string | null;
+  step?: string;
+  reason?: string | null;
 }
 
 export function evidenceWords(pointer: unknown): string | null {
@@ -298,9 +391,19 @@ function parsePacket(text: string | null): unknown {
   }
 }
 
+function openedWho(row: OpenedRow): string {
+  if (row.who === 'pending') return 'Waiting for an answer';
+  return row.who === 'rating' ? (row.step ?? 'Rating') : decidedWords(row.who);
+}
+
+function guideWords(row: OpenedRow): string[] {
+  if (row.who === 'rating') return [NOTHING_NEEDED, answerNowWords(row.id)];
+  return row.who === 'pending' && row.reason ? [`${brand()} did not take it: ${row.reason}`] : [];
+}
+
 export function openedDecision(
   text: string | null,
-  row: { id: string; who: PaqadDecidedRow['who'] | 'pending'; review: string | null },
+  row: OpenedRow,
   state: PaqadDecidedRow['score_state'],
 ): OpenedDecision {
   const base: OpenedDecision = {
@@ -309,7 +412,7 @@ export function openedDecision(
     headline: null,
     counts: null,
     retries: null,
-    who: row.who === 'pending' ? 'Waiting for an answer' : decidedWords(row.who),
+    who: openedWho(row),
     review: row.who === 'ai' ? reviewWords(row.review) : null,
     mismatch: false,
     stars: null,
@@ -319,6 +422,7 @@ export function openedDecision(
     wayBack: null,
     noScores: null,
     overrule: null,
+    guide: guideWords(row),
   };
   const packet = rec(parsePacket(text));
   if (packet === null) return base;
@@ -335,6 +439,9 @@ export function openedDecision(
       key: option.key,
       label: option.label,
       chosen: option.key === chosen,
+      recommended:
+        (row.who === 'pending' || row.who === 'rating') &&
+        option.key === str(packet.recommendation),
       stars: mismatch ? null : whole(rec(scores?.[option.key])?.stars),
     }))
     .sort((a, b) => Number(b.chosen) - Number(a.chosen));
@@ -372,9 +479,16 @@ export function openedDecision(
     wayBack: wayBackWords(packet),
     noScores: hasScores
       ? null
-      : (str(packet.recommendation_text) ?? str(packet.rationale) ?? NO_SCORES),
+      : row.who === 'rating'
+        ? NOT_RATED_YET
+        : (str(packet.recommendation_text) ?? str(packet.rationale) ?? NO_SCORES),
     overrule: row.who === 'ai' ? `Overrule ${row.id}. I choose: ` : null,
   };
+}
+
+function optionWord(option: OptionLine): string {
+  if (option.recommended) return RECOMMENDED_WORD;
+  return option.chosen ? 'Chosen' : 'Other';
 }
 
 export function openedLines(view: OpenedDecision): TableLine[] {
@@ -386,6 +500,7 @@ export function openedLines(view: OpenedDecision): TableLine[] {
   if (view.retries) lines.push([{ text: view.retries, dim: true }]);
   if (view.noScores) lines.push([{ text: view.noScores, dim: true }]);
   lines.push([{ text: view.who }]);
+  for (const words of view.guide) lines.push([{ text: words, dim: true }]);
   if (view.review) lines.push([{ text: view.review, dim: true }]);
   for (const entry of view.reasons) {
     const score = entry.stars === null ? 'does not apply' : starsText(entry.stars);
@@ -396,7 +511,7 @@ export function openedLines(view: OpenedDecision): TableLine[] {
   }
   for (const option of view.options) {
     const score = option.stars === null ? '' : `  ${starsText(option.stars)}`;
-    lines.push([{ text: `  ${option.chosen ? 'Chosen' : 'Other'}: ${option.label}${score}` }]);
+    lines.push([{ text: `  ${optionWord(option)}: ${option.label}${score}` }]);
   }
   for (const item of view.assumptions) lines.push([{ text: `  Assumed: ${item}`, dim: true }]);
   if (view.wayBack) lines.push([{ text: `  Way back, ${view.wayBack}`, dim: true }]);

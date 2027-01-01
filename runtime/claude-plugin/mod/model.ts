@@ -13,7 +13,9 @@ import { tableInstrument, type TableInstrument } from './table';
 import type {
   PaqadChief,
   PaqadDecidedRow,
+  PaqadNotRecordedChoice,
   PaqadPendingDecision,
+  PaqadRatingDecision,
   PaqadScoreState,
   PaqadCi,
   PaqadClaim,
@@ -739,7 +741,27 @@ function readPendingDecision(entry: unknown): PaqadPendingDecision {
     lowest: num(row?.lowest),
     score_state: scoreState(row?.score_state),
     waits: str(row?.waits),
+    waits_reason: str(row?.waits_reason),
     readable: row?.readable !== false,
+  };
+}
+
+function readRatingDecision(entry: unknown): PaqadRatingDecision {
+  const row = rec(entry);
+  return {
+    ...readPendingDecision(entry),
+    step: str(row?.step) ?? 'assessor',
+    retry: num(row?.retry),
+  };
+}
+
+function readNotRecorded(entry: unknown, index: number): PaqadNotRecordedChoice {
+  const row = rec(entry);
+  return {
+    key: str(row?.key) ?? `choice-${index + 1}`,
+    text: str(row?.text) ?? '',
+    place: str(row?.place) ?? '',
+    next: str(row?.next),
   };
 }
 
@@ -750,7 +772,7 @@ function readDecidedRow(entry: unknown): PaqadDecidedRow {
     id: str(row?.id) ?? 'unknown',
     question: str(row?.question) ?? '',
     chosen: str(row?.chosen) ?? '',
-    who: who === 'ai' || who === 'human' ? who : 'recorded',
+    who: who === 'ai' || who === 'human' || who === 'earlier' ? who : 'recorded',
     at: str(row?.at) ?? '',
     lowest: num(row?.lowest),
     score_state: scoreState(row?.score_state),
@@ -995,6 +1017,9 @@ export function parseSnapshot(text: string | null | undefined): PaqadHudSnapshot
       resolved: num(decisions?.resolved) ?? 0,
       resolved_rows: list(decisions?.resolved_rows).map(readDecidedRow),
       elsewhere: num(decisions?.elsewhere) ?? 0,
+      rating: list(decisions?.rating).map(readRatingDecision),
+      not_recorded: list(decisions?.not_recorded).map(readNotRecorded),
+      no_choices: decisions?.no_choices === true,
     },
     last_block:
       snap.last_block === null || snap.last_block === undefined
@@ -1072,7 +1097,15 @@ function idleSnapshot(snapshot: PaqadHudSnapshot): PaqadHudSnapshot {
     bundle_files: [],
     flags: [],
     findings: null,
-    decisions: { pending: [], resolved: 0, resolved_rows: [], elsewhere: 0 },
+    decisions: {
+      pending: [],
+      resolved: 0,
+      resolved_rows: [],
+      elsewhere: 0,
+      rating: [],
+      not_recorded: [],
+      no_choices: false,
+    },
     plan: null,
     ship: null,
     verdict: null,

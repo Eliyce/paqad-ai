@@ -196,14 +196,27 @@ export type PaqadPendingDecision = {
   lowest: number | null;
   score_state: PaqadScoreState;
   waits: string | null;
+  waits_reason: string | null;
   readable: boolean;
+};
+
+export type PaqadRatingDecision = PaqadPendingDecision & {
+  step: string;
+  retry: number | null;
+};
+
+export type PaqadNotRecordedChoice = {
+  key: string;
+  text: string;
+  place: string;
+  next: string | null;
 };
 
 export type PaqadDecidedRow = {
   id: string;
   question: string;
   chosen: string;
-  who: 'ai' | 'human' | 'recorded';
+  who: 'ai' | 'human' | 'recorded' | 'earlier';
   at: string;
   lowest: number | null;
   score_state: PaqadScoreState;
@@ -408,6 +421,9 @@ export type PaqadHudSnapshot = {
     resolved: number;
     resolved_rows: PaqadDecidedRow[];
     elsewhere: number;
+    rating: PaqadRatingDecision[];
+    not_recorded: PaqadNotRecordedChoice[];
+    no_choices: boolean;
   };
   last_block: PaqadLastBlock | null;
   delivery_plan: PaqadDeliveryPlan | null;

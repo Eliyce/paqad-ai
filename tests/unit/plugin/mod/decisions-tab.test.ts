@@ -116,7 +116,7 @@ describe('AC-16 the Decisions tab lists waiting first and shows ten decided rows
       snapshot,
       now: NOW,
     } as never).text;
-    expect(reply).toContain('Decided:');
+    expect(reply).toContain('Decided (66)');
     expect(reply).toContain('D-65');
     expect(reply).toContain('4/5');
   });

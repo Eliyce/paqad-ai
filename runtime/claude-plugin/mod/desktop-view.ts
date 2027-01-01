@@ -2,9 +2,11 @@ import type { JourneyBandModel } from './journey-model';
 import type { JourneyLedger } from './journey-ledger';
 import { ACTIVITY_LINES } from './agents';
 import { changeChip } from './band';
+import { COUNT_NONE, countWords } from './decision-counts';
 import {
   decisionsView,
   openedDecision as openedDecisionOf,
+  stepWords,
   type DecisionsView,
   type OpenedDecision,
 } from './decisions-tab';
@@ -1783,6 +1785,7 @@ function recordWords(snapshot: PaqadHudSnapshot, entry: PaqadTimelineEntry): str
 }
 
 export interface RecordView {
+  counts?: string;
   rows: Array<{ key: string; time: string; text: string }>;
   empty: string | null;
 }
@@ -1804,14 +1807,16 @@ function newestFirst(timeline: readonly PaqadTimelineEntry[]) {
 
 export function recordView(snapshot: PaqadHudSnapshot): RecordView {
   if (!snapshot.active) return { rows: [], empty: RECORD_LATER };
+  const words = countWords(snapshot);
+  const counts = words === COUNT_NONE ? undefined : words;
   if (!snapshot.timeline.some((entry) => RECORDED_WORK.test(entry.kind))) {
-    return { rows: [], empty: RECORD_NOTHING_YET };
+    return { counts, rows: [], empty: RECORD_NOTHING_YET };
   }
   const rows = newestFirst(snapshot.timeline).flatMap(({ entry, index }) => {
     const text = recordWords(snapshot, entry);
     return text ? [{ key: `${entry.at}-${index}`, time: recordTime(entry.at), text }] : [];
   });
-  return { rows, empty: rows.length === 0 ? RECORD_NOTHING_YET : null };
+  return { counts, rows, empty: rows.length === 0 ? RECORD_NOTHING_YET : null };
 }
 
 export interface CostMeter {
@@ -1990,10 +1995,18 @@ function openedFor(
       done.score_state,
     );
   }
+  const rating = snapshot.decisions.rating.find((row) => row.id === opened.id);
+  if (rating) {
+    return openedDecisionOf(
+      opened.text,
+      { id: rating.id, who: 'rating', review: null, step: stepWords(rating) },
+      rating.score_state,
+    );
+  }
   const waiting = snapshot.decisions.pending.find((row) => row.id === opened.id);
   return openedDecisionOf(
     opened.text,
-    { id: opened.id, who: 'pending', review: null },
+    { id: opened.id, who: 'pending', review: null, reason: waiting?.waits_reason ?? null },
     waiting?.score_state ?? 'unrated',
   );
 }

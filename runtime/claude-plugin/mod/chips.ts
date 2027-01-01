@@ -98,7 +98,10 @@ export function inBundle(call: PaqadCall, snapshot: PaqadHudSnapshot): boolean {
     case 'debt':
       return present(snapshot, 'tech-debt.json');
     case 'decision':
-      return snapshot.decisions.pending.length > 0 || snapshot.decisions.resolved > 0;
+      return (
+        snapshot.decisions.pending.length + snapshot.decisions.rating.length > 0 ||
+        snapshot.decisions.resolved > 0
+      );
   }
 }
 

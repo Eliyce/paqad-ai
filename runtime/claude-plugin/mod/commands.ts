@@ -1,6 +1,7 @@
 import { slash } from './command-name';
 import { costLines } from './cost';
-import { CANNOT_READ, NOT_MATCHING, decidedWords, starsText } from './decisions-tab';
+import { countWords } from './decision-counts';
+import { decisionLines } from './decisions-tab';
 import {
   buildBandView,
   flagPill,
@@ -51,7 +52,6 @@ export interface CommandInput {
   snapshot: PaqadHudSnapshot | null;
   receipt: string | null;
   now: number;
-  repoDecisions?: readonly RepoDecision[];
 }
 
 function help(): string {
@@ -148,55 +148,8 @@ function status(snapshot: PaqadHudSnapshot, now: number): string {
   return lines.join('\n');
 }
 
-export interface RepoDecision {
-  id: string;
-  category: string;
-  question: string;
-}
-
-function decidedLines(snapshot: PaqadHudSnapshot): string[] {
-  const rows = snapshot.decisions.resolved_rows;
-  if (rows.length === 0) return [];
-  return [
-    'Decided:',
-    ...rows.map((row) => {
-      if (!row.readable) return `  ${row.id}: ${CANNOT_READ}`;
-      const score = row.lowest === null ? '' : ` ${starsText(row.lowest)}`;
-      const note = row.score_state === 'mismatch' ? ` (${NOT_MATCHING})` : '';
-      return `  ${row.id}${score}: ${row.question} -> ${row.chosen || 'no answer'} (${decidedWords(row.who, true)})${note}`;
-    }),
-  ];
-}
-
-function decisions(snapshot: PaqadHudSnapshot, repo: readonly RepoDecision[] | undefined): string {
-  const pending = repo ?? snapshot.decisions.pending;
-  const where = repo ? ' in this repo' : '';
-  const done = `${snapshot.decisions.resolved} resolved for this change.`;
-  const decided = decidedLines(snapshot);
-  if (pending.length === 0)
-    return [`No decision is waiting${where}. ${done}`, ...decided].join('\n');
-  return [
-    `${pending.length} decision${pending.length === 1 ? '' : 's'} waiting${where}. ${done}`,
-    ...pending.map((d) => `  ${d.id} (${d.category}): ${d.question || 'no question recorded'}`),
-    ...decided,
-  ].join('\n');
-}
-
-export function readRepoDecision(name: string, text: string | null): RepoDecision {
-  const fallback = name.replace(/\.json$/, '');
-  let packet: Record<string, unknown> = {};
-  try {
-    const parsed: unknown = text === null ? null : JSON.parse(text);
-    if (typeof parsed === 'object' && parsed !== null) packet = parsed as Record<string, unknown>;
-  } catch {
-    packet = {};
-  }
-  const word = (key: string) => (typeof packet[key] === 'string' ? (packet[key] as string) : null);
-  return {
-    id: word('id') ?? word('decision_id') ?? fallback,
-    category: word('category') ?? 'unknown',
-    question: word('question') ?? word('title') ?? '',
-  };
+function decisions(snapshot: PaqadHudSnapshot): string {
+  return linesText([[{ text: `${countWords(snapshot)}.` }], ...decisionLines(snapshot, true)]);
 }
 
 function scanLine(label: string, scan: PaqadFindingsScan | undefined): string {
@@ -256,7 +209,7 @@ export function runPaqadCommand(input: CommandInput): { text: string; onboard?: 
   const snapshot = input.snapshot;
   if (!snapshot) return { text: `${NO_RECORD} ${help()}` };
   if (sub === 'status') return { text: status(snapshot, input.now) };
-  if (sub === 'decisions') return { text: decisions(snapshot, input.repoDecisions) };
+  if (sub === 'decisions') return { text: decisions(snapshot) };
   if (sub === 'rules') return { text: rules(snapshot) };
   if (sub === 'cost') return { text: cost(snapshot) };
   if (sub === 'trust') return { text: linesText(trustLines(snapshot)) };

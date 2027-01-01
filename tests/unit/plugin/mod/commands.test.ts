@@ -14,7 +14,6 @@ import {
   COMMAND_DESCRIPTION,
   SUBCOMMANDS,
   notActiveText,
-  readRepoDecision,
   runPaqadCommand,
   subcommandOf,
   type CommandInput,
@@ -191,51 +190,25 @@ describe('/paqad answers', () => {
     expect(run('status', blank)).toContain('Change: untitled.');
   });
 
-  it('lists waiting decisions', () => {
+  it('AC-73: prints the groups and counts of the snapshot, and other changes in their own line', () => {
     expect(run('decisions', GRADUATED_ORD_482)).toBe(
       [
-        '1 decision waiting. 2 resolved for this change.',
-        '  D-01J0 (fix.proof_method): How should the fix be proven?',
+        'Decisions: 2 decided, 1 waiting.',
+        'Waiting for you (1)',
+        '  D-01J0  How should the fix be proven?  Waiting',
+        'Decided (2)',
       ].join('\n'),
     );
-    const two = {
+    const others = {
       ...GRADUATED_ORD_482,
-      decisions: {
-        pending: [
-          { id: 'D-1', category: 'c' },
-          { id: 'D-2', category: 'c' },
-        ],
-        resolved: 0,
-      },
+      decisions: { pending: [], resolved: 0, elsewhere: 3 },
     };
-    expect(run('decisions', two)).toContain('2 decisions waiting. 0 resolved for this change.');
-    expect(run('decisions', two)).toContain('  D-1 (c): no question recorded');
-    expect(run('decisions', FULL_ORD_501)).toBe(
-      'No decision is waiting. 4 resolved for this change.',
-    );
-  });
-
-  it('lists every pending packet in the repo, labelled in this repo, when the mod read them', () => {
-    const repo = [
-      readRepoDecision(
-        'D-A.json',
-        JSON.stringify({ id: 'D-A', category: 'ux-pattern', title: 'Which layout?' }),
-      ),
-      readRepoDecision('D-B.json', JSON.stringify({ decision_id: 'D-B', question: 'Keep it?' })),
-      readRepoDecision('D-C.json', '{broken'),
-      readRepoDecision('D-D.json', null),
-    ];
-    expect(run('decisions', FULL_ORD_501, { repoDecisions: repo })).toBe(
+    expect(run('decisions', others)).toBe(
       [
-        '4 decisions waiting in this repo. 4 resolved for this change.',
-        '  D-A (ux-pattern): Which layout?',
-        '  D-B (unknown): Keep it?',
-        '  D-C (unknown): no question recorded',
-        '  D-D (unknown): no question recorded',
+        'No decisions yet.',
+        'No choices recorded for this change yet.',
+        'Waiting in other changes: 3',
       ].join('\n'),
-    );
-    expect(run('decisions', FULL_ORD_501, { repoDecisions: [] })).toBe(
-      'No decision is waiting in this repo. 4 resolved for this change.',
     );
   });
 

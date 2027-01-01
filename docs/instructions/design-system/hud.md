@@ -500,7 +500,8 @@ on Trust; the brand text and the strip image are not pressable (R16).
   where they put it, and only the shown tab changes: focus is never moved.
 - **Record tab**: only this change's decisions, one row per decision, each with its local date and
   time so rows from other days read as such, newest first. An answer by the AI reads
-  `AI decided <id>` and any other reads `<id> answered`, never `You answered`.
+  `AI decided <id>` and any other reads `<id> answered`, never `You answered`. A dim first line
+  repeats the count of the band, when there is any choice to count.
 - **Decisions tab**: last in the order, always shown, with the short label `Dec` in the terminal. It
   holds every choice of the change in exactly one of four groups, in this order. Each heading has its
   count (`WAITING FOR YOU (2)`), and an empty group has no heading.

@@ -510,12 +510,12 @@ describe('minimise, close and hide', () => {
   }
 });
 
-describe('/paqad decisions lists every packet in the repo', () => {
-  test('packets of other changes and unstamped ones are listed, labelled in this repo', async ($, on) => {
+describe('/paqad decisions reads the snapshot and no packet file', () => {
+  test('packets of other changes are only counted, in their own line', async ($, on) => {
     worldOf(on, {
       files: {
         ...ONBOARDED,
-        [SNAPSHOT]: fileText(FULL_ORD_501),
+        [SNAPSHOT]: fileText({ ...FULL_ORD_501, decisions: { resolved: 4, elsewhere: 2 } }),
         '.paqad/decisions/pending/D-01OTHER.json': JSON.stringify({
           id: 'D-01OTHER',
           category: 'ux-pattern',
@@ -532,11 +532,7 @@ describe('/paqad decisions lists every packet in the repo', () => {
     mock.clock(on, { now: NOW });
     await $.session.start(START);
     expect(await $.command.run(command('decisions'))).toEqual({
-      text: [
-        '2 decisions waiting in this repo. 4 resolved for this change.',
-        '  D-01OTHER (ux-pattern): Which layout?',
-        '  D-02LOOSE (create-vs-reuse): Reuse it?',
-      ].join('\n'),
+      text: ['Decisions: 4 decided.', 'Decided (4)', 'Waiting in other changes: 2'].join('\n'),
     });
   });
 });
@@ -1655,7 +1651,7 @@ describe('the Desktop Ledger', () => {
     const tree = await desktopPane($, ['paqad-tab-decisions']);
     expectDesktopSafe(tree);
     const lines = drawnLines(tree);
-    expect(lines.indexOf('WAITING FOR YOU')).toBeLessThan(lines.indexOf('DECIDED'));
+    expect(lines.indexOf('WAITING FOR YOU (1)')).toBeLessThan(lines.indexOf('DECIDED (66)'));
     expect(lines).toContain('Waiting');
     expect(lines).toContain('Show all 66');
     expect(lines).toContain('Waiting in other changes: 1');
@@ -2186,9 +2182,7 @@ describe('/paqad answers from the snapshot, with no model turn', () => {
     }
     expect(answers['']).toContain('Safe to merge (1 flag)');
     expect(answers.status).toContain('Change: #ORD-501 Add CSV export to the orders page.');
-    expect(answers.decisions).toBe(
-      'No decision is waiting in this repo. 4 resolved for this change.',
-    );
+    expect(answers.decisions).toBe('Decisions: 4 decided.\nDecided (4)');
     expect(answers.rules).toContain('Near-copies: 1 open.');
     expect(answers.receipt).toBe(RECEIPT_TEXT);
     expect(answers.cost).toContain('not yet');
@@ -3785,7 +3779,7 @@ describe('AC-12: the card above a rated question is drawn from the printed block
     await mounted.unmount();
     expect(world.opened).toContain('paqad');
     const lines = drawnLines(await $.ui.render(pane('desktop')));
-    expect(lines).toContain('WAITING FOR YOU');
+    expect(lines).toContain('WAITING FOR YOU (1)');
   });
 });
 
