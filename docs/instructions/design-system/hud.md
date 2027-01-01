@@ -22,7 +22,7 @@ module writes a colour literal; `strip.ts` imports every Svg colour from the pal
 | `faintStroke`   | `muted` at 45% (stroke)            | same                          | not-yet rings, dashed not-required lines                                                        |
 | `hair`          | `muted` at 28%                     | same                          | dividers, rules, hairlines                                                                      |
 | `accent`        | `#F90093` (paqad vivid pink)       | same                          | running, the shown tab                                                                          |
-| `attention`     | `#F37748` (paqad coral)            | same                          | waiting on you only: a question, a permission, a pending decision, and the stage paused for it |
+| `attention`     | `#F37748` (paqad coral)            | same                          | waiting on you only: a question, a permission, a decision that waits for you, and the stage paused for it |
 | `caution`       | `#C98A1B`                          | `#E3B04B`                     | needs a look: flags, marked stages, a late seat, inconclusive or skipped gates, PR closed      |
 | `pass`          | `#2F8F6B`                          | `#5FC29C`                     | pass, done stage bars and their check, the one-time done glow                                   |
 | `passText`      | `#26775A`                          | `#5FC29C`                     | done stage label text only (5.43:1 on white; `pass` is 3.99:1, too faint for 9 px text)        |
@@ -103,6 +103,14 @@ Four rows in `Box flexDirection="column" rowGap="xs"`, 6 rows high in every stat
   record yet reads `No record yet for: Spec, Build`, and nothing shows here while a stage runs,
   because nothing has truly gone unrecorded yet. `paqad could not record ...` is kept for real
   record faults.
+  - **Count button**: at the right end of this line, on every active change, one plain dim Button in
+    the same style as the flag button counts the choices of the change:
+    `Decisions: 9 decided, 1 being rated, 2 waiting, 1 not recorded`. A part at zero is left out, and
+    with no choice at all it reads `No decisions yet`. Below 80 columns the word `Decisions:` is
+    dropped and `being rated` becomes `rating`. The button never shrinks: the text on its left is cut
+    first. Pressing it, by mouse or keyboard, opens the Ledger on the Decisions tab, and switches to
+    that tab when the Ledger is already open. The numbers come from the same function as the tab, so
+    the two always agree. The button is not drawn on the minimised row.
 - **Strip**: a `Box flexDirection="row"` of one plain-image `Svg` per shown section. Each section
   is a `viewBox` cut of one layout whose markup width is `round(bodyColumns × 8.5)` with a minimum
   of 480, height 52, so every x is the same as in one image; a divider is drawn half a pixel inside
@@ -493,11 +501,30 @@ on Trust; the brand text and the strip image are not pressable (R16).
 - **Record tab**: only this change's decisions, one row per decision, each with its local date and
   time so rows from other days read as such, newest first. An answer by the AI reads
   `AI decided <id>` and any other reads `<id> answered`, never `You answered`.
-- **Decisions tab**: last in the order, always shown, with the short label `Dec` in the terminal.
-  Waiting questions come first, oldest first, with a coral `Waiting` word, and in auto mode the
-  reason they wait. Decided rows follow, newest first, 10 of them and then `Show all <n>`. A dim
-  line `Waiting in other changes: <n>` shows only when there are some, and a change with none says
-  `No decisions for this change yet.` Pressing `›` opens one row, read from its own packet with the
+- **Decisions tab**: last in the order, always shown, with the short label `Dec` in the terminal. It
+  holds every choice of the change in exactly one of four groups, in this order. Each heading has its
+  count (`WAITING FOR YOU (2)`), and an empty group has no heading.
+  - **Not recorded**: a choice with no decision yet, from a sentence in the plan or found by the
+    search of the spec. The row shows the text as plain data, where it was found, and `Not recorded`
+    in the caution hue, with no stars. Opened, it shows the full text and, before the freeze, the next
+    step. Two equal texts stay two rows.
+  - **Being rated**: a question whose road has steps left. The row shows the step as a dim word:
+    `Checking earlier answers`, `Rating`, `Improving (retry 1 of 3)` or `Last check`. Opened, it
+    shows what is known so far, `Nothing is needed from you.` and how to answer now. It is never coral.
+  - **Waiting for you**: oldest first, with a coral `Waiting` word. Opened, every rated option shows
+    its stars, the recommended one is first and marked `Recommended`, and with auto on one line says
+    why auto did not take it. A decision file that cannot be read or rated stays in this group.
+  - **Decided**: newest first, 10 rows and then `Show all <n>`. The right word says who decided:
+    `AI`, `A person`, `Earlier answer` or `Recorded as human`.
+
+  At the docked width the question is cut to one line; the state word and the `›` are never cut. A dim
+  line `Waiting in other changes: <n>` shows only when there are some. With all four groups empty the
+  tab says `No choices recorded for this change yet.`, or `The spec says no choice was made.` once the
+  frozen spec says so. The group, the step and the reason come from the snapshot; the mod only draws
+  them. A snapshot from an older engine has no `rating` and no `not_recorded` list, and shows its
+  waiting and decided groups.
+
+  Pressing `›` opens one row, read from its own packet with the
   mod's `readText`: the lowest of the lens scores, who answered, a reason, evidence and the missed
   check per lens, the options with their own lowest score, the assumptions and the way back. On an
   AI answer an `Overrule` button only puts the request in the message box. Stars are the lowest
@@ -505,7 +532,7 @@ on Trust; the brand text and the strip image are not pressable (R16).
   `4 out of 5`), never inside a Button (R16) and never in a signal colour, so coral keeps meaning
   waiting for you. The panel adds up the five recorded answers again and, if they do not match the
   stored score, says `Score does not match its answers` and draws no stars. The terminal draws the
-  same rows as text with `4/5`.
+  same groups and order as text with `4/5`, and `/paqad decisions` prints them too.
 - **Delivery tab**: commits already on the branch when the change opened are earlier work. They
   get one quiet dim line (or, with none, where the files are measured from), never a flag, never
   amber, and never count as this change's commits. A pull request number (a `#` and digits, in
@@ -528,7 +555,7 @@ on Trust; the brand text and the strip image are not pressable (R16).
 
 Control keys: `paqad-ledger`, `paqad-minimise`, `paqad-expand`, `paqad-close`, `paqad-close-now`,
 `paqad-close-always`, `paqad-close-cancel`, `paqad-show`, `paqad-flags`, `paqad-tab-<id>`,
-`paqad-answer`, `paqad-sides`, `paqad-seat-<role>`, `paqad-decision-<id>`, `paqad-show-all`,
+`paqad-answer`, `paqad-sides`, `paqad-seat-<role>`, `paqad-decision-<id>`, `paqad-decision-count`, `paqad-show-all`,
 `paqad-overrule`, `paqad-workflow-ledger`. Tab ids are `trust`, `table`, `ships`, `record`, `cost`,
 `decisions`; the `ships` tab is labelled `Delivery`.
 
@@ -598,7 +625,7 @@ stage agent runs. Flags appear only after their stage has ended, never while it 
 | 1   | paqad is on but the session id could not be read, or the snapshot does not parse | attention       | no   | `paqad cannot read this session's record`                                                                 |
 | 2   | the route is another workflow                                                    | (workflow band) |      |                                                                                                           |
 | 3   | a question is on screen                                                          | attention       | no   | `Waiting for your answer`                                                                                 |
-| 6   | a decision packet of this change is pending                                      | attention       | no   | `Waiting for your answer`                                                                                 |
+| 6   | a question of this change waits for the person (never one still being rated)     | attention       | no   | `Waiting for your answer`                                                                                 |
 | 7   | a subagent or background task is running                                         | accent          | yes  | a pink `SUBAGENT` pill, then the newest task's description (the alt keeps `Subagent:`), with a dim `N finished`; one dim line in the gap line's slot      |
 | 8   | a usage limit stopped the lane (`usage_stop` is set), or the person interrupted a stage (`interrupt` is set) | caution         | no   | `Paused by usage limit`, with the dim note naming the stage, the reset time and `say "continue paqad"`; or `Interrupted`, with the dim note naming the stage and `say "continue paqad"` |
 | 9   | the PR was closed                                                                | caution         | no   | `PR #N was closed`                                                                                        |
@@ -609,6 +636,7 @@ stage agent runs. Flags appear only after their stage has ended, never while it 
 | 14  | the paqad work is done and the open PR's CI is pending                           | pass            | no   | `Coding Done: Watching CI`                                                                                |
 | 15  | a stage is running                                                               | accent          | yes  | the stage's running words (`Planning the change`, `N of M plan steps built`, `Reviewing the change`, ...) |
 | 16  | the paqad work is done (see below)                                               | pass            | no   | `Done` (with a dim `not committed` when the edit is not committed)                                        |
+| 17  | the paqad work is done, but a question is being rated or a choice is not recorded | idle            | no   | `Stages done: 1 question being rated, 1 choice not recorded`                                              |
 | 18  | a stage is done and one is not yet                                               | idle            | no   | `<last done stage> done. Next: <next mandatory stage>`                                                    |
 | 19  | nothing is done                                                                  | idle            | no   | `Next: Plan`                                                                                              |
 | 21  | design sign-off is waiting, no stage runs and no earlier row applies             | caution         | no   | `Waiting for sign-off on <ref>`, with the dim aside `checked <age> ago` once `checked_at` is known     |
@@ -619,12 +647,14 @@ One headline engine, `computeHudHeadline`, picks the row; the mod only renders i
 
 There is no row for Claude Code's own permission dialog: the plugin directory accepts no mod hook
 that reads Claude Code's permission answer, so the HUD cannot see that dialog. A running stage reads
-paused only while the person owes it an answer (a pending decision of this change or a question on
-screen).
+paused only while the person owes it an answer (a question of this change that waits for them, or a
+question on screen). A question that is still being rated and a choice that is not recorded never
+pause it, never turn a word coral and play no attention sound.
 
 Row 16 `Done` holds once the paqad work is done: no stage is running, every mandatory stage is
 complete or redone, the checks are green, a verdict is on record and no judged required gate of
-the work fails. Done comes before any commit or push and does not wait for CI: whether the work is
+the work fails, and no question is being rated and no choice is without a decision (row 17 says
+so instead, in a neutral tone, with no green glow and no sound). Done comes before any commit or push and does not wait for CI: whether the work is
 committed, pushed or has an open PR, the headline stays `Done`, and push, PR and CI live in the
 delivery rail. While the open PR's CI is pending it reads `Coding Done: Watching CI`. The reasons of gates that were never judged (the fast lane's
 implementation review, where no review stage runs) and paqad's own record gaps go to the neutral
