@@ -8,7 +8,7 @@ import { createSpecCommand } from '@/cli/commands/spec.js';
 import { PATHS } from '@/core/constants/paths.js';
 import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { renderDefaultGitWorkflowFile } from '@/git-workflow/defaults.js';
-import { NO_CHOICES_LINE } from '../../shared/choice-list.js';
+import { NO_CHOICES_LINE, readyToFreeze } from '../../shared/choice-list.js';
 import { freezeNudge } from '@/hld/applies.js';
 import { FREEZE_NEXT_LINE, FREEZE_NEXT_V2_LINE } from '@/hld/copy.js';
 import { emptyHldRecord, writeHld } from '@/hld/store.js';
@@ -60,6 +60,7 @@ async function freeze(lane: 'fast' | 'graduated' | 'full'): Promise<string[]> {
   });
   const path = join(root, 'spec.md');
   writeFileSync(path, SPEC);
+  readyToFreeze(root, SES, path);
   const out: string[] = [];
   vi.spyOn(console, 'log').mockImplementation((line: string) => out.push(String(line)));
   vi.spyOn(console, 'error').mockImplementation(() => undefined);

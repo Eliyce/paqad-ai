@@ -99,6 +99,9 @@ export function autoEligibility(
   if (!packet.scores || !pick || !packet.scores[pick]) {
     return refuse('The question has no rated first option.');
   }
+  if (packet.search_not_separate === true) {
+    return refuse('The agent that wrote the spec found this choice itself, so a person answers.');
+  }
   if (packet.sensitive?.sensitive === true) {
     return refuse('The question is sensitive, so only a person answers.');
   }

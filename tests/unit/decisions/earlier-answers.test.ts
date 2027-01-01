@@ -309,6 +309,7 @@ describe('AC-67 only the CLI create action and create.mjs pass the flag', () => 
     expect(relativePaths.sort()).toEqual([
       'runtime/base/skills/decision/scripts/create.mjs',
       'src/cli/commands/decision.ts',
+      'src/spec/choice-search.ts',
     ]);
     for (const file of files) {
       expect(readFileSync(file, 'utf8')).not.toMatch(

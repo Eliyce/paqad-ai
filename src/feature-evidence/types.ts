@@ -13,6 +13,7 @@ export const SPECIFICATION_DOC_TYPE = 'paqad.specification';
 export const SPEC_SOURCE_DOC_TYPE = 'paqad.spec';
 
 export const REQUEST_DOC_TYPE = 'paqad.request';
+export const CHOICES_DOC_TYPE = 'paqad.choices';
 
 export const CLARIFICATION_DOC_TYPE = 'paqad.clarification';
 

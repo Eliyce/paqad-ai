@@ -11,6 +11,8 @@ import { readChoiceFacts } from '@/spec/choice-facts.js';
 import { extractChoices } from '@/spec/spec-choices.js';
 import { REQUEST_NOT_SAVED, writeRequest } from '@/spec-pipeline/run-store.js';
 
+import { searchFacts } from '../../shared/choice-list.js';
+
 const DIR = 'drafts-01JABCDEFGHJKMNPQRSTVWXYZ0';
 
 describe('choiceBlockers', () => {
@@ -42,7 +44,7 @@ describe('choiceBlockers', () => {
 
   function blockers(...lines: string[]): string[] {
     const choices = extractChoices(lines.join('\n'));
-    return choiceBlockers(choices, readChoiceFacts(root, DIR, choices));
+    return choiceBlockers(choices, readChoiceFacts(root, DIR, choices, searchFacts()));
   }
 
   it('AC-36: accepts an answered decision, a true quote, a known rule or the no-choice line', () => {
@@ -111,5 +113,6 @@ describe('choiceBlockers', () => {
       expect(message).toContain(part);
     }
     expect(message).toContain(REQUEST_NOT_SAVED);
+    expect(message).toContain('Run the search.');
   });
 });

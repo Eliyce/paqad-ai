@@ -1,0 +1,127 @@
+import type {
+  FeatureSpec,
+  FrozenSearch,
+  SpecChoice,
+  SpecChoices,
+} from '@/core/types/feature-spec.js';
+import type { RequestAddition } from '@/spec-pipeline/run-store.js';
+
+import { MAX_FOLLOW_UPS, type ChoiceRecord, type FoundChoice } from './choice-record.js';
+import { followUpsUsed, lineQuotes, usedUpMessage, type SpecState } from './choice-search.js';
+import { requestHolds } from './choice-blockers.js';
+
+export interface SearchFacts {
+  record: ChoiceRecord | null;
+  request_changed: boolean;
+  state: SpecState | null;
+  unanswered: FoundChoice[];
+  run_search: string;
+  signed_by: string | null;
+}
+
+const words = (text: string): string => (text === '' ? '' : ` The spec says "${text}".`);
+
+function verdictBlockers(choices: SpecChoices, record: ChoiceRecord): string[] {
+  return choices.listed.flatMap(({ choice_id: id, source }) => {
+    if (source?.kind === 'request') {
+      const { verdict, spec_words } = record.quotes[id]!;
+      return verdict === 'yes'
+        ? []
+        : [
+            `${id} quotes "${source.quote}", and the search says ${verdict === 'no' ? 'it does not settle' : 'it is not sure it settles'} this choice.${words(spec_words)} Ask it with paqad-ai decision create, or change the spec line.`,
+          ];
+    }
+    if (source?.kind !== 'decision') return [];
+    const found = record.decisions[source.decision_id];
+    if (found === undefined || found.verdict === 'same') return [];
+    return [
+      `${id}: the search says the spec ${found.verdict === 'differs' ? 'differs from' : 'may differ from'} the chosen option of ${source.decision_id}.${words(found.spec_words)} Make the spec say what the chosen option says; the next search judges it again.`,
+    ];
+  });
+}
+
+export function confirmList(spec: FeatureSpec, record: ChoiceRecord): string {
+  const choices = spec.choices!;
+  return [
+    'The agent that wrote the spec also searched it, so a person confirms this list with the one sign-off. Show it, then freeze with --confirm-invariants --signed-off-by <name>:',
+    ...choices.listed.map((choice) => `     ${choice.choice_id}: ${choice.text}`),
+    ...(choices.none === null ? [] : [`     No choices: ${choices.none}`]),
+    ...record.read_as_settled.map((entry) => `     Read as settled: ${entry.text} (${entry.why})`),
+    ...spec.invariants.map((entry) => `     ${entry.invariant_id}: ${entry.statement}`),
+  ].join('\n');
+}
+
+export function searchBlockers(spec: FeatureSpec, facts: SearchFacts): string[] {
+  const { record, state } = facts;
+  if (record === null || state === null) return [facts.run_search];
+  if (facts.request_changed) {
+    return [`The saved request changed, so the whole spec is searched again. ${facts.run_search}`];
+  }
+  if (facts.unanswered.length > 0) {
+    return facts.unanswered.map((found) =>
+      found.decision_id === null
+        ? `The search found "${found.question}". It waits until ${found.waits_for} is answered.`
+        : `The search found "${found.question}". Answer ${found.decision_id} first; its answer writes the spec lines.`,
+    );
+  }
+  const changed = [...state.unread, ...state.removed];
+  const due = [...state.quotes_due.map((entry) => entry.choice_id), ...state.decisions_due];
+  if (changed.length + due.length > 0) {
+    if (followUpsUsed(record) >= MAX_FOLLOW_UPS) return [usedUpMessage(state)];
+    return [
+      `${changed.length > 0 ? `The spec changed after the search: ${lineQuotes(changed)}.` : `The search has no verdict for ${due.join(', ')}.`} ${facts.run_search}`,
+    ];
+  }
+  const verdicts = verdictBlockers(spec.choices!, record);
+  if (verdicts.length > 0) return verdicts;
+  const separate = record.runs.every((run) => run.separate);
+  return separate || facts.signed_by !== null ? [] : [confirmList(spec, record)];
+}
+
+function additionFor(
+  choice: SpecChoice,
+  first: string,
+  additions: readonly RequestAddition[],
+): RequestAddition | undefined {
+  const { source } = choice;
+  return source?.kind === 'request' && !requestHolds(first, source.quote)
+    ? additions.find((addition) => requestHolds(addition.text, source.quote))
+    : undefined;
+}
+
+export function frozenChoices(
+  choices: SpecChoices,
+  record: ChoiceRecord,
+  request: { first: string; additions: readonly RequestAddition[] },
+  signedBy: string,
+): SpecChoices {
+  const separate = record.runs.every((run) => run.separate);
+  const search: FrozenSearch = {
+    separate,
+    writer_known: record.runs.every((run) => run.writer_known),
+    runs: record.runs.length,
+    searched_at: record.runs.at(-1)!.at,
+    confirmed_by: separate ? null : signedBy,
+    lines_added_later: record.added.map((line) => line.text.trim()),
+    read_as_settled: record.read_as_settled,
+  };
+  return {
+    none: choices.none,
+    listed: choices.listed.map((choice) => {
+      const { source } = choice;
+      const verdict =
+        source?.kind === 'request'
+          ? record.quotes[choice.choice_id]?.verdict
+          : source?.kind === 'decision'
+            ? (record.decisions[source.decision_id]?.verdict ?? 'same')
+            : undefined;
+      const added = additionFor(choice, request.first, request.additions);
+      return {
+        ...choice,
+        ...(verdict === undefined ? {} : { verdict }),
+        ...(added ? { added_later: { at: added.at, agent_id: added.agent_id } } : {}),
+      };
+    }),
+    search,
+  };
+}

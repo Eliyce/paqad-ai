@@ -30,7 +30,7 @@ import { writeVisualEvidenceManifest } from '@/visual-evidence/manifest.js';
 import { createVerificationContext } from '../verification/shared.fixture.js';
 import { seedGitChangedFiles } from '../pipeline/changed-files.fixture.js';
 import { withSpecPipelineOff } from '../../shared/spec-pipeline-off.js';
-import { NO_CHOICES_LINE } from '../../shared/choice-list.js';
+import { NO_CHOICES_LINE, readyToFreeze } from '../../shared/choice-list.js';
 
 export type OracleCase = 'M0' | 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
@@ -62,6 +62,8 @@ export const CASE_CONFIG: Readonly<Record<OracleCase, readonly string[]>> = {
 
 const M0_FILES = [
   'feature.json',
+  'request.md',
+  'choices.json',
   'plan.json',
   'spec.md',
   'specification.json',
@@ -78,7 +80,7 @@ const M1_FILES = [
   'change-metrics.jsonl',
   'report.html',
 ];
-const M2_FILES = [...M1_FILES, 'request.md', 'clarification.json', 'estimate.json'];
+const M2_FILES = [...M1_FILES, 'clarification.json', 'estimate.json'];
 const M3_FILES = [...M2_FILES, 'experts.json', 'high-table.jsonl'];
 
 export const CASE_FILES: Readonly<Record<OracleCase, readonly string[]>> = {
@@ -336,9 +338,11 @@ export async function runBundleFixture(
     await cli(createStageCommand, ['end', 'planning', '--artifact', artifact('plan')]);
 
     await cli(createStageCommand, ['start', 'specification']);
+    const specPath = tmpInput('spec.md', SPEC);
+    readyToFreeze(root, RUN_SESSION, specPath);
     await cli(createSpecCommand, [
       'freeze',
-      tmpInput('spec.md', SPEC),
+      specPath,
       ...(pipelineOn(caseId) ? ['--from-pipeline'] : []),
       '--signed-off-by',
       'tester',

@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+
+import { Command } from 'commander';
+
+import { explicitSessionHint, resolveSessionId } from '@/rag-ledger/session.js';
+import { currentFeature } from '@/feature-evidence/stage-ledger.js';
+import { recoverAnswers } from '@/spec/answer-lines.js';
+import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
+import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
+
+interface ChoicesOptions {
+  projectRoot: string;
+  session?: string;
+}
+
+function run(options: ChoicesOptions, action: (dirName: string) => unknown): void {
+  const session = resolveSessionId(options.projectRoot, explicitSessionHint(options.session));
+  const dirName = currentFeature(options.projectRoot, session);
+  try {
+    recoverAnswers(options.projectRoot);
+    if (dirName === null) {
+      throw new Error('No active change. Run `paqad-ai stage start planning` first.');
+    }
+    console.log(JSON.stringify(action(dirName), null, 2));
+  } catch (error) {
+    console.error((error as Error).message);
+    process.exitCode = 1;
+  }
+}
+
+export function createSpecChoicesCommand(): Command {
+  const command = new Command('choices').description(
+    'Search the spec for choices that nobody decided, before the freeze',
+  );
+  const projectRoot = ['--project-root <path>', 'Project root', process.cwd()] as const;
+  const session = ['--session <id>', 'Session id (defaults to SE_SESSION)'] as const;
+
+  command
+    .command('brief')
+    .description('Print what the choice finder reads: the request, the spec and its choices')
+    .argument('[spec-file]', 'Path to the spec (defaults to the one searched before)')
+    .option(...projectRoot)
+    .option(...session)
+    .action((specFile: string | undefined, options: ChoicesOptions) => {
+      run(options, (dirName) =>
+        choicesBrief(
+          options.projectRoot,
+          dirName,
+          specFile && normalizeArtifactPath(options.projectRoot, specFile),
+        ),
+      );
+    });
+
+  command
+    .command('record')
+    .description('Save one search result and open a question for each found choice')
+    .argument('<result-file>', 'The JSON file the choice finder wrote')
+    .option(...projectRoot)
+    .option(...session)
+    .action((resultFile: string, options: ChoicesOptions) => {
+      run(options, (dirName) => {
+        let raw: unknown;
+        try {
+          raw = JSON.parse(readFileSync(resultFile, 'utf8'));
+        } catch {
+          throw new Error(`could not read "${resultFile}" as JSON`);
+        }
+        return recordChoices(options.projectRoot, dirName, raw);
+      });
+    });
+
+  return command;
+}

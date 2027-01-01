@@ -54,6 +54,7 @@ import type {
   PacketUndoClass,
   ScoreCheck,
 } from './scoring/types.js';
+import { saveWithSpecLines, type SpecLineWriter } from './spec-line-writer.js';
 import { readAnyDecisionPacket, richFieldsFor, STANDING_ANSWER_RESPONDER } from './packet-shape.js';
 import {
   addStandingAnswer,
@@ -65,7 +66,12 @@ import {
 } from './standing-answers.js';
 
 export type ContractDecisionOrigin =
-  'evidence-armed' | 'expert-conflict' | 'fix-proof' | 'gap-question' | 'spec-question';
+  | 'evidence-armed'
+  | 'expert-conflict'
+  | 'fix-proof'
+  | 'gap-question'
+  | 'spec-question'
+  | 'choice-search';
 
 export interface ContractDecisionOption {
   option_key: string;
@@ -89,6 +95,7 @@ export interface PendingContractDecision {
   origin?: ContractDecisionOrigin;
   change?: string;
   workstream?: string;
+  search_not_separate?: true;
   earlier_check?: EarlierCheck;
   suggestion?: DecisionSuggestion;
   score_check?: ScoreCheck;
@@ -131,6 +138,7 @@ export interface CreateDecisionInput {
   agentWorded?: boolean;
   scored?: boolean;
   fixed?: boolean;
+  searchNotSeparate?: boolean;
 }
 
 export function mintDecisionId(): string {
@@ -211,6 +219,7 @@ export function createPendingDecision(
     ...(input.origin !== undefined ? { origin: input.origin } : {}),
     ...(input.change ? { change: input.change } : {}),
     ...(input.workstream ? { workstream: input.workstream } : {}),
+    ...(input.searchNotSeparate ? { search_not_separate: true as const } : {}),
     ...(process.env.SE_AGENT_ID?.trim() ? { opened_by: process.env.SE_AGENT_ID.trim() } : {}),
   };
 
@@ -329,6 +338,7 @@ export interface AnswerDecisionOptions {
   decidedBy?: DecidedBy;
   early?: string;
   byAuto?: true;
+  specLines?: SpecLineWriter;
 }
 
 export interface MayAnswerOptions {
@@ -458,8 +468,10 @@ function resolveLocked(
   };
 
   const resolvedPath = packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id);
-  atomicWriteJson(resolvedPath, withRichFields(resolved));
-  unlinkSync(pendingPath);
+  saveWithSpecLines(options.specLines, { packet: resolved, chosen }, () => {
+    atomicWriteJson(resolvedPath, withRichFields(resolved));
+    unlinkSync(pendingPath);
+  });
   recordSuggestionOutcome(projectRoot, {
     forDecision: id,
     category: resolved.category,

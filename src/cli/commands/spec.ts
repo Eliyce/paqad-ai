@@ -8,7 +8,9 @@ import { reviewSpecification } from '@/compliance/spec-review.js';
 import { sha256Hex } from '@/compliance/markdown.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
+import { recoverAnswers } from '@/spec/answer-lines.js';
 import { readChoiceFacts } from '@/spec/choice-facts.js';
+import { readSearchFacts } from '@/spec/search-facts.js';
 import { assertNotChoiceFinder } from '@/decisions/rating-agents.js';
 import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
 import { AI_SIGNER, writeAiSignoff } from '@/decisions/scoring/signoff.js';
@@ -30,8 +32,14 @@ import { resolveSessionId } from '@/rag-ledger/session.js';
 import type { FeatureSpec } from '@/core/types/feature-spec.js';
 import type { FreezeSpecInput, SpecFreezeChecks } from '@/spec/spec-freeze.js';
 import { readPipelineConfig } from '@/spec-pipeline/config.js';
-import { clearFrozenRun, readFreezeSections, readStagedText } from '@/spec-pipeline/run-store.js';
+import {
+  clearFrozenRun,
+  readFreezeSections,
+  readRequest,
+  readStagedText,
+} from '@/spec-pipeline/run-store.js';
 
+import { createSpecChoicesCommand } from './spec-choices.js';
 import { createSpecPipelineCommand } from './spec-pipeline.js';
 import { currentDisplayName } from '@/bundle/current.js';
 
@@ -93,6 +101,7 @@ export function createSpecCommand(): Command {
           return;
         }
 
+        recoverAnswers(options.projectRoot);
         let relSpec: string;
         try {
           relSpec = normalizeArtifactPath(options.projectRoot, specFile);
@@ -215,7 +224,19 @@ export function createSpecCommand(): Command {
           ...(await loadChangeEvidence(options.projectRoot)).files,
         ]);
         const checks: SpecFreezeChecks = {
-          choices: readChoiceFacts(options.projectRoot, freezeFeature, spec.choices!),
+          choices: readChoiceFacts(
+            options.projectRoot,
+            freezeFeature,
+            spec.choices!,
+            readSearchFacts({
+              projectRoot: options.projectRoot,
+              dirName: freezeFeature,
+              spec,
+              markdown,
+              request: freezeFeature ? readRequest(options.projectRoot, freezeFeature) : null,
+              signedBy: options.signedOffBy === UNATTRIBUTED ? null : options.signedOffBy,
+            }),
+          ),
           ...(visualFiles.length > 0 ? { requireVisualAc: { files: visualFiles } } : {}),
         };
         const evaluation = evaluateSpecFreeze(spec, specReview, checks);
@@ -310,6 +331,7 @@ export function createSpecCommand(): Command {
     );
 
   command.addCommand(createSpecPipelineCommand());
+  command.addCommand(createSpecChoicesCommand());
 
   return command;
 }

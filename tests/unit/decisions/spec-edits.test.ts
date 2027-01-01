@@ -12,6 +12,7 @@ import {
 } from '@/decisions/authoring.js';
 import { buildQuestionBlock } from '@/decisions/earlier-answers.js';
 import { overruleDecision } from '@/decisions/overrule.js';
+import type { SpecLineWriter } from '@/decisions/spec-line-writer.js';
 import { improveDecision } from '@/decisions/scoring/improve.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { retryBrief } from '@/decisions/scoring/retry-brief.js';
@@ -102,10 +103,12 @@ describe('spec_edits', () => {
         { option_key: 'drop', label: 'Any', spec_edits: DROP },
       ],
     });
+    const specLines: SpecLineWriter = (_change, save) => save();
     resolvePendingDecision(root, open, 'keep', '', {
       decidedBy: { kind: 'ai', agent: 'paqad-auto' },
+      specLines,
     });
-    const { path } = overruleDecision(root, open, 'drop', '');
+    const { path } = overruleDecision(root, open, 'drop', '', undefined, specLines);
     const next = JSON.parse(readFileSync(path, 'utf8')) as { options: never[] };
     expect(editsOf(next.options, 'keep')).toEqual(KEEP);
     expect(editsOf(next.options, 'drop')).toEqual(DROP);

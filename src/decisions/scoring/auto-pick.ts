@@ -5,6 +5,8 @@ import {
   type ResolvedContractDecision,
 } from '@/decisions/authoring.js';
 
+import type { SpecLineWriter } from '@/decisions/spec-line-writer.js';
+
 import { AUTO_OFF_REASON, autoAppliesToChange } from './auto.js';
 import { LENS_VERSION } from './lenses.js';
 import { decisionRoad, type NextStep } from './road.js';
@@ -14,6 +16,7 @@ export const AUTO_AGENT = 'paqad-auto';
 export interface AutoPickOptions {
   model?: string;
   env?: NodeJS.ProcessEnv;
+  specLines?: SpecLineWriter;
 }
 
 export type AutoPickResult =
@@ -52,6 +55,7 @@ export function takeAutoPick(
     {
       change: packet.change ?? null,
       byAuto: true,
+      ...(options.specLines ? { specLines: options.specLines } : {}),
       decidedBy: {
         kind: 'ai',
         agent: AUTO_AGENT,

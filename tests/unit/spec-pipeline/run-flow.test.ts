@@ -25,7 +25,7 @@ import {
   readSpecStepRows,
 } from '@/spec-pipeline/run-store.js';
 
-import { NO_CHOICES_LINE } from '../../shared/choice-list.js';
+import { NO_CHOICES_LINE, readyToFreeze } from '../../shared/choice-list.js';
 
 const SES = 'ses_run_flow';
 const roots: string[] = [];
@@ -163,6 +163,7 @@ describe('a whole spec pipeline run never touches the old scratch folder (AC-2)'
       '.paqad/tmp/trace.json',
     ]);
     expect(existsSync(join(root, '.paqad', 'tmp', 'spec-pipeline'))).toBe(true);
+    readyToFreeze(root, SES, specPath);
     await run(
       'freeze',
       specPath,

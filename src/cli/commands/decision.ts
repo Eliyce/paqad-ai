@@ -36,6 +36,7 @@ import {
 import { adjudicate } from '@/decisions/scoring/adjudicate.js';
 import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
 import { overruleDecision } from '@/decisions/overrule.js';
+import { recoverAnswers, specLineWriter } from '@/spec/answer-lines.js';
 import { assertNotChoiceFinder } from '@/decisions/rating-agents.js';
 import { improveDecision } from '@/decisions/scoring/improve.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
@@ -116,6 +117,10 @@ export function createDecisionCommand(): Command {
     'Create, resolve, or list Decision Pause packets (the install-resolved verb the ' +
       'Decision Pause Contract names — works in any onboarded project)',
   );
+  command.hook('preAction', (_command, action) => {
+    const { projectRoot } = action.opts<{ projectRoot?: string }>();
+    if (projectRoot !== undefined) recoverAnswers(projectRoot);
+  });
 
   command
     .command('create')
@@ -203,6 +208,7 @@ export function createDecisionCommand(): Command {
             change: active ? active.key : null,
             always: options.always === true,
             early: options.early,
+            specLines: specLineWriter(options.projectRoot),
           },
         );
         if (active) {
@@ -376,7 +382,10 @@ export function createDecisionCommand(): Command {
     .action((id: string, options: { projectRoot: string; model?: string }) => {
       try {
         assertNotChoiceFinder(options.projectRoot, 'let auto take an option');
-        const result = takeAutoPick(options.projectRoot, id, { model: options.model });
+        const result = takeAutoPick(options.projectRoot, id, {
+          model: options.model,
+          specLines: specLineWriter(options.projectRoot),
+        });
         console.log(
           JSON.stringify(
             result.taken
@@ -424,6 +433,7 @@ export function createDecisionCommand(): Command {
             optionKey,
             rationale.join(' '),
             options.session,
+            specLineWriter(options.projectRoot),
           );
           console.log(JSON.stringify(result, null, 2));
         } catch (error) {

@@ -1,5 +1,8 @@
 import type { SpecChoice, SpecChoices } from '@/core/types/feature-spec.js';
 
+import type { RequestAddition } from '@/spec-pipeline/run-store.js';
+
+import type { SearchFacts } from './search-blockers.js';
 import { CHOICE_LINE_FORMS, NO_CHOICES_FORM } from './spec-choices.js';
 
 export interface DecisionFact {
@@ -10,9 +13,11 @@ export interface DecisionFact {
 
 export interface ChoiceFacts {
   request: string | null;
+  request_additions: readonly RequestAddition[];
   request_missing: string;
   decisions: Readonly<Record<string, DecisionFact>>;
   rules: ReadonlySet<string>;
+  search: SearchFacts;
 }
 
 function squeezed(text: string): string {
@@ -70,7 +75,8 @@ export function missingListBlocker(facts: ChoiceFacts): string {
   return [
     'The spec does not list its choices. Add one line for each choice, or the last line when there was none:',
     ...[...CHOICE_LINE_FORMS, NO_CHOICES_FORM].map((form) => `     ${form}`),
-    ...(facts.request === null ? [`     ${facts.request_missing}`] : []),
+    ...(facts.request === null ? [facts.request_missing] : []),
+    facts.search.run_search,
   ].join('\n');
 }
 

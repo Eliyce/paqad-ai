@@ -26,7 +26,8 @@ import { splitFrontMatter } from '@/feature-evidence/envelope.js';
 import { sha256Hex } from '@/compliance/markdown.js';
 import { writeStagedJson, writeStagedText } from '@/spec-pipeline/run-store.js';
 import { buildHighTableView } from '@/hud/high-table-view.js';
-import { NO_CHOICES_LINE } from '../../shared/choice-list.js';
+import { resolveSessionId } from '@/rag-ledger/session.js';
+import { NO_CHOICES_LINE, readyToFreeze } from '../../shared/choice-list.js';
 import { pinSpecPipelineOff } from '../../shared/spec-pipeline-off.js';
 
 describe('paqad-ai spec command', () => {
@@ -66,6 +67,17 @@ describe('paqad-ai spec command', () => {
     return path;
   }
 
+  function searchFirst(args: string[]): void {
+    const path = args[1]!;
+    if (args[0] !== 'freeze' || !existsSync(path)) return;
+    if (!readFileSync(path, 'utf8').includes(NO_CHOICES_LINE)) return;
+    const at = args.indexOf('--session');
+    const session = at < 0 ? resolveSessionId(root, null) : args[at + 1]!;
+    const needsOpenChange = args.includes('--from-pipeline') || session === 'ses_none';
+    if (needsOpenChange && currentFeature(root, session) === null) return;
+    readyToFreeze(root, session, path);
+  }
+
   async function run(...args: string[]): Promise<{ out: string[]; err: string[] }> {
     const out: string[] = [];
     const err: string[] = [];
@@ -75,6 +87,7 @@ describe('paqad-ai spec command', () => {
     vi.spyOn(console, 'error').mockImplementation((line: string) => {
       err.push(String(line));
     });
+    searchFirst(args);
     await createSpecCommand().parseAsync([...args, '--project-root', root], { from: 'user' });
     return { out, err };
   }
@@ -134,7 +147,15 @@ describe('paqad-ai spec command', () => {
     expect(existsSync(join(root, '.paqad/specs'))).toBe(false);
     expect(out.some((line) => line.startsWith('**▸ paqad** · '))).toBe(true);
     expect(out.some((line) => line.includes('"frozen":true'))).toBe(true);
-    expect(out.some((line) => line.includes('"specification":null'))).toBe(true);
+    expect(out.some((line) => line.includes('specification.json"'))).toBe(true);
+  });
+
+  it('AC-38: a session with no active change cannot freeze, because the search has no home', async () => {
+    const path = writeSpec('S-3-loose.md', COMPLETE_SPEC.replace(NO_CHOICES_LINE, 'NO CHOICES: x'));
+    const { err } = await run('freeze', path, '--signed-off-by', 'alice', '--confirm-invariants');
+    expect(process.exitCode).toBe(1);
+    expect(err.join('\n')).toContain('no active change to save it in');
+    expect(existsSync(path)).toBe(true);
   });
 
   it('writes the frozen spec ONLY into the active feature bundle', async () => {
@@ -368,8 +389,9 @@ describe('paqad-ai spec command', () => {
 
     it('never deletes the source when no active feature received the spec (AC-5)', async () => {
       const path = writeSpec('S-402-standalone.md', COMPLETE_SPEC);
-      const { out } = await run('freeze', path, '--confirm-invariants', '--session', 'ses_none');
-      expect(out.some((line) => line.includes('"specification":null'))).toBe(true);
+      const { err } = await run('freeze', path, '--confirm-invariants', '--session', 'ses_none');
+      expect(process.exitCode).toBe(1);
+      expect(err.join('\n')).toContain('no active change to save it in');
       expect(existsSync(path)).toBe(true);
     });
 

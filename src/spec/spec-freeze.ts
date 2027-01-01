@@ -11,6 +11,7 @@ import type {
 import type { SpecReviewReport } from '@/compliance/types.js';
 
 import { choiceBlockers, type ChoiceFacts } from './choice-blockers.js';
+import { frozenChoices, searchBlockers } from './search-blockers.js';
 
 export interface SpecFreezeChecks {
   choices: ChoiceFacts;
@@ -85,10 +86,11 @@ export function evaluateSpecFreeze(
   specReview: SpecReviewReport | null,
   checks: SpecFreezeChecks,
 ): SpecFreezeEvaluation {
-  const blockers = [
+  const listed = [
     ...specContentBlockers(spec, specReview, checks.requireVisualAc),
     ...choiceBlockers(spec.choices ?? { listed: [], none: null }, checks.choices),
   ];
+  const blockers = listed.length > 0 ? listed : searchBlockers(spec, checks.choices.search);
   return { can_freeze: blockers.length === 0, blockers };
 }
 
@@ -106,8 +108,16 @@ export function freezeSpec(spec: FeatureSpec, input: FreezeSpecInput): FeatureSp
 
   const specReview = input.spec_review ? summarizeSpecReview(input.spec_review) : undefined;
 
+  const { request, request_additions: additions, search } = input.checks.choices;
+  const added = additions.reduce((length, addition) => length + addition.text.length, 0);
   return {
     ...spec,
+    choices: frozenChoices(
+      spec.choices!,
+      search.record!,
+      { first: request!.slice(0, request!.length - added), additions },
+      input.signed_off_by,
+    ),
     frozen,
     ...(specReview === undefined ? {} : { spec_review: specReview }),
     ...(input.sections?.task === undefined ? {} : { task: input.sections.task }),

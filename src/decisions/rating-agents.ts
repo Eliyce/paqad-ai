@@ -1,3 +1,4 @@
+import { activeChangeKey } from '@/feature-evidence/stage-ledger.js';
 import {
   explicitSessionHint,
   readLedgerSessionId,
@@ -37,8 +38,20 @@ export function recordRatingAgentStart(projectRoot: string, start: RatingAgentSt
       kind: 'start',
       agent_kind: start.kind,
       agent_id: start.agentId,
+      change: activeChangeKey(projectRoot, session),
     });
   }
+}
+
+export function unsavedFinderRuns(projectRoot: string, change: string, since: string): number {
+  const session = explicitSessionHint()?.trim() || readLedgerSessionId(projectRoot);
+  if (!isSafeSession(session)) return 0;
+  return readSessionDoc(projectRoot, RATING_AGENT_DOC_TYPE, session).filter(
+    (row) =>
+      row.agent_kind === 'choice-finder' &&
+      row.change === change &&
+      String(row.recorded_at ?? row.ts) > since,
+  ).length;
 }
 
 export function assertNotChoiceFinder(projectRoot: string, action: string): void {

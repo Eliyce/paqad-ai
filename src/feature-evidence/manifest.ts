@@ -178,6 +178,13 @@ export const BUNDLE_MANIFEST: readonly BundleManifestEntry[] = [
     validate: 'json',
   },
   {
+    key: 'choices',
+    file: FEATURE_BUNDLE_FILES.choices,
+    required: 'optional',
+    writer: 'paqad-ai spec choices record',
+    validate: 'json',
+  },
+  {
     key: 'hld',
     file: FEATURE_BUNDLE_FILES.hld,
     required: 'optional',

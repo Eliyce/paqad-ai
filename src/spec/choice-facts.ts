@@ -5,14 +5,11 @@ import { PATHS } from '@/core/constants/paths.js';
 import type { SpecChoices } from '@/core/types/feature-spec.js';
 import { overruledBy } from '@/decisions/overrule.js';
 import { readExistingRules } from '@/rules-discovery/proposal.js';
-import { readRequest, REQUEST_NOT_SAVED } from '@/spec-pipeline/run-store.js';
+import { readRequest, REQUEST_NOT_SAVED, savedRequest } from '@/spec-pipeline/run-store.js';
 
 import type { ChoiceFacts, DecisionFact } from './choice-blockers.js';
-
-interface AnsweredPacket {
-  chosen?: string;
-  human_response?: { chosen_option_key?: string };
-}
+import { chosenOption, type AnsweredPacket } from './choice-answers.js';
+import type { SearchFacts } from './search-blockers.js';
 
 export function decisionFact(projectRoot: string, id: string): DecisionFact | null {
   const answered = join(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, `${id}.json`);
@@ -21,7 +18,7 @@ export function decisionFact(projectRoot: string, id: string): DecisionFact | nu
     const overruled = overruledBy(projectRoot, id);
     return {
       state: overruled === null ? 'answered' : 'overruled',
-      chosen: packet.chosen ?? packet.human_response?.chosen_option_key ?? null,
+      chosen: chosenOption(packet),
       overruled_by: overruled,
     };
   }
@@ -34,6 +31,7 @@ export function readChoiceFacts(
   projectRoot: string,
   dirName: string | null,
   choices: SpecChoices,
+  search: SearchFacts,
 ): ChoiceFacts {
   const sources = choices.listed.map((choice) => choice.source);
   const decisions: Record<string, DecisionFact> = {};
@@ -42,8 +40,11 @@ export function readChoiceFacts(
     const fact = decisionFact(projectRoot, source.decision_id);
     if (fact !== null) decisions[source.decision_id] = fact;
   }
+  const saved = dirName === null ? null : savedRequest(projectRoot, dirName);
   return {
-    request: dirName === null ? null : readRequest(projectRoot, dirName) || null,
+    request: saved === null ? null : readRequest(projectRoot, dirName!),
+    request_additions: saved?.additions ?? [],
+    search,
     request_missing: REQUEST_NOT_SAVED,
     decisions,
     rules: new Set(

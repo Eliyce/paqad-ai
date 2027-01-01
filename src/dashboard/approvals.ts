@@ -26,6 +26,7 @@ import {
   type DecisionPacket,
 } from '@/planning/decision-packet.js';
 import { DecisionStore } from '@/planning/decision-store.js';
+import { specLineWriter } from '@/spec/answer-lines.js';
 
 export const DASHBOARD_ACTOR = 'dashboard';
 
@@ -299,25 +300,40 @@ function resolvePauseLocked(projectRoot: string, input: ResolvePauseInput): Reso
   }
 
   const earlyAnswer = earlyFromApprovals(projectRoot, input.decisionId);
-  store.resolve({
-    decisionId: input.decisionId,
-    ...(earlyAnswer ? { earlyAnswer } : {}),
-    humanResponse: {
-      chosen_option_key: input.chosenOptionKey,
-      intent: 'explicit',
-      explanation_rounds_used: 0,
-      responded_at: new Date().toISOString(),
-      responded_by: DASHBOARD_ACTOR,
-      carry_over_scope: 'session',
-      ...(input.note ? { note: input.note } : {}),
+  const change = (packet as DecisionPacket & { change?: string }).change;
+  const origin = (packet as DecisionPacket & { origin?: string }).origin;
+  specLineWriter(projectRoot)(
+    {
+      packet: {
+        id: input.decisionId,
+        title: packet.question,
+        options: packet.options,
+        ...(change ? { change } : {}),
+        ...(origin ? { origin } : {}),
+      },
+      chosen: input.chosenOptionKey,
     },
-    respondedByProvider: DASHBOARD_ACTOR,
-  });
+    () =>
+      store.resolve({
+        decisionId: input.decisionId,
+        ...(earlyAnswer ? { earlyAnswer } : {}),
+        humanResponse: {
+          chosen_option_key: input.chosenOptionKey,
+          intent: 'explicit',
+          explanation_rounds_used: 0,
+          responded_at: new Date().toISOString(),
+          responded_by: DASHBOARD_ACTOR,
+          carry_over_scope: 'session',
+          ...(input.note ? { note: input.note } : {}),
+        },
+        respondedByProvider: DASHBOARD_ACTOR,
+      }),
+  );
   recordSuggestionOutcome(projectRoot, {
     forDecision: input.decisionId,
     category: packet.category,
     chosen: input.chosenOptionKey,
-    change: (packet as DecisionPacket & { change?: string }).change,
+    change,
     suggestion: packet.suggestion,
   });
   appendDashboardAudit(projectRoot, 'dashboard-decision-resolved', {

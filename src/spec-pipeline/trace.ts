@@ -131,13 +131,13 @@ export function readTrace(projectRoot: string, dirName: string): TraceArtifact |
 function traceFromMap(map: Record<string, unknown>): TraceArtifact {
   const entries: TraceEntry[] = [];
   for (const [id, source] of Object.entries(map)) {
-    const kind = kindOf(id);
+    const kind = requirementKind(id);
     if (kind !== null && typeof source === 'string') entries.push({ id, kind, source });
   }
   return { entries };
 }
 
-function kindOf(id: string): RequirementKind | null {
+export function requirementKind(id: string): RequirementKind | null {
   const prefix = id.split('-')[0] as RequirementKind;
   return KINDS.includes(prefix) ? prefix : null;
 }
@@ -151,7 +151,7 @@ export function parseTraceArtifact(raw: unknown): TraceArtifact | null {
     if (typeof entry !== 'object' || entry === null) return null;
     const { id, source } = entry as Record<string, unknown>;
     if (typeof id !== 'string' || typeof source !== 'string') return null;
-    const kind = kindOf(id);
+    const kind = requirementKind(id);
     if (kind === null) return null;
     out.push({ id, kind, source });
   }

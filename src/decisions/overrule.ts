@@ -11,6 +11,7 @@ import {
   type ResolvedContractDecision,
 } from './authoring.js';
 import { isAiAnswer, reviewStateOf, type AnswerProbe } from './decided-by.js';
+import { saveWithSpecLines, type SpecLineWriter } from './spec-line-writer.js';
 import { assertNotStageAgent } from './standing-answers.js';
 
 export interface OverruleResult {
@@ -47,6 +48,7 @@ export function overruleDecision(
   optionKey: string,
   rationale: string,
   session?: string,
+  specLines?: SpecLineWriter,
 ): OverruleResult {
   assertNotStageAgent('overrule an AI answer');
   assertContractDecisionId(id);
@@ -81,13 +83,18 @@ export function overruleDecision(
     created_at: new Date().toISOString(),
     status: 'resolved',
     ...(change ? { change } : {}),
+    ...(old.origin ? { origin: old.origin } : {}),
     chosen: optionKey,
     rationale: rationale.trim() === '' ? `Overrules ${id}.` : rationale.trim(),
     resolved_at: new Date().toISOString(),
     decided_by: { kind: 'human' },
     overrules: id,
   };
-  const path = writeResolvedContractPacket(projectRoot, next);
+  const path = saveWithSpecLines(
+    specLines,
+    { packet: next, chosen: optionKey, overrules: { packet: old, chosen: old.chosen } },
+    () => writeResolvedContractPacket(projectRoot, next),
+  );
   return { id: next.id, path, overrules: id, chosen: optionKey };
 }
 

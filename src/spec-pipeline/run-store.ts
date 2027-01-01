@@ -72,6 +72,7 @@ export const STAGED_FILES = {
   expertQuestions: 'expert-questions.json',
   expertVerdicts: 'expert-verdicts.json',
   inputs: 'inputs.json',
+  choiceBrief: 'choice-brief.json',
 } as const;
 
 export type StagedFile = keyof typeof STAGED_FILES;

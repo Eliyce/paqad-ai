@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { pluginLoadState } from '@/health/plugin-install.js';
 
-import { MANDATORY_STAGE_AGENTS } from './stage-agents.js';
+import { CHOICE_FINDER_AGENT_NAME, MANDATORY_STAGE_AGENTS } from './stage-agents.js';
 
 export type ClaudeStageAgentSource = 'plugin' | 'project' | 'home';
 
@@ -52,6 +52,17 @@ export function claudeStageAgentSource(
   if (plugin) return 'plugin';
   if (options.projectRoot !== undefined && fullCopyPresent(options.projectRoot)) return 'project';
   return fullCopyPresent(home) ? 'home' : null;
+}
+
+export function choiceFinderMissing(
+  projectRoot: string,
+  options: StageAgentAvailabilityOptions = {},
+): boolean {
+  if (!projectOnboardedForClaudeCode(projectRoot)) return false;
+  const source = claudeStageAgentSource({ projectRoot, ...options });
+  if (source === null || source === 'plugin') return source === null;
+  const root = source === 'project' ? projectRoot : (options.homeDir ?? homedir());
+  return !existsSync(join(root, '.claude', 'agents', `${CHOICE_FINDER_AGENT_NAME}.md`));
 }
 
 export function stageDispatchStopMessage(
