@@ -138,10 +138,6 @@ function subjectOf(raw: Record<string, unknown>, { markdown, state }: AskedSpec)
   return { ...subject, choice_id: id as string };
 }
 
-function replacedDecision({ line, choice_id: id }: Subject, markdown: string): string | null {
-  return decisionNamedBy(id === null ? line.text : choiceLine(id, markdown).text);
-}
-
 export function askChoice(projectRoot: string, dirName: string, raw: unknown): { asked: string } {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw new Error('The question must be one object.');
@@ -149,8 +145,7 @@ export function askChoice(projectRoot: string, dirName: string, raw: unknown): {
   const item = raw as Record<string, unknown>;
   const spec = readAskedSpec(projectRoot, dirName);
   const { record, markdown, state } = spec;
-  const subject = subjectOf(item, spec);
-  const { line, choice_id, removed } = subject;
+  const { line, choice_id, removed } = subjectOf(item, spec);
   const open = record.found.find(
     (found) =>
       foundState(projectRoot, found) === 'open' &&
@@ -167,6 +162,7 @@ export function askChoice(projectRoot: string, dirName: string, raw: unknown): {
         text === null ? [] : [maskedKey({ heading, text })],
       ),
     ]);
+  const choice = choice_id === null ? null : choiceLine(choice_id, markdown).text;
   const before = linesOf('before');
   const after = linesOf('after');
   const found: FoundChoice = {
@@ -178,7 +174,8 @@ export function askChoice(projectRoot: string, dirName: string, raw: unknown): {
     waits_for: null,
     asked: {
       choice_id,
-      replaces: replacedDecision(subject, markdown),
+      choice_line: choice,
+      replaces: decisionNamedBy(choice ?? line.text),
       removed,
       kept: state.unread.filter(
         (entry) => !isChoiceLine(entry.text) && before.has(maskedKey(entry)),

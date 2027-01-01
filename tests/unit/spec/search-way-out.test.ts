@@ -12,7 +12,7 @@ import {
   readPendingContractPacket,
   resolvePendingDecision,
 } from '@/decisions/authoring.js';
-import { suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
+import { checkDecision, suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
 import { overruleDecision } from '@/decisions/overrule.js';
 import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
 import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
@@ -551,5 +551,68 @@ describe('every refusal of the freeze names a way out that works', () => {
     rmSync(join(root, '.paqad/decisions/pending', `${id}.json`));
     await walk('now');
     expect(text()).toContain(WEEK);
+  });
+
+  const contextOf = (id: string) => readPendingContractPacket(root, id)!.context;
+  const askRaw = async (question: object) => {
+    const file = join(root, 'question.json');
+    writeFileSync(file, JSON.stringify(question));
+    return (await choices('ask', file)).error;
+  };
+
+  it('INV-1, INV-8: a question shows the choice it replaces next to the line it asks about', async () => {
+    const quotes = [{ choice_id: 'CH-1', verdict: 'no', spec_words: words }];
+    write(specText('- CH-1: Drafts go after 30 days. Source: request, "A draft has a title".'));
+    search({ quotes });
+    useFollowUps();
+    change(EXPIRE, WEEK);
+    const id = await ask({ ...weekQuestion, choice_id: 'CH-1', question: 'Which colour is it?' });
+    expect(contextOf(id)).toBe(
+      `The spec says now: "${WEEK}" The answer replaces the choice CH-1: "Drafts go after 30 days." The answer also settles that these lines are gone: "${EXPIRE}"`,
+    );
+    markQuestionNotRated(root, id, 'a test');
+    expect(checkDecision(root, id)).toMatchObject({ question: { context: contextOf(id) } });
+  });
+
+  it('INV-1, INV-8: a question shows every other changed line its answer settles', async () => {
+    const staff = '- FR-3: All staff read every draft.';
+    const gone = '- FR-4: A draft has an owner.';
+    write(text().replace(EXPIRE, `${EXPIRE}\n${gone}`));
+    search();
+    useFollowUps();
+    change(EXPIRE, WEEK);
+    change(gone, staff);
+    const [now, other] = weekQuestion.options;
+    const withEdit = (after: string) => ({
+      ...weekQuestion,
+      options: [
+        now,
+        {
+          ...other,
+          spec_edits: [...other!.spec_edits!, { heading: HEADING, before: staff, after }],
+        },
+      ],
+    });
+    for (const same of [staff, `${staff} `]) {
+      expect(await askRaw(withEdit(same))).toContain('spec_edits[1] changes nothing');
+    }
+    expect(pending()).toEqual([]);
+    const id = await ask(withEdit(gone));
+    expect(contextOf(id)).toContain(`The answer also settles these changed lines: "${staff}"`);
+    expect(contextOf(id)).toContain(
+      `The answer also settles that these lines are gone: "${EXPIRE}", "${gone}"`,
+    );
+    answer(id, 'A week');
+    expect(blockers()).toEqual([]);
+  });
+
+  it('INV-1: a changed line the question did not show stays open', async () => {
+    await thirdEdit();
+    const staff = '- FR-3: All staff read every draft.';
+    change(WEEK, `${WEEK}\n${staff}`);
+    const id = await ask(weekQuestion);
+    expect(contextOf(id)).not.toContain(staff);
+    answer(id, 'A week');
+    expect(blockers()).toEqual([expect.stringContaining(staff)]);
   });
 });

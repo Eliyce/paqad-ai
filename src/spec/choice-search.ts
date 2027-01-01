@@ -41,6 +41,7 @@ import {
   type QuoteVerdict,
   type SearchLine,
 } from './choice-record.js';
+import { questionContext } from './asked-context.js';
 import { requestHolds } from './choice-blockers.js';
 import {
   answeredChoices,
@@ -56,7 +57,7 @@ import {
   isAnswerChoiceLine,
   type AnsweredChoice,
 } from './answer-text.js';
-import { repeatedQuotes, sharedSpecLine } from './request-words.js';
+import { repeatedQuotes } from './request-words.js';
 import { extractChoices } from './spec-choices.js';
 
 const QUOTE_VERDICTS: readonly QuoteVerdict[] = ['yes', 'no', 'unsure'];
@@ -605,6 +606,7 @@ function unsavedQuestion(
   projectRoot: string,
   dirName: string,
   found: FoundChoice,
+  context: string,
 ): string | undefined {
   const saved = new Set(
     readChoiceRecord(projectRoot, dirName)?.found.map((choice) => choice.decision_id),
@@ -617,6 +619,7 @@ function unsavedQuestion(
       packet.origin === SEARCH_ORIGIN &&
       packet.change === featureChangeKey(dirName) &&
       packet.title === found.question &&
+      packet.context === context &&
       !saved.has(packet.id) &&
       written(packet.options as FoundOption[]) === written(found.options),
   )?.packet.id;
@@ -628,15 +631,13 @@ export function openFoundDecision(
   found: FoundChoice,
   separate: boolean,
 ): string {
-  const start = found.asked?.removed
-    ? 'This line was taken out of the spec after the search:'
-    : 'The spec settles this, but nobody decided it. It says:';
+  const context = questionContext(found);
   return (
-    unsavedQuestion(projectRoot, dirName, found) ??
+    unsavedQuestion(projectRoot, dirName, found, context) ??
     createPendingDecision(projectRoot, {
       category: 'intake.requirement',
       title: found.question,
-      context: `${start} ${maskPrivateText(sharedSpecLine(found.line))}`,
+      context,
       options: found.options,
       origin: SEARCH_ORIGIN,
       change: featureChangeKey(dirName),

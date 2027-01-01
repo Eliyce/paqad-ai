@@ -36,6 +36,7 @@ export interface FoundOption {
 
 export interface AskedLines {
   choice_id: string | null;
+  choice_line: string | null;
   replaces: string | null;
   removed: boolean;
   kept: SearchLine[];

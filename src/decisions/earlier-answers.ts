@@ -249,6 +249,7 @@ export interface StoredPendingPacket {
   category: string;
   title?: string;
   question?: string;
+  context?: string;
   options: { option_key: string; label: string; spec_edits?: SpecEdit[] }[];
   recommendation?: string | null;
   recommendation_reason?: string;
@@ -401,6 +402,7 @@ export interface QuestionEntry {
 
 export interface QuestionBlock {
   question: string;
+  context?: string;
   options: QuestionEntry[];
   not_shown?: QuestionEntry[];
   other?: string;
@@ -512,8 +514,10 @@ export function buildQuestionBlock(
     return { question, options, ...(notShown.length > 0 ? { not_shown: notShown } : {}) };
   }
   const notRated = notRatedLine(packet.score_check);
+  const writesLines = packet.options.some((option) => option.spec_edits !== undefined);
   return {
     question,
+    ...(writesLines && packet.context ? { context: packet.context } : {}),
     options,
     other: `paqad-ai decision resolve ${id} other --other "<text>"`,
     ...(notRated !== null ? { not_rated: notRated } : {}),

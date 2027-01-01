@@ -44,7 +44,7 @@ export function readSpecEdits(field: string, value: unknown): SpecEdit[] {
     }
     const before = readLine(`${at}.before`, item.before);
     const after = readLine(`${at}.after`, item.after);
-    if (before === null && after === null) throw new Error(`${at} changes nothing.`);
+    if (before?.trim() === after?.trim()) throw new Error(`${at} changes nothing.`);
     return { heading, before, after };
   });
 }
