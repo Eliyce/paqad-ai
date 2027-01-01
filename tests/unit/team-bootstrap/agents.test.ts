@@ -61,10 +61,10 @@ function legacyCopies(): { name: string; content: string }[] {
 }
 
 describe("the stage agents in the repo's .claude/agents", () => {
-  it('AC-1: a team setup with it on writes the 6 stage, 2 High Table, 3 decision and 5 onboarding agents with the managed marker', () => {
+  it('AC-1: a team setup with it on writes the 6 stage, 2 High Table, 3 decision, 1 choice finder and 5 onboarding agents with the managed marker', () => {
     const report = syncTeamSetup(root, {});
     const rendered = renderStageAgentFiles('claude-code');
-    expect(rendered).toHaveLength(16);
+    expect(rendered).toHaveLength(17);
     for (const { name, content } of rendered) {
       expect(readFileSync(join(agentsDir(), name), 'utf8')).toBe(withManagedMarker(content));
       expect(report.written).toContain(`.claude/agents/${name}`);
@@ -104,7 +104,7 @@ describe("the stage agents in the repo's .claude/agents", () => {
     const report = syncTeamSetup(root, {});
     expect(lstatSync(join(agentsDir(), first!.name)).isDirectory()).toBe(true);
     expect(report.kept).toContain(`.claude/agents/${first!.name}`);
-    expect(report.written.filter((path) => path.startsWith('.claude/agents/'))).toHaveLength(15);
+    expect(report.written.filter((path) => path.startsWith('.claude/agents/'))).toHaveLength(16);
   });
 
   it('a team setup with it on rewrites an older paqad copy', () => {
@@ -118,7 +118,7 @@ describe("the stage agents in the repo's .claude/agents", () => {
   it('removes stamped copies and writes no manifest when the project has none', () => {
     for (const agent of legacyCopies()) writeAgent(agent.name, agent.content);
     const result = migrateProjectStageAgents(root);
-    expect(result.removed).toHaveLength(16);
+    expect(result.removed).toHaveLength(17);
     expect(readdirSync(agentsDir())).toEqual([]);
     expect(existsSync(manifestPath())).toBe(false);
   });
@@ -181,7 +181,7 @@ describe("the stage agents in the repo's .claude/agents", () => {
 });
 
 describe('AC-41: team setup off still writes the project agents (FR-8)', () => {
-  it('AC-41: writes the 16 agents and the agents block, and the commit note names no agent', () => {
+  it('AC-41: writes the 17 agents and the agents block, and the commit note names no agent', () => {
     execFileSync('git', ['init', '-q'], { cwd: root });
     const mine = '---\nname: my-reviewer\n---\n\nMy own agent.\n';
     writeAgent('my-reviewer.md', mine);
@@ -201,7 +201,7 @@ describe('AC-41: team setup off still writes the project agents (FR-8)', () => {
     const report = syncTeamSetup(root, OFF);
     expect(report.removed).toEqual([]);
     expect(report.written.filter((path) => path.startsWith('.claude/agents/paqad-'))).toHaveLength(
-      16,
+      17,
     );
   });
 });
