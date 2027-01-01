@@ -88,6 +88,7 @@ describe('a planted choice stops the freeze until a person answers it', () => {
     pinSpecPipelineOff(root);
     spec = join(root, '.paqad/tmp/S-9-recipes.md');
     printed = [];
+    finder = 'finder-1';
     for (const method of ['log', 'error', 'warn'] as const) {
       vi.spyOn(console, method).mockImplementation((text: unknown) => {
         printed.push(String(text));
@@ -126,6 +127,7 @@ describe('a planted choice stops the freeze until a person answers it', () => {
   const freeze = (...args: string[]) =>
     cli(createSpecCommand, 'freeze', spec, '--confirm-invariants', ...args);
 
+  let finder = 'finder-1';
   async function search(result: unknown): Promise<string[]> {
     const file = join(root, '.paqad/tmp/choices.json');
     writeFileSync(file, JSON.stringify(result));
@@ -136,8 +138,8 @@ describe('a planted choice stops the freeze until a person answers it', () => {
   }
 
   async function asFinderAsync(...args: string[]): Promise<string> {
-    asFinder(root, SES, () => undefined);
-    vi.stubEnv('SE_AGENT_ID', 'finder-1');
+    asFinder(root, SES, () => undefined, finder);
+    vi.stubEnv('SE_AGENT_ID', finder);
     const out = await cli(createSpecCommand, 'choices', ...args);
     vi.stubEnv('SE_AGENT_ID', '');
     return out;
@@ -266,9 +268,14 @@ describe('a planted choice stops the freeze until a person answers it', () => {
     const dir = currentFeature(root, SES)!;
     recordAutoAtStart(root, featureChangeKey(dir));
     expect(readRequest(root, dir)).toContain(MARKER);
-    const [id] = await search({
+    const onTheList = {
+      ...SORT,
+      spec_words: 'CH-1: A list shows.',
+      question: 'Does the page show a list?',
+    };
+    const [id, listId] = await search({
       quotes: VERDICTS,
-      found: [LIMIT],
+      found: [LIMIT, onTheList],
       read_as_settled: [{ text: `The ${SEARCH_MARKER} order`, why: `${SEARCH_MARKER} is usual` }],
     });
     const early = ['--early', `${EARLY_MARKER} cannot wait`];
@@ -276,8 +283,22 @@ describe('a planted choice stops the freeze until a person answers it', () => {
     expect(shown).toContain(EARLY_MARKER);
     await cli(createDecisionCommand, 'resolve', id!, 'as-the-spec-says', ...early);
     expect(process.exitCode).toBeUndefined();
-    await freeze();
+    await cli(createDecisionCommand, 'resolve', listId!, 'as-the-spec-says', ...early);
     expect(process.exitCode).toBeUndefined();
+    const later = `- CH-9: Everyone sees it. Source: request, "Visitors see a ${MARKER}".`;
+    writeFileSync(spec, `${readFileSync(spec, 'utf8')}${later}\n`);
+    finder = 'finder-2';
+    await search({
+      quotes: [{ choice_id: 'CH-9', verdict: 'yes', spec_words: 'The page shows a list' }],
+      decisions: [id, listId].map((decision_id) => ({
+        decision_id,
+        verdict: 'same',
+        spec_words: 'The page shows a list',
+      })),
+    });
+    const signed = await freeze();
+    expect(process.exitCode, signed).toBeUndefined();
+    expect(signed).toContain('the decision file');
     refreshHudSnapshot(root, SES, 'test');
 
     const markers = [MARKER, SEARCH_MARKER, EARLY_MARKER];

@@ -27,6 +27,14 @@ const HOSTILE = [
   '-x; touch hacked && echo $HOME',
 ];
 
+describe('the command for a choice that quotes the request', () => {
+  it('AC-83: leaves the quote out, because the decision file is shared', () => {
+    const command = createDecisionCommand('A list shows. Source: request, "a list of drafts"');
+    expect(command).toContain("--title='A list shows.'");
+    expect(command).not.toContain('a list of drafts');
+  });
+});
+
 describe('planDecisionErrors', () => {
   let root: string;
 

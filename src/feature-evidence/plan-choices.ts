@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
+import { withoutRequestSource } from '@/core/text/choice-line.js';
 import { slugifyAscii } from '@/core/text/trim-char.js';
 import { isContractDecisionId } from '@/decisions/authoring.js';
 import { shellArg } from '@/decisions/earlier-answers.js';
@@ -36,7 +37,9 @@ function askedChoice(entry: unknown): AskedChoice {
     .map(optionText)
     .filter((option) => option !== '');
   return {
-    question: plainText(fields.question) || 'Which way should this part of the plan go?',
+    question:
+      withoutRequestSource(plainText(fields.question)) ||
+      'Which way should this part of the plan go?',
     options: options.length < 2 ? DEFAULT_OPTIONS : options,
   };
 }

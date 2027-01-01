@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { sharedLineText } from '@/core/text/choice-line.js';
 import { slugifyAscii } from '@/core/text/trim-char.js';
 import type { SpecChoice } from '@/core/types/feature-spec.js';
 import { createPendingDecision, readContractDecisions } from '@/decisions/authoring.js';
@@ -303,6 +304,28 @@ function plain(field: string, value: unknown, limit = 300): string {
   return text;
 }
 
+const QUOTE_WORDS_MIN = 4;
+
+function assertNoQuote(field: string, text: string, markdown: string): void {
+  const repeats = extractChoices(markdown).listed.some(
+    ({ source }) =>
+      source?.kind === 'request' &&
+      source.quote.split(/\s+/u).length >= QUOTE_WORDS_MIN &&
+      requestHolds(text.toLowerCase(), source.quote.toLowerCase()),
+  );
+  if (repeats) {
+    throw new Error(
+      `${field} repeats words of the request, and a decision file is shared. Say it in your own words.`,
+    );
+  }
+}
+
+function sharedText(field: string, value: unknown, markdown: string, limit?: number): string {
+  const text = plain(field, value, limit);
+  assertNoQuote(field, text, markdown);
+  return text;
+}
+
 const maskEdit = (edit: SpecEdit): SpecEdit => ({
   heading: edit.heading,
   before: edit.before === null ? null : maskPrivateText(edit.before),
@@ -316,7 +339,7 @@ function foundOptions(field: string, value: unknown, markdown: string): FoundOpt
   const options = value.map((entry, index) => {
     const at = `${field}.options[${index}]`;
     const item = (entry ?? {}) as Record<string, unknown>;
-    const label = plain(`${at}.label`, item.label, OPTION_NAME_MAX);
+    const label = sharedText(`${at}.label`, item.label, markdown, OPTION_NAME_MAX);
     const edits = item.now === true ? [] : readSpecEdits(`${at}.spec_edits`, item.spec_edits);
     if (item.now !== true && edits.length === 0) throw new Error(`${at}.spec_edits is empty.`);
     applySpecEdits(markdown, edits);
@@ -325,7 +348,7 @@ function foundOptions(field: string, value: unknown, markdown: string): FoundOpt
       label,
       ...(item.description === undefined
         ? {}
-        : { one_line_preview: plain(`${at}.description`, item.description) }),
+        : { one_line_preview: sharedText(`${at}.description`, item.description, markdown) }),
       spec_edits: edits.map(maskEdit),
       now: item.now === true,
     };
@@ -359,7 +382,7 @@ function readFound(
     return {
       heading: line.heading,
       line: line.text,
-      question: plain(`${field}.question`, entry.question),
+      question: sharedText(`${field}.question`, entry.question, markdown),
       options: foundOptions(field, entry.options, markdown),
       decision_id: null,
       waits_for: null,
@@ -442,7 +465,7 @@ export function openFoundDecision(
   return createPendingDecision(projectRoot, {
     category: 'intake.requirement',
     title: found.question,
-    context: `The spec settles this, but nobody decided it. It says: ${maskPrivateText(found.line.trim())}`,
+    context: `The spec settles this, but nobody decided it. It says: ${maskPrivateText(sharedLineText(found.line))}`,
     options: found.options,
     origin: 'choice-search',
     change: featureChangeKey(dirName),

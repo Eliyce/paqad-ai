@@ -268,6 +268,39 @@ describe('the choice search', () => {
     expect(blockers()).toEqual([expect.stringContaining('It has no decision')]);
   });
 
+  it.each([
+    ['CH-1: Drafts have titles.', 'Drafts have titles.'],
+    ['- FR-1: The page lists drafts.', '- FR-1: The page lists drafts.'],
+  ])('AC-83: a found choice on %j keeps the request quote out of its decision', (words, kept) => {
+    search({ found: [{ ...FOUND, spec_words: words.replace(/^- /u, '') }] });
+    const { context } = pending()[0]!.packet;
+    expect(context).toMatch(new RegExp(`It says: ${kept}$`, 'u'));
+    expect(JSON.stringify(pending())).not.toContain('A draft has a title');
+  });
+
+  it.each([
+    ['question', { question: 'Is "a draft has a title" enough?' }],
+    [
+      'options[0].label',
+      { options: [{ label: 'A draft has a title', now: true }, FOUND.options[1]] },
+    ],
+    [
+      'options[1].description',
+      {
+        options: [
+          FOUND.options[0],
+          { ...FOUND.options[1], description: 'So a draft  has a title.' },
+        ],
+      },
+    ],
+  ])('AC-83: refuses a found choice whose %s repeats a request quote', (field, change) => {
+    brief();
+    expect(() => record({ quotes: [quote], found: [{ ...FOUND, ...change }] })).toThrow(
+      `found[0].${field} repeats words of the request`,
+    );
+    expect(pending()).toEqual([]);
+  });
+
   it('AC-45: masks an email address and a key and keeps the finding', () => {
     const key = `ghp_${'a1B2'.repeat(6)}`;
     write(SPEC.replace('after 30 days', 'after 30 days by ann@example.com'));
