@@ -36,6 +36,7 @@ import {
   titleCheckFor,
   type DecisionCreateResult,
 } from './earlier-answers.js';
+import { NOT_SEPARATE_REASON } from './scoring/auto.js';
 import { assertScoreCheckDone } from './scoring/score-check-state.js';
 import { stageAgentLiveInSession } from './agent-context.js';
 import { isAiAnswer, resolverIdentity, responderFor } from './decided-by.js';
@@ -655,11 +656,14 @@ export function addWriteInOption(projectRoot: string, id: string, label: string)
 }
 
 export function assertAiMayAnswer(
-  packet: Pick<PendingContractDecision, 'sensitive' | 'scores'>,
+  packet: Pick<PendingContractDecision, 'sensitive' | 'scores' | 'search_not_separate'>,
   chosen: string,
   decidedBy: DecidedBy,
 ): void {
   if (decidedBy.kind !== 'ai') return;
+  if (packet.search_not_separate === true) {
+    throw new Error(`${NOT_SEPARATE_REASON} Hand it back, and the main session asks the person.`);
+  }
   if (packet.sensitive?.sensitive === true) {
     throw new Error(
       'This question is sensitive, so only a person answers it. It is never saved as decided by AI.',

@@ -14,7 +14,11 @@ import {
 } from '@/decisions/authoring.js';
 import { checkDecision, suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
 import { overruleDecision } from '@/decisions/overrule.js';
+import { AUTO_SNAPSHOT_FILE, recordAutoAtStart } from '@/decisions/scoring/auto.js';
+import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
+import { decisionRoad } from '@/decisions/scoring/road.js';
 import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
+import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { recoverAnswers, specLineWriter } from '@/spec/answer-lines.js';
 import { readChoiceFacts } from '@/spec/choice-facts.js';
@@ -22,8 +26,10 @@ import { readChoiceRecord } from '@/spec/choice-record.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
 import { readSearchFacts } from '@/spec/search-facts.js';
+import { buildQuestionRound } from '@/spec-pipeline/round.js';
 import { writeRequest } from '@/spec-pipeline/run-store.js';
 
+import { option, rateFirst, scoreFile } from '../decisions/scoring/fixtures.js';
 import { searchSpec } from '../../shared/choice-list.js';
 
 const SES = 'ses_way_out';
@@ -154,9 +160,9 @@ describe('every refusal of the freeze names a way out that works', () => {
   const followUps = () =>
     readChoiceRecord(root, dir)!.runs.filter((run) => run.kind === 'follow-up').length;
 
-  function decision(options = ['Keep for ever', 'Delete']): string {
+  function decision(options = ['Keep for ever', 'Delete'], category = 'architecture-path'): string {
     return createPendingDecision(root, {
-      category: 'architecture-path',
+      category,
       title: 'How long are drafts kept?',
       context: 'Drafts pile up.',
       options: options.map((label, index) => ({ option_key: `o-${index + 1}`, label })),
@@ -170,7 +176,9 @@ describe('every refusal of the freeze names a way out that works', () => {
     }
     if (packet.score_check?.status === 'required') markQuestionNotRated(root, id, 'a test');
     const option = packet.options.find((entry) => entry.label === label) ?? packet.options[0]!;
-    resolvePendingDecision(root, id, option.option_key, '', { specLines: specLineWriter(root) });
+    resolvePendingDecision(root, id, option.option_key, '', {
+      specLines: specLineWriter(root),
+    });
     known = text();
   }
 
@@ -464,21 +472,6 @@ describe('every refusal of the freeze names a way out that works', () => {
     expect(blockers()).toEqual([expect.stringContaining('deleted at once')]);
   });
 
-  it('AC-56: an overruled answer about a changed line brings the other line in', async () => {
-    await thirdEdit();
-    const id = await ask(weekQuestion);
-    markQuestionNotRated(root, id, 'a test');
-    const [week, month] = readPendingContractPacket(root, id)!.options;
-    resolvePendingDecision(root, id, week!.option_key, '', {
-      decidedBy: { kind: 'ai', agent: 'paqad-auto' },
-      specLines: specLineWriter(root),
-    });
-    expect(blockers()).toEqual([]);
-    overruleDecision(root, id, month!.option_key, 'Too short', SES, specLineWriter(root));
-    expect(text()).toContain(EXPIRE);
-    expect(blockers()).toEqual([]);
-  });
-
   it('AC-58: a later answer on the same line makes the earlier choice due again', async () => {
     await thirdEdit();
     answer(await ask(weekQuestion), 'A week');
@@ -614,5 +607,108 @@ describe('every refusal of the freeze names a way out that works', () => {
     expect(contextOf(id)).not.toContain(staff);
     answer(id, 'A week');
     expect(blockers()).toEqual([expect.stringContaining(staff)]);
+  });
+
+  function autoOn(): void {
+    mkdirSync(join(root, '.paqad/configs'), { recursive: true });
+    writeFileSync(join(root, '.paqad/configs/decisions.yaml'), 'schema_version: 1\nauto: true\n');
+    writeFileSync(join(root, 'package.json'), '{\n  "name": "x"\n}\n');
+    rmSync(join(root, AUTO_SNAPSHOT_FILE), { force: true });
+    recordAutoAtStart(root, featureChangeKey(dir));
+  }
+  const rate = (id: string) => {
+    const keys = readPendingContractPacket(root, id)!.options.map((entry) => entry.option_key);
+    rateFirst(root, id, scoreFile(...keys.map((key) => option(key))));
+  };
+  const answerAsAi = (id: string) =>
+    resolvePendingDecision(
+      root,
+      id,
+      readPendingContractPacket(root, id)!.options[0]!.option_key,
+      '',
+      {
+        decidedBy: { kind: 'ai', agent: 'paqad-auto' },
+        specLines: specLineWriter(root),
+      },
+    );
+
+  it('AC-61, INV-7: auto leaves a question of the spec author to a person on every road', async () => {
+    autoOn();
+    await thirdEdit();
+    const id = await ask(weekQuestion);
+    rate(id);
+    const packet = readPendingContractPacket(root, id)!;
+    const found = { ...packet, search_not_separate: undefined };
+    expect(decisionRoad(root, found).step).toBe('adjudicator');
+    const person = { step: 'person', reason: expect.stringContaining('only a person answers') };
+    expect(takeAutoPick(root, id)).toMatchObject({
+      taken: false,
+      reason: person.reason,
+      next_step: { step: 'person' },
+    });
+    expect(checkDecision(root, id)).toMatchObject({ next_step: person });
+    expect(buildQuestionRound(root, dir).packets).toMatchObject([{ id, next_step: person }]);
+    expect(() => answerAsAi(id)).toThrow(/only a person answers/);
+    answer(id, 'A week');
+    expect(blockers()).toEqual([]);
+  });
+
+  it('AC-61, INV-7: a question asked again after it was lost still waits for a person', async () => {
+    await thirdEdit();
+    const id = await ask(weekQuestion);
+    rmSync(join(root, '.paqad/decisions/pending', `${id}.json`));
+    await choices('brief');
+    expect(pending()).toMatchObject([{ packet: { search_not_separate: true } }]);
+  });
+
+  it.each([
+    ['architecture-path', 'intake.requirement'],
+    ['analytics.pii_consent', 'analytics.pii_consent'],
+  ])('INV-3, INV-7: an AI answer never replaces one of a person, category %s', async (was, now) => {
+    const old = decision(undefined, was);
+    answer(old);
+    write(specText(QUOTED, followed(old)));
+    search();
+    const id = await ask({
+      ...weekQuestion,
+      spec_words: undefined,
+      choice_id: 'CH-2',
+      options: [
+        { label: '30 days', now: true },
+        { label: 'A week', spec_edits: [{ heading: HEADING, before: EXPIRE, after: WEEK }] },
+      ],
+    });
+    expect(contextOf(id)).toBe(
+      `The answer replaces the choice CH-2: "Drafts stay." It replaces ${old}, which a person answered with "Keep for ever".`,
+    );
+    expect(readPendingContractPacket(root, id)!.category).toBe(now);
+    const before = text();
+    markQuestionNotRated(root, id, 'a test');
+    if (readPendingContractPacket(root, id)!.earlier_check) {
+      suggestEarlierAnswer(root, id, { none: true, reason: 'another matter' });
+    }
+    expect(() => answerAsAi(id)).toThrow(/only a person answers/);
+    expect(text()).toBe(before);
+    answer(id, 'A week');
+    expect(text()).toContain(WEEK);
+  });
+
+  it('INV-7: a question names an AI answer it replaces as one of AI', async () => {
+    const old = decision();
+    resolvePendingDecision(root, old, 'o-1', '', { decidedBy: { kind: 'ai', agent: 'auto' } });
+    write(specText(QUOTED, followed(old)));
+    search();
+    const id = await ask({
+      ...weekQuestion,
+      spec_words: undefined,
+      choice_id: 'CH-2',
+      options: [
+        { label: '30 days', now: true },
+        { label: 'A week', spec_edits: [{ heading: HEADING, before: EXPIRE, after: WEEK }] },
+      ],
+    });
+    expect(contextOf(id)).toMatch(
+      /It replaces D-\w+, which .+ \(AI\) answered with "Keep for ever"/u,
+    );
   });
 });

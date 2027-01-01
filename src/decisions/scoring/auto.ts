@@ -51,6 +51,9 @@ export function autoAppliesToChange(
 
 export const AUTO_OFF_REASON = 'Auto is off, or it was switched on after this change started.';
 
+export const NOT_SEPARATE_REASON =
+  'An agent that works on the spec raised this question itself, so only a person answers.';
+
 export interface AutoVerdict {
   eligible: boolean;
   kind?: 'rated' | 'fixed';
@@ -85,6 +88,9 @@ export function autoEligibility(
   if (packet.earlier_check?.status === 'required') {
     return refuse('Earlier answers have to be checked first.');
   }
+  if (packet.search_not_separate === true) {
+    return refuse(NOT_SEPARATE_REASON);
+  }
   const pick = packet.recommendation ?? undefined;
   if (packet.fixed === true) {
     if (!pick) return refuse('A fixed question with no recommendation is asked of a person.');
@@ -98,9 +104,6 @@ export function autoEligibility(
   }
   if (!packet.scores || !pick || !packet.scores[pick]) {
     return refuse('The question has no rated first option.');
-  }
-  if (packet.search_not_separate === true) {
-    return refuse('The agent that wrote the spec found this choice itself, so a person answers.');
   }
   if (packet.sensitive?.sensitive === true) {
     return refuse('The question is sensitive, so only a person answers.');

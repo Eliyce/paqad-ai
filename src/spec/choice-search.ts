@@ -41,7 +41,7 @@ import {
   type QuoteVerdict,
   type SearchLine,
 } from './choice-record.js';
-import { questionContext } from './asked-context.js';
+import { foundQuestion } from './asked-context.js';
 import { requestHolds } from './choice-blockers.js';
 import {
   answeredChoices,
@@ -99,9 +99,7 @@ interface ExpectedLines {
 }
 
 function askedOf(record: ChoiceRecord, answer: AnsweredChoice): AskedLines | undefined {
-  return record.found.find(
-    ({ decision_id: id }) => id !== null && (id === answer.decision_id || id === answer.overrules),
-  )?.asked;
+  return record.found.find(({ decision_id: id }) => id === answer.decision_id)?.asked;
 }
 
 const choiceIdOf = (line: string): string | undefined => CHOICE_LINE.exec(line)?.[1];
@@ -631,11 +629,11 @@ export function openFoundDecision(
   found: FoundChoice,
   separate: boolean,
 ): string {
-  const context = questionContext(found);
+  const { category, context } = foundQuestion(projectRoot, found);
   return (
     unsavedQuestion(projectRoot, dirName, found, context) ??
     createPendingDecision(projectRoot, {
-      category: 'intake.requirement',
+      category,
       title: found.question,
       context,
       options: found.options,
@@ -644,7 +642,7 @@ export function openFoundDecision(
       agentWorded: true,
       askAnyway: true,
       scored: true,
-      ...(separate ? {} : { searchNotSeparate: true }),
+      ...(separate && found.asked === undefined ? {} : { searchNotSeparate: true }),
     }).id
   );
 }
