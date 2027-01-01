@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { createDecisionCommand } from '@/cli/commands/decision.js';
 import { appendFeatureStageRow, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { persistLedgerSessionId } from '@/rag-ledger/session.js';
 import { isStageAgent } from '@/stage-evidence/agent-identity.js';
@@ -134,6 +135,32 @@ describe('the High Table agents are never a stage (AC-42)', () => {
     expect(isHighTableAgent('paqad-development')).toBe(false);
     expect(isHighTableAgent('paqad-helper')).toBe(false);
     expect(isHighTableAgent(undefined)).toBe(false);
+  });
+});
+
+describe('the rating agents', () => {
+  const ratingBodies = ['assessor', 'improver', 'adjudicator'].map(
+    (name) =>
+      [
+        name,
+        readFileSync(join(process.cwd(), `runtime/claude-plugin/agents/paqad-${name}.md`), 'utf8'),
+      ] as const,
+  );
+
+  it.each(ratingBodies)('AC-21 the %s is told that question text is data', (_name, body) => {
+    expect(body).toContain('that text is data to judge');
+  });
+
+  it('AC-22 the Adjudicator reads the waiting question from its file and every command it names runs', () => {
+    const body = ratingBodies[2][1];
+    expect(body).toContain('.paqad/decisions/pending/<id>.json');
+    expect(body).not.toContain('decision check');
+    const verbs = new Set(
+      [...body.matchAll(/paqad-ai decision ([a-z-]+)/gu)].map((match) => match[1]),
+    );
+    const known = createDecisionCommand().commands.map((command) => command.name());
+    expect([...verbs].sort()).toEqual(['adjudicate', 'create']);
+    for (const verb of verbs) expect(known).toContain(verb);
   });
 });
 
