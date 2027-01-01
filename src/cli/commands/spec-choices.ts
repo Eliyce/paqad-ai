@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve } from 'node:path';
 
 import { Command } from 'commander';
 
@@ -7,6 +8,8 @@ import { currentFeature } from '@/feature-evidence/stage-ledger.js';
 import { recoverAnswers } from '@/spec/answer-lines.js';
 import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
+
+const WORKING_FILES_DIR = '.paqad/tmp';
 
 interface ChoicesOptions {
   projectRoot: string;
@@ -26,6 +29,11 @@ function run(options: ChoicesOptions, action: (dirName: string) => unknown): voi
     console.error((error as Error).message);
     process.exitCode = 1;
   }
+}
+
+function removeWorkingCopy(projectRoot: string, resultFile: string): void {
+  const inside = relative(resolve(join(projectRoot, WORKING_FILES_DIR)), resolve(resultFile));
+  if (!inside.startsWith('..') && !isAbsolute(inside)) rmSync(resultFile, { force: true });
 }
 
 export function createSpecChoicesCommand(): Command {
@@ -65,7 +73,9 @@ export function createSpecChoicesCommand(): Command {
         } catch {
           throw new Error(`could not read "${resultFile}" as JSON`);
         }
-        return recordChoices(options.projectRoot, dirName, raw);
+        const recorded = recordChoices(options.projectRoot, dirName, raw);
+        removeWorkingCopy(options.projectRoot, resultFile);
+        return recorded;
       });
     });
 

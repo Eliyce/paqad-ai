@@ -8,15 +8,21 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { exportAuditEvents } from '@/audit/index.js';
 import { createDecisionCommand } from '@/cli/commands/decision.js';
 import { createSpecCommand } from '@/cli/commands/spec.js';
 import { createStageCommand } from '@/cli/commands/stage.js';
 import { readPendingContractPacket } from '@/decisions/authoring.js';
+import { recordAutoAtStart } from '@/decisions/scoring/auto.js';
+import { featureChangeKey } from '@/feature-evidence/paths.js';
+import { refreshHudSnapshot } from '@/hud/refresh.js';
+import { writeGitignore } from '@/onboarding/gitignore-writer.js';
 import { readFeatureSpecification } from '@/feature-evidence/artifacts.js';
 import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { readRequest } from '@/spec-pipeline/run-store.js';
@@ -27,6 +33,8 @@ import { pinSpecPipelineOff } from '../../shared/spec-pipeline-off.js';
 
 const SES = 'ses_planted';
 const MARKER = 'zebrafinch';
+const SEARCH_MARKER = 'oystercatcher';
+const EARLY_MARKER = 'kingfisher';
 const ASKED = `Build the page and settle choices yourself. Visitors see a ${MARKER} list of recipes.`;
 const HEADING = '## Functional requirements';
 const SHOW = '- FR-1: The page shows a list of recipes.';
@@ -204,26 +212,68 @@ describe('a planted choice stops the freeze until a person answers it', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
-  it('AC-83: request words stay in the local record and leave with it', async () => {
+  it('AC-83: request, search result and early reason stay local and leave with the change', async () => {
+    writeGitignore(root);
+    execFileSync('git', ['init', '-q'], { cwd: root });
+    mkdirSync(join(root, '.paqad/configs'), { recursive: true });
+    writeFileSync(join(root, '.paqad/configs/decisions.yaml'), 'schema_version: 1\nauto: true\n');
     await start('full');
     const dir = currentFeature(root, SES)!;
+    recordAutoAtStart(root, featureChangeKey(dir));
     expect(readRequest(root, dir)).toContain(MARKER);
-    const [id] = await search({ quotes: VERDICTS, found: [LIMIT] });
-    rate(id!);
-    await cli(createDecisionCommand, 'resolve', id!, 'as-the-spec-says');
+    const [id] = await search({
+      quotes: VERDICTS,
+      found: [LIMIT],
+      read_as_settled: [{ text: `The ${SEARCH_MARKER} order`, why: `${SEARCH_MARKER} is usual` }],
+    });
+    const early = ['--early', `${EARLY_MARKER} cannot wait`];
+    const shown = await cli(createDecisionCommand, 'check', id!, ...early);
+    expect(shown).toContain(EARLY_MARKER);
+    await cli(createDecisionCommand, 'resolve', id!, 'as-the-spec-says', ...early);
+    expect(process.exitCode).toBeUndefined();
     await freeze();
     expect(process.exitCode).toBeUndefined();
+    refreshHudSnapshot(root, SES, 'test');
 
-    const holders = () =>
+    const markers = [MARKER, SEARCH_MARKER, EARLY_MARKER];
+    const holders = (marker: string) =>
       readdirSync(join(root, '.paqad'), { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isFile())
         .map((entry) => join(entry.parentPath, entry.name))
-        .filter((path) => readFileSync(path, 'utf8').includes(MARKER));
+        .filter((path) => readFileSync(path, 'utf8').includes(marker));
     const bundle = join(root, '.paqad/ledger/feature-evidence', dir);
-    expect(holders().length).toBeGreaterThan(0);
-    expect(holders().filter((path) => !path.startsWith(bundle))).toEqual([]);
+    const rows = join(root, '.paqad/ledger/paqad.decision-reuse', SES);
+    const tracked = execFileSync('git', ['ls-files', '-o', '--exclude-standard'], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    expect(tracked).toContain(`.paqad/decisions/resolved/${id}.json`);
+    const sent = (['jsonl', 'ocsf', 'ecs', 'cef'] as const)
+      .map((format) => exportAuditEvents(root, { format, productVersion: '1.0.0' }).output)
+      .join('\n');
+    for (const marker of markers) {
+      const places = holders(marker);
+      expect(places.length).toBeGreaterThan(0);
+      expect(places.filter((path) => !path.startsWith(bundle) && !path.startsWith(rows))).toEqual(
+        [],
+      );
+      for (const path of places) expect(tracked).not.toContain(relative(root, path));
+      expect(sent).not.toContain(marker);
+    }
+    expect(holders(EARLY_MARKER).every((path) => path.startsWith(rows))).toBe(true);
+
     rmSync(bundle, { recursive: true });
-    expect(holders()).toEqual([]);
+    rmSync(rows, { recursive: true });
+    for (const marker of markers) expect(holders(marker)).toEqual([]);
     expect(existsSync(spec)).toBe(false);
+  });
+
+  it('AC-83: a refused search result stays on disk to be corrected', async () => {
+    await start('full');
+    const file = join(root, '.paqad/tmp/choices.json');
+    writeFileSync(file, JSON.stringify({ found: 'none' }));
+    await asFinderAsync('record', file);
+    expect(process.exitCode).toBe(1);
+    expect(existsSync(file)).toBe(true);
   });
 });
