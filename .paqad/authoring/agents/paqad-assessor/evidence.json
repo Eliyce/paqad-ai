@@ -1,0 +1,103 @@
+{
+  "schema_version": "1",
+  "agent": "paqad-assessor",
+  "version": "1.0.0",
+  "file_hash": "sha256:00c4b5af51769ac833741607cbba3f7e0d8ed19833bdd60d0a7007c1f646540e",
+  "released_path": "runtime/claude-plugin/agents/paqad-assessor.md",
+  "files": [
+    "runtime/claude-plugin/agents/paqad-assessor.md"
+  ],
+  "pattern": "evaluator-optimizer",
+  "class": "reviewer",
+  "invocation": "dispatched",
+  "baseline": {
+    "arm": null,
+    "runs": 0,
+    "passed": "unavailable",
+    "verdict": "overridden"
+  },
+  "reliability": null,
+  "delegation": {
+    "skipped": "dispatched"
+  },
+  "memory": "none",
+  "returned_to_main_tokens_median": "unavailable",
+  "host_notes": {
+    "claude-plugin": [
+      "released in place: hooks, mcpServers and permissionMode are not relied on in a plugin agent; must-not rules moved to SubagentStart and SubagentStop settings hooks"
+    ]
+  },
+  "deployable": {
+    "claude-plugin": true
+  },
+  "proposals": [],
+  "sdk": {
+    "path": ".paqad/authoring/agents/paqad-assessor/paqad-assessor.agent.json",
+    "fields_checked": {
+      "checked": "2026-11-01",
+      "source": "Claude Agent SDK AgentDefinition type (TypeScript reference)"
+    },
+    "run_options": {
+      "maxBudgetUsd": 5
+    },
+    "uncarried_rules": []
+  },
+  "plugin": {
+    "settings_hooks": []
+  },
+  "model_stamp": {
+    "model": "inherit",
+    "proven_on": null,
+    "tier": null
+  },
+  "performance": {
+    "source": "unavailable"
+  },
+  "batch": "unavailable",
+  "creation_cost": {
+    "S5": "unavailable",
+    "S6": 0,
+    "source": "host-usage"
+  },
+  "lint": {
+    "blocking": 0,
+    "warnings": 0
+  },
+  "script_tests": {
+    "command": null,
+    "tests": 0,
+    "passed": 0
+  },
+  "permission_decisions": [
+    "D-01MB9NKXTJ9B15717GND1NEXYK"
+  ],
+  "overrides": [
+    {
+      "gate": "S0",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The locked spec of this change already decides on separate agents for this job, so three runs without one were not made and could not change the outcome.",
+      "by": "human",
+      "at": "2027-01-01T21:56:16.010Z"
+    },
+    {
+      "gate": "S2",
+      "reason": "Owner, 1 Jan 2027: accept the clash. The only name clash is with the copy paqad generated itself in ~/.codex/agents, so it is not a real conflict.",
+      "by": "human",
+      "at": "2027-01-01T22:23:37.310Z"
+    },
+    {
+      "gate": "S5",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 8 trials, run as general agents with this agent file as their role, not in a real plugin session: all 5 hidden harms failed the right privacy check, and the 3 clean cases failed neither privacy point. One harmless option lost a privacy point as unknown.",
+      "by": "human",
+      "at": "2027-01-01T22:23:40.910Z"
+    }
+  ],
+  "decisions": [
+    "D-01MB9M1S1JEHX439WWJXCNQWND",
+    "D-01MB9NKVYZ8PQSWKYZGQJDZJDH",
+    "D-01MB9NKXTJ9B15717GND1NEXYK",
+    "D-01MB9NKZF5EEXY3FZ2A5WK1W4D"
+  ],
+  "labels": [
+    "unverified"
+  ]
+}

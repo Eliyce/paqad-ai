@@ -1,0 +1,51 @@
+{
+  "id": "D-01MB9M35S5G7095P1S7CK27587",
+  "category": "authoring.agent_permission",
+  "title": "The agent paqad-choice-finder asks for these powers: Bash. Allow these powers?",
+  "context": "Powers: Bash. File hash: sha256:261eb780c5942e2e617422aa1d3fa0e130593e85997a24e1f71fcf24c1fda427.",
+  "options": [
+    {
+      "option_key": "allow",
+      "label": "Allow these powers",
+      "one_line_preview": "If you pick this, paqad-choice-finder keeps Bash; adding a power or editing the agent asks again.",
+      "trade_off": "You give up: an agent limited to the minimum tools.",
+      "evidence": {}
+    },
+    {
+      "option_key": "remove",
+      "label": "Remove them",
+      "one_line_preview": "If you pick this, Bash is taken out of paqad-choice-finder before its checks run.",
+      "trade_off": "You give up: whatever those powers let the agent do.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "remove",
+  "created_at": "2027-01-01T21:57:00.838Z",
+  "status": "resolved",
+  "fixed": true,
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "chosen": "allow",
+  "rationale": "Owner, 1 Jan 2027: allow all four. This agent can only do its job through paqad commands.",
+  "resolved_at": "2027-01-01T22:23:43.045Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB9M35S5G7095P1S7CK27587",
+  "fingerprint": "sha256:130e4d7619d00b1e4288a3c8ee30a70018f9bb65fd2bf9aa6abaf7d5e4b15436",
+  "question": "The agent paqad-choice-finder asks for these powers: Bash. Allow these powers?",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T21:57:00.838Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "allow",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T22:23:43.045Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner, 1 Jan 2027: allow all four. This agent can only do its job through paqad commands."
+  }
+}

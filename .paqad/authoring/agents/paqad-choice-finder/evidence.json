@@ -1,0 +1,96 @@
+{
+  "schema_version": "1",
+  "agent": "paqad-choice-finder",
+  "version": "1.0.0",
+  "file_hash": "sha256:261eb780c5942e2e617422aa1d3fa0e130593e85997a24e1f71fcf24c1fda427",
+  "released_path": "runtime/claude-plugin/agents/paqad-choice-finder.md",
+  "files": [
+    "runtime/claude-plugin/agents/paqad-choice-finder.md"
+  ],
+  "pattern": "single-call",
+  "class": "reviewer",
+  "invocation": "dispatched",
+  "baseline": {
+    "arm": null,
+    "runs": 0,
+    "passed": "unavailable",
+    "verdict": "overridden"
+  },
+  "reliability": null,
+  "delegation": {
+    "skipped": "dispatched"
+  },
+  "memory": "none",
+  "returned_to_main_tokens_median": "unavailable",
+  "host_notes": {
+    "claude-plugin": [
+      "released in place: hooks, mcpServers and permissionMode are not relied on in a plugin agent; must-not rules moved to SubagentStart and SubagentStop settings hooks"
+    ]
+  },
+  "deployable": {
+    "claude-plugin": true
+  },
+  "proposals": [],
+  "sdk": {
+    "path": ".paqad/authoring/agents/paqad-choice-finder/paqad-choice-finder.agent.json",
+    "fields_checked": {
+      "checked": "2026-11-01",
+      "source": "Claude Agent SDK AgentDefinition type (TypeScript reference)"
+    },
+    "run_options": {
+      "maxBudgetUsd": 5
+    },
+    "uncarried_rules": []
+  },
+  "plugin": {
+    "settings_hooks": []
+  },
+  "model_stamp": {
+    "model": "inherit",
+    "proven_on": null,
+    "tier": null
+  },
+  "performance": {
+    "source": "unavailable"
+  },
+  "batch": "unavailable",
+  "creation_cost": {
+    "S5": "unavailable",
+    "S6": 0,
+    "source": "host-usage"
+  },
+  "lint": {
+    "blocking": 0,
+    "warnings": 0
+  },
+  "script_tests": {
+    "command": null,
+    "tests": 0,
+    "passed": 0
+  },
+  "permission_decisions": [
+    "D-01MB9M35S5G7095P1S7CK27587"
+  ],
+  "overrides": [
+    {
+      "gate": "S0",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The locked spec of this change already decides on separate agents for this job, so three runs without one were not made and could not change the outcome.",
+      "by": "human",
+      "at": "2027-01-01T21:56:17.881Z"
+    },
+    {
+      "gate": "S5",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 5 trials, run as general agents with this agent file as their role, not in a real plugin session: 5 of 5 as expected, both planted choices found, none missed and none needless.",
+      "by": "human",
+      "at": "2027-01-01T22:23:44.717Z"
+    }
+  ],
+  "decisions": [
+    "D-01MB9M1TNYPR5N0TM1ST023BTQ",
+    "D-01MB9M35S5G7095P1S7CK27587",
+    "D-01MB9NM35373Q9XKWVZRTAX130"
+  ],
+  "labels": [
+    "unverified"
+  ]
+}
