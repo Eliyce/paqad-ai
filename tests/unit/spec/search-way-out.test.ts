@@ -13,6 +13,7 @@ import {
   resolvePendingDecision,
 } from '@/decisions/authoring.js';
 import { checkDecision, suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
+import { recordRatingAgentStart } from '@/decisions/rating-agents.js';
 import { overruleDecision } from '@/decisions/overrule.js';
 import { AUTO_SNAPSHOT_FILE, recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
@@ -733,5 +734,36 @@ describe('every refusal of the freeze names a way out that works', () => {
     answer(await ask(back(older)), 'As before');
     expect(text()).toContain(older);
     expect(blockers()).toEqual([]);
+  });
+
+  it.each<[string, () => void, string]>([
+    [
+      'the choice finder',
+      () => {
+        const payload = { session_id: SES };
+        recordRatingAgentStart(root, { kind: 'choice-finder', agentId: 'finder-9', payload });
+        vi.stubEnv('SE_AGENT_ID', 'finder-9');
+      },
+      'The choice finder cannot ask its own question',
+    ],
+    [
+      'a frozen spec',
+      () =>
+        writeFileSync(
+          join(root, '.paqad/ledger/feature-evidence', dir, 'specification.json'),
+          JSON.stringify({ frozen: true }),
+        ),
+      'The spec is frozen',
+    ],
+    [
+      'a changed request',
+      () => void writeRequest(root, dir, 'Delete old drafts.'),
+      'The saved request changed',
+    ],
+  ])('AC-58: no question is asked for %s', async (_name, prepare, problem) => {
+    await thirdEdit();
+    prepare();
+    expect(await askRaw(weekQuestion)).toContain(problem);
+    expect(pending()).toEqual([]);
   });
 });

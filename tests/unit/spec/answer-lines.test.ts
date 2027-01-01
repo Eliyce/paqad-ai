@@ -441,4 +441,20 @@ describe('an answer writes its spec lines', () => {
       expect(blockers()).toEqual([]);
     },
   );
+
+  it('AC-59: a waiting finding of a frozen spec is not asked', () => {
+    const second = finding('Who may delete a draft?');
+    const [id] = search({ found: [finding(), second] }).questions;
+    const waiting = record();
+    answer(id!, 'Delete after 30 days');
+    rmSync(join(root, '.paqad/decisions/pending', `${record().found[1]!.decision_id}.json`));
+    writeChoiceRecord(root, dir, waiting);
+    writeFileSync(
+      join(root, '.paqad/ledger/feature-evidence', dir, 'specification.json'),
+      JSON.stringify({ frozen: true }),
+    );
+    recoverAnswers(root);
+    expect(readdirSync(join(root, '.paqad/decisions/pending'))).toEqual([]);
+    expect(record().found[1]!.waits_for).toBe(id);
+  });
 });

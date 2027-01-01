@@ -108,7 +108,9 @@ describe('writeHudReceipt', () => {
   it('AC-62, AC-76: lists the choices of the spec and the decisions of an old plan', () => {
     const dir = 'a-change-01MB8AM73JP9BFXGCTS4BVXRKC';
     const folder = join(root, '.paqad/ledger/feature-evidence', dir);
-    const plan = JSON.stringify({ decisions: ['Use the small list', DECISION_ID] });
+    const plan = JSON.stringify({
+      decisions: ['Use the small list. Source: request, "keep it small"', DECISION_ID],
+    });
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, 'plan.json'), plan);
     writeFileSync(
@@ -125,6 +127,7 @@ describe('writeHudReceipt', () => {
     expect(receipt).toContain('- No choices. The reason is in the local record.');
     expect(receipt).not.toContain('nothing is open');
     expect(receipt).toContain('- Not recorded as a decision: Use the small list');
+    expect(receipt).not.toContain('keep it small');
     expect(receipt).toContain(`- ${DECISION_ID}\n`);
     expect(readFileSync(join(folder, 'plan.json'), 'utf8')).toBe(plan);
   });
