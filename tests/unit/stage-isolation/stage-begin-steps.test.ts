@@ -50,8 +50,11 @@ describe('stage begin: each step it runs', () => {
       return answers[args[0]!] ?? OK;
     };
 
-  const begin = (stage: string, run: CommandRunner, extra: { agent?: string } = {}) =>
-    runStageBegin({ projectRoot: root, sessionId: SESSION, stage, run, ...extra });
+  const begin = (
+    stage: string,
+    run: CommandRunner,
+    extra: { agent?: string; requestText?: string } = {},
+  ) => runStageBegin({ projectRoot: root, sessionId: SESSION, stage, run, ...extra });
 
   const start = (stage: string) => {
     appendFeatureStageRow(root, SESSION, dir, { kind: 'stage_start', stage });
@@ -112,6 +115,14 @@ describe('stage begin: each step it runs', () => {
     expect(result.output.failed_step).toBe('stage start');
     expect(result.output.error).toContain('checks cannot start: review is unfinished');
     expect(calls).toEqual([]);
+  });
+
+  it('AC-32: says that the request text is missing until it is given', () => {
+    const open = begin('specification', answering());
+    expect(open.output.request_missing).toContain('stage request --request-file');
+    const given = begin('specification', answering(), { requestText: 'Export invoices.\n' });
+    expect(given.output.request_missing).toBeUndefined();
+    expect(given.output.content.request).toContain('Export invoices.');
   });
 
   it('reports that no change is active when the start opened none', () => {

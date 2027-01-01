@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { Command } from 'commander';
@@ -31,6 +31,12 @@ import {
   keepingLedgerSessionCache,
   resolveSessionId,
 } from '@/rag-ledger/session.js';
+import {
+  REQUEST_NOT_SAVED,
+  SAVE_REQUEST_COMMAND,
+  savedRequest,
+  writeRequest,
+} from '@/spec-pipeline/run-store.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
 import { bundleArtifactFile, checkBundleArtifacts } from '@/stage-evidence/bundle-artifact.js';
 import { recordMarkedStage } from '@/stage-evidence/live-writer.js';
@@ -70,11 +76,41 @@ import {
 import { laneRaisedLine } from './plan.js';
 import { currentDisplayName } from '@/bundle/current.js';
 
+const STAGES_THAT_NEED_THE_REQUEST: readonly string[] = ['planning', 'specification'];
+
+function requestFileText(options: StageOptions): string | null | undefined {
+  if (options.requestFile === undefined) return undefined;
+  try {
+    return readFileSync(options.requestFile, 'utf8');
+  } catch {
+    return null;
+  }
+}
+
+function runStageRequest(options: StageOptions): void {
+  const root = options.projectRoot;
+  const text = requestFileText(options);
+  const sessionId = resolveSessionId(root, explicitSessionHint(options.session));
+  const dirName = currentFeature(root, sessionId);
+  if (!text?.trim() || dirName === null) {
+    console.error(
+      dirName === null
+        ? 'This session has no active change, so there is nowhere to save the request.'
+        : `The request file is missing or empty. Run: ${SAVE_REQUEST_COMMAND}`,
+    );
+    process.exitCode = 1;
+    return;
+  }
+  writeRequest(root, dirName, text, { sessionId });
+  console.log(JSON.stringify({ recorded: true, request: featureFilePath(dirName, 'request') }));
+}
+
 function collectArtifact(value: string, previous: string[] = []): string[] {
   return [...previous, value];
 }
 
 interface StageOptions {
+  requestFile?: string;
   projectRoot: string;
   session?: string;
   artifact?: string[];
@@ -293,6 +329,15 @@ function runStageBeginPhase(stage: string | undefined, options: StageOptions): v
   const agent = options.agent ?? process.env.PAQAD_STAGE_AGENT ?? undefined;
   const hint = explicitSessionHint(options.session);
   const sessionId = resolveSessionId(root, hint);
+  const requestText = requestFileText(options);
+  if (requestText === null) {
+    process.exitCode = 1;
+    const error = `could not read the request file "${options.requestFile}"`;
+    process.stdout.write(
+      `${JSON.stringify({ stage: name, failed_step: 'request file', error })}\n`,
+    );
+    return;
+  }
   const { exitCode, output } = STAGE_AGENT_STAGES.includes(name)
     ? runStageBegin({
         projectRoot: root,
@@ -300,6 +345,7 @@ function runStageBeginPhase(stage: string | undefined, options: StageOptions): v
         stage: name,
         agent,
         agentId: process.env.SE_AGENT_ID ?? null,
+        requestText,
       })
     : {
         exitCode: 1 as const,
@@ -392,7 +438,8 @@ export function createStageCommand(): Command {
       '<phase>',
       "'start' or 'end', 'begin' to start a stage and print what it needs as one JSON object, 'settings' to print and record this project's per-stage effort and " +
         "model, 'brief' to print a stage's brief for a resumed stage agent, 'report' to " +
-        "print what a stage agent reported, as JSON, from its agent id, or 'repair' to record " +
+        "print what a stage agent reported, as JSON, from its agent id, 'request' to save the " +
+        "text of the request with --request-file, or 'repair' to record " +
         'why a ledger row broke the chain',
     )
     .argument(
@@ -433,6 +480,10 @@ export function createStageCommand(): Command {
       '--stale-ok <path>',
       'On `end documentation_sync`, a doc that needs no change although the diff touches its module (repeatable)',
       collectArtifact,
+    )
+    .option(
+      '--request-file <path>',
+      "On a `start`, `begin` or `request`, a file with the text of the request. It is saved in the change's local record",
     )
     .option('--reason <text>', 'On a `repair`, what happened to the row')
     .option(
@@ -476,6 +527,10 @@ export function createStageCommand(): Command {
           runStageBeginPhase(stage, options);
           return;
         }
+        if (phase === 'request') {
+          runStageRequest(options);
+          return;
+        }
         if (phase === 'report') {
           runStageReport(stage, options);
           return;
@@ -486,7 +541,7 @@ export function createStageCommand(): Command {
         }
         if (phase !== 'start' && phase !== 'end') {
           console.error(
-            `unknown phase "${phase}" — use 'start', 'end', 'begin', 'settings', 'brief', 'report' or 'repair'`,
+            `unknown phase "${phase}" — use 'start', 'end', 'begin', 'settings', 'brief', 'report', 'request' or 'repair'`,
           );
           process.exitCode = 1;
           return;
@@ -497,6 +552,12 @@ export function createStageCommand(): Command {
           return;
         }
         const root = options.projectRoot;
+        const requestText = requestFileText(options);
+        if (requestText === null) {
+          console.error(`could not read the request file "${options.requestFile}"`);
+          process.exitCode = 1;
+          return;
+        }
         const sessionHint = explicitSessionHint(options.session);
         const routeSession = routeSwitchSession(root, sessionHint);
         const sessionId = resolveSessionId(root, sessionHint);
@@ -582,6 +643,12 @@ export function createStageCommand(): Command {
           return;
         }
         recipeCheck?.record();
+        if (phase === 'start') {
+          const dirName = currentFeature(root, sessionId)!;
+          if (requestText !== undefined) writeRequest(root, dirName, requestText, { sessionId });
+          if (STAGES_THAT_NEED_THE_REQUEST.includes(stage) && savedRequest(root, dirName) === null)
+            console.log(REQUEST_NOT_SAVED);
+        }
         if (raised.authoring) console.log(laneRaisedLine(raised.authoring));
         if (raised.grown) console.log(laneRaisedLine(raised.grown));
         const line = markerNarrationLine(stage, phase);

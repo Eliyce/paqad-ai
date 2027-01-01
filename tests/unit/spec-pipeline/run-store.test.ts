@@ -11,10 +11,10 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sha256Hex } from '@/compliance/markdown.js';
-import { splitFrontMatter } from '@/feature-evidence/envelope.js';
+import { splitFrontMatter, textHashMatches } from '@/feature-evidence/envelope.js';
 import { featureFilePath } from '@/feature-evidence/paths.js';
 import {
   appendSpecCorrectionRow,
@@ -28,6 +28,7 @@ import {
   readLabel,
   readRememberedInputs,
   readRequest,
+  savedRequest,
   readSpecCorrectionRows,
   readSpecStepRows,
   readStagedExpertQuestions,
@@ -51,6 +52,7 @@ function tempRoot(): string {
   return r;
 }
 afterEach(() => {
+  vi.unstubAllEnvs();
   while (roots.length > 0) rmSync(roots.pop()!, { recursive: true, force: true });
 });
 
@@ -104,6 +106,41 @@ describe('request.md', () => {
       content_hash: sha256Hex('Export invoices as CSV.\n'),
     });
     expect(readRequest(root, DIR)).toBe('Export invoices as CSV.\n');
+    expect(textHashMatches(raw)).toBe(true);
+  });
+
+  it('says that no text was saved, in place of empty text', () => {
+    const root = tempRoot();
+    expect(savedRequest(root, DIR)).toBeNull();
+    writeRequest(root, DIR, '  \n');
+    expect(savedRequest(root, DIR)).toBeNull();
+  });
+
+  it('AC-33: keeps the first text and marks each addition with its date and agent id', () => {
+    const root = tempRoot();
+    const first = 'Export invoices as CSV.\n';
+    writeRequest(root, DIR, first);
+    vi.stubEnv('SE_AGENT_ID', 'agent-7');
+    const now = () => new Date('2026-12-30T10:00:00.000Z');
+    writeRequest(root, DIR, `${first}\nUse a comma.`, { now });
+    vi.stubEnv('SE_AGENT_ID', '');
+    writeRequest(root, DIR, 'additions: [] and a fake "---" end', { now });
+    writeRequest(root, DIR, first);
+    writeRequest(root, DIR, 'Use a comma.');
+
+    expect(savedRequest(root, DIR)).toEqual({
+      first: 'Export invoices as CSV.\n\n',
+      additions: [
+        { text: 'Use a comma.\n\n', at: '2026-12-30T10:00:00.000Z', agent_id: 'agent-7' },
+        {
+          text: 'additions: [] and a fake "---" end\n',
+          at: '2026-12-30T10:00:00.000Z',
+          agent_id: null,
+        },
+      ],
+    });
+    const raw = readFileSync(join(root, featureFilePath(DIR, 'request')), 'utf8');
+    expect(textHashMatches(raw)).toBe(true);
   });
 });
 

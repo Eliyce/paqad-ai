@@ -44,6 +44,7 @@ import { planLaneResize } from '@/feature-evidence/lane-resize.js';
 import { writePendingImpact, writePendingLane } from '@/stage-evidence/pending-lane.js';
 import { STAGE_AGENT_KIND, STAGE_EVIDENCE_DOC_TYPE } from '@/stage-evidence/types.js';
 import { buildStageBrief } from '@/stage-isolation/stage-brief.js';
+import { REQUEST_NOT_SAVED, savedRequest } from '@/spec-pipeline/run-store.js';
 import { cleanupScopeFixtures, repoRoot } from '../hud/scope-fixtures.js';
 import {
   buildBundleCompletenessConfig,
@@ -194,6 +195,49 @@ describe('paqad-ai stage command', () => {
     expect(rows()).toHaveLength(before);
   });
 
+  it('AC-32: saves the whole request text when the change starts', async () => {
+    const text = 'Export invoices.\n\nSettle small choices yourself.\n';
+    const file = join(root, 'asked.txt');
+    writeFileSync(file, text);
+    const lines = await run('start', 'planning', '--title', 'Export', '--request-file', file);
+    const dir = currentFeature(root, SES)!;
+    expect(savedRequest(root, dir)).toEqual({ first: text, additions: [] });
+    expect(lines.join('\n')).not.toContain(REQUEST_NOT_SAVED);
+  });
+
+  it('AC-32: says how to save the text, and saving it later reopens and starts nothing', async () => {
+    const lines = await run('start', 'planning');
+    expect(lines).toContain(REQUEST_NOT_SAVED);
+    await run('end', 'planning');
+    const before = rows();
+    const dir = currentFeature(root, SES);
+    const file = join(root, 'asked.txt');
+    writeFileSync(file, 'Export invoices.\n');
+    await run('request', '--request-file', file);
+    expect(process.exitCode).toBeUndefined();
+    expect(rows()).toEqual(before);
+    expect(currentFeature(root, SES)).toBe(dir);
+    expect(listFeatureDirs(root)).toHaveLength(1);
+    expect(savedRequest(root, dir!)!.first).toBe('Export invoices.\n');
+  });
+
+  it('AC-32: refuses a request file it cannot read before it records anything', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const out = vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    const missing = ['--request-file', join(root, 'missing.txt')];
+    for (const args of [['request'], ['start', 'planning'], ['begin', 'planning']]) {
+      process.exitCode = undefined;
+      await run(...args, ...missing);
+      expect(process.exitCode).toBe(1);
+    }
+    expect(listFeatureDirs(root)).toHaveLength(0);
+    expect(errors).toHaveBeenCalledTimes(2);
+    expect(String(out.mock.calls[0]![0])).toContain('request file');
+    await run('start', 'planning');
+    await run('request');
+    expect(errors.mock.calls.at(-1)![0]).toContain('missing or empty');
+  });
+
   it('rejects an unknown phase with exit code 1', async () => {
     const errors: string[] = [];
     vi.spyOn(console, 'error').mockImplementation((line: string) => {
@@ -202,7 +246,7 @@ describe('paqad-ai stage command', () => {
     await run('nonsense', 'planning');
     expect(process.exitCode).toBe(1);
     expect(errors.join('\n')).toContain(
-      "use 'start', 'end', 'begin', 'settings', 'brief', 'report' or 'repair'",
+      "use 'start', 'end', 'begin', 'settings', 'brief', 'report', 'request' or 'repair'",
     );
   });
 

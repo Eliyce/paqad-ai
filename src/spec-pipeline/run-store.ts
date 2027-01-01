@@ -192,11 +192,91 @@ function writeBundleBody(
   );
 }
 
+export interface RequestAddition {
+  text: string;
+  at: string;
+  agent_id: string | null;
+}
+
+export interface SavedRequest {
+  first: string;
+  additions: RequestAddition[];
+}
+
+const REQUEST_ADDITIONS_KEY = 'additions';
+
+interface AdditionMark {
+  start: number;
+  at: string;
+  agent_id: string | null;
+}
+
+function additionMarks(value: unknown): AdditionMark[] {
+  const marks = typeof value === 'string' ? parseJson(value) : undefined;
+  return Array.isArray(marks) ? (marks as AdditionMark[]) : [];
+}
+
+function requestDocument(
+  projectRoot: string,
+  dirName: string,
+): { body: string; marks: AdditionMark[] } | null {
+  const raw = readText(join(projectRoot, featureFilePath(dirName, 'request')));
+  if (raw === null) return null;
+  const { header, body } = splitFrontMatter(raw);
+  if (body.trim() === '') return null;
+  return { body, marks: additionMarks(header?.[REQUEST_ADDITIONS_KEY]) };
+}
+
+export function savedRequest(projectRoot: string, dirName: string): SavedRequest | null {
+  const saved = requestDocument(projectRoot, dirName);
+  if (saved === null) return null;
+  const { body, marks } = saved;
+  return {
+    first: body.slice(0, marks[0]?.start ?? body.length),
+    additions: marks.map((mark, index) => ({
+      text: body.slice(mark.start, marks[index + 1]?.start ?? body.length),
+      at: mark.at,
+      agent_id: mark.agent_id,
+    })),
+  };
+}
+
+function addedText(saved: SavedRequest, body: string, text: string): string | null {
+  const sent = text.trim();
+  const known = [body, saved.first, ...saved.additions.map((addition) => addition.text)];
+  if (sent === '' || known.some((part) => part.trim() === sent)) return null;
+  return sent.startsWith(body.trim()) ? sent.slice(body.trim().length).trim() : sent;
+}
+
 export function writeRequest(
   projectRoot: string,
   dirName: string,
   text: string,
   options: StoreWriteOptions = {},
+): void {
+  const document = requestDocument(projectRoot, dirName);
+  if (document === null) {
+    writeRequestDocument(projectRoot, dirName, text, [], options);
+    return;
+  }
+  const { body, marks } = document;
+  const added = addedText(savedRequest(projectRoot, dirName)!, body, text);
+  if (added === null) return;
+  const kept = `${body.trimEnd()}\n\n`;
+  const mark: AdditionMark = {
+    start: kept.length,
+    at: (options.now ?? (() => new Date()))().toISOString(),
+    agent_id: process.env.SE_AGENT_ID?.trim() || null,
+  };
+  writeRequestDocument(projectRoot, dirName, `${kept}${added}\n`, [...marks, mark], options);
+}
+
+function writeRequestDocument(
+  projectRoot: string,
+  dirName: string,
+  text: string,
+  marks: readonly AdditionMark[],
+  options: StoreWriteOptions,
 ): void {
   const header = buildTextHeader({
     docType: REQUEST_DOC_TYPE,
@@ -208,14 +288,21 @@ export function writeRequest(
   });
   atomicWrite(
     join(projectRoot, featureFilePath(dirName, 'request')),
-    renderFrontMatter(header, text),
+    renderFrontMatter(
+      header,
+      text,
+      marks.length === 0 ? {} : { [REQUEST_ADDITIONS_KEY]: JSON.stringify(marks) },
+    ),
   );
 }
 
 export function readRequest(projectRoot: string, dirName: string): string {
-  const raw = readText(join(projectRoot, featureFilePath(dirName, 'request')));
-  return raw === null ? '' : splitFrontMatter(raw).body;
+  return requestDocument(projectRoot, dirName)?.body ?? '';
 }
+
+export const SAVE_REQUEST_COMMAND = 'paqad-ai stage request --request-file <file>';
+
+export const REQUEST_NOT_SAVED = `The text of the request is not saved for this change. Put the user's words in a file and run: ${SAVE_REQUEST_COMMAND}`;
 
 export interface ClarificationLabel {
   value: ClarityLabel;

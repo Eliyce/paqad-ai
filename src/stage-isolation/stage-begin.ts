@@ -8,6 +8,7 @@ import { featureFilePath, type FeatureBundleFile } from '@/feature-evidence/path
 import { currentFeature, readFeatureStageUnit } from '@/feature-evidence/stage-ledger.js';
 import { loadFeatureDevelopmentPolicy } from '@/pipeline/feature-development-policy.js';
 import type { SessionLedgerRow } from '@/session-ledger/ledger.js';
+import { REQUEST_NOT_SAVED, savedRequest, writeRequest } from '@/spec-pipeline/run-store.js';
 
 import { stageCommandLines } from './stage-brief.js';
 import { stageReportOptions, stageStartRefusal } from './stage-handback.js';
@@ -64,6 +65,7 @@ export interface StageBeginOutput {
   commands: string[];
   content: StageContent;
   truncated: string[];
+  request_missing?: string;
   checks_plan?: unknown;
   failed_step?: string;
   error?: string;
@@ -81,6 +83,7 @@ export interface StageBeginInput {
   agent?: string;
   agentId?: string | null;
   run?: CommandRunner;
+  requestText?: string;
 }
 
 function readIfPresent(path: string): string | null {
@@ -247,6 +250,9 @@ export function runStageBegin(input: StageBeginInput): StageBeginResult {
   if (dirName === null) {
     return failed(input, 'stage start', 'no active change for this session');
   }
+  if (input.requestText !== undefined) {
+    writeRequest(projectRoot, dirName, input.requestText, { sessionId });
+  }
   const rulesPath = featureFilePath(dirName, 'rulesLoaded');
   let rulesLoaded = false;
   if (stage === 'development') {
@@ -282,6 +288,10 @@ export function runStageBegin(input: StageBeginInput): StageBeginResult {
     },
     instructions: policy.stages[stage as FeatureDevelopmentStageName].instructions,
     commands: stageCommandLines(stage, sessionId, input.agentId ?? null),
+    ...((stage === 'planning' || stage === 'specification') &&
+    savedRequest(projectRoot, dirName) === null
+      ? { request_missing: REQUEST_NOT_SAVED }
+      : {}),
     ...(checksPlan === undefined ? {} : { checks_plan: checksPlan }),
   };
   const sizeOf = (content: StageContent): number =>
