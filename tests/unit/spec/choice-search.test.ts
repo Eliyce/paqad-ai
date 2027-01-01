@@ -369,12 +369,12 @@ describe('the choice search', () => {
   });
 
   it('AC-57, AC-58: other edits are searched twice, then the line is named', () => {
-    search();
+    search({ quotes: [quote] });
     const edit = (text: string) => write(SPEC.replace(DRAFTS, `- FR-1: ${text}`));
     edit('The page lists the drafts.');
     expect(blockers()[0]).toContain('The page lists the drafts.');
     const printed = brief();
-    expect(printed).toMatchObject({ search: 'follow-up', judge_quotes: [] });
+    expect(printed).toMatchObject({ search: 'follow-up', judge_quotes: ['CH-1'] });
     expect(printed.spec_lines.map((line) => line.text)).not.toContain(
       '- INV-1: A draft never shows to others.',
     );
@@ -394,6 +394,49 @@ describe('the choice search', () => {
     expect(blockers()[0]).toContain('The saved request changed');
     expect(search()).toMatchObject({ search: 'full' });
     expect(blockers()).toEqual([]);
+  });
+
+  it('AC-48: a yes for a quote does not cover the choice once its line says something else', () => {
+    search();
+    write(SPEC.replace('CH-1: Drafts have titles.', 'CH-1: Drafts older than a year are deleted.'));
+    expect(brief()).toMatchObject({ search: 'follow-up', judge_quotes: ['CH-1'] });
+    expect(() => record({ found: [] })).toThrow(/quotes has no verdict for CH-1/);
+    record({ quotes: [{ ...quote, verdict: 'no' }] });
+    expect(blockers()).toEqual([expect.stringContaining('it does not settle')]);
+  });
+
+  it('AC-57: a quote whose choice and words did not change is not judged again', () => {
+    search();
+    write(SPEC.replace(DRAFTS, '- FR-1: The page lists the drafts.'));
+    expect(brief()).toMatchObject({ search: 'follow-up', judge_quotes: [] });
+  });
+
+  it('AC-48: a same for a decision does not cover the spec once a line changed', () => {
+    const { id } = createPendingDecision(root, {
+      category: 'architecture-path',
+      title: 'How many drafts does the page show?',
+      context: 'The list can be long.',
+      options: [
+        { option_key: 'twenty', label: 'At most 20' },
+        { option_key: 'all', label: 'Every draft' },
+      ],
+    });
+    resolvePendingDecision(root, id, 'twenty');
+    const few = SPEC.replace(DRAFTS, '- FR-1: The page lists at most 20 drafts.').replace(
+      '## Invariants',
+      `- CH-2: A short list. Source: ${id}, twenty.\n\n## Invariants`,
+    );
+    write(few);
+    search();
+    expect(blockers()).toEqual([]);
+    write(few.replace('at most 20 drafts', 'every draft'));
+    expect(brief().judge_decisions).toMatchObject([{ decision_id: id, chosen: 'At most 20' }]);
+    const spec_words = 'The page lists every draft.';
+    record({
+      quotes: brief().judge_quotes.map(() => quote),
+      decisions: [{ decision_id: id, verdict: 'differs', spec_words }],
+    });
+    expect(blockers()).toEqual([expect.stringContaining(spec_words)]);
   });
 
   it('AC-57: a removed line is searched too', () => {

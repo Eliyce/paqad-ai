@@ -176,7 +176,8 @@ function askFound(
   const asked = new Map<string, string>();
   const found = record.found.map((choice) => {
     if (!isDue(choice)) return choice;
-    const { settled: _, ...open } = { ...choice, decision_id: null, waits_for: null };
+    const open: FoundChoice = { ...choice, decision_id: null, waits_for: null };
+    delete open.settled;
     const line = lineKey({ heading: choice.heading, text: choice.line });
     if (!lines.has(line)) return { ...open, settled: true as const };
     const first = asked.get(line);

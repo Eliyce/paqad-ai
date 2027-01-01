@@ -109,20 +109,24 @@ export function specState(
       !(withAnswer && /No choices:/iu.test(line.text)),
   );
   const changed = unread.length + removed.length > 0;
+  const rewritten = new Set(
+    extractChoices(unread.map((line) => line.text).join('\n')).listed.map((c) => c.choice_id),
+  );
+  const standsOn = (id: string, quote: string): boolean => {
+    const judged = record.quotes[id];
+    if (judged?.quote !== quote || rewritten.has(id)) return false;
+    return !changed || (judged.verdict === 'yes' && requestHolds(markdown, judged.spec_words));
+  };
   return {
     unread,
     removed,
     quotes_due: choices.filter(
-      ({ choice_id: id, source }) =>
-        source?.kind === 'request' &&
-        (record.quotes[id]?.quote !== source.quote ||
-          (changed && record.quotes[id]?.verdict !== 'yes')),
+      ({ choice_id: id, source }) => source?.kind === 'request' && !standsOn(id, source.quote),
     ),
     decisions_due: choices.flatMap(({ source }) =>
       source?.kind === 'decision' &&
-      !exact.has(source.decision_id) &&
-      (record.decisions[source.decision_id] === undefined ||
-        (changed && record.decisions[source.decision_id]?.verdict !== 'same'))
+      (changed ||
+        (!exact.has(source.decision_id) && record.decisions[source.decision_id] === undefined))
         ? [source.decision_id]
         : [],
     ),
