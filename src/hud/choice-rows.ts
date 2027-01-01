@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import type { SpecChoices } from '@/core/types/feature-spec.js';
+import type { SpecChoice, SpecChoices } from '@/core/types/feature-spec.js';
 import { isContractDecisionId } from '@/decisions/authoring.js';
 import { featureFilePath } from '@/feature-evidence/paths.js';
 import { createDecisionCommand, isKnownDecision } from '@/feature-evidence/plan-choices.js';
@@ -72,6 +72,30 @@ function foundRow(found: FoundChoice, index: number): HudNotRecordedChoice {
   };
 }
 
+function specRows(
+  projectRoot: string,
+  listed: readonly SpecChoice[],
+  shown: ReadonlySet<unknown>,
+): HudNotRecordedChoice[] {
+  return listed.flatMap(({ choice_id: id, text, source }) => {
+    const lost =
+      source === null ||
+      (source.kind === 'decision' &&
+        !shown.has(source.decision_id) &&
+        !isKnownDecision(projectRoot, source.decision_id));
+    return lost
+      ? [
+          {
+            key: `spec-${id}`,
+            text: oneLine(text),
+            place: 'The spec',
+            next: `Record it as a decision and name it in the spec: ${createDecisionCommand(text)}`,
+          },
+        ]
+      : [];
+  });
+}
+
 function namedDecisions(entries: readonly unknown[], spec: SpecDocument | null): Set<string> {
   const listed = spec?.choices?.listed ?? [];
   return new Set([
@@ -96,6 +120,11 @@ export function buildChoiceRows(
       choice.settled || isKnownDecision(projectRoot, choice.decision_id)
         ? []
         : [foundRow(choice, index)],
+    ),
+    ...specRows(
+      projectRoot,
+      spec?.choices?.listed ?? [],
+      new Set([...entries, ...found.map((choice) => choice.decision_id)]),
     ),
   ];
   const frozen = Boolean(spec?.frozen);

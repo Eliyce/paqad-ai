@@ -206,8 +206,7 @@ export function buildDecisionRows(projectRoot: string, options: DecisionRowOptio
       });
       continue;
     }
-    const ours =
-      raw.change === options.changeKey || (str(raw.change) === null && isNamed(raw, file));
+    const ours = raw.change === options.changeKey || isNamed(raw, file);
     if (options.changeKey === null || !ours) {
       elsewhere += 1;
       continue;

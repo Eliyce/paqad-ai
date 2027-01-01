@@ -288,6 +288,38 @@ describe('the snapshot puts each choice of a change in exactly one group', () =>
     expect(JSON.stringify(buildHudSnapshot(root, SES))).not.toContain('kingfisher');
   });
 
+  it('AC-64: an open question of another change that the plan names is in one group here', () => {
+    const other = open('Where do stops live?', { change: 'another-change' });
+    expect(decisions()).toMatchObject({ rating: [], pending: [], elsewhere: 1 });
+    write('plan', { decisions: [other] });
+    expect(decisions()).toMatchObject({ pending: [], not_recorded: [], elsewhere: 0 });
+    expect(decisions().rating!.map((row) => row.id)).toEqual([other]);
+  });
+
+  it('AC-64: a choice the spec lists with no source or a lost decision is not recorded', () => {
+    const gone = 'D-01MB8AYYB9GSHNEMSDPKVEWMXC';
+    write('specification', {
+      choices: {
+        none: null,
+        listed: [
+          { choice_id: 'CH-1', text: 'Stops go in the map', source: null },
+          {
+            choice_id: 'CH-2',
+            text: 'Names are short',
+            source: { kind: 'decision', decision_id: gone, option_key: 'a' },
+          },
+          { choice_id: 'CH-3', text: 'Plain words', source: { kind: 'request', quote: 'plain' } },
+        ],
+      },
+    });
+    expect(decisions().not_recorded!.map((row) => [row.key, row.text, row.place])).toEqual([
+      ['spec-CH-1', 'Stops go in the map', 'The spec'],
+      ['spec-CH-2', 'Names are short', 'The spec'],
+    ]);
+    write('plan', { decisions: [gone] });
+    expect(decisions().not_recorded!.map((row) => row.key)).toEqual(['plan-1', 'spec-CH-1']);
+  });
+
   it('AC-69: the snapshot says when the spec made no choice', () => {
     expect(decisions()).not.toHaveProperty('no_choices');
     write('specification', { choices: { none: 'the request settles everything', listed: [] } });
