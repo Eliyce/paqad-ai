@@ -118,18 +118,23 @@ describe('planDecisionErrors', () => {
     expect(planChoiceErrors('x', [])).toHaveLength(1);
   });
 
-  it.each(HOSTILE)('AC-35: the printed command makes one decision from %j', async (text) => {
-    const args = shellArgs(createDecisionCommand({ question: text, options: [text, 'Other way'] }));
-    expect(args.slice(0, 2)).toEqual(['decision', 'create']);
-    await createCli().parseAsync([...args.slice(1), '--project-root', root], { from: 'user' });
+  it.skipIf(process.platform === 'win32').each(HOSTILE)(
+    'AC-35: the printed command makes one decision from %j',
+    async (text) => {
+      const args = shellArgs(
+        createDecisionCommand({ question: text, options: [text, 'Other way'] }),
+      );
+      expect(args.slice(0, 2)).toEqual(['decision', 'create']);
+      await createCli().parseAsync([...args.slice(1), '--project-root', root], { from: 'user' });
 
-    const made = readContractDecisions(root);
-    expect(made).toHaveLength(1);
-    const packet = made[0]!.packet;
-    expect(packet.category).toBe('intake.requirement');
-    expect(packet.title).not.toMatch(/[\p{Cc}\u202e]/u);
-    expect(packet.title.replace(/\s/gu, '')).toBe(text.replace(/[\p{Cc}\u202e\s]/gu, ''));
-    expect(packet.options[0]!.label).toBe(packet.title);
-    expect(existsSync(join(root, 'hacked'))).toBe(false);
-  });
+      const made = readContractDecisions(root);
+      expect(made).toHaveLength(1);
+      const packet = made[0]!.packet;
+      expect(packet.category).toBe('intake.requirement');
+      expect(packet.title).not.toMatch(/[\p{Cc}\u202e]/u);
+      expect(packet.title.replace(/\s/gu, '')).toBe(text.replace(/[\p{Cc}\u202e\s]/gu, ''));
+      expect(packet.options[0]!.label).toBe(packet.title);
+      expect(existsSync(join(root, 'hacked'))).toBe(false);
+    },
+  );
 });

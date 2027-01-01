@@ -18,6 +18,7 @@ import { exportAuditEvents } from '@/audit/index.js';
 import { createDecisionCommand } from '@/cli/commands/decision.js';
 import { createSpecCommand } from '@/cli/commands/spec.js';
 import { createStageCommand } from '@/cli/commands/stage.js';
+import { toPosixPath } from '@/core/path-utils.js';
 import { readPendingContractPacket } from '@/decisions/authoring.js';
 import { recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { featureChangeKey, featureFilePath } from '@/feature-evidence/paths.js';
@@ -331,7 +332,7 @@ describe('a planted choice stops the freeze until a person answers it', () => {
       expect(places.filter((path) => !path.startsWith(bundle) && !path.startsWith(rows))).toEqual(
         [],
       );
-      for (const path of places) expect(tracked).not.toContain(relative(root, path));
+      for (const path of places) expect(tracked).not.toContain(toPosixPath(relative(root, path)));
       expect(sent).not.toContain(marker);
     }
     expect(holders(EARLY_MARKER).every((path) => path.startsWith(rows))).toBe(true);

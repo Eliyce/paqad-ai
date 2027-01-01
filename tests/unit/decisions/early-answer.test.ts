@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createDecisionCommand } from '@/cli/commands/decision.js';
+import { toPosixPath } from '@/core/path-utils.js';
 import { resolvePauseDecision } from '@/dashboard/approvals.js';
 import {
   addWriteInOption,
@@ -79,7 +80,8 @@ describe('with auto on an answer waits for the end of the road', () => {
     readdirSync(join(root, dir), { recursive: true, withFileTypes: true })
       .filter((entry) => entry.isFile())
       .map((entry) => join(entry.parentPath, entry.name))
-      .filter((path) => readFileSync(path, 'utf8').includes(marker));
+      .filter((path) => readFileSync(path, 'utf8').includes(marker))
+      .map(toPosixPath);
 
   async function cli(...args: string[]): Promise<string> {
     const out: string[] = [];
