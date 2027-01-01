@@ -515,6 +515,8 @@ const bodyLineOf = (drawn: RenderNode): RenderElement => {
   return everyElement(body).find((element) => element.type === 'Text')!;
 };
 
+const FOCUSED_BUTTON = 'paqad-decision-D-R';
+
 const RATING_ROW = {
   id: 'D-R',
   category: 'ux-pattern',
@@ -562,7 +564,7 @@ describe('the decision count in the band', () => {
     expect(drawnLines(await $.ui.render(pane('desktop')))).toContain('DECIDED (4)');
   });
 
-  test('AC-74: a decision command changes the open tab and the band, and the shown tab stays', async ($, on) => {
+  test('AC-74: a decision command changes the open tab and the band, and focus and the shown tab stay', async ($, on) => {
     const world = worldOf(on, {
       files: { ...ONBOARDED, [SNAPSHOT]: withChoices({ resolved: 0 }) },
       store: QUIET_STORE(),
@@ -570,6 +572,14 @@ describe('the decision count in the band', () => {
     mock.clock(on, { now: NOW });
     await $.session.start(DESKTOP_START);
     await desktopPane($, ['paqad-tab-decisions']);
+    const focused = await $.ui.mount({
+      plugin: PLUGIN,
+      surface: 'desktop',
+      component: 'Pane',
+      requestId: 'paqad',
+      props: pane('desktop').props,
+    });
+    const openedBefore = [...world.opened];
     const waiting = { ...RATING_ROW, step: undefined, retry: undefined };
     const decided = { ...RATING_ROW, chosen: 'Left', who: 'ai', review: 'not reviewed' };
     const steps: Array<[string, Record<string, unknown>, string, string]> = [
@@ -600,10 +610,19 @@ describe('the decision count in the band', () => {
       world.put(SNAPSHOT, withChoices(decisions, String(10 + index)));
       await $.tool.call({ tool: 'Bash', command: `paqad-ai decision ${verb} D-R` } as never);
       expect(await countOf($)).toBe(`Decisions: ${count}`);
-      const lines = drawnLines(await $.ui.render(pane('desktop')));
+      const tree = await $.ui.render(pane('desktop'));
+      const lines = drawnLines(tree);
       expect(lines).toContain('Which layout?');
       expect(lines).toContain(word);
+      expect(everyElement(tree).map((each) => propsOf(each).alt)).toContain(
+        'Decisions tab is shown',
+      );
+      expect(everyElement(tree).map(keyOf)).toContain(FOCUSED_BUTTON);
+      expect(world.opened).toEqual(openedBefore);
+      expect(world.closedPanes).toEqual([]);
     }
+    await focused.press({ key: FOCUSED_BUTTON });
+    await focused.unmount();
   });
 
   test('AC-72: a question being rated or a choice not recorded makes no sound and never waits for you', async ($, on) => {
