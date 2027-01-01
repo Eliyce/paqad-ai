@@ -11,7 +11,6 @@ import {
   resolvePendingDecision,
   writePendingContractPacket,
 } from '@/decisions/authoring.js';
-import { recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { openFeatureChange, recordChangeConstants } from '@/feature-evidence/stage-ledger.js';
@@ -174,13 +173,13 @@ describe('one question round per change', () => {
 
   it('AC-10, AC-17: with auto on, a question with steps left is not shown in full', () => {
     const root = tempRoot();
-    const dir = openFix(root, 'ses_auto', 'auto', '01JABCDEFGHJKMNPQRSTVWXYZ8');
-    const change = featureChangeKey(dir);
     const earlier = packet(root, 'architecture-path', 'where should reports live', null);
     resolvePendingDecision(root, earlier, 'a', 'reports stay local');
     mkdirSync(join(root, '.paqad/configs'), { recursive: true });
+    writeFileSync(join(root, 'package.json'), '{\n  "name": "x"\n}\n');
     writeFileSync(join(root, '.paqad/configs/decisions.yaml'), 'schema_version: 1\nauto: true\n');
-    recordAutoAtStart(root, change);
+    const dir = openFix(root, 'ses_auto', 'auto', '01JABCDEFGHJKMNPQRSTVWXYZ8');
+    const change = featureChangeKey(dir);
     const { id } = createPendingDecision(root, {
       category: 'workflow-or-tool',
       title: 'where should reports live',
