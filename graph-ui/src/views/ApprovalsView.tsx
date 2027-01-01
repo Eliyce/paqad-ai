@@ -46,7 +46,7 @@ function WinCard({ title }: { title: string }) {
   );
 }
 
-function PauseCard({
+export function PauseCard({
   item,
   onResolved,
 }: {
