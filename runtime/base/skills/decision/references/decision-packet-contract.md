@@ -51,6 +51,21 @@ The resolved packet is the pending packet plus:
 }
 ```
 
+## Road
+
+1. Open the packet and check the earlier answers.
+2. Rate it. An option under 4 stars is improved by one agent and rated again by another.
+3. A person answers, or auto does after the last check.
+4. The plan and the spec name the answer as the source of the choice: `D-<id>, <option key>`.
+   The other two sources are quoted words of the request and a rule id. No message lets an
+   agent settle a choice without a source.
+5. Before the freeze, `paqad-choice-finder` searches the spec for choices nobody decided.
+   Each one becomes a packet and is asked in one second round.
+
+An option may hold `spec_edits`: `{ "heading", "before", "after" }` for each spec line it
+changes. The answer writes exactly those lines and the line that names the decision, so
+never copy them into the spec by hand.
+
 ## Rules
 
 - **Never hand-write the id.** `create.mjs` mints `D-<ULID>`; a sequential

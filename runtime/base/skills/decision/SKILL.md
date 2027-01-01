@@ -33,6 +33,15 @@ This is the _contract_ packet: distinct from the rich `DecisionPacket`
 (`src/planning/decision-packet.ts`) that the automated intake / reuse pipeline
 mints and consumes. See `references/decision-packet-contract.md`.
 
+**Every choice has a source.** A plan or a spec names one for each choice: a decision id
+with its option key, quoted words of the request, or a rule id. A choice with none of them
+becomes a packet, also a technical one. No message lets an agent settle it without a source,
+not "settle choices yourself" and not auto. The road of a packet is always the same: open,
+check earlier answers, rate, improve and rate again while an option is under 4 stars, last
+check in auto, then the answer by a person or by auto. Before the spec is frozen a separate
+agent, `paqad-choice-finder`, searches it for choices nobody decided; each one it finds
+walks this road in one second question round.
+
 ## Use This When
 
 - A choice falls into a Decision Pause category and you must record it before
@@ -84,7 +93,7 @@ mints and consumes. See `references/decision-packet-contract.md`.
    paqad-ai decision suggest <id> --none --reason <text>
    ```
 
-4. **Rate.** A question with agent-worded options is not asked until it has stars. When the output has `score_check`, the rater runs `paqad-ai decision rate-brief <id>`. It prints the question, the options, the 12 lenses with 5 checks each and the file format, and nothing about earlier stars, history or the bar. For each lens give the evidence and the reason first, then the answers: `yes`, `no` or `not applicable`. Hand the file over:
+4. **Rate.** A question with agent-worded options is not asked until it has stars. When the output has `score_check`, the rater runs `paqad-ai decision rate-brief <id>`. It prints the question, the options, every lens with its checks and the file format, and nothing about earlier stars, history or the bar. For each lens give the evidence and the reason first, then the answers: `yes`, `no` or `not applicable`. Hand the file over:
 
    ```bash
    paqad-ai decision score <id> <ratings-file>

@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-25T15:58:22.734Z",
+  "generated_at": "2027-01-01T12:23:29.692Z",
   "capabilities": {
     "rule-scripts": {
-      "digest": "a102c43307f37d83dc55698fa060ab1723e15bcff37aecfc4d65cae6310c7fe3",
+      "digest": "b7ae624f09d787742549f637eaecbc8a94d0ab2382a9b85a690060a93b18b5e8",
       "policy_version": 1,
       "record_version": 1
     }

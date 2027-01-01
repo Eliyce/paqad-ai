@@ -1,6 +1,6 @@
 schema_version: 1
-generated_at: 2026-11-25T15:58:22.734Z
-rule_files_hash: sha256-d0bdde7fdc97cce7cedd497696e4242b3978d06babfc1fdd3ec5c1d8a17cd02f
+generated_at: 2027-01-01T12:23:29.691Z
+rule_files_hash: sha256-bfefe29dbf8f2d4c1266129b3aa43bc83b1564017981078cd754ecbfbd72a943
 rules:
   - id: RL-6740
     source: docs/instructions/rules/_shared/canonical-docs.md
@@ -1595,8 +1595,8 @@ rules:
     scripts: []
   - id: RL-496d
     source: docs/instructions/rules/coding/feature-development.md
-    text: Detect implicit choices the ticket leaves open and resolve them priors-first, then rules-second, then ask. Auto-resolved decisions must be surfaced for confirmation per `process.intake_decisions.confirm_auto_resolutions`; never bypass the user silently.
-    text_hash: 8f3eadde39ac994f0215d31fbf5372a0dc9f8f559eac81eaa671298c76264608
+    text: 'Detect implicit choices the ticket leaves open and give each one a source: an earlier decision, quoted words of the request, or a project rule. A choice with no source becomes a decision packet and walks the whole road (earlier answers, rating, improving, the answer). No message lets an agent settle one, not "settle choices yourself" and not auto. Auto-resolved decisions must be surfaced for confirmation per `process.intake_decisions.confirm_auto_resolutions`.'
+    text_hash: 45c7680438b6e431b888a0130afea92aa79149dfbd38b401ee798f6bfac92e64
     verifiability:
       kind: unverifiable
       reason: Priors-then-rules-then-ask resolution is a workflow procedure.
@@ -1647,6 +1647,14 @@ rules:
       reason: Producing an implementation sequence is a workflow procedure.
     enforced_by: []
     scripts: []
+  - id: RL-6d1f
+    source: docs/instructions/rules/coding/feature-development.md
+    text: "List every choice the plan makes under `choices`, technical ones too, each with its source: a decision id with its option key, quoted words of the request, or a rule id. Save the request text with `paqad-ai stage start planning --request-file <file>` so that words can be quoted."
+    text_hash: 691564d8a4d189a14b594b7fc9f2848afbd14e5489d4e36b308720eb8aca27de
+    verifiability:
+      kind: heuristic
+    enforced_by: []
+    scripts: []
   - id: RL-73a4
     source: docs/instructions/rules/coding/feature-development.md
     text: "Compile the plan into the feature bundle with `paqad-ai plan compile <plan-template.json>`: it writes the rigid `plan.json` into the active feature's bundle (`.paqad/ledger/feature-evidence/<change>/plan.json`) — the durable planning artifact. **Always include the change's `title` (with its ticket ref, e.g. `fix(PROJ-403): …`) in the plan template**: a change opened by a bare `paqad:stage planning start` is minted as the generic `change-<ULID>`, and the titled compile is what renames the bundle to its descriptive `[<issue>-]<slug>-<ULID>` name. End the planning stage against **that** file (`paqad:stage planning end -- <path-to-plan.json>`, or `paqad-ai stage end planning --artifact <path-to-plan.json>`) — the compile prints the (possibly renamed) path to use. Do **not** hand-write the plan to `.paqad/plans/*` or any other location: only the bundle's `plan.json` is the artifact, and a stage-end pointing anywhere else records inconclusive."
@@ -1695,6 +1703,14 @@ rules:
     verifiability:
       kind: unverifiable
       reason: Spec-before-implementation is enforced by the stage-evidence gate, not a static code rule.
+    enforced_by: []
+    scripts: []
+  - id: RL-b477
+    source: docs/instructions/rules/coding/feature-development.md
+    text: "On every lane the spec lists each choice it makes as `- CH-n: <choice>. Source: <source>.`, or holds one `No choices: <why>` line. Before the freeze a separate agent, `paqad-choice-finder`, searches the spec for choices nobody decided. Each one it finds is rated and asked in one second question round, and its answer writes the spec lines. Without separate agents the writer searches and a person confirms the list with the sign-off."
+    text_hash: 3b4b8e446d04908dc98b558e37f7f1d2f3463802b5ad68a52b26539950d00a09
+    verifiability:
+      kind: heuristic
     enforced_by: []
     scripts: []
   - id: RL-0ca2

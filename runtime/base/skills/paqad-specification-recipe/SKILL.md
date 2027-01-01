@@ -29,7 +29,10 @@ You are the paqad stage agent for this stage. Your injected copy is the truth fo
 5. Write one flat criterion per outcome: `- AC-N: Given ..., when ..., then ... (proof: automated|manual|visual).` Keep ids stable and never reuse a removed id.
 6. Walk each edge case category against the request: empty, stale, loading, retry, permission, concurrency, rollback, integration, overflow, state-skip. Keep only cases that change behaviour, docs or tests, and tie each to what absorbs it.
 7. Ask the owner every open question in one round with `paqad-ai spec pipeline round`.
-8. Freeze with `paqad-ai spec freeze`. It runs the `check-spec.mjs` check itself beside the quality review and refuses a spec that fails, printing the errors.
+8. List every choice the spec makes under `## Choices`, technical ones too: `- CH-N: <choice>. Source: <source>.` The source is a decision id with its option key (`D-<id>, <key>`), quoted words of the request (`request, "<words>"`) or a rule id. With nothing to list, write one line: `No choices: <why>`. No message lets you settle a choice without a source, not "settle choices yourself" and not auto.
+9. Freeze with `paqad-ai spec freeze`. It runs the `check-spec.mjs` check itself beside the quality review and refuses a spec that fails, printing the errors.
+
+10. When the freeze says the search for choices is due, return `Status: NEEDS_CONTEXT` naming `paqad-choice-finder`. The main session starts it. Each choice it finds is rated and asked in one second round, and the answer writes its spec lines. Then freeze again. Any other edit after the search needs a new search of those lines.
 
 ## Read This Path
 
@@ -43,4 +46,4 @@ You are the paqad stage agent for this stage. Your injected copy is the truth fo
 
 ## Escalate / Stop Conditions
 
-- A question only a person can answer: put it in the spec round. A recipe never resolves a business choice.
+- A choice with no source: put it in the spec round. A recipe never resolves a choice.
