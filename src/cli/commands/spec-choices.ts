@@ -7,7 +7,7 @@ import { explicitSessionHint, resolveSessionId } from '@/rag-ledger/session.js';
 import { currentFeature } from '@/feature-evidence/stage-ledger.js';
 import { assertNotChoiceFinder } from '@/decisions/rating-agents.js';
 import { askChoice, askForm } from '@/spec/asked-lines.js';
-import { askLostChoices, recoverAnswers } from '@/spec/answer-lines.js';
+import { askLostChoices, recoverAnswers, withSpecLock } from '@/spec/answer-lines.js';
 import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
 
@@ -26,7 +26,8 @@ function run(options: ChoicesOptions, action: (dirName: string) => unknown): voi
     if (dirName === null) {
       throw new Error('No active change. Run `paqad-ai stage start planning` first.');
     }
-    console.log(JSON.stringify(action(dirName), null, 2));
+    const result = withSpecLock(options.projectRoot, () => action(dirName));
+    console.log(JSON.stringify(result, null, 2));
   } catch (error) {
     console.error((error as Error).message);
     process.exitCode = 1;

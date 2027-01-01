@@ -90,32 +90,37 @@ function settleJournal(projectRoot: string, path: string): void {
   rmSync(path);
 }
 
-function withSpecLock<T>(projectRoot: string, action: () => T): T {
+export function withSpecLock<T>(projectRoot: string, action: () => T): T {
   const dir = join(projectRoot, JOURNAL_DIR);
   mkdirSync(dir, { recursive: true });
   return withFileLockSync(join(dir, '.lock'), action);
 }
 
-export function recoverAnswers(projectRoot: string): void {
+function journalPaths(projectRoot: string): string[] {
   const dir = join(projectRoot, JOURNAL_DIR);
-  if (existsSync(dir)) {
-    withSpecLock(projectRoot, () => {
-      for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json'))) {
-        settleJournal(projectRoot, join(dir, name));
-      }
-    });
-  }
-  for (const dirName of listFeatureDirs(projectRoot)) releaseWaiting(projectRoot, dirName);
+  return existsSync(dir)
+    ? readdirSync(dir)
+        .filter((name) => name.endsWith('.json'))
+        .map((name) => join(dir, name))
+    : [];
 }
 
-function releaseWaiting(projectRoot: string, dirName: string): void {
+export function recoverAnswers(projectRoot: string): void {
   const isReleased = ({ waits_for: id }: FoundChoice): boolean => {
     const state = id === null ? undefined : decisionFact(projectRoot, id)?.state;
     return state === 'answered' || state === 'overruled';
   };
-  if (!readChoiceRecord(projectRoot, dirName)?.found.some(isReleased)) return;
-  if (readFeatureSpecification(projectRoot, dirName)?.frozen) return;
-  askFound(projectRoot, dirName, isReleased);
+  const waiting = (): string[] =>
+    listFeatureDirs(projectRoot).filter(
+      (dirName) =>
+        readChoiceRecord(projectRoot, dirName)?.found.some(isReleased) &&
+        !readFeatureSpecification(projectRoot, dirName)?.frozen,
+    );
+  if (journalPaths(projectRoot).length === 0 && waiting().length === 0) return;
+  withSpecLock(projectRoot, () => {
+    for (const path of journalPaths(projectRoot)) settleJournal(projectRoot, path);
+    for (const dirName of waiting()) askFound(projectRoot, dirName, isReleased);
+  });
 }
 
 function specAfter(markdown: string, change: SpecLineChange, record: ChoiceRecord | null): string {
