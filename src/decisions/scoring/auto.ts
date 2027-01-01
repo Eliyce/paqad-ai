@@ -6,9 +6,10 @@ import { resolveFrameworkConfig } from '@/core/framework-config.js';
 import type { PendingContractDecision } from '@/decisions/authoring.js';
 
 import { independenceOf } from './agent-roles.js';
-import { STAR_BAR } from './lenses.js';
+import { PRIVACY_LENSES, STAR_BAR } from './lenses.js';
 import { retryStatus } from './retries.js';
 import { evaluateSensitive } from './sensitive.js';
+import type { PacketScores } from './types.js';
 
 export const AUTO_SNAPSHOT_FILE = join(PATHS.EVIDENCE_LEDGER_DIR, 'decision-auto.json');
 
@@ -65,6 +66,12 @@ function belowBarReason(packet: PendingContractDecision, stars: number): string 
   return `The best option has ${stars} stars ${rated}, below the bar of ${STAR_BAR}.${end}`;
 }
 
+function ratedOnPrivacy(scores: PacketScores): boolean {
+  return Object.values(scores).every((option) =>
+    PRIVACY_LENSES.every((number) => option.lenses.some((entry) => entry.lens === number)),
+  );
+}
+
 const refuse = (reason: string): AutoVerdict => ({ eligible: false, reason });
 
 export function autoEligibility(
@@ -94,6 +101,11 @@ export function autoEligibility(
   }
   if (packet.sensitive?.sensitive === true) {
     return refuse('The question is sensitive, so only a person answers.');
+  }
+  if (!ratedOnPrivacy(packet.scores)) {
+    return refuse(
+      'This rating was made before the two privacy points existed, so a person answers.',
+    );
   }
   const independence = independenceOf(packet);
   if (!independence.independent) {
