@@ -72,7 +72,7 @@ describe('score_check on a packet', () => {
   it('AC-1 demands the step on a scored question and ignores the agent recommendation', () => {
     const id = open();
     const packet = readPendingContractPacket(root, id)!;
-    expect(packet.score_check).toEqual({ status: 'required', lens_version: '1' });
+    expect(packet.score_check).toEqual({ status: 'required', lens_version: '2' });
     expect(packet.recommendation).toBeNull();
   });
 
@@ -91,7 +91,7 @@ describe('score_check on a packet', () => {
     expect(() => scoreDecision(root, fixed, fullFile())).toThrow(/fixed questions/);
   });
 
-  it('AC-6 AC-14 writes stars, ordering, the recommendation and all 12 lens results per option', () => {
+  it('AC-6 AC-14 writes stars, ordering, the recommendation and all 13 lens results per option', () => {
     const id = open();
     const outcome = rate(id, fullFile());
     expect(outcome.rated).toBe(true);
@@ -99,13 +99,13 @@ describe('score_check on a packet', () => {
     const packet = readPendingContractPacket(root, id)!;
     expect(packet.options.map((entry) => entry.option_key)).toEqual(['inline', 'ledger']);
     expect(Object.keys(packet.scores!)).toEqual(['inline', 'ledger']);
-    for (const score of Object.values(packet.scores!)) expect(score.lenses).toHaveLength(12);
+    for (const score of Object.values(packet.scores!)) expect(score.lenses).toHaveLength(13);
     expect(packet.scores!.inline.stars).toBe(5);
     expect(packet.scores!.ledger.stars).toBe(4);
     expect(packet.scores!.ledger.lenses.find((l) => l.lens === 4)!.answers[4]).toBe('no');
     expect(packet.leaves_behind!.ledger.net).toBe(4);
     expect(packet.retries!.count).toBe(0);
-    expect(packet.score_check).toEqual({ status: 'done', lens_version: '1' });
+    expect(packet.score_check).toEqual({ status: 'done', lens_version: '2' });
     expect(packet.undo_class).toMatchObject({
       class: 'costly',
       rule: 'default for architecture-path',
@@ -186,7 +186,7 @@ describe('score_check on a packet', () => {
     expect(() => rate(id, effort)).toThrow(/argues from build effort/);
     const missing = fullFile();
     missing.options[0].lenses.pop();
-    expect(() => rate(id, missing)).toThrow(/Lens 12 has no rating/);
+    expect(() => rate(id, missing)).toThrow(/Lens 14 has no rating/);
     expect(() => rate(id, scoreFile(option('inline'), option('ghost')))).toThrow(
       /not one of the question's options/,
     );
@@ -450,6 +450,6 @@ describe('score_check on a packet', () => {
     process.exitCode = 0;
     mkdirSync(join(root, 'unused'), { recursive: true });
     expect(FILE_EVIDENCE.kind).toBe('file');
-    expect(allLenses()).toHaveLength(12);
+    expect(allLenses()).toHaveLength(13);
   });
 });

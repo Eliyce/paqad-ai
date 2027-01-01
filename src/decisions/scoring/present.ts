@@ -1,6 +1,6 @@
 import { currentDisplayName } from '@/bundle/current.js';
 
-import { LENSES, STAR_BAR, lensByNumber } from './lenses.js';
+import { READABLE_LENSES, STAR_BAR, lensByNumber } from './lenses.js';
 import { OPTION_NAME_MAX, QUESTION_MAX, STAR_LINE_TEXT_MAX, lengthOf, starLine } from './limits.js';
 import { recommendedByLabel, smallTag } from './recommended-by.js';
 import { MAX_RETRIES } from './retries.js';
@@ -56,7 +56,7 @@ function clip(text: string, limit: number): string {
 
 export function differingLenses(scores: PacketScores): number[] {
   const options = Object.values(scores);
-  return LENSES.map((lens) => lens.number).filter((number) => {
+  return READABLE_LENSES.map((lens) => lens.number).filter((number) => {
     const seen = new Set(
       options.map((option) => {
         const entry = option.lenses.find((item) => item.lens === number);
@@ -113,7 +113,7 @@ export function presentRated(
     };
   });
   const differing = differingLenses(scores);
-  const rated = LENSES.filter((lens) =>
+  const rated = READABLE_LENSES.filter((lens) =>
     Object.values(scores).some((option) =>
       option.lenses.some((entry) => entry.lens === lens.number && entry.applicable),
     ),

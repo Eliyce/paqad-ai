@@ -117,7 +117,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
       for (const word of ['stars', 'retry', 'history', 'recommend', 'trade_off', 'the bar']) {
         expect(printed, word).not.toContain(word);
       }
-      expect(brief.lenses).toHaveLength(12);
+      expect(brief.lenses).toHaveLength(13);
       expect(brief.file_format).toBeDefined();
       expect(brief.options.map((entry) => entry.option_key)).toEqual(
         [...brief.options.map((entry) => entry.option_key)].sort(),

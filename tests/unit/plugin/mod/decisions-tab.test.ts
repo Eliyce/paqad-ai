@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { LENSES } from '../../../../src/decisions/scoring/lenses.ts';
+import { READABLE_LENSES } from '../../../../src/decisions/scoring/lenses.ts';
 import { lensScoreFor, scoreOption } from '../../../../src/decisions/scoring/score.ts';
 import { runPaqadCommand } from '../../../../runtime/claude-plugin/mod/commands.ts';
 import { DECISION_LENSES } from '../../../../runtime/claude-plugin/mod/decision-lenses.ts';
@@ -200,8 +200,8 @@ describe('the opened decision reads only its packet', () => {
       { id: 'D-1', who: 'ai', review: 'not reviewed' },
       'rated',
     );
-    expect(opened.headline).toBe('Lowest of 12 scores: 3 of 5');
-    expect(opened.counts).toBe('11 at 5, 0 at 4, 0 do not apply');
+    expect(opened.headline).toBe('Lowest of 13 scores: 3 of 5');
+    expect(opened.counts).toBe('12 at 5, 0 at 4, 0 do not apply');
     expect(opened.retries).toBe('Retries: 2');
     expect(opened.who).toContain('(AI)');
     expect(opened.review).toBe('Not reviewed by a person yet');
@@ -244,13 +244,14 @@ describe('the opened decision reads only its packet', () => {
   });
 
   it('keeps the lens words in step with the scoring lenses', () => {
-    for (const lens of LENSES) {
+    expect(Object.keys(DECISION_LENSES)).toHaveLength(READABLE_LENSES.length);
+    for (const lens of READABLE_LENSES) {
       expect(DECISION_LENSES[lens.number]?.name).toBe(lens.name);
       for (const check of lens.checks) {
         expect(DECISION_LENSES[lens.number]?.checks[check.id]).toBe(check.text);
       }
     }
-    expect(lensScoreFor(LENSES[0]!, ['yes', 'yes', 'yes', 'yes', 'yes'])).toBe(5);
+    expect(lensScoreFor(READABLE_LENSES[0]!, ['yes', 'yes', 'yes', 'yes', 'yes'])).toBe(5);
   });
 });
 

@@ -13,21 +13,35 @@ import {
 
 import { allLenses, lensRating } from './fixtures.js';
 
-describe('the 12 lenses', () => {
-  it('holds 12 lenses of exactly 5 checks each', () => {
-    expect(LENSES).toHaveLength(12);
+describe('the lenses', () => {
+  it('AC-23 asks points 1 to 11, 13 and 14, of exactly 5 checks each', () => {
+    expect(LENSES.map((lens) => lens.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14]);
     for (const lens of LENSES) expect(lens.checks).toHaveLength(5);
   });
 
   it('marks the must checks exactly as the design lists them', () => {
     const musts = LENSES.flatMap((lens) => lens.checks.filter((c) => c.must).map((c) => c.id));
-    expect(musts).toEqual(['1.1', '1.2', '8.1', '8.2', '9.1', '9.2', '11.1', '12.1']);
+    expect(musts).toEqual([
+      '1.1',
+      '1.2',
+      '8.1',
+      '8.2',
+      '9.1',
+      '9.2',
+      '11.1',
+      '13.1',
+      '13.2',
+      '14.1',
+      '14.2',
+    ]);
   });
 
-  it('answers check 4.5 by script and lets lenses 1, 8, 9 and 12 never be not applicable', () => {
+  it('answers check 4.5 by script and AC-24 lets lenses 1, 8, 9, 13 and 14 never be not applicable', () => {
     const scripted = LENSES.flatMap((lens) => lens.checks.filter((c) => c.scriptAnswered));
     expect(scripted.map((c) => c.id)).toEqual(['4.5']);
-    expect(LENSES.filter((l) => l.neverNotApplicable).map((l) => l.number)).toEqual([1, 8, 9, 12]);
+    expect(LENSES.filter((l) => l.neverNotApplicable).map((l) => l.number)).toEqual([
+      1, 8, 9, 13, 14,
+    ]);
   });
 });
 
@@ -73,8 +87,8 @@ describe('AC-1 a lens score is its yes count and an option takes its lowest lens
     expect(rated.stars).toBe(5);
   });
 
-  it('refuses not applicable on lenses 1, 8, 9 and 12', () => {
-    for (const lens of [1, 8, 9, 12]) {
+  it('refuses not applicable on lenses 1, 8, 9, 13 and 14', () => {
+    for (const lens of [1, 8, 9, 13, 14]) {
       expect(() => buildLensScore({ lens, applicable: false, reason: 'No.' }, 'yes')).toThrow(
         /never be marked not applicable/,
       );

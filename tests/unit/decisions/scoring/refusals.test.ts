@@ -58,7 +58,7 @@ describe('AC-25 the thirteen refusals each stop one thing', () => {
     const id = open('Where do results live one?');
     const noLens = scoreFile(option('inline'), option('ledger'));
     noLens.options[0].lenses.pop();
-    expect(() => rate(id, noLens)).toThrow(/Lens 12 has no rating/);
+    expect(() => rate(id, noLens)).toThrow(/Lens 14 has no rating/);
     const noCheck = scoreFile(option('inline'), option('ledger'));
     noCheck.options[0].lenses[0].answers = ['yes', 'yes'];
     expect(() => rate(id, noCheck)).toThrow();

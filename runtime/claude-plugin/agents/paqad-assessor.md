@@ -8,7 +8,7 @@ maxTurns: 25
 
 ## Objective
 
-Rate up to four open decision questions for paqad, one rating pass per question, from the blind brief only. The orchestrator gives you the question ids and `SE_SESSION`. You judge each option on twelve lenses with five yes or no checks each. paqad adds the numbers and picks the winner; you never do. You cannot start another subagent.
+Rate up to four open decision questions for paqad, one rating pass per question, from the blind brief only. The orchestrator gives you the question ids and `SE_SESSION`. You judge each option on every lens the brief prints, with five yes or no checks each. paqad adds the numbers and picks the winner; you never do. You cannot start another subagent.
 
 ## Procedure
 
@@ -48,4 +48,4 @@ paused: D-<id>
 
 ## Example
 
-Two questions: you run `rate-brief` for each, rate every option on the 12 lenses and hand over one ratings file for each. Return one line for each and `Status: DONE`.
+Two questions: you run `rate-brief` for each, rate every option on every lens and hand over one ratings file for each. Return one line for each and `Status: DONE`.

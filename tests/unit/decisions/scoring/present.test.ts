@@ -70,11 +70,11 @@ describe('AC-10 AC-11 AC-12 the printed question', () => {
   it('prints the exact paqad line, with retries when there were some', () => {
     const packet = packetWith({ a: {}, b: ONE_MISS });
     expect(presentRated(packet, { displayName: 'paqad' })!.header).toBe(
-      '\u25b8 paqad rated these on 12 points. They differ on 1.',
+      '\u25b8 paqad rated these on 13 points. They differ on 1.',
     );
     const retried = { ...packet, retries: { count: 2, rounds: [], replaced: [] } };
     expect(presentRated(retried, { displayName: 'paqad' })!.header).toBe(
-      '\u25b8 paqad rated these on 12 points after 2 retries. They differ on 1.',
+      '\u25b8 paqad rated these on 13 points after 2 retries. They differ on 1.',
     );
   });
 
@@ -197,7 +197,7 @@ describe('AC-1 AC-13 check prints the score step, then the starred question', ()
     expect((asked.question.options as { label: string }[])[0].label).toBe(
       'In the ledger (Recommended by paqad)',
     );
-    expect(asked.question.header).toMatch(/rated these on 12 points/);
+    expect(asked.question.header).toMatch(/rated these on 13 points/);
     expect(readPendingContractPacket(root, result.id)!.score_check!.status).toBe('done');
   });
 

@@ -1,11 +1,14 @@
 import { readPendingContractPacket } from '@/decisions/authoring.js';
 import { recordRatingAgentStart } from '@/decisions/rating-agents.js';
 import { improveDecision } from '@/decisions/scoring/improve.js';
+import { LENSES } from '@/decisions/scoring/lenses.js';
+import { buildLensScore, summarize } from '@/decisions/scoring/score.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 import type {
   CheckAnswer,
   LensRatingInput,
   OptionRatingInput,
+  OptionScore,
   ScoreFileInput,
 } from '@/decisions/scoring/types.js';
 
@@ -28,10 +31,17 @@ export function lensRating(
 }
 
 export function allLenses(overrides: Record<number, Partial<LensRatingInput>> = {}) {
-  return Array.from({ length: 12 }, (_, index) => {
-    const lens = index + 1;
-    return lensRating(lens, 'all-yes', overrides[lens]);
-  });
+  return LENSES.map(({ number }) => lensRating(number, 'all-yes', overrides[number]));
+}
+
+export function oldOptionScore(
+  overrides: Record<number, Partial<LensRatingInput>> = {},
+): OptionScore {
+  return summarize(
+    Array.from({ length: 12 }, (_, index) =>
+      buildLensScore(lensRating(index + 1, 'all-yes', overrides[index + 1]), 'yes'),
+    ),
+  );
 }
 
 export function option(

@@ -1,6 +1,6 @@
 import { isSensitivePath } from '@/planning/slicing.js';
 
-import { lensByNumber } from './lenses.js';
+import { PRIVACY_LENSES, lensByNumber } from './lenses.js';
 import type { PacketScores, PacketSensitive, UndoClass } from './types.js';
 
 export const SENSITIVE_ROWS = [
@@ -23,8 +23,8 @@ const AGENT_POWER_CATEGORIES = [
 const PERSONAL_DATA_CATEGORIES = ['analytics.pii_consent'];
 const QUALITY_BAR_CATEGORIES = ['quality.ratchet_exception', 'delivery.ci_red', 'rules.proposal'];
 const IRREVERSIBLE_PLAN_FLAGS = ['data-migration', 'schema-change', 'breaking-change'];
-const MONEY_CHECKS = ['4.1', '12.4'];
-const SECURITY_LENSES = [8, 9, 12];
+const MONEY_CHECKS = ['4.1', '12.4', '14.3'];
+const SECURITY_LENSES = [8, 9, 12, ...PRIVACY_LENSES];
 
 export interface SensitiveInput {
   category: string;

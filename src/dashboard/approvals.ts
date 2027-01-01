@@ -7,7 +7,7 @@ import { recordSuggestionOutcome } from '@/decision-reuse/index.js';
 import { alreadyAnsweredMessage, readPendingContractPacket } from '@/decisions/authoring.js';
 import { withPacketLock } from '@/decisions/scoring/packet-lock.js';
 import { stepLeft } from '@/decisions/scoring/road.js';
-import { LENSES } from '@/decisions/scoring/lenses.js';
+import { lensByNumber } from '@/decisions/scoring/lenses.js';
 import { rankOptions } from '@/decisions/scoring/order.js';
 import {
   cardLensNumbers,
@@ -128,7 +128,7 @@ function ratingOf(
 
 function compareRows(packet: DecisionPacket, scores: PacketScores): ApprovalsCompareRow[] {
   return cardLensNumbers(scores, differingLenses(scores)).map((number) => ({
-    lens: LENSES.find((lens) => lens.number === number)?.name ?? `Lens ${number}`,
+    lens: lensByNumber(number)?.name ?? `Lens ${number}`,
     cells: packet.options
       .filter((option) => scores[option.option_key])
       .map((option) => {
