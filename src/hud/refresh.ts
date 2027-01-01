@@ -16,7 +16,7 @@ export const HUD_REFRESH_VERBS: readonly string[] = [
   'stage',
   'plan compile',
   'spec pipeline experts',
-  'spec choices record',
+  'spec choices',
   'spec freeze',
   'review record',
   'checks run',
