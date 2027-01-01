@@ -17,7 +17,8 @@ import { LENS_VERSION, STAR_BAR } from './lenses.js';
 import { rankOptions, type RankableOption } from './order.js';
 import { resultingOptions } from './improvement.js';
 import { withPacketLock } from './packet-lock.js';
-import { firstRound, nextRound, retryStatus, type RetryStatus } from './retries.js';
+import { canRateAgain } from './rate-again.js';
+import { firstRound, nextRound, replaceRound, retryStatus, type RetryStatus } from './retries.js';
 import { recommendedByLabel } from './recommended-by.js';
 import { MAX_REFUSED_ATTEMPTS, isUnscoredCategory } from './score-check-state.js';
 import { NotYetRefusal, ScoringRefusal, scoreOption, weakestPointText } from './score.js';
@@ -43,6 +44,13 @@ export {
   scoreCheckOnOpen,
   scoreCheckRefusal,
 } from './score-check-state.js';
+
+class MissingIdRefusal extends NotYetRefusal {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MissingIdRefusal';
+  }
+}
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 5;
@@ -203,6 +211,23 @@ function assertNotAnotherRole(packet: PendingContractDecision): void {
   }
 }
 
+const RATE_AGAIN_NEXT = 'Start a new paqad-assessor, so the start hook gives it an id.';
+
+function assertMayRateAgain(packet: PendingContractDecision, raterId: string | undefined): void {
+  if (!raterId) {
+    throw new MissingIdRefusal(
+      (packet.retries?.refused_without_id ?? 0) + 1 >= MAX_REFUSED_ATTEMPTS
+        ? 'This question cannot be rated without a recorded agent id. That was the last try, so a person answers it.'
+        : `This question cannot be rated without a recorded agent id. ${RATE_AGAIN_NEXT}`,
+    );
+  }
+  if (agentRoles(packet).rated.includes(raterId)) {
+    throw new NotYetRefusal(
+      `This question cannot be rated by this agent. A different agent has to rate it. ${RATE_AGAIN_NEXT}`,
+    );
+  }
+}
+
 function assertMayRate(packet: PendingContractDecision): void {
   const status = retryStatus(packet.scores, packet.retries);
   if (status.belowBar.length === 0) {
@@ -248,7 +273,9 @@ function applyRating(
   const wanted = new Set(resulting.map((entry) => entry.option_key));
   const raterId = provenAgentId(projectRoot, 'assessor');
   assertNotAnotherRole(packet);
-  if (retrying) assertMayRate(packet);
+  const again = canRateAgain(projectRoot, packet);
+  if (again) assertMayRateAgain(packet, raterId);
+  else if (retrying) assertMayRate(packet);
   for (const input of inputs) {
     if (typeof input.option_key !== 'string' || input.option_key.trim() === '') {
       throw new ScoringRefusal('An option in the rating has no option_key.');
@@ -322,19 +349,25 @@ function applyRating(
     changed[entry.option_key] = entry.note ?? 'The label or description differs.';
   }
 
-  const round = retrying
-    ? nextRound(
+  const round = again
+    ? replaceRound(
         packet.scores as PacketScores,
         packet.retries ?? firstRound(packet.scores as PacketScores).retries,
-        {
-          scores,
-          changedKeys,
-          changed,
-          replaced,
-          labelOf: (key) => labels.get(key) ?? key,
-        },
+        scores,
       )
-    : firstRound(scores);
+    : retrying
+      ? nextRound(
+          packet.scores as PacketScores,
+          packet.retries ?? firstRound(packet.scores as PacketScores).retries,
+          {
+            scores,
+            changedKeys,
+            changed,
+            replaced,
+            labelOf: (key) => labels.get(key) ?? key,
+          },
+        )
+      : firstRound(scores);
 
   const leaves: PacketLeavesBehind = Object.fromEntries(counts);
   const undo = new Map(
@@ -478,6 +511,13 @@ function rateLocked(
     writePendingContractPacket(projectRoot, rated);
     return scoreOutcomeFor(rated);
   } catch (error) {
+    if (error instanceof MissingIdRefusal) {
+      const retries = packet.retries as PacketRetries;
+      writePendingContractPacket(projectRoot, {
+        ...packet,
+        retries: { ...retries, refused_without_id: (retries.refused_without_id ?? 0) + 1 },
+      });
+    }
     if (error instanceof NotYetRefusal) throw error;
     if (error instanceof ScoringRefusal) {
       const refusals = (packet.score_check?.refusals ?? 0) + 1;

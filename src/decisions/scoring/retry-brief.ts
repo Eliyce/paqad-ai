@@ -25,6 +25,7 @@ export interface BriefRound {
   round: number;
   changed: Record<string, string>;
   options: BriefOption[];
+  replaced?: true;
 }
 
 export interface RetryBrief {
@@ -134,6 +135,7 @@ export function retryBrief(projectRoot: string, id: string): RetryBrief {
       round: round.round,
       changed: round.changed,
       options: optionRows(round.scores, labels),
+      ...(round.replaced ? { replaced: true as const } : {}),
     })),
     replaced: (packet.retries?.replaced ?? []).map((entry) => ({
       option_key: entry.option_key,

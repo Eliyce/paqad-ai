@@ -2,6 +2,7 @@ import { readPendingContractPacket } from '@/decisions/authoring.js';
 
 import { LENSES } from './lenses.js';
 import { resultingOptions } from './improvement.js';
+import { canRateAgain } from './rate-again.js';
 import { isUnscoredCategory } from './score-check-state.js';
 
 export interface RateBriefOption {
@@ -63,7 +64,11 @@ export function rateBrief(projectRoot: string, id: string): RateBrief {
   if (isUnscoredCategory(packet.category)) {
     throw new Error(`${id} is a fixed question. It gets no rating.`);
   }
-  if (packet.scores !== undefined && packet.improvement?.status !== 'waiting') {
+  if (
+    packet.scores !== undefined &&
+    packet.improvement?.status !== 'waiting' &&
+    !canRateAgain(projectRoot, packet)
+  ) {
     throw new Error(
       `${id} has nothing waiting to be rated. The improver saves a new improvement first.`,
     );

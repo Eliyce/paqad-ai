@@ -103,6 +103,7 @@ export interface RetryRound {
   scores: PacketScores;
   changed: Record<string, string>;
   held?: HeldLens[];
+  replaced?: true;
 }
 
 export interface ImprovedOption {
@@ -144,6 +145,8 @@ export interface PacketRetries {
   raters?: string[];
   adjudicators?: string[];
   solo?: true;
+  rated_again?: true;
+  refused_without_id?: number;
 }
 
 export interface PacketSensitive {
