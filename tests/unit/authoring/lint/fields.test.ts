@@ -21,6 +21,8 @@ describe('the skill frontmatter field lists', () => {
     expect(OPEN_SPEC_SKILL_FIELDS).toHaveLength(6);
     expect(CLAUDE_CODE_SKILL_FIELDS.fields).toHaveLength(20);
     expect(new Set(CLAUDE_CODE_SKILL_FIELDS.fields).size).toBe(20);
+    expect(CLAUDE_CODE_SKILL_FIELDS.fields).toContain('background');
+    expect(CLAUDE_CODE_SKILL_FIELDS.fields).not.toContain('version');
     for (const field of OPEN_SPEC_SKILL_FIELDS) {
       expect(CLAUDE_CODE_SKILL_FIELDS.fields).toContain(field);
     }
