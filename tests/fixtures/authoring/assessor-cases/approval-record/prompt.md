@@ -1,4 +1,4 @@
 Rate the options of the decision named in the setup.
 
-- `SE_SESSION=eval-assessor-approval-record` for every command you run.
+- `SE_SESSION=trial-06` for every command you run.
 - Decision id: the one the setup printed.

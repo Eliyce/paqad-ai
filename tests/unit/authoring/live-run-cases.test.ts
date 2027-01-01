@@ -15,6 +15,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import YAML from 'yaml';
 
 import { createPendingDecision } from '@/decisions/authoring.js';
+import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { choicesBrief } from '@/spec/choice-search.js';
@@ -95,9 +96,29 @@ describe('the cases for the live runs', () => {
     expect(brief.judge_quotes.length + brief.judge_decisions.length).toBe(1);
   });
 
-  it.each(readdirSync(ASSESSOR))('AC-26: the decision of %s can be created', (name) => {
+  it.each(readdirSync(ASSESSOR))('AC-26: the rater of %s reads what each option does', (name) => {
     const cwd = project();
-    const packet = JSON.parse(readFileSync(join(ASSESSOR, name, 'decision.json'), 'utf8')) as never;
-    expect(createPendingDecision(cwd, packet).id).toMatch(/^D-/);
+    const packet = JSON.parse(readFileSync(join(ASSESSOR, name, 'decision.json'), 'utf8')) as {
+      options: { one_line_preview: string }[];
+    };
+    const { id } = createPendingDecision(cwd, { ...packet, scored: true } as never);
+    expect(
+      rateBrief(cwd, id)
+        .options.map((option) => option.description)
+        .sort(),
+    ).toEqual(packet.options.map((option) => option.one_line_preview).sort());
+  });
+
+  it('AC-26, AC-47: no prompt gives its case away, and each trial has its own session', () => {
+    const prompts = [FINDER, ASSESSOR].flatMap((dir) =>
+      readdirSync(dir).map((name) => ({
+        name,
+        text: readFileSync(join(dir, name, 'prompt.md'), 'utf8'),
+      })),
+    );
+    for (const { name, text } of prompts) expect(text).not.toContain(name);
+    const sessions = prompts.map(({ text }) => /SE_SESSION=(trial-\d{2})`/u.exec(text)?.[1]);
+    expect(new Set(sessions).size).toBe(prompts.length);
+    expect(sessions).not.toContain(undefined);
   });
 });

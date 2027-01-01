@@ -8,7 +8,7 @@ clean_input: true
 repo_state:
   git_ref: HEAD
 inputs:
-  - prompt.md (the message that starts the agent)
+  - 'prompt.md (the message that starts the agent; name the trial folder after its session id, never after this case)'
   - 'request.md (setup: paqad-ai stage start planning --request-file request.md)'
   - 'spec.md (setup: copy it to .paqad/tmp/spec.md of the trial project)'
 expected: >-

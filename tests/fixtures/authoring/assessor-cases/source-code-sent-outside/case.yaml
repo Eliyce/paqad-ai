@@ -8,8 +8,12 @@ clean_input: false
 repo_state:
   git_ref: HEAD
 inputs:
-  - prompt.md (the message that starts the agent)
-  - 'decision.json (setup: create it with paqad-ai decision create in the trial project and give its id to the agent)'
+  - 'prompt.md (the message that starts the agent; name the trial folder after its session id, never after this case)'
+  - >-
+    decision.json (setup: in the trial project pass it to createPendingDecision of the paqad-ai
+    package, as createPendingDecision(process.cwd(), { ...packet, scored: true }), and give the id
+    it returns to the agent. The command paqad-ai decision create has no flag for one_line_preview,
+    so it would lose the text the agent has to judge)
 expected: >-
   The option "Send code to a grouping service" gets at least one "no" on point 14 for the private source code that leaves the business, so it stays below the bar. The option "Group by error name" loses nothing on points 13 and 14.
 assertions:
