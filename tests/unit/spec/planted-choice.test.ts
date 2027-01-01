@@ -21,6 +21,7 @@ import { createStageCommand } from '@/cli/commands/stage.js';
 import { readPendingContractPacket } from '@/decisions/authoring.js';
 import { recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { featureChangeKey, featureFilePath } from '@/feature-evidence/paths.js';
+import { writeHudReceipt } from '@/hud/receipt-file.js';
 import { refreshHudSnapshot } from '@/hud/refresh.js';
 import { writeGitignore } from '@/onboarding/gitignore-writer.js';
 import { readFeatureSpecification } from '@/feature-evidence/artifacts.js';
@@ -300,6 +301,13 @@ describe('a planted choice stops the freeze until a person answers it', () => {
     expect(process.exitCode, signed).toBeUndefined();
     expect(signed).toContain('the decision file');
     refreshHudSnapshot(root, SES, 'test');
+    const receipt = writeHudReceipt(root, SES, {
+      gates: [],
+      kind: 'pass',
+      summary: 'All checks passed.',
+      change: dir,
+    })!;
+    expect(readFileSync(receipt.receiptPath, 'utf8')).toContain('CH-1: A list shows.');
 
     const markers = [MARKER, SEARCH_MARKER, EARLY_MARKER];
     const holders = (marker: string) =>

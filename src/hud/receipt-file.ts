@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 
 import { PAQAD_VERDICT } from '@/core/constants/paqad-voice.js';
+import { withoutRequestSource } from '@/core/text/choice-line.js';
 import { readFeaturePlan, readFeatureSpecification } from '@/feature-evidence/artifacts.js';
 import { planDecisionLine } from '@/feature-evidence/plan-choices.js';
 import { currentFeature } from '@/feature-evidence/stage-ledger.js';
@@ -155,9 +156,11 @@ export function writeHudReceipt(
 
 function changeChoiceLines(projectRoot: string, change: string): string[] {
   const spec = choiceLines(readFeatureSpecification(projectRoot, change)?.choices, {
-    local: true,
+    local: false,
   });
-  const plan = (readFeaturePlan(projectRoot, change)?.decisions ?? []).map(planDecisionLine);
+  const plan = (readFeaturePlan(projectRoot, change)?.decisions ?? []).map((entry) =>
+    withoutRequestSource(planDecisionLine(entry)),
+  );
   return [
     ...(spec.length > 0 ? ['', 'Choices in the spec:', ...spec.map((line) => `- ${line}`)] : []),
     ...(plan.length > 0 ? ['', 'Decisions in the plan:', ...plan.map((line) => `- ${line}`)] : []),
