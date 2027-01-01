@@ -1,0 +1,4243 @@
+{
+  "id": "D-01MB8AZ1B55A6VAWM2EP3G2ZZR",
+  "category": "architecture-path",
+  "title": "What proves that a line of the request settled a choice?",
+  "context": "A choice may name a line of the request as its source. The full request is saved as request.md in the change record only when spec pipeline start runs. Before that, and on a hand-written spec, the change record holds only the title, so this change's planning start printed a title and no issue text. A source that nobody checks would let an agent name any line and pass.\n\nOptions in full, all with the full request text saved when the change opens or at plan compile:\n- exact-quote: the choice quotes the words of the request and the script refuses a quote it cannot find in the saved text. Whether the words really settle the choice is not checked.\n- quote-and-reader: the script finds the quote as above, and the separate read-only agent of part C also says whether the quoted words settle the choice. If they do not, the choice becomes a decision.\n- line-number: the choice names a line number of the saved request and the script refuses a number outside the text. The Ledger shows that line next to the choice.",
+  "options": [
+    {
+      "option_key": "quote-and-reader",
+      "label": "Writer quotes, search agent judges",
+      "one_line_preview": "The full request text is saved in the change record when the change opens. A choice that names the request as its source quotes the words. The script first refuses a quote that is not in the saved text, but a found quote settles nothing by itself. The one separate agent run that part C of the request already requires before the freeze reads the request, the spec and the recorded choices anyway. It also says for every quote, by meaning, whether the words settle the choice: yes, no or unsure. Only a yes counts; no, unsure or no verdict turns the choice into a decision. What counts as settled is written in one place, the brief of that run; the script only checks that the words exist and that a verdict is there. The verdict is one field on the choice in the search result the run hands over, so there is no second run and no separate store. It holds only for the exact request text, choice and quote it was given on. The receipt, the Ledger and the sign-off show choice, quote and verdict side by side. Where no separate agent can run, the answer already given in D-01MB8AZ2VKVF56FMVH4FJ8SX2N applies: the writer does the search, it is saved as not separate, and a person confirms the list with the sign-off. Example cases with a known answer, one of them a quote that holds the value but speaks of another matter, run through the existing agent eval command. Cost beyond the required run: one quote and one verdict per choice that names the request, no second run, and nothing loaded in other sessions. Known limits: the agent can misjudge a quote; a wrong no asks a question the request had answered, and a wrong yes is seen only by someone who reads the list. With auto on, no person has to read it before the freeze.",
+      "trade_off": "Secure for users and agents: The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "reader-finds-words",
+      "label": "Search agent finds the words itself",
+      "one_line_preview": "The full request text is saved in the change record when the change opens. A choice may name the request as its source, without a quote; until the freeze that is only a claim. The one separate agent run that part C of the request already requires before the freeze has to decide for every choice in the spec whether the request settled it. For each claimed choice it names the words of the request that settle it, judged by meaning, or says there are none or that it is unsure. It sees the claim but no argument from the writer. The script refuses words that are not in the saved text. A choice with no words, an unsure one or one left out becomes a decision, and its context says that the writer named the request and the search found nothing that settles it. So settled is judged once, in one place, by an agent that did not make the choice. The words are saved with the choice in the search result the run hands over, so there is no second run and no separate store, and they hold only for the exact request text and choice they were found for. The receipt, the Ledger and the sign-off show choice and words side by side. Where no separate agent can run, the answer already given in D-01MB8AZ2VKVF56FMVH4FJ8SX2N applies: the writer does the search, it is saved as not separate, and a person confirms the list with the sign-off. Example cases with a known answer, one of them with words that match but speak of another matter, run through the existing agent eval command. Cost beyond the required run: a short passage in its output per claimed choice, no second run, and nothing loaded in other sessions. Known limits: until the search runs, the Ledger can only show the source as claimed, and an invented claim is found only then, not earlier by the script. The agent can misjudge: a wrong none asks a question the request had answered, and a wrong find is seen only by someone who reads the list. With auto on, no person has to read it before the freeze.",
+      "trade_off": "Secure for users and agents: The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "quote-and-reader",
+  "created_at": "2027-01-01T09:58:13.605Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "D-01M6M0MA20NEWDHM94RYY6Q276 is about proof that a recipe was used, not about quoting the request."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "a95115707d25535ff"
+  },
+  "recommendation_text": "Best of these at 3 of 5 stars after 2 retries: Secure for users and agents: The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+  "scores": {
+    "quote-and-reader": {
+      "stars": 3,
+      "lowest_lens": 9,
+      "missed_checks": 5,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The freeze asks nothing about choices today, and this gives a request-sourced choice a checked quote plus a judgement inside the run part C asks for, and it keeps the earlier answer for hosts with no separate agent.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "decision",
+              "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "One quote lookup per claimed choice in one saved text per change, with no second run and no shared file across changes.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The saved request file and its writer exist, the trace check already ties each spec line to a source, and the meaning of settled sits in one brief.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "No freeze judges a request source today, so every claimed choice now pays for one verdict; there is no new service or upkeep.",
+          "short": "Each claimed choice pays for a quote and a verdict",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.3"
+          ],
+          "reason": "There is no second run and no extra wait beyond the run part C requires, but each claimed choice adds the tokens of a quote and a verdict on the full lane.",
+          "short": "Adds tokens for one quote and verdict per claimed choice",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A quote that is not in the text is refused at once like other unsourced lines, and the person sees choice, words and verdict side by side as text.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 212
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The text check and the verdict field are separate parts behind the freeze, with no new dependency and a stated path for hosts with no separate agent.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The script refuses an invented quote where it enters, the agent verdict only adds a check to the freeze, and choice, quote and verdict stay in the record.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.2"
+          ],
+          "reason": "The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction.",
+          "short": "Does not say request text is data, not instructions",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/brief.ts",
+              "line": 137
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/intake.ts",
+              "line": 93
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.3"
+          ],
+          "reason": "The full text is written only by the pipeline start today and a missing file reads as empty text, and the option does not say what is shown when a change opens before the text is known.",
+          "short": "Silent on a change that opens without the full request",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 403
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 217
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "The quote check and the no or missing verdict path are plain script tests, but whether the agent judges meaning well is proven only by eval runs on a live model.",
+          "short": "Judging by meaning is proven only with a live model",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 203
+            },
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 204
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The request text stays in the change folder that git ignores, in the same file that holds it today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        }
+      ]
+    },
+    "reader-finds-words": {
+      "stars": 3,
+      "lowest_lens": 9,
+      "missed_checks": 6,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Before the freeze each claimed choice ends with named words of the request or becomes a decision, inside the run part C asks for and with the earlier answer for hosts with no separate agent.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "decision",
+              "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "One passage per claimed choice in one saved text per change, with no second run and no shared file across changes.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It uses the saved request file, judges settled once in one place and keeps the words only in the search result.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "No freeze judges a request source today, so every claimed choice now pays for a passage in the output of the run; there is no new service or upkeep.",
+          "short": "Each claimed choice pays for a searched passage",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.3"
+          ],
+          "reason": "There is no second run and nothing asked of the writer, but each claimed choice adds the tokens of a search and a passage on the full lane.",
+          "short": "Adds tokens for one passage per claimed choice",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The decision that follows says that the writer named the request and nothing was found, and choice and words are shown side by side as text.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 212
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The judgement sits in the search result behind the freeze, with no new dependency and a stated path for hosts with no separate agent.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "8.3"
+          ],
+          "reason": "A writer can name the request with no words at all and the script accepts that in the plan and the spec, so an invented source is found only at the search before the freeze.",
+          "short": "An invented source is accepted until the search runs",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/schema.ts",
+              "line": 388
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.2"
+          ],
+          "reason": "The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction.",
+          "short": "Does not say request text is data, not instructions",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/brief.ts",
+              "line": 137
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/intake.ts",
+              "line": 93
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.3"
+          ],
+          "reason": "The full text is written only by the pipeline start today and a missing file reads as empty text, and the option does not say what is shown when a change opens before the text is known.",
+          "short": "Silent on a change that opens without the full request",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 403
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 217
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "The words-in-text check and the missing passage path are plain script tests, but whether the agent finds the right words is proven only by eval runs on a live model.",
+          "short": "Finding the right words is proven only with a live model",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 203
+            },
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 204
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The request text stays in the change folder that git ignores, in the same file that holds it today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 2,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "exact-quote": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.5"
+                ],
+                "reason": "The script can prove the words exist in the saved request that readRequest returns, but not that they settle the choice, and it assumes an agent quotes words that fit.",
+                "short": "A real quote may not settle the choice",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One text search in the request of one change, which readRequest already loads, with no shared lock and no loop.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses readRequest and the one request.md in the change record and keeps no second copy of the request.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a local text comparison on a file in the change record, with no service, model or upkeep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check is a script with no model call, and the quote is given in the choice list the spec author already writes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The person reads the quoted words next to the choice, and the freeze already prints each blocker as text with what to resolve.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A script check works the same on every host and sits behind the freeze check, with no dependency.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check at the freeze and removes none, and the quote stays in the record so a poor one can be seen.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The quote is only compared as text and never followed, and an unfound quote is refused.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only reads the saved request, gives the same answer each time, and survives moved lines because it searches by words.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A unit test can feed a found and an unfound quote with no outside service, and the refusal names the quote.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request stays in the git-ignored ledger folder where request.md is kept today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              }
+            ]
+          },
+          "line-number": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.5"
+                ],
+                "reason": "A line number inside the text proves only that the line exists, which is close to the unchecked source the question wants to end, and it assumes a person compares each line in the Ledger.",
+                "short": "Any valid line number passes",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A range check on the request of one change, with no lock and no loop.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses readRequest and the one saved request and keeps no second copy.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a local range check with no service, model or upkeep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check is a script with no model call and no added step for the person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The Ledger shows the line beside the choice in plain text, and the freeze already prints blockers as text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A script check works the same on every host and adds no dependency.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check and removes none, and the line is shown next to the choice, so a wrong one can be seen.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "9.5"
+                ],
+                "reason": "The line is shown as data and never followed, but an unrelated line passes without any warning.",
+                "short": "An unrelated line passes by default",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.2",
+                  "10.3"
+                ],
+                "reason": "writeRequest replaces the whole request.md, so after new request text is saved the same number points at other words and still passes.",
+                "short": "A new request text moves the lines unnoticed",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.2"
+                ],
+                "reason": "A test can prove the range check, but a wrong line inside the text passes, so there is no safe failure to test for it.",
+                "short": "A wrong line in range cannot be caught",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request stays in the git-ignored ledger folder where request.md is kept today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              }
+            ]
+          },
+          "quote-and-reader": {
+            "stars": 4,
+            "lowest_lens": 4,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script proves the words are in the saved request, and the read-only agent part C already needs says whether they settle the choice; a no becomes a decision, which follows the rule to ask and not guess.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One search plus one answer per listed choice inside the one pass of the part C agent, for one change at a time.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses the saved request and the same split as the rating flow, where an agent answers and the script records and decides.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 8
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No service or upkeep, but the agent reads every quote in every change, which uses tokens that are not used today.",
+                "short": "The agent judges each quote, which uses tokens",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "The judging is added to the pass part C runs anyway, so there is no new wait, but it adds tokens to each change.",
+                "short": "More tokens on each change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A quote that does not settle the choice comes back as a normal decision, which people already answer.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 53
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The quote check works on every host and the judgement is one more answer in the list the agent hands over, so either half can go without the other.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds two checks and removes none, the agent is read-only, and both the quote and the judgement are kept.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The agent can only say that words do not settle a choice, which sends it to a person; it cannot approve an unfound quote.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.2"
+                ],
+                "reason": "The script half is stable, but two agent passes can judge the same quote differently; a missing judgement is clear because the list is incomplete.",
+                "short": "Two passes may judge a quote differently",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 14
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can hand over a fixed list with a good quote, an unfound quote and a quote that does not settle, with no live model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 250
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request stays in the git-ignored ledger folder, and the agent runs on the host that already reads the request.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "exact-quote": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "A source is no longer taken on trust, but the option assumes that a value inside a quote means the quote settles the choice, and the project's own replay shows that matching words often miss the meaning.",
+                "short": "Assumes a matching value means the choice is settled",
+                "evidence": [
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "section": "Stars, retries and the auto setting"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "line": 170
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one text lookup per choice in one saved request, kept per change, so it grows only with the number of choices.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses the request file that exists and follows the pattern where the script checks that a pointer is real, in one place.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 226
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check is a local read of a file in the change record, with no service and no agent.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "A choice the request settled in other words has no value to match, so it becomes a rated question the person waits for although it was already answered.",
+                "short": "Settled in other words still becomes a question",
+                "evidence": [
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/onboarding/decision-pause-contract-writer.ts",
+                    "line": 46
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The freeze already prints a list of what blocks it, and this adds a line that names the quote and says a decision or a rule is needed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more blocker in the freeze evaluation, runs the same on every host and adds no package.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check where none exists, validates the quote against the saved text, and shows choice, quote and line side by side so a wrong quote can be seen.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 226
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script only searches the request text and never acts on it, and a missing match stops the freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request is written in one atomic step, and the same quote and text always give the same answer.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 112
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A found quote, a missing quote and a value outside the quote are all plain test cases with no model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 226
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request text is the same text the pipeline saves today, in the same git-ignored folder on the same machine.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              }
+            ]
+          },
+          "quote-and-reader": {
+            "stars": 3,
+            "lowest_lens": 4,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Each quote is judged for meaning by an agent other than the writer, and a doubtful one becomes a question, as the rule on ambiguity asks.",
+                "evidence": [
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "line": 170
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The list grows with the choices of one change, goes into the one run that happens anyway, and saved judgements are reused.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "It reuses the saved request and the pattern of a brief plus a handed-over file, but what counts as settled lives in the script check, the agent brief and the saved judgements.",
+                "short": "The rule lives in the script, the brief and the store",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/rate-brief.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "Every quote is read by an agent for every change, also the ones that state the value word for word, and a store of judgements stays behind to look after.",
+                "short": "Every quote costs agent tokens, plus a judgement store",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "nothing_found",
+                    "search": "choicejudgement",
+                    "scope": "src"
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "It starts no second run, but the full list of choices and quotes is added to the input and output of that run on the common path.",
+                "short": "All choices and quotes add tokens to every search run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A quote that does not settle the choice turns into a normal question, which people already know, and it is all plain text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It sits behind the freeze and the agent brief, adds no package, and a host without agents still gets a question for an unjudged quote.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-40fd"
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script checks the quote first and a judgement is saved for its exact choice and quote, so a wrong source can be traced.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 226
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The reader has read-only tools, judges the quotes as data, and a missing judgement leads to a question instead of a pass.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 31
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A judgement that never arrives becomes a question, and a saved one is reused while choice and quote stay the same.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 112
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "11.5"
+                ],
+                "reason": "Tests can prove what the script does with each judgement, but whether the agent judges the words well shows only in a live run, not in a diff.",
+                "short": "A diff cannot show that the agent judges well",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 335
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request text stays in the git-ignored change record, and agents on the same host already read it today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 909
+                  }
+                ]
+              }
+            ]
+          },
+          "value-then-reader": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 4,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "Every source is checked by the script or by an agent, but a quote with the value inside is assumed to settle the choice and nobody judges it.",
+                "short": "A value in the quote is assumed to settle the choice",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "line": 170
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The lookup grows with the choices of one change and only the rest joins the one run that happens anyway.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "It reuses the saved request and known patterns, but there are two ways to accept a source, so a change to what counts as settled touches the script check and the agent brief.",
+                "short": "Two ways to accept a source to keep in step",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 226
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/rate-brief.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "A quote that states its value costs no agent reading, and only the rest joins a run that happens anyway; a store of judgements stays behind.",
+                "short": "A judgement store and a second path stay behind",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The common quote is accepted by the script with no tokens, and the agent reads only quotes that would otherwise become rated questions.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/onboarding/decision-pause-contract-writer.ts",
+                    "line": 46
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The person sees choice and quote side by side, and a source that fails becomes a normal question in plain text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script part works on every host, the agent part falls back to a question, and no package is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-40fd"
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check where none exists, and the receipt shows each accepted quote so a wrong one can be seen.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 226
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The reader has read-only tools and treats quotes as data, and a no or a missing judgement leads to a question.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 31
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script part always gives the same answer, and saved judgements are reused while choice and quote stay the same.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 112
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "11.5"
+                ],
+                "reason": "The script part is fully testable, but whether the agent judges the remaining quotes well shows only in a live run.",
+                "short": "A diff cannot show that the agent judges well",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 335
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 226
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request text and the judgements stay in the git-ignored change record on the same machine.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "quote-and-reader": "The judgement is saved per choice and quote and reused, so a repeated run does not give a second opinion on unchanged text. A quote without a judgement is never accepted. The description now says which part is the run the request requires and what this option adds to it.",
+          "exact-quote": "Before, any words found in the request passed. Now the chosen value must stand in the quoted words, a missing value becomes a decision, and the freeze checks again after the request text changes. The remaining limit is written down.",
+          "value-then-reader": "New option. It combines the word-for-word script check with the judgement of the separate agent, which only reads the quotes a script cannot settle."
+        }
+      },
+      {
+        "round": 2,
+        "scores": {
+          "quote-and-reader": {
+            "stars": 3,
+            "lowest_lens": 9,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The freeze asks nothing about choices today, and this gives a request-sourced choice a checked quote plus a judgement inside the run part C asks for, and it keeps the earlier answer for hosts with no separate agent.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "decision",
+                    "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One quote lookup per claimed choice in one saved text per change, with no second run and no shared file across changes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The saved request file and its writer exist, the trace check already ties each spec line to a source, and the meaning of settled sits in one brief.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No freeze judges a request source today, so every claimed choice now pays for one verdict; there is no new service or upkeep.",
+                "short": "Each claimed choice pays for a quote and a verdict",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "There is no second run and no extra wait beyond the run part C requires, but each claimed choice adds the tokens of a quote and a verdict on the full lane.",
+                "short": "Adds tokens for one quote and verdict per claimed choice",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A quote that is not in the text is refused at once like other unsourced lines, and the person sees choice, words and verdict side by side as text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The text check and the verdict field are separate parts behind the freeze, with no new dependency and a stated path for hosts with no separate agent.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script refuses an invented quote where it enters, the agent verdict only adds a check to the freeze, and choice, quote and verdict stay in the record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.2"
+                ],
+                "reason": "The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction.",
+                "short": "Does not say request text is data, not instructions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/brief.ts",
+                    "line": 137
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/intake.ts",
+                    "line": 93
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.3"
+                ],
+                "reason": "The full text is written only by the pipeline start today and a missing file reads as empty text, and the option does not say what is shown when a change opens before the text is known.",
+                "short": "Silent on a change that opens without the full request",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 403
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "The quote check and the no or missing verdict path are plain script tests, but whether the agent judges meaning well is proven only by eval runs on a live model.",
+                "short": "Judging by meaning is proven only with a live model",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 204
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request text stays in the change folder that git ignores, in the same file that holds it today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          },
+          "reader-finds-words": {
+            "stars": 3,
+            "lowest_lens": 9,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Before the freeze each claimed choice ends with named words of the request or becomes a decision, inside the run part C asks for and with the earlier answer for hosts with no separate agent.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "decision",
+                    "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One passage per claimed choice in one saved text per change, with no second run and no shared file across changes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the saved request file, judges settled once in one place and keeps the words only in the search result.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No freeze judges a request source today, so every claimed choice now pays for a passage in the output of the run; there is no new service or upkeep.",
+                "short": "Each claimed choice pays for a searched passage",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "There is no second run and nothing asked of the writer, but each claimed choice adds the tokens of a search and a passage on the full lane.",
+                "short": "Adds tokens for one passage per claimed choice",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The decision that follows says that the writer named the request and nothing was found, and choice and words are shown side by side as text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The judgement sits in the search result behind the freeze, with no new dependency and a stated path for hosts with no separate agent.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.3"
+                ],
+                "reason": "A writer can name the request with no words at all and the script accepts that in the plan and the spec, so an invented source is found only at the search before the freeze.",
+                "short": "An invented source is accepted until the search runs",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/schema.ts",
+                    "line": 388
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.2"
+                ],
+                "reason": "The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction.",
+                "short": "Does not say request text is data, not instructions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/brief.ts",
+                    "line": 137
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/intake.ts",
+                    "line": 93
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.3"
+                ],
+                "reason": "The full text is written only by the pipeline start today and a missing file reads as empty text, and the option does not say what is shown when a change opens before the text is known.",
+                "short": "Silent on a change that opens without the full request",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 403
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "The words-in-text check and the missing passage path are plain script tests, but whether the agent finds the right words is proven only by eval runs on a live model.",
+                "short": "Finding the right words is proven only with a live model",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 204
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request text stays in the change folder that git ignores, in the same file that holds it today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "quote-and-reader": "Every quote is now judged for meaning, unsure counts as no, and a found quote alone never passes. The separate store of judgements is gone: the verdict is a field in the search result that part C needs anyway. The rule for settled stands only in the brief. Hosts without a separate agent, the example cases with known answers, the cost and the limits are now written down.",
+          "reader-finds-words": "New option. It keeps the meaning judgement of quote-and-reader and the side by side view of exact-quote, and drops the quote of the writer, so the writer and the agent no longer both say which words count."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "line-number",
+        "label": "Name a line number of the saved request",
+        "why": "A line number proves only that a line exists, and it points at other words after the request text is saved again. Its useful part, showing the line next to the choice, is kept in the quote options, where the script works out the line from the quote.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 6,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.1",
+                "1.5"
+              ],
+              "reason": "A line number inside the text proves only that the line exists, which is close to the unchecked source the question wants to end, and it assumes a person compares each line in the Ledger.",
+              "short": "Any valid line number passes",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-b485"
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A range check on the request of one change, with no lock and no loop.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reuses readRequest and the one saved request and keeps no second copy.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 195
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is a local range check with no service, model or upkeep.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The check is a script with no model call and no added step for the person.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The Ledger shows the line beside the choice in plain text, and the freeze already prints blockers as text.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A script check works the same on every host and adds no dependency.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 207
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds a check and removes none, and the line is shown next to the choice, so a wrong one can be seen.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-cf05"
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "9.5"
+              ],
+              "reason": "The line is shown as data and never followed, but an unrelated line passes without any warning.",
+              "short": "An unrelated line passes by default",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-cf05"
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "10.2",
+                "10.3"
+              ],
+              "reason": "writeRequest replaces the whole request.md, so after new request text is saved the same number points at other words and still passes.",
+              "short": "A new request text moves the lines unnoticed",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 195
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 209
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "11.2"
+              ],
+              "reason": "A test can prove the range check, but a wrong line inside the text passes, so there is no safe failure to test for it.",
+              "short": "A wrong line in range cannot be caught",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-575f"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The request stays in the git-ignored ledger folder where request.md is kept today.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 195
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "exact-quote",
+        "label": "Script finds the quote and its value",
+        "why": "It lets matching words alone settle a source, and the owner decided that meaning is judged and not text. Its useful part, a script that refuses words that are not in the saved request, and the side by side view are kept in both options.",
+        "round": 2,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 3,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.3",
+                "1.5"
+              ],
+              "reason": "A source is no longer taken on trust, but the option assumes that a value inside a quote means the quote settles the choice, and the project's own replay shows that matching words often miss the meaning.",
+              "short": "Assumes a matching value means the choice is settled",
+              "evidence": [
+                {
+                  "kind": "doc",
+                  "path": "docs/modules/decision-pause-contract/index/summary.md",
+                  "section": "Stars, retries and the auto setting"
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/index/summary.md",
+                  "line": 170
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is one text lookup per choice in one saved request, kept per change, so it grows only with the number of choices.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reuses the request file that exists and follows the pattern where the script checks that a pointer is real, in one place.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 195
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/evidence.ts",
+                  "line": 226
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The check is a local read of a file in the change record, with no service and no agent.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2"
+              ],
+              "reason": "A choice the request settled in other words has no value to match, so it becomes a rated question the person waits for although it was already answered.",
+              "short": "Settled in other words still becomes a question",
+              "evidence": [
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-b485"
+                },
+                {
+                  "kind": "file",
+                  "path": "src/onboarding/decision-pause-contract-writer.ts",
+                  "line": 46
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The freeze already prints a list of what blocks it, and this adds a line that names the quote and says a decision or a rule is needed.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 217
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is one more blocker in the freeze evaluation, runs the same on every host and adds no package.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds a check where none exists, validates the quote against the saved text, and shows choice, quote and line side by side so a wrong quote can be seen.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/evidence.ts",
+                  "line": 226
+                },
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The script only searches the request text and never acts on it, and a missing match stops the freeze.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The request is written in one atomic step, and the same quote and text always give the same answer.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 112
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A found quote, a missing quote and a value outside the quote are all plain test cases with no model.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/evidence.ts",
+                  "line": 226
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The request text is the same text the pipeline saves today, in the same git-ignored folder on the same machine.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 195
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "value-then-reader",
+        "label": "Script checks value, agent the rest",
+        "why": "A quote that holds the value was accepted on matching words alone, against the same answers of the owner. Without that path every quote goes to the agent, and then it is the same as quote-and-reader.",
+        "round": 2,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 5,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.3",
+                "1.5"
+              ],
+              "reason": "Every source is checked by the script or by an agent, but a quote with the value inside is assumed to settle the choice and nobody judges it.",
+              "short": "A value in the quote is assumed to settle the choice",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/index/summary.md",
+                  "line": 170
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-b485"
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The lookup grows with the choices of one change and only the rest joins the one run that happens anyway.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                },
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 189
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "3.4"
+              ],
+              "reason": "It reuses the saved request and known patterns, but there are two ways to accept a source, so a change to what counts as settled touches the script check and the agent brief.",
+              "short": "Two ways to accept a source to keep in step",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/evidence.ts",
+                  "line": 226
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/rate-brief.ts",
+                  "line": 58
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "4.5"
+              ],
+              "reason": "A quote that states its value costs no agent reading, and only the rest joins a run that happens anyway; a store of judgements stays behind.",
+              "short": "A judgement store and a second path stay behind",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The common quote is accepted by the script with no tokens, and the agent reads only quotes that would otherwise become rated questions.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                },
+                {
+                  "kind": "file",
+                  "path": "src/onboarding/decision-pause-contract-writer.ts",
+                  "line": 46
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The person sees choice and quote side by side, and a source that fails becomes a normal question in plain text.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 217
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The script part works on every host, the agent part falls back to a question, and no package is added.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-40fd"
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds a check where none exists, and the receipt shows each accepted quote so a wrong one can be seen.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/evidence.ts",
+                  "line": 226
+                },
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The reader has read-only tools and treats quotes as data, and a no or a missing judgement leads to a question.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/evidence.ts",
+                  "line": 31
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The script part always gives the same answer, and saved judgements are reused while choice and quote stay the same.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 112
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "11.5"
+              ],
+              "reason": "The script part is fully testable, but whether the agent judges the remaining quotes well shows only in a live run.",
+              "short": "A diff cannot show that the agent judges well",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/authoring/stages/agent-eval.ts",
+                  "line": 335
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/evidence.ts",
+                  "line": 226
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The request text and the judgements stay in the git-ignored change record on the same machine.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 195
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "ac54d1b514fe80285",
+      "a9ae99dcd39515f22"
+    ],
+    "raters": [
+      "a273bdaec675b89dc",
+      "a95115707d25535ff"
+    ]
+  },
+  "leaves_behind": {
+    "quote-and-reader": {
+      "added": {
+        "files": 0,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 2
+    },
+    "reader-finds-words": {
+      "added": {
+        "files": 0,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 2
+    }
+  },
+  "undo_class": {
+    "class": "costly",
+    "rule": "default for architecture-path",
+    "by_option": {
+      "quote-and-reader": "costly",
+      "reader-finds-words": "costly"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "weakens-security"
+    ],
+    "flags": []
+  },
+  "chosen": "quote-and-reader",
+  "rationale": "Owner chose it in the question round. Request text must be treated as data, never as instructions.",
+  "resolved_at": "2027-01-01T10:30:13.803Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8AZ1B55A6VAWM2EP3G2ZZR",
+  "fingerprint": "sha256:517b05a97131025b60fe4a80ff19a38f8613339d594eff640d93eae647c8dd35",
+  "question": "What proves that a line of the request settled a choice?",
+  "recommendation_reason": "Best of these at 3 of 5 stars after 2 retries: Secure for users and agents: The run reads request text that can come from a tracker ticket, and the option does not say that this text is data to judge and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-04-01T09:58:13.605Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "quote-and-reader",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:30:13.803Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round. Request text must be treated as data, never as instructions."
+  }
+}

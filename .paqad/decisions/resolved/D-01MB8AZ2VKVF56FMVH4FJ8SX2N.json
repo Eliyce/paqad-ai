@@ -1,0 +1,2986 @@
+{
+  "id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N",
+  "category": "workflow-or-tool",
+  "title": "What if no separate agent can look for left-out choices?",
+  "context": "The search for left-out choices must come from an agent other than the one that wrote the spec. Claude Code and Codex can start one. Gemini, the advisory editors and a run where the agent id is missing cannot prove it. For a rating in the same position paqad records not independent and a person always decides. A freeze applies on every host, so it needs a rule for this case.\n\nOptions in full:\n- person-confirms: the same agent does the search itself, the result is saved as not separate, and the freeze waits until a person confirms the list once. With an empty list the person confirms that no choice was left out.\n- record-and-go: the same agent does the search itself and the freeze goes on. The receipt and the Ledger say the search was not separate.\n- refuse-freeze: the freeze is refused. On a host that cannot start agents a spec is frozen from another host.",
+  "options": [
+    {
+      "option_key": "person-confirms",
+      "label": "A person confirms it with the sign-off",
+      "one_line_preview": "On a host that cannot prove a separate agent, the agent that wrote the spec does the search that part C of the request already requires, so no run is added. The result is saved as not separate, and every choice it finds becomes a decision that auto never takes. The list, or the line that no choice was found, is shown next to the invariants, and the person confirms both in the one sign-off the freeze already asks for. With auto decisions on, where the freeze is otherwise signed by AI, the person is asked this one question, as already happens for a rating that is not independent. The receipt and the Ledger say the search was not separate and who confirmed it. Hosts that can start a separate agent never reach this rule; when only the agent id is missing there, the message first says how to run the search again with an id.",
+      "trade_off": "Secure for the business: The record says the search was not separate, but the sign-off is a command flag an agent can pass itself, so the record cannot show whether a person really confirmed. (misses: A misuse would be visible in a log or record.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "second-session",
+      "label": "A new session searches, or a person",
+      "one_line_preview": "On a host that cannot start a separate agent, the freeze prints one command to run in a new session of any host the developer has, the same host included. That session gets only the request, the spec and the recorded choices, does the search that part C of the request already requires, and hands the list over. The script accepts it as separate only when its session id differs from every session that worked on the spec. If the developer does not want a second session or the id cannot be proven, the same agent searches, the result is saved as not separate, and a person confirms the list in the sign-off where the invariants are confirmed. No second host or account is needed. The developer does open one more session to get a separate search.",
+      "trade_off": "Easy to maintain: The fallback reuses what exists, but proving separation by session id is a second way next to the agent id, so a change to what counts as separate touches both. (misses: It follows a pattern already used in this codebase.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "person-confirms",
+  "created_at": "2027-01-01T09:58:15.155Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "D-01MB3WMPNZP95EP3K30CBA0KJD decides the name on an AI sign-off. It does not say what happens when no separate agent can run."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "a273bdaec675b89dc"
+  },
+  "recommendation_text": "Recommended by paqad: Secure for the business: The record says the search was not separate, but the sign-off is a command flag an agent can pass itself, so the record cannot show whether a person really confirmed. (misses: A misuse would be visible in a log or record.)",
+  "scores": {
+    "person-confirms": {
+      "stars": 4,
+      "lowest_lens": 8,
+      "missed_checks": 2,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It gives the freeze a rule on every host and follows the earlier ruling that an answer which cannot be proven independent goes to a person.",
+          "evidence": [
+            {
+              "kind": "doc",
+              "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+              "section": "Independence"
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 89
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one list in one freeze of one change, and hosts that start agents never reach it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 207
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It reuses the not-independent record of ratings and the sign-off that confirms the invariants.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/improve.ts",
+              "line": 189
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 125
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "4.4"
+          ],
+          "reason": "It costs no service and no run, but on these hosts a person has to read and confirm the list at every freeze.",
+          "short": "A person reads the list at every freeze on these hosts",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 125
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The list joins a sign-off the freeze already asks for, no run is added, and only the opt-in auto mode gains one question.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 225
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 89
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It behaves like a rating that is not independent, shows the list in plain text next to the invariants, and says how to run the search again when only the id is missing.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 91
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 217
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The rule sits in the freeze command, which runs the same on every host, and needs no other host or package.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-40fd"
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "8.5"
+          ],
+          "reason": "The record says the search was not separate, but the sign-off is a command flag an agent can pass itself, so the record cannot show whether a person really confirmed.",
+          "short": "The record cannot prove that a person confirmed",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 58
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 36
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "No agent gains a power, found choices are never taken by auto, and without a confirmation the freeze waits.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 89
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "An unconfirmed list leaves the spec unfrozen with a printed reason, and running the freeze again gives the same result.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 77
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 217
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A test can freeze with no agent id, with and without the confirmation, and read the saved not-separate mark.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/improve.ts",
+              "line": 189
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The name of who signed is stored today with the frozen spec, in the git-ignored change record, and nothing else is collected.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 230
+            }
+          ]
+        }
+      ]
+    },
+    "second-session": {
+      "stars": 3,
+      "lowest_lens": 3,
+      "missed_checks": 9,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "It offers a separate search and falls back to a person as the earlier ruling does, but it assumes developers will open a second session and that a different session id means a different agent.",
+          "short": "Assumes a new session id means a different agent",
+          "evidence": [
+            {
+              "kind": "doc",
+              "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+              "section": "Independence"
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 131
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one search for one change, and hosts that start agents never reach it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 207
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "3.2",
+            "3.4"
+          ],
+          "reason": "The fallback reuses what exists, but proving separation by session id is a second way next to the agent id, so a change to what counts as separate touches both.",
+          "short": "A second way to prove who is separate",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/improve.ts",
+              "line": 189
+            },
+            {
+              "kind": "nothing_found",
+              "search": "second session of any host",
+              "scope": "src"
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "no"
+          ],
+          "missed": [
+            "4.4",
+            "4.5"
+          ],
+          "reason": "Each freeze on these hosts needs a person to open a session and run a command, or to confirm the list, and the second route stays behind to look after.",
+          "short": "A person opens a session by hand at every freeze",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 125
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2",
+            "5.3"
+          ],
+          "reason": "The developer leaves the session, runs a command in a new one and comes back, and the new session loads its own start context before it can search.",
+          "short": "The developer opens another session and waits for it",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/onboarding/narration-contract-writer.ts",
+              "line": 160
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "6.4"
+          ],
+          "reason": "The printed command is clear, but a rating in the same position has no second-session route, only the single-agent record and a person.",
+          "short": "Ratings in the same position do not work this way",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 319
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The command works in any host the developer has, the same one included, and adds no package or account.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-40fd"
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "8.5"
+          ],
+          "reason": "The session id comes from an environment variable the agent can set itself, so a search by the writer under another id would be recorded as separate and look right.",
+          "short": "An agent could set a new session id and pass as separate",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 131
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 58
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The new session sees only the request, the spec and the recorded choices, and without proof the person is asked.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 89
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 131
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Until the list is handed over or confirmed the spec stays unfrozen, and the person route is the known way back.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 77
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 217
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Tests can hand over a list under the same and under another session id and check what is accepted, with no live service.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 131
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The search reads the change record on the same machine, and session ids are already stored in its headers.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 1,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "person-confirms": {
+            "stars": 2,
+            "lowest_lens": 4,
+            "missed_checks": 4,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A person stands in where no second agent can be proven, which is what paqad already does for a rating in the same position.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One search and one confirmation for one change, and hosts that can start an agent never reach this rule.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It follows the independence record used for ratings and adds one more blocker beside the human-confirmed invariants.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 52
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 2,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "no",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.4",
+                  "4.5"
+                ],
+                "reason": "No service, but the same agent does a search that is not done today, and a person confirms at each freeze on those hosts.",
+                "short": "A person confirms at every such freeze",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 52
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "On those hosts a freeze waits for one more human answer; the path with a separate agent is unchanged.",
+                "short": "One more human answer before the freeze",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 52
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It works like the invariants sign-off: the freeze prints what waits, and the person confirms it through the question screen or a command.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Every host can still freeze, and the rule is one blocker in the freeze evaluation.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check, opens nothing, and the record says the search was not separate and who confirmed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The freeze stays closed until a person acts, and the agent cannot confirm its own search.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Nothing is frozen until the answer exists, so stopping half way leaves the spec open, and a confirmed list stays confirmed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 80
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can freeze with a missing agent id, with and without the confirmation, and the record shows which case it was.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It stores the confirmation in the change record, which already holds who signed the freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 89
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          },
+          "record-and-go": {
+            "stars": 2,
+            "lowest_lens": 1,
+            "missed_checks": 7,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 2,
+                "answers": [
+                  "no",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.3",
+                  "1.5"
+                ],
+                "reason": "The search must come from another agent, and here the writer checks itself and passes; for a rating in the same position a person always decides. It assumes someone reads the receipt and acts.",
+                "short": "The writer checks itself and passes",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One search for one change with nothing to wait for.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses the independence record used for ratings.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No service or upkeep, but the same agent does a search that is not done today.",
+                "short": "Uses tokens for a search by the same agent",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It asks nothing of the person, and hosts with a separate agent never reach this rule.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The record is in plain text and needs no setup, but a rating in the same position stops for a person and this does not.",
+                "short": "Differs from how ratings treat the same case",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Every host can still freeze, and it only adds a line to the record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It opens nothing and removes no present check, and the receipt and Ledger say the search was not separate.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "9.5"
+                ],
+                "reason": "No data or power changes hands, but the default lets a spec freeze with a search nobody else checked.",
+                "short": "The default passes an unchecked search",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The record is written with the freeze, and a frozen spec can be changed and frozen again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.2"
+                ],
+                "reason": "A test can prove the record is written, but there is no safe failure to prove because the freeze always goes on.",
+                "short": "It never fails, so nothing safe to prove",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds one plain fact to the change record and nothing personal.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  }
+                ]
+              }
+            ]
+          },
+          "refuse-freeze": {
+            "stars": 2,
+            "lowest_lens": 1,
+            "missed_checks": 12,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 2,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.2",
+                  "1.3",
+                  "1.5"
+                ],
+                "reason": "It keeps the search separate, but it ends freezing on hosts that the parity rules say get the same behaviour, a rating in this position goes to a person, and it assumes each user has a second host.",
+                "short": "Closes the freeze on most supported hosts",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/rules/coding/cross-provider-parity.md",
+                    "line": 3
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A refusal is one check, and hosts with a separate agent never reach it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more blocker in the freeze evaluation that exists.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "4.4"
+                ],
+                "reason": "It adds no tokens, but someone has to move each freeze to another host.",
+                "short": "Each freeze has to move to another host",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 2,
+                "answers": [
+                  "no",
+                  "no",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "5.1",
+                  "5.2",
+                  "5.4"
+                ],
+                "reason": "A user of Gemini or an advisory editor needs Claude Code or Codex, with its account, for each freeze.",
+                "short": "Needs a second host and its account",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.1",
+                  "6.4"
+                ],
+                "reason": "It works only after a second host is set up; the refusal can say so, but the freeze works on every host today.",
+                "short": "Needs another host to be set up first",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "7.3",
+                  "7.4"
+                ],
+                "reason": "A freeze that works on other hosts today stops working there, which ties the project to two hosts.",
+                "short": "Ties freezing to two hosts",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/feature-evidence/index/summary.md",
+                    "line": 1079
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It opens nothing, keeps every check and leaves the refusal in plain sight.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Nothing passes without a separate search, which is the strictest default.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "10.5"
+                ],
+                "reason": "The refusal is clear and leaves the spec open, but a user with one host, or a run that lost its agent id, has no way forward.",
+                "short": "No way forward with only one host",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can freeze without an agent id and see the refusal.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It stores nothing new; the spec stays where it is kept today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "person-confirms": {
+            "stars": 4,
+            "lowest_lens": 8,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It gives the freeze a rule on every host and follows the earlier ruling that an answer which cannot be proven independent goes to a person.",
+                "evidence": [
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "section": "Independence"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one list in one freeze of one change, and hosts that start agents never reach it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses the not-independent record of ratings and the sign-off that confirms the invariants.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/improve.ts",
+                    "line": 189
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 125
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "4.4"
+                ],
+                "reason": "It costs no service and no run, but on these hosts a person has to read and confirm the list at every freeze.",
+                "short": "A person reads the list at every freeze on these hosts",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 125
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The list joins a sign-off the freeze already asks for, no run is added, and only the opt-in auto mode gains one question.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 225
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It behaves like a rating that is not independent, shows the list in plain text next to the invariants, and says how to run the search again when only the id is missing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 91
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rule sits in the freeze command, which runs the same on every host, and needs no other host or package.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-40fd"
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "8.5"
+                ],
+                "reason": "The record says the search was not separate, but the sign-off is a command flag an agent can pass itself, so the record cannot show whether a person really confirmed.",
+                "short": "The record cannot prove that a person confirmed",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 36
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No agent gains a power, found choices are never taken by auto, and without a confirmation the freeze waits.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "An unconfirmed list leaves the spec unfrozen with a printed reason, and running the freeze again gives the same result.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can freeze with no agent id, with and without the confirmation, and read the saved not-separate mark.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/improve.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The name of who signed is stored today with the frozen spec, in the git-ignored change record, and nothing else is collected.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 230
+                  }
+                ]
+              }
+            ]
+          },
+          "second-session": {
+            "stars": 3,
+            "lowest_lens": 3,
+            "missed_checks": 9,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "It offers a separate search and falls back to a person as the earlier ruling does, but it assumes developers will open a second session and that a different session id means a different agent.",
+                "short": "Assumes a new session id means a different agent",
+                "evidence": [
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "section": "Independence"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 131
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one search for one change, and hosts that start agents never reach it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.2",
+                  "3.4"
+                ],
+                "reason": "The fallback reuses what exists, but proving separation by session id is a second way next to the agent id, so a change to what counts as separate touches both.",
+                "short": "A second way to prove who is separate",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/improve.ts",
+                    "line": 189
+                  },
+                  {
+                    "kind": "nothing_found",
+                    "search": "second session of any host",
+                    "scope": "src"
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "no"
+                ],
+                "missed": [
+                  "4.4",
+                  "4.5"
+                ],
+                "reason": "Each freeze on these hosts needs a person to open a session and run a command, or to confirm the list, and the second route stays behind to look after.",
+                "short": "A person opens a session by hand at every freeze",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 125
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "The developer leaves the session, runs a command in a new one and comes back, and the new session loads its own start context before it can search.",
+                "short": "The developer opens another session and waits for it",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/onboarding/narration-contract-writer.ts",
+                    "line": 160
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The printed command is clear, but a rating in the same position has no second-session route, only the single-agent record and a person.",
+                "short": "Ratings in the same position do not work this way",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 319
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The command works in any host the developer has, the same one included, and adds no package or account.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-40fd"
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "8.5"
+                ],
+                "reason": "The session id comes from an environment variable the agent can set itself, so a search by the writer under another id would be recorded as separate and look right.",
+                "short": "An agent could set a new session id and pass as separate",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 131
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The new session sees only the request, the spec and the recorded choices, and without proof the person is asked.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 89
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 131
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Until the list is handed over or confirmed the spec stays unfrozen, and the person route is the known way back.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can hand over a list under the same and under another session id and check what is accepted, with no live service.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 131
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The search reads the change record on the same machine, and session ids are already stored in its headers.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "person-confirms": "The confirmation is no longer a stop of its own: it joins the sign-off where the person already confirms the invariants. Found choices can never be taken by auto. The plain record of a search that was not separate is taken over from record-and-go, and a missing agent id gets a way to repair it first.",
+          "second-session": "New option in place of refusing the freeze. It keeps the search separate on hosts without agents, and a person's confirmation is always there as the way forward."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "record-and-go",
+        "label": "Go on and record it as not separate",
+        "why": "The agent that wrote the spec would check itself and pass, which is the gap the request wants closed, and for a rating in the same position a person always decides. Its strong part, the plain record in the receipt and the Ledger, is now in both options.",
+        "round": 1,
+        "stars": 2,
+        "scores": {
+          "stars": 2,
+          "lowest_lens": 1,
+          "missed_checks": 7,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 2,
+              "answers": [
+                "no",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.1",
+                "1.3",
+                "1.5"
+              ],
+              "reason": "The search must come from another agent, and here the writer checks itself and passes; for a rating in the same position a person always decides. It assumes someone reads the receipt and acts.",
+              "short": "The writer checks itself and passes",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                  "line": 18
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check.ts",
+                  "line": 239
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "One search for one change with nothing to wait for.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reuses the independence record used for ratings.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check.ts",
+                  "line": 239
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "4.3"
+              ],
+              "reason": "No service or upkeep, but the same agent does a search that is not done today.",
+              "short": "Uses tokens for a search by the same agent",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It asks nothing of the person, and hosts with a separate agent never reach this rule.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "6.4"
+              ],
+              "reason": "The record is in plain text and needs no setup, but a rating in the same position stops for a person and this does not.",
+              "short": "Differs from how ratings treat the same case",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                  "line": 18
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Every host can still freeze, and it only adds a line to the record.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 86
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It opens nothing and removes no present check, and the receipt and Ledger say the search was not separate.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check.ts",
+                  "line": 239
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 86
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "9.5"
+              ],
+              "reason": "No data or power changes hands, but the default lets a spec freeze with a search nobody else checked.",
+              "short": "The default passes an unchecked search",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                  "line": 18
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The record is written with the freeze, and a frozen spec can be changed and frozen again.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 86
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "11.2"
+              ],
+              "reason": "A test can prove the record is written, but there is no safe failure to prove because the freeze always goes on.",
+              "short": "It never fails, so nothing safe to prove",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-575f"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds one plain fact to the change record and nothing personal.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 86
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "refuse-freeze",
+        "label": "Refuse the freeze on that host",
+        "why": "It ends freezing on hosts where it works today and ties the developer to a second host and its account. Its strong part, never accepting a search that was not separate as if it were, is kept in second-session, with a way forward on one host.",
+        "round": 1,
+        "stars": 2,
+        "scores": {
+          "stars": 2,
+          "lowest_lens": 1,
+          "missed_checks": 12,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 2,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.2",
+                "1.3",
+                "1.5"
+              ],
+              "reason": "It keeps the search separate, but it ends freezing on hosts that the parity rules say get the same behaviour, a rating in this position goes to a person, and it assumes each user has a second host.",
+              "short": "Closes the freeze on most supported hosts",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/rules/coding/cross-provider-parity.md",
+                  "line": 3
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                  "line": 18
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A refusal is one check, and hosts with a separate agent never reach it.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is one more blocker in the freeze evaluation that exists.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "4.4"
+              ],
+              "reason": "It adds no tokens, but someone has to move each freeze to another host.",
+              "short": "Each freeze has to move to another host",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 2,
+              "answers": [
+                "no",
+                "no",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "5.1",
+                "5.2",
+                "5.4"
+              ],
+              "reason": "A user of Gemini or an advisory editor needs Claude Code or Codex, with its account, for each freeze.",
+              "short": "Needs a second host and its account",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "6.1",
+                "6.4"
+              ],
+              "reason": "It works only after a second host is set up; the refusal can say so, but the freeze works on every host today.",
+              "short": "Needs another host to be set up first",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "7.3",
+                "7.4"
+              ],
+              "reason": "A freeze that works on other hosts today stops working there, which ties the project to two hosts.",
+              "short": "Ties freezing to two hosts",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/feature-evidence/index/summary.md",
+                  "line": 1079
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It opens nothing, keeps every check and leaves the refusal in plain sight.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Nothing passes without a separate search, which is the strictest default.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "10.5"
+              ],
+              "reason": "The refusal is clear and leaves the spec open, but a user with one host, or a run that lost its agent id, has no way forward.",
+              "short": "No way forward with only one host",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check.ts",
+                  "line": 239
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A test can freeze without an agent id and see the refusal.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check.ts",
+                  "line": 239
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-575f"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It stores nothing new; the spec stays where it is kept today.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "ac54d1b514fe80285"
+    ],
+    "raters": [
+      "a273bdaec675b89dc"
+    ]
+  },
+  "leaves_behind": {
+    "person-confirms": {
+      "added": {
+        "files": 1,
+        "public_functions": 1,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 2
+    },
+    "second-session": {
+      "added": {
+        "files": 2,
+        "public_functions": 3,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 5
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for workflow-or-tool",
+    "by_option": {
+      "person-confirms": "easy",
+      "second-session": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": false,
+    "rows": [],
+    "flags": []
+  },
+  "adjudication": {
+    "status": "done",
+    "agent": "paqad-adjudicator",
+    "model": "opus",
+    "flips": [],
+    "at": "2027-01-01T10:13:22.944Z"
+  },
+  "chosen": "person-confirms",
+  "rationale": "Decided by paqad (AI). Recommended by paqad: Secure for the business: The record says the search was not separate, but the sign-off is a command flag an agent can pass itself, so the record cannot show whether a person really confirmed. (misses: A misuse would be visible in a log or record.)",
+  "resolved_at": "2027-01-01T10:13:39.760Z",
+  "decided_by": {
+    "kind": "ai",
+    "agent": "paqad-auto",
+    "lens_version": "1"
+  },
+  "responded_by": "paqad-agent",
+  "review": "not reviewed",
+  "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N",
+  "fingerprint": "sha256:e171c13b42e7d032e0404762fe96d6116673ef5f4bfd44c16ebfeb5c683a98f4",
+  "question": "What if no separate agent can look for left-out choices?",
+  "recommendation_reason": "Recommended by paqad: Secure for the business: The record says the search was not separate, but the sign-off is a command flag an agent can pass itself, so the record cannot show whether a person really confirmed. (misses: A misuse would be visible in a log or record.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-08T09:58:15.155Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "person-confirms",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:13:39.760Z",
+    "responded_by": "paqad-agent",
+    "carry_over_scope": "task",
+    "note": "Decided by paqad (AI). Recommended by paqad: Secure for the business: The record says the search was not separate, but the sign-off is a command flag an agent can pass itself, so the record cannot show whether a person really confirmed. (misses: A misuse would be visible in a log or record.)"
+  }
+}

@@ -1,0 +1,2775 @@
+{
+  "id": "D-01MB8AYZ3NXYPH8V0SVQ82YD1A",
+  "category": "workflow-or-tool",
+  "title": "With auto on, can a question be answered before its last check?",
+  "context": "With auto on, a question should go through the assessor, the improver while a retry is due, the Adjudicator and then decision auto, and reach the person only with the reason auto did not take it. Today decision check prints the question block as soon as the first rating is in, and decision resolve and the Approvals screen accept an answer then. That is how 11 questions reached a person with no last check. The request says what must be named. It does not say how firmly an early answer is held back.\n\nOptions in full:\n- hold-question: decision check and the question round print the next step in place of the question until the steps are done. decision resolve and the Approvals screen still accept an answer a person gives on their own.\n- refuse-answer: the question is held the same way, and decision resolve and the Approvals screen also refuse an answer until the steps are done. Turning auto off for the change lifts the refusal.\n- ask-with-note: the question block still prints, with a first line that names the steps left and says auto has not finished. Nothing is held back or refused.",
+  "options": [
+    {
+      "option_key": "refuse-answer",
+      "label": "Hold it, an early answer needs a reason",
+      "one_line_preview": "With auto on for the change, decision check and the question round print the next step in place of the question until the steps are done, and then print it only when auto did not take it, with the reason. decision resolve also refuses an answer before that and names the next step, in the same way it already refuses an unrated question. It accepts the early answer when the command carries --early \" \", for example because the person chose to answer now or because a step cannot run; the reason is saved in the decision file. The Approvals screen takes an early answer directly and with no reason, because a person answers there. A question auto can never take, such as a sensitive one, skips the last check. With auto off nothing changes.",
+      "trade_off": "Fits the request and past rulings: It holds the question, and the same kind of refusal that guards an unrated question now guards the steps left, with a recorded reason as the way past. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "hold-question",
+      "label": "Hold it, accept a person's early answer",
+      "one_line_preview": "With auto on for the change, decision check and the question round print the next step (assessor, improver, Adjudicator or decision auto) in place of the question until the steps are done. The question is then printed only when auto did not take it, with the reason on its first line. A question auto can never take, such as a sensitive one, skips the last check and prints with that reason once its rating and retries are done. When a step cannot run, for example because the agent fails to start, the printed next step also names the way out: decision check --ask-now \" \" saves the reason in the question file and prints the question with it. decision resolve and the Approvals screen accept an early answer as they do today. With auto off nothing changes.",
+      "trade_off": "Fits the request and past rulings: It holds the question and names the step, but it assumes an early decision resolve comes from a person, and the code records any main session call as human. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "refuse-answer",
+  "created_at": "2027-01-01T09:58:11.317Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "D-01M6RF91VFBEJWEM8WSPTRQ23S is about offering an old answer, not about holding a question while auto still has steps left."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "a4ef006af76ba659a"
+  },
+  "recommendation_text": "Recommended by paqad: Fits the request and past rulings: It holds the question, and the same kind of refusal that guards an unrated question now guards the steps left, with a recorded reason as the way past. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+  "scores": {
+    "hold-question": {
+      "stars": 4,
+      "lowest_lens": 1,
+      "missed_checks": 3,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "It holds the question and names the step, but it assumes an early decision resolve comes from a person, and the code records any main session call as human.",
+          "short": "Cannot tell a person from the main agent",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/decided-by.ts",
+              "line": 24
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/earlier-answers.ts",
+              "line": 538
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 368
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It reads one question file to name the step, the retries keep their limit of 3, and a step that cannot run has a way out.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/earlier-answers.ts",
+              "line": 538
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 13
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It extends the next step the round already computes and the check output that already holds back an unrated question.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 65
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/earlier-answers.ts",
+              "line": 543
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 84
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds no service and no infrastructure, and the steps it names are ones the auto setting already needs.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 87
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "With auto off nothing changes, and a question auto can never take skips the last check, so the check runs only where it can matter.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 83
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The printed next step is plain, it also names the way out when a step cannot run, and the question later opens with the reason.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/earlier-answers.ts",
+              "line": 547
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 89
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It follows the auto setting, and every caller that answers a question keeps working as today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "src/dashboard/approvals.ts",
+              "line": 255
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 343
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds a hold and removes no check: an unrated question is still refused and auto still needs the last check.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 367
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 42
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 86
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "9.5"
+          ],
+          "reason": "The default still takes an early answer with no last check and no reason, so an agent that passes one on too soon is not stopped.",
+          "short": "By default an early answer still goes through",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 368
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/decided-by.ts",
+              "line": 24
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "An early answer and the saved reason are single writes, and a step that fails to start has a printed way to get the question.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 396
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 410
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "11.4"
+          ],
+          "reason": "Tests can prove the hold, but an early answer is saved with no note that steps were left, so a repeat of this fault has to be worked out from missing fields.",
+          "short": "An early answer is saved with no note of why",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 381
+            },
+            {
+              "kind": "file",
+              "path": "src/dashboard/approvals.ts",
+              "line": 297
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The only new text is a short reason in the question file, and it stays where answers are kept today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 381
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-efa4"
+            }
+          ]
+        }
+      ]
+    },
+    "refuse-answer": {
+      "stars": 4,
+      "lowest_lens": 1,
+      "missed_checks": 3,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "It holds the question, and the same kind of refusal that guards an unrated question now guards the steps left, with a recorded reason as the way past.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 32
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 368
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-791a"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The refusal reads one small file, the retries keep their limit, and the reason flag ends any wait on a step.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 32
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 13
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds one check next to the two that resolve already makes, fed by the same next step the round prints.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 32
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 65
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 367
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds no service and no infrastructure, and it asks for no repeated work from a person.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 87
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "With auto off nothing changes, the last check is skipped where auto can never take the answer, and the flag is needed only for an early answer.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 83
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The refusal names the next step in the way the unrated refusal already does, and a person on the Approvals screen answers as before.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 23
+            },
+            {
+              "kind": "file",
+              "path": "src/dashboard/approvals.ts",
+              "line": 255
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "7.3"
+          ],
+          "reason": "A plain decision resolve that works today is refused for an open question while auto is on, so an existing caller has to add the new flag.",
+          "short": "A plain resolve call can now be refused",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 168
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 343
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It makes the gate stricter, and every early answer through the command leaves its reason in the decision file.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 368
+            },
+            {
+              "kind": "file",
+              "path": "src/dashboard/approvals.ts",
+              "line": 297
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-9645"
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The default is refusal, no agent gains a power, and going past the steps takes a stated reason that is saved.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 42
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/decided-by.ts",
+              "line": 15
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.3"
+          ],
+          "reason": "When an agent fails to start, the answer can go in with a reason, but decision check keeps printing the step, so the question and its options are never printed for the person.",
+          "short": "If a step cannot run, the question stays unprinted",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/earlier-answers.ts",
+              "line": 538
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 410
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Unit tests can show the refusal, the early answer with a reason and the auto off case, and the saved reason shows why steps were left.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/decisions/scoring/auto.test.ts",
+              "line": 1
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 32
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-575f"
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The reason is short text in the decision file that exists today, and nothing about a person is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 381
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-efa4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 1,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "hold-question": {
+            "stars": 4,
+            "lowest_lens": 10,
+            "missed_checks": 1,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "checkDecision prints the question as soon as the first rating is in. Printing the next step there keeps it from the person until auto has finished, and the docs already leave a person free to answer directly.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 550
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 129
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/AGENT-ROUTER.md",
+                    "line": 340
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads one question file to name the next step, and the retries it waits for are capped at 3.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 13
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "checkDecision already prints a next step in place of the question while a rating is missing, so this extends that branch and the one helper that names the next agent.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 543
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The last check is part of auto mode already, so this starts no new agent and needs no upkeep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/AGENT-ROUTER.md",
+                    "line": 340
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The steps it waits for already run in auto mode, and a person who wants to answer sooner still can.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/AGENT-ROUTER.md",
+                    "line": 340
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 127
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The printed next step has the same form as the one for an unrated question, in text that names the command to run.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 543
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 92
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It changes what two print commands show when auto is on, and the resolve command and the Approvals screen keep working.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 538
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 255
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Both checks in front of resolve stay as they are, and an answer given early is saved with who decided it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 367
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Agents get no new command, resolve still records whether a person or an AI answered, and only a person's own answer skips the wait.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 357
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 385
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.3"
+                ],
+                "reason": "Nothing is written, so a repeat prints the same step and turning auto off is the way back. The option does not say what is printed when the last check cannot run, so the question could stay hidden.",
+                "short": "Unclear what shows when the last check cannot run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 95
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests already cover the next agent per question state, so a test can check each state prints a step and the last one prints the question.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/next-agent.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/auto-adjudicate.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only reads the question file and stores nothing new.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 168
+                  }
+                ]
+              }
+            ]
+          },
+          "refuse-answer": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 8,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "1.3",
+                  "1.4"
+                ],
+                "reason": "It keeps the question back as asked, but it also turns away a person who chooses to answer. The docs exempt the Approvals screen for exactly that case, and the request does not ask for it.",
+                "short": "Turns away a person, which nobody asked for",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 550
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 129
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads one question file per answer and the steps it waits for are capped.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 13
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "A refusal in front of resolve has a pattern, but the Approvals screen answers through another store, so the rule has to be kept the same in two places.",
+                "short": "The refusal must be kept the same in two places",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 277
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "It starts no new agent and needs no service, and one more shared check stays to look after.",
+                "short": "One more shared check to look after",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/AGENT-ROUTER.md",
+                    "line": 340
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "A person who already knows the answer has to wait for several agent runs, or switch auto off for the change first.",
+                "short": "A person who knows the answer has to wait",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 255
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 129
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The refusal can name the next step as the unrated one does, but the Approvals screen takes a direct answer in every other case.",
+                "short": "Approvals would refuse what it accepts elsewhere",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 129
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 23
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.3"
+                ],
+                "reason": "Answers that the Approvals screen and the resolve command take today would be refused in auto mode.",
+                "short": "Answers accepted today would be refused",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 255
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check and removes none, and a refused answer changes no file.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Agents gain nothing, and an early answer saved in a person's name is stopped as well.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 357
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.3"
+                ],
+                "reason": "When an agent of the chain cannot run, the question is hidden and answers are refused as well, so the change stands still until someone knows to turn auto off.",
+                "short": "Stands still when an agent cannot run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 45
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 86
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests already check refusals on files on disk, so both the refusal and its end can be tested.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/refusals.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/next-agent.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only reads the question file and stores nothing new.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 168
+                  }
+                ]
+              }
+            ]
+          },
+          "ask-with-note": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 4,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.5"
+                ],
+                "reason": "The question still reaches the person before auto has finished, which is the fault the request describes. A note names the steps but holds nothing back.",
+                "short": "The person is still asked before auto finished",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 550
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/AGENT-ROUTER.md",
+                    "line": 340
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds one line to a print of one question file.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 538
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The question block already carries a not rated line, so a line for the steps left follows that pattern.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 506
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds no agent, no service and no upkeep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 507
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "With auto on the person is asked something that auto may answer a moment later, which is an interruption auto was turned on to avoid.",
+                "short": "Interrupts a person for what auto may answer",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto-pick.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 550
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The line is plain text, but a missing first rating hides the question while a missing last check would only add a note, so the two behave differently.",
+                "short": "A missing last check acts unlike a missing rating",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 543
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 506
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds one optional field to the block, so existing readers keep working.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 484
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No check is removed and early answers are saved as they are now.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No agent gains a command, and who decided is still recorded.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 357
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It writes nothing, and when an agent of the chain cannot run the person still sees the question.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 538
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The printed block is covered by unit tests, so the note can be checked per state.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/present.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only reads the question file and stores nothing new.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 168
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "hold-question": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "It holds the question and names the step, but it assumes an early decision resolve comes from a person, and the code records any main session call as human.",
+                "short": "Cannot tell a person from the main agent",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/decided-by.ts",
+                    "line": 24
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 538
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 368
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads one question file to name the step, the retries keep their limit of 3, and a step that cannot run has a way out.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 538
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 13
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 16
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It extends the next step the round already computes and the check output that already holds back an unrated question.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 543
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds no service and no infrastructure, and the steps it names are ones the auto setting already needs.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 87
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "With auto off nothing changes, and a question auto can never take skips the last check, so the check runs only where it can matter.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The printed next step is plain, it also names the way out when a step cannot run, and the question later opens with the reason.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 547
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It follows the auto setting, and every caller that answers a question keeps working as today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 255
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 343
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a hold and removes no check: an unrated question is still refused and auto still needs the last check.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 367
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 42
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 86
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "9.5"
+                ],
+                "reason": "The default still takes an early answer with no last check and no reason, so an agent that passes one on too soon is not stopped.",
+                "short": "By default an early answer still goes through",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 368
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/decided-by.ts",
+                    "line": 24
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "An early answer and the saved reason are single writes, and a step that fails to start has a printed way to get the question.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 396
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 410
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "11.4"
+                ],
+                "reason": "Tests can prove the hold, but an early answer is saved with no note that steps were left, so a repeat of this fault has to be worked out from missing fields.",
+                "short": "An early answer is saved with no note of why",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 381
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 297
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The only new text is a short reason in the question file, and it stays where answers are kept today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 381
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-efa4"
+                  }
+                ]
+              }
+            ]
+          },
+          "refuse-answer": {
+            "stars": 4,
+            "lowest_lens": 7,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It holds the question, and the same kind of refusal that guards an unrated question now guards the steps left, with a recorded reason as the way past.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 368
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-791a"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The refusal reads one small file, the retries keep their limit, and the reason flag ends any wait on a step.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 13
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds one check next to the two that resolve already makes, fed by the same next step the round prints.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 367
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds no service and no infrastructure, and it asks for no repeated work from a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 87
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "With auto off nothing changes, the last check is skipped where auto can never take the answer, and the flag is needed only for an early answer.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The refusal names the next step in the way the unrated refusal already does, and a person on the Approvals screen answers as before.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 23
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 255
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.3"
+                ],
+                "reason": "A plain decision resolve that works today is refused for an open question while auto is on, so an existing caller has to add the new flag.",
+                "short": "A plain resolve call can now be refused",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 343
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It makes the gate stricter, and every early answer through the command leaves its reason in the decision file.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 368
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/dashboard/approvals.ts",
+                    "line": 297
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-9645"
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The default is refusal, no agent gains a power, and going past the steps takes a stated reason that is saved.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 42
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/decided-by.ts",
+                    "line": 15
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.3"
+                ],
+                "reason": "When an agent fails to start, the answer can go in with a reason, but decision check keeps printing the step, so the question and its options are never printed for the person.",
+                "short": "If a step cannot run, the question stays unprinted",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 538
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 410
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests can show the refusal, the early answer with a reason and the auto off case, and the saved reason shows why steps were left.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/auto.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The reason is short text in the decision file that exists today, and nothing about a person is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 381
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-efa4"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "hold-question": "The question could stay hidden when a step cannot run. There is now a named way out that saves its reason and shows it to the person, and a question auto can never take no longer waits for the last check.",
+          "refuse-answer": "It turned away a person who wanted to answer and left the change stuck when a step could not run. The refusal now covers only decision resolve, a stated reason lifts it, and the Approvals screen stays open."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "ask-with-note",
+        "label": "Show it with a note on the steps left",
+        "why": "It still asks the person before auto has finished, which is the fault the request describes, and a note cannot change that. Its strong part, that a person still sees the question when a step cannot run, is now in both other options.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 4,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.1",
+                "1.5"
+              ],
+              "reason": "The question still reaches the person before auto has finished, which is the fault the request describes. A note names the steps but holds nothing back.",
+              "short": "The person is still asked before auto finished",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 550
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/AGENT-ROUTER.md",
+                  "line": 340
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds one line to a print of one question file.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 538
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The question block already carries a not rated line, so a line for the steps left follows that pattern.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 506
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/retry-brief.ts",
+                  "line": 65
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds no agent, no service and no upkeep.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 507
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2"
+              ],
+              "reason": "With auto on the person is asked something that auto may answer a moment later, which is an interruption auto was turned on to avoid.",
+              "short": "Interrupts a person for what auto may answer",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto-pick.ts",
+                  "line": 27
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 550
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "6.4"
+              ],
+              "reason": "The line is plain text, but a missing first rating hides the question while a missing last check would only add a note, so the two behave differently.",
+              "short": "A missing last check acts unlike a missing rating",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 543
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 506
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds one optional field to the block, so existing readers keep working.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 484
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "No check is removed and early answers are saved as they are now.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check-state.ts",
+                  "line": 32
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "No agent gains a command, and who decided is still recorded.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 357
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It writes nothing, and when an agent of the chain cannot run the person still sees the question.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 538
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The printed block is covered by unit tests, so the note can be checked per state.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "tests/unit/decisions/scoring/present.test.ts",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It only reads the question file and stores nothing new.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/types.ts",
+                  "line": 168
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "acf09889fc5a69df2"
+    ],
+    "raters": [
+      "a4ef006af76ba659a"
+    ]
+  },
+  "leaves_behind": {
+    "hold-question": {
+      "added": {
+        "files": 1,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 3
+    },
+    "refuse-answer": {
+      "added": {
+        "files": 1,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 3
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for workflow-or-tool",
+    "by_option": {
+      "hold-question": "easy",
+      "refuse-answer": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": false,
+    "rows": [],
+    "flags": []
+  },
+  "adjudication": {
+    "status": "done",
+    "agent": "paqad-adjudicator",
+    "model": "opus",
+    "flips": [
+      {
+        "option_key": "refuse-answer",
+        "lens": 1,
+        "check": "1.5",
+        "why": "It lets the Approvals screen take an early answer with no reason because a person answers there. That is assumed, not shown: the server takes any request from this machine, also one with no origin, and the answer is saved as human. An early decision resolve from the main session is saved as human too, whoever wrote the reason. The other option got a no here for the same assumption."
+      }
+    ],
+    "at": "2027-01-01T10:15:26.242Z"
+  },
+  "chosen": "refuse-answer",
+  "rationale": "Decided by paqad (AI). Recommended by paqad: Fits the request and past rulings: It holds the question, and the same kind of refusal that guards an unrated question now guards the steps left, with a recorded reason as the way past. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+  "resolved_at": "2027-01-01T10:16:18.769Z",
+  "decided_by": {
+    "kind": "ai",
+    "agent": "paqad-auto",
+    "lens_version": "1"
+  },
+  "responded_by": "paqad-agent",
+  "review": "not reviewed",
+  "decision_id": "D-01MB8AYZ3NXYPH8V0SVQ82YD1A",
+  "fingerprint": "sha256:73210f99c944fe448513f8de7d556be9b2db8c84a2b08df89ca8214098cf4fd2",
+  "question": "With auto on, can a question be answered before its last check?",
+  "recommendation_reason": "Recommended by paqad: Fits the request and past rulings: It holds the question, and the same kind of refusal that guards an unrated question now guards the steps left, with a recorded reason as the way past. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-08T09:58:11.317Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "refuse-answer",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:16:18.769Z",
+    "responded_by": "paqad-agent",
+    "carry_over_scope": "task",
+    "note": "Decided by paqad (AI). Recommended by paqad: Fits the request and past rulings: It holds the question, and the same kind of refusal that guards an unrated question now guards the steps left, with a recorded reason as the way past. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)"
+  }
+}

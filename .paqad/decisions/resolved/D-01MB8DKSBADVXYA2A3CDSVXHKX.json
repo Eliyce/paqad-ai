@@ -1,0 +1,1916 @@
+{
+  "id": "D-01MB8DKSBADVXYA2A3CDSVXHKX",
+  "category": "intake.requirement",
+  "title": "Should a record of who did an important action, such as who approved a payment, count as monitoring people?",
+  "context": "You said nothing may be built that monitors people. Many products keep such a record for safety or by law, and the security rating asks that misuse can be seen later. If it counts as monitoring, every option with one gets low stars and always comes to you.\n\n[spec-question:f4306682966e46d2]",
+  "options": [
+    {
+      "option_key": "no-a-record-of-important-actions-is-allo",
+      "label": "No, a record of important actions is allowed when it is kept only for safety or by law, people are told about it, and it is not used to watch or measure them",
+      "one_line_preview": "No, a record of important actions is allowed when it is kept only for safety or by law, people are told about it, and it is not used to watch or measure them",
+      "trade_off": "Fits the request and past rulings: It still fails anything that watches people and lets through the safety record the security check asks for, but it relies on a stated purpose that nobody can prove when the option is rated. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "only-when-the-request-asks-for-that-reco",
+      "label": "Only when the request asks for that record is it allowed",
+      "one_line_preview": "Only when the request asks for that record is it allowed",
+      "trade_off": "Cost for users and agents: When a request is silent, an option with a safety record falls under the bar, which starts up to three retries of two agents each and then a question to a person. (misses: It adds no extra step or waiting time to the common task.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "yes-any-record-of-what-a-named-person-di",
+      "label": "Yes, any record of what a named person did counts as monitoring",
+      "one_line_preview": "Yes, any record of what a named person did counts as monitoring",
+      "trade_off": "Secure for the business: An option can no longer pass both this point and the check that misuse is visible in a record, so the security check is pushed aside. (misses: It weakens no existing check, gate or audit record.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "other",
+      "label": "Only secret monitoring is banned. An open monitoring system is fine when that is what is being built. Spyware or hidden monitoring inside normal software is not allowed. An open record of who did an important action is not secret monitoring.",
+      "one_line_preview": "Only secret monitoring is banned. An open monitoring system is fine when that is what is being built. Spyware or hidden monitoring inside normal software is not allowed. An open record of who did an important action is not secret monitoring.",
+      "trade_off": "Not stated when the decision was opened.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "no-a-record-of-important-actions-is-allo",
+  "created_at": "2027-01-01T10:44:30.698Z",
+  "status": "resolved",
+  "origin": "gap-question",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "aadb08a6a36804067"
+  },
+  "recommendation_text": "Recommended by paqad: Fits the request and past rulings: It still fails anything that watches people and lets through the safety record the security check asks for, but it relies on a stated purpose that nobody can prove when the option is rated. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+  "scores": {
+    "no-a-record-of-important-actions-is-allo": {
+      "stars": 4,
+      "lowest_lens": 1,
+      "missed_checks": 3,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "It still fails anything that watches people and lets through the safety record the security check asks for, but it relies on a stated purpose that nobody can prove when the option is rated.",
+          "short": "Relies on a stated purpose that cannot be proven yet",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 106
+            },
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 31
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/evidence-ledger/index/summary.md",
+              "line": 145
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "The choice is one wording rule read by a rater, so it adds no data, loop, queue or shared file.",
+          "evidence": []
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The rule is check wording in the one list that holds every check, and it agrees with the shipped logging review instead of adding a second view.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 21
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is wording only, so it adds no service, no infrastructure and no recurring job.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 136
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "An ordinary safety record passes, so no extra retry or question to a person is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+              "line": 3
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 3
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The three conditions are in plain words, and the product already treats a safety record as normal.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 13
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/evidence-ledger/index/summary.md",
+              "line": 145
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Checks sit behind one list, so the wording can be changed or removed there and nothing else has to move.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It keeps the check that misuse must be visible in a record usable, and it opens no access.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 106
+            },
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Watching or measuring people still fails, and an answer that is not yes counts as a miss, so doubt falls on the safe side.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 38
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 140
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.2"
+          ],
+          "reason": "Nothing is stored, so nothing can break half way, but three conditions that need judgement can be read differently by two raters.",
+          "short": "Two raters could read the three conditions differently",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 38
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 140
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A test can rate one option that meets the conditions and one that does not and check the cap, with no live service.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 41
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "12.2"
+          ],
+          "reason": "The rule itself collects nothing, and the personal data check still judges each record, but it accepts records that name a person.",
+          "short": "Accepts records that name a person",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 140
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/rules/_shared/observability.md",
+              "line": 8
+            }
+          ]
+        }
+      ]
+    },
+    "only-when-the-request-asks-for-that-reco": {
+      "stars": 3,
+      "lowest_lens": 5,
+      "missed_checks": 5,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "It follows the request strictly, but it assumes that whoever writes a request will remember to ask for the safety record.",
+          "short": "Assumes every request names the record it needs",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 106
+            },
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 17
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "The choice is one wording rule read by a rater, so it adds no data, loop, queue or shared file.",
+          "evidence": []
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is check wording in the one list that holds every check.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is wording only, so it adds no service, no infrastructure and no recurring job.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 136
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2",
+            "5.3"
+          ],
+          "reason": "When a request is silent, an option with a safety record falls under the bar, which starts up to three retries of two agents each and then a question to a person.",
+          "short": "Silent requests cause retries and a question to you",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+              "line": 3
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 100
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The rule is one plain sentence, and a rater can show the request line it looked for.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 140
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Checks sit behind one list, so the wording can be changed or removed there.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "8.5"
+          ],
+          "reason": "It removes no record, but when a request is silent the option that leaves the record out is favoured, so a misuse may not be visible later.",
+          "short": "Misuse may go unseen when the request is silent",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 106
+            },
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "No record of people is allowed without a line in the request, which is the safe default, and no agent gains a power.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 118
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Whether the request asks for the record is a fact two raters can both look up, and nothing is stored.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A test can rate an option with and without the request line and check the cap, with no live service.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 41
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "12.2"
+          ],
+          "reason": "The rule itself collects nothing, but a requested record may name a person, and it asks for no limit on purpose or for telling people.",
+          "short": "A requested record needs no limit on its use",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 140
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/rules/_shared/observability.md",
+              "line": 8
+            }
+          ]
+        }
+      ]
+    },
+    "yes-any-record-of-what-a-named-person-di": {
+      "stars": 3,
+      "lowest_lens": 8,
+      "missed_checks": 7,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "1.3"
+          ],
+          "reason": "It is the strictest reading of the privacy words, but paqad already keeps the name of the person who accepted a change, so it goes against what was accepted before.",
+          "short": "paqad itself already records who accepted a change",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/modules/evidence-ledger/index/summary.md",
+              "line": 145
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 106
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "The choice is one wording rule read by a rater, so it adds no data, loop, queue or shared file.",
+          "evidence": []
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is check wording in the one list that holds every check.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "4.4"
+          ],
+          "reason": "It adds no service, but every option with a safety record has to be answered by a person each time.",
+          "short": "A person must answer each safety record question",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 100
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+              "line": 3
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2",
+            "5.3"
+          ],
+          "reason": "Every option with such a record stays under the bar, so each one runs up to three retries of two agents and then waits for a person.",
+          "short": "Every safety record causes retries and a wait",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+              "line": 3
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 100
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "6.4"
+          ],
+          "reason": "The sentence is plain, but it calls wrong what the shipped security review asks products to keep.",
+          "short": "Clashes with the shipped security review",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 52
+            },
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Checks sit behind one list, so the wording can be changed or removed there.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 40
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "8.2",
+            "8.5"
+          ],
+          "reason": "An option can no longer pass both this point and the check that misuse is visible in a record, so the security check is pushed aside.",
+          "short": "Passing it means leaving out the safety record",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 106
+            },
+            {
+              "kind": "file",
+              "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "No named record is allowed by default and no agent gains a power.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 118
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A record either names a person or it does not, so two raters reach the same answer, and nothing is stored.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 140
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A test can rate an option with a named record and check that it stays under the bar, with no live service.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 41
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "No record that names a person can pass, so no new personal data is accepted.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 140
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 0,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "no-a-record-of-important-actions-is-allo": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "It still fails anything that watches people and lets through the safety record the security check asks for, but it relies on a stated purpose that nobody can prove when the option is rated.",
+                "short": "Relies on a stated purpose that cannot be proven yet",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 106
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 31
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/evidence-ledger/index/summary.md",
+                    "line": 145
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "The choice is one wording rule read by a rater, so it adds no data, loop, queue or shared file.",
+                "evidence": []
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rule is check wording in the one list that holds every check, and it agrees with the shipped logging review instead of adding a second view.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 21
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is wording only, so it adds no service, no infrastructure and no recurring job.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 136
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "An ordinary safety record passes, so no extra retry or question to a person is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 3
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 3
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The three conditions are in plain words, and the product already treats a safety record as normal.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 13
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/evidence-ledger/index/summary.md",
+                    "line": 145
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Checks sit behind one list, so the wording can be changed or removed there and nothing else has to move.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 40
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It keeps the check that misuse must be visible in a record usable, and it opens no access.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 106
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 31
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Watching or measuring people still fails, and an answer that is not yes counts as a miss, so doubt falls on the safe side.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 38
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 140
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.2"
+                ],
+                "reason": "Nothing is stored, so nothing can break half way, but three conditions that need judgement can be read differently by two raters.",
+                "short": "Two raters could read the three conditions differently",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 38
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 140
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can rate one option that meets the conditions and one that does not and check the cap, with no live service.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 41
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "12.2"
+                ],
+                "reason": "The rule itself collects nothing, and the personal data check still judges each record, but it accepts records that name a person.",
+                "short": "Accepts records that name a person",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 140
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/rules/_shared/observability.md",
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "only-when-the-request-asks-for-that-reco": {
+            "stars": 3,
+            "lowest_lens": 5,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "It follows the request strictly, but it assumes that whoever writes a request will remember to ask for the safety record.",
+                "short": "Assumes every request names the record it needs",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 106
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 17
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "The choice is one wording rule read by a rater, so it adds no data, loop, queue or shared file.",
+                "evidence": []
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is check wording in the one list that holds every check.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 40
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is wording only, so it adds no service, no infrastructure and no recurring job.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 136
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "When a request is silent, an option with a safety record falls under the bar, which starts up to three retries of two agents each and then a question to a person.",
+                "short": "Silent requests cause retries and a question to you",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 3
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 100
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rule is one plain sentence, and a rater can show the request line it looked for.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 140
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Checks sit behind one list, so the wording can be changed or removed there.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 40
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "8.5"
+                ],
+                "reason": "It removes no record, but when a request is silent the option that leaves the record out is favoured, so a misuse may not be visible later.",
+                "short": "Misuse may go unseen when the request is silent",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 106
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 31
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No record of people is allowed without a line in the request, which is the safe default, and no agent gains a power.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 118
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 38
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Whether the request asks for the record is a fact two raters can both look up, and nothing is stored.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can rate an option with and without the request line and check the cap, with no live service.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 41
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "12.2"
+                ],
+                "reason": "The rule itself collects nothing, but a requested record may name a person, and it asks for no limit on purpose or for telling people.",
+                "short": "A requested record needs no limit on its use",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 140
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/rules/_shared/observability.md",
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          },
+          "yes-any-record-of-what-a-named-person-di": {
+            "stars": 3,
+            "lowest_lens": 8,
+            "missed_checks": 7,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "1.3"
+                ],
+                "reason": "It is the strictest reading of the privacy words, but paqad already keeps the name of the person who accepted a change, so it goes against what was accepted before.",
+                "short": "paqad itself already records who accepted a change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/evidence-ledger/index/summary.md",
+                    "line": 145
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 106
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "The choice is one wording rule read by a rater, so it adds no data, loop, queue or shared file.",
+                "evidence": []
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is check wording in the one list that holds every check.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 40
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "4.4"
+                ],
+                "reason": "It adds no service, but every option with a safety record has to be answered by a person each time.",
+                "short": "A person must answer each safety record question",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 100
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 3
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Every option with such a record stays under the bar, so each one runs up to three retries of two agents and then waits for a person.",
+                "short": "Every safety record causes retries and a wait",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 3
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 100
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The sentence is plain, but it calls wrong what the shipped security review asks products to keep.",
+                "short": "Clashes with the shipped security review",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 52
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 31
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Checks sit behind one list, so the wording can be changed or removed there.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 40
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "8.2",
+                  "8.5"
+                ],
+                "reason": "An option can no longer pass both this point and the check that misuse is visible in a record, so the security check is pushed aside.",
+                "short": "Passing it means leaving out the safety record",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 106
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/security/skills/logging-monitoring-review/SKILL.md",
+                    "line": 31
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No named record is allowed by default and no agent gains a power.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 118
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 38
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A record either names a person or it does not, so two raters reach the same answer, and nothing is stored.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 140
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can rate an option with a named record and check that it stays under the bar, with no live service.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 41
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No record that names a person can pass, so no new personal data is accepted.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 140
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      }
+    ],
+    "replaced": []
+  },
+  "leaves_behind": {
+    "no-a-record-of-important-actions-is-allo": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    },
+    "only-when-the-request-asks-for-that-reco": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    },
+    "yes-any-record-of-what-a-named-person-di": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for intake.requirement",
+    "by_option": {
+      "no-a-record-of-important-actions-is-allo": "easy",
+      "only-when-the-request-asks-for-that-reco": "easy",
+      "yes-any-record-of-what-a-named-person-di": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "flagged"
+    ],
+    "flags": [
+      "Privacy rule: it decides which records about people paqad may accept"
+    ]
+  },
+  "chosen": "other",
+  "rationale": "",
+  "resolved_at": "2027-01-01T10:57:13.397Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8DKSBADVXYA2A3CDSVXHKX",
+  "fingerprint": "sha256:255e54e75cb3a0177e49b6c9e9ba443a7591db2ca2703df03702297ec3bdb5a0",
+  "question": "Should a record of who did an important action, such as who approved a payment, count as monitoring people?",
+  "recommendation_reason": "Recommended by paqad: Fits the request and past rulings: It still fails anything that watches people and lets through the safety record the security check asks for, but it relies on a stated purpose that nobody can prove when the option is rated. (misses: It rests on no unproven assumption about users or usage. If it does, the assumption is written down and the answer is no.)",
+  "confidence": 1,
+  "requested_by": "paqad-gap-question",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-15T10:44:30.698Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "other",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:57:13.397Z",
+    "responded_by": "human",
+    "carry_over_scope": "task"
+  }
+}

@@ -1,0 +1,4075 @@
+{
+  "id": "D-01MB8AZ3KRNWPPY9ZCTZTAZ7XQ",
+  "category": "workflow-or-tool",
+  "title": "When must the search for left-out choices run again?",
+  "context": "The search reads the request and the spec before the freeze. Its findings become decisions, and the answers then change the spec, so the spec that is frozen is not the one that was read. A new choice can enter in that edit. Each run is one agent reading the whole request and spec. Questions already raised for the change are not raised twice.\n\nOptions in full:\n- every-change: the result is tied to the hash of the spec text. Any edit after the search means one more full search before the freeze.\n- changed-parts: the result is tied to the same hash, and the next search gets only the parts that changed since the last one, with the request. It still must run after any edit.\n- meaning-parts: the result is tied to the behaviour, criteria, invariants and choices of the spec. An edit there means a new full search, and an edit in other text does not.\n- once: one search for each change. Edits made after it are not searched, and the script checks only that every listed choice has its source.",
+  "options": [
+    {
+      "option_key": "once",
+      "label": "Exact answer text, refuse other edits",
+      "one_line_preview": "The one full search that part C of the request requires runs after the known questions are answered, and it is the only one. It reads the whole spec, and its result keeps a hash of every line with its heading, in order, so text outside the rules is covered too. Each choice it finds becomes a question, and each option of that question holds the exact spec lines it would add, change or remove. Those lines are shown when the question is rated and answered. After the answer the script, not an agent, writes them into the spec. From then on the spec is closed: at the freeze every line must be one the search read or one a resolved decision of this change holds word for word. A missing or moved line counts as an edit, and only blank lines and spaces at line ends are ignored. Any other edit, in any section, stops the freeze, which names the line and says to put it back or to raise it as a question that holds its exact lines. So a second choice added next to an answer does not match and cannot be frozen without its own resolved decision. No edit starts a search, so there is no loop; only a change of the request by the developer allows a new full search. If two findings touch the same line, the second is asked after the first is answered. The receipt lists every line that came after the search with its decision. Limits that remain: an agent can overlook a choice in text it reads, and even a typo fix after the search needs a question or has to wait until after the freeze, through the normal spec change path.",
+      "trade_off": "Secure for users and agents: After the search no agent reads the spec again, the script compares lines as plain text, and only a resolved decision lets a new line in. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "changed-parts",
+      "label": "Exact answer text, search other edits",
+      "one_line_preview": "The one full search that part C of the request requires runs after the known questions are answered. It reads the whole spec, and its result keeps a hash of every line with its heading, in order, so text outside the rules is covered too. Each choice it finds becomes a question, and each option of that question holds the exact spec lines it would add, change or remove. Those lines are shown when the question is rated and answered. After the answer the script, not an agent, writes them into the spec. At the freeze every line must be one the search read or one a resolved decision of this change holds word for word; a missing or moved line counts as an edit, and only blank lines and spaces at line ends are ignored. So an answer starts no new agent run, and a second choice added next to it does not match and stops the freeze. Any other edit, in any section, goes to a separate read-only agent that gets only the edited lines, the text around them and the request; what it finds becomes a question in the same way. At most two such runs happen. After that the freeze accepts no further edit by confirmation: each one is put back, or raised as a question that holds its exact lines. Only a change of the request by the developer allows a new full search. If two findings touch the same line, the second is asked after the first is answered. The receipt lists every line that came after the full search, with its decision or its follow-up run. Limits that remain: an agent can overlook a choice in text it reads, and a typo fix after the full search uses one of the two runs.",
+      "trade_off": "Secure for users and agents: The follow-up agent reads edited lines and request text, and the option does not say that this text is data and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "once",
+  "created_at": "2027-01-01T09:58:15.928Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers repeating a check of the spec after an edit."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "a95115707d25535ff"
+  },
+  "recommendation_text": "Best of these at 3 of 5 stars after 2 retries: Secure for users and agents: After the search no agent reads the spec again, the script compares lines as plain text, and only a resolved decision lets a new line in. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+  "scores": {
+    "changed-parts": {
+      "stars": 3,
+      "lowest_lens": 9,
+      "missed_checks": 8,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "A planted choice cannot pass, because each line is read by the search, held by a resolved decision or read by a follow-up run, but the limit of two runs assumes how many late edits a change has and no data is given.",
+          "short": "The limit of two runs rests on no data about late edits",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The line check grows with the spec, answers start no run, follow-up runs stop at two and a lost write shows as a missing line at the freeze.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 60
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-change-guard.ts",
+              "line": 143
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "3.2"
+          ],
+          "reason": "The spec record holds one hash for the whole text and agents write the spec today; a script that writes answer lines into it and a hash for each line have no match in the code.",
+          "short": "A script that writes spec lines is new in this codebase",
+          "evidence": [
+            {
+              "kind": "nothing_found",
+              "search": "linehash",
+              "scope": "src"
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 88
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/orchestrator.ts"
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "4.3",
+            "4.5"
+          ],
+          "reason": "A change with other late edits pays for up to two more agent runs, and the follow-up brief and run counter stay to be looked after beside the line check.",
+          "short": "Up to two more paid agent runs, and more left behind",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 134
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The usual path of search, answers and freeze starts no further run, and another late edit gets one narrow run over the edited lines only.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/rate-brief.ts",
+              "line": 78
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A late fix still works as it does today through a follow-up run, a fixed number of rounds is how rating retries work too, and after that the person is told to put the edit back or raise it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 212
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts"
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The check is one more blocker at the freeze, it needs no new dependency and it does not depend on a host.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "8.3"
+          ],
+          "reason": "It adds a stop at the freeze, leaves the check after the freeze as it is, and the receipt names every line that came after the full search.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-change-guard.ts",
+              "line": 143
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.2"
+          ],
+          "reason": "The follow-up agent reads edited lines and request text, and the option does not say that this text is data and never an instruction.",
+          "short": "Follow-up run: no word that edited text is only data",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/intake.ts",
+              "line": 93
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "no",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.1"
+          ],
+          "reason": "The pipeline keeps its own copy of the spec and refuses a file that differs, and the option does not say what happens when the answer is saved but its lines reach only one copy or none.",
+          "short": "Silent when an answer is saved but its lines are not",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 168
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "The line check and the run limit are plain script tests, but whether a run that sees only edited lines finds a choice is proven only on a live model.",
+          "short": "The follow-up run is proven only with a live model",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 203
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Hashes and the line list stay in the change folder that git ignores, and decision files hold only spec lines.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        }
+      ]
+    },
+    "once": {
+      "stars": 3,
+      "lowest_lens": 9,
+      "missed_checks": 8,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "A planted choice cannot pass, because each line is read by the search or held by a resolved decision, but closing the spec assumes that fixes after the search are rare and the freeze itself asks for such fixes.",
+          "short": "Assumes fixes after the search are rare",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The line check grows with the spec, no edit starts a run so there is no loop, and a lost write shows as a missing line at the freeze.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 60
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-change-guard.ts",
+              "line": 143
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "3.2"
+          ],
+          "reason": "The spec record holds one hash for the whole text and agents write the spec today; a script that writes answer lines into it and a hash for each line have no match in the code.",
+          "short": "A script that writes spec lines is new in this codebase",
+          "evidence": [
+            {
+              "kind": "nothing_found",
+              "search": "linehash",
+              "scope": "src"
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 88
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/orchestrator.ts"
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "No second search is ever paid for, but every other late edit becomes a scored question that pays for a rating run, which a spec edit does not do today.",
+          "short": "A late edit pays for a rated question, unlike today",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 79
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "5.5"
+          ],
+          "reason": "The usual path of search, answers and freeze adds nothing, but a typo or a missing proof type found at the freeze starts a whole question with rating agents for one line that settles no choice.",
+          "short": "A one-line typo fix needs a whole rated question",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 79
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "6.4"
+          ],
+          "reason": "The refusal names the line and both ways on, but today a person fixes what the freeze lists and runs it again, and here the same fix is refused until it is a question.",
+          "short": "Fixing what the freeze lists no longer just works",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 212
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The check is one more blocker at the freeze, it needs no new dependency and it does not depend on a host.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "8.3"
+          ],
+          "reason": "It adds a stop at the freeze, leaves the check after the freeze as it is, and the receipt names every line that came after the search with its decision.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-change-guard.ts",
+              "line": 143
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.2"
+          ],
+          "reason": "After the search no agent reads the spec again, the script compares lines as plain text, and only a resolved decision lets a new line in.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "no",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.1"
+          ],
+          "reason": "The pipeline keeps its own copy of the spec and refuses a file that differs, and the option does not say what happens when the answer is saved but its lines reach only one copy or none.",
+          "short": "Silent when an answer is saved but its lines are not",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 168
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Accepting read lines and answer lines and refusing any other line are plain script tests, and the refusal and the receipt name the line.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 88
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Hashes and the line list stay in the change folder that git ignores, and decision files hold only spec lines.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 2,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "every-change": {
+            "stars": 2,
+            "lowest_lens": 5,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The frozen text is always the text that was searched, so a choice that enters while answers are worked in is found.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.3",
+                  "2.5"
+                ],
+                "reason": "Answers change the spec, which asks for another full search, and no limit is stated for that loop; each freeze waits for at least one agent run.",
+                "short": "Edit and search can repeat with no limit",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses spechash, and the freeze already refuses text that does not match the hash of the crafted spec.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No service or upkeep, but each edit uses the tokens of one agent that reads the whole request and spec.",
+                "short": "A full read by an agent after each edit",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 2,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3",
+                  "5.5"
+                ],
+                "reason": "Even a typo fix changes the hash, so the whole search runs again and the person waits for it.",
+                "short": "A typo fix starts a full search",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It needs no setup and behaves like the present refusal of a spec that is not the crafted one, which says what is wrong.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rule is one hash comparison at the freeze, works on every host and adds no dependency.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check before the freeze and weakens none, and the saved hash shows which text was searched.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Text that was not searched cannot be frozen, and the search can only raise questions.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unchanged text keeps its result, and an edit half way simply leaves the freeze closed until a new search.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can change one character after the search and see the freeze refused, with no live model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec already kept in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              }
+            ]
+          },
+          "changed-parts": {
+            "stars": 3,
+            "lowest_lens": 2,
+            "missed_checks": 7,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Any edit still has to be searched before the freeze, and a new choice can only enter through a changed part, which the agent sees with the request.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.3",
+                  "2.5"
+                ],
+                "reason": "Each later search is smaller, but no limit is stated for the loop of answers, edits and searches, and each freeze waits for at least one agent run.",
+                "short": "Edit and search can repeat with no limit",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.3"
+                ],
+                "reason": "It reuses spechash and the idea of comparing spec sections, but it must keep a copy of the text last searched to find the changed parts.",
+                "short": "Keeps a second copy of the searched spec",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "No service or upkeep, but each change uses the tokens of one full search and a part search after edits.",
+                "short": "Agent tokens in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Each change waits for a search and for a shorter one after any edit, even a typo fix; the full read happens only the first time.",
+                "short": "A search step after each edit",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It needs no setup and behaves like the present refusal of a spec that is not the crafted one, which says what is wrong.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rule is one hash comparison at the freeze plus the text given to the agent, with no dependency.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check before the freeze and weakens none, and the saved hash shows which text was searched.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Text that was not searched cannot be frozen, and the search can only raise questions.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unchanged text keeps its result, and if the earlier text is missing a full search is the clear way back.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can edit one section and check both the refusal and the parts given to the agent, with no live model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec already kept in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              }
+            ]
+          },
+          "meaning-parts": {
+            "stars": 3,
+            "lowest_lens": 2,
+            "missed_checks": 7,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "An edit to behaviour, criteria, invariants or choices is searched again, but it assumes other text, such as the non-goals, never brings in a choice.",
+                "short": "Assumes other spec text holds no choice",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 61
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 27
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.3",
+                  "2.5"
+                ],
+                "reason": "Wording edits no longer count, but answers do change these parts and no limit is stated for that loop; each freeze waits for at least one agent run.",
+                "short": "Edit and search can repeat with no limit",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 50
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses the parsed parts of the spec and the same section comparison the spec change guard makes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 50
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "No service or upkeep, but each change uses the tokens of a full search, and again when the meaning changes.",
+                "short": "Agent tokens in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 50
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Each change waits for a search and for another when the meaning changes; a typo fix elsewhere starts nothing.",
+                "short": "A search step in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 50
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It needs no setup, and the freeze can name the part that changed, as the spec change guard already does.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rule is one comparison of parsed parts at the freeze, with no dependency.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check before the freeze and weakens none, and the saved hash shows which text was searched.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A change in the parts that carry meaning cannot be frozen unsearched, and the search can only raise questions.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unchanged parts keep their result, and a new full search is the way back.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can edit a criterion and see a refusal, and edit other text and see none, with no live model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec already kept in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              }
+            ]
+          },
+          "once": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 11,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.5"
+                ],
+                "reason": "Answers change the spec after the search, so the frozen text is not the text that was read, and it assumes those edits bring in no new choice.",
+                "short": "Edits after the search are never searched",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "There is exactly one search per change, but each freeze waits for that agent run.",
+                "short": "Each freeze waits for one agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one stored result per change with nothing else to keep in step.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No service or upkeep, but each change uses the tokens of one full search.",
+                "short": "One agent run in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Each change waits for one search with its tokens, and edits add nothing to that.",
+                "short": "One search step in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "It needs no setup, but the freeze today refuses text that is not the text it recorded, and this lets edited text through.",
+                "short": "The freeze elsewhere refuses edited text",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rule is one stored fact read at the freeze, with no dependency.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "8.5"
+                ],
+                "reason": "It opens nothing and weakens no present check, but a choice added after the search leaves no sign in the record.",
+                "short": "A choice added later leaves no sign",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "9.5"
+                ],
+                "reason": "The search can only raise questions, but the default passes spec text nobody searched.",
+                "short": "The default passes unsearched text",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One result is stored once, and the spec can be frozen again after a change.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "11.2",
+                  "11.4"
+                ],
+                "reason": "A test can prove the one search ran, but not that a later edit is caught, because it is not, and no record shows where such a choice came in.",
+                "short": "A later new choice cannot be caught",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec already kept in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "changed-parts": {
+            "stars": 3,
+            "lowest_lens": 5,
+            "missed_checks": 4,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Every rule line that changed after the search is searched again or confirmed by a person, so a choice that enters with an edit is not passed in silence.",
+                "evidence": [
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "The follow-up gets only changed items and stops after two, but the usual path of search, answers and edits now has a further agent run before the freeze.",
+                "short": "Answers to findings start a further search run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 112
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Comparing sections and hashes of a spec is an existing pattern, and only hashes are kept, so the spec stays the one source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "It needs no service, but each change whose findings were answered pays for one or two further agent runs.",
+                "short": "One or two further agent runs when answers edit the spec",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Findings become decisions and the answers edit the spec, so on the common path the person waits for another agent run before the freeze, though it reads only the changed items.",
+                "short": "The usual answer edit starts another agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 189
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It needs no setup, and when the limit is reached the freeze lists the open items and asks for a confirmation in the sign-off people know.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It sits at the freeze, works on hashes of parsed spec items and adds no package or host tie.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check before the freeze, and the receipt names text outside the searched sections when it changed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The follow-up agent is read-only and separate, and items that were not searched wait for a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Equal hashes start nothing, a failed follow-up leaves the spec unfrozen, and a person can close the loop after two runs.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 112
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Changed, unchanged and over-the-limit cases are plain script tests with no agent needed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Only hashes of spec lines are kept, in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          },
+          "once": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "The required search runs and every later edit must name a decision, but the option assumes such an edit carries no second choice and only lists it when it does.",
+                "short": "A second choice inside an answer edit is not searched",
+                "evidence": [
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Answers start no run, the comparison grows with the spec lines, and a full repeat happens at most twice.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 112
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It follows the existing pattern of comparing spec sections and hashes, and keeps only hashes and the link to the decision.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "On the usual path only the required search runs, and the rest is a local comparison.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "5.5"
+                ],
+                "reason": "Answer edits cost no run or waiting, but a wording fix in one rule line that names no decision starts a full search of the whole request and spec.",
+                "short": "One reworded rule line starts a full search again",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The freeze names the changed item and says to link its decision or search again, in the same blocker list people see today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It sits at the freeze, works on hashes of parsed spec items and adds no package or host tie.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It weakens no check that exists, accepts only a resolved decision of this change, and the receipt lists every item edited after the search.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The search agent is read-only, an edit without a decision is not accepted, and after the limit a person confirms.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The comparison gives the same answer each time, a refused item leaves the spec unfrozen, and a person can close the loop.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 112
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "An edit with a decision, one without and one over the limit are plain script tests with no agent needed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Only hashes and decision ids are kept, in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "changed-parts": "Combines the smaller search of changed-parts with the meaning check of meaning-parts. Hashes per item replace the saved copy of the text, non-goals are included, and the loop of answers, edits and searches now stops after two follow-ups with a person as the way out. The full search waits for the known answers, so those answers no longer cause a second one.",
+          "once": "Before, every edit after the search passed unseen. Now only edits that carry out a resolved decision pass, each one is listed in the receipt, and any other edit brings the search back, with a limit. The remaining limit is written down."
+        }
+      },
+      {
+        "round": 2,
+        "scores": {
+          "changed-parts": {
+            "stars": 3,
+            "lowest_lens": 9,
+            "missed_checks": 7,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "A planted choice cannot pass, because each line is read by the search, held by a resolved decision or read by a follow-up run, but the limit of two runs assumes how many late edits a change has and no data is given.",
+                "short": "The limit of two runs rests on no data about late edits",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The line check grows with the spec, answers start no run, follow-up runs stop at two and a lost write shows as a missing line at the freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 60
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 143
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.2"
+                ],
+                "reason": "The spec record holds one hash for the whole text and agents write the spec today; a script that writes answer lines into it and a hash for each line have no match in the code.",
+                "short": "A script that writes spec lines is new in this codebase",
+                "evidence": [
+                  {
+                    "kind": "nothing_found",
+                    "search": "linehash",
+                    "scope": "src"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 88
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/orchestrator.ts"
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "A change with other late edits pays for up to two more agent runs, and the follow-up brief and run counter stay to be looked after beside the line check.",
+                "short": "Up to two more paid agent runs, and more left behind",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 134
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The usual path of search, answers and freeze starts no further run, and another late edit gets one narrow run over the edited lines only.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/rate-brief.ts",
+                    "line": 78
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A late fix still works as it does today through a follow-up run, a fixed number of rounds is how rating retries work too, and after that the person is told to put the edit back or raise it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts"
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check is one more blocker at the freeze, it needs no new dependency and it does not depend on a host.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a stop at the freeze, leaves the check after the freeze as it is, and the receipt names every line that came after the full search.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 143
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.2"
+                ],
+                "reason": "The follow-up agent reads edited lines and request text, and the option does not say that this text is data and never an instruction.",
+                "short": "Follow-up run: no word that edited text is only data",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/intake.ts",
+                    "line": 93
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.1"
+                ],
+                "reason": "The pipeline keeps its own copy of the spec and refuses a file that differs, and the option does not say what happens when the answer is saved but its lines reach only one copy or none.",
+                "short": "Silent when an answer is saved but its lines are not",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "The line check and the run limit are plain script tests, but whether a run that sees only edited lines finds a choice is proven only on a live model.",
+                "short": "The follow-up run is proven only with a live model",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Hashes and the line list stay in the change folder that git ignores, and decision files hold only spec lines.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          },
+          "once": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "A planted choice cannot pass, because each line is read by the search or held by a resolved decision, but closing the spec assumes that fixes after the search are rare and the freeze itself asks for such fixes.",
+                "short": "Assumes fixes after the search are rare",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The line check grows with the spec, no edit starts a run so there is no loop, and a lost write shows as a missing line at the freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 60
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 143
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.2"
+                ],
+                "reason": "The spec record holds one hash for the whole text and agents write the spec today; a script that writes answer lines into it and a hash for each line have no match in the code.",
+                "short": "A script that writes spec lines is new in this codebase",
+                "evidence": [
+                  {
+                    "kind": "nothing_found",
+                    "search": "linehash",
+                    "scope": "src"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 88
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/orchestrator.ts"
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No second search is ever paid for, but every other late edit becomes a scored question that pays for a rating run, which a spec edit does not do today.",
+                "short": "A late edit pays for a rated question, unlike today",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 79
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "5.5"
+                ],
+                "reason": "The usual path of search, answers and freeze adds nothing, but a typo or a missing proof type found at the freeze starts a whole question with rating agents for one line that settles no choice.",
+                "short": "A one-line typo fix needs a whole rated question",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 79
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The refusal names the line and both ways on, but today a person fixes what the freeze lists and runs it again, and here the same fix is refused until it is a question.",
+                "short": "Fixing what the freeze lists no longer just works",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check is one more blocker at the freeze, it needs no new dependency and it does not depend on a host.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a stop at the freeze, leaves the check after the freeze as it is, and the receipt names every line that came after the search with its decision.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-change-guard.ts",
+                    "line": 143
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "After the search no agent reads the spec again, the script compares lines as plain text, and only a resolved decision lets a new line in.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.1"
+                ],
+                "reason": "The pipeline keeps its own copy of the spec and refuses a file that differs, and the option does not say what happens when the answer is saved but its lines reach only one copy or none.",
+                "short": "Silent when an answer is saved but its lines are not",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Accepting read lines and answer lines and refusing any other line are plain script tests, and the refusal and the receipt name the line.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 88
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Hashes and the line list stay in the change folder that git ignores, and decision files hold only spec lines.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "once": "Before, a changed item passed when it named a resolved decision, whatever else it said, and text outside the rule sections was not compared. Now the added text must equal the lines held by that decision, every line of the spec is compared, and the known limit about a second choice in an answer edit is gone. The repeated full searches and the confirmation at the end are removed: an edit is decided or put back.",
+          "changed-parts": "Answers now enter the spec as the exact lines held by the resolved decision, so they no longer start a follow-up run and cannot carry extra text. The comparison covers every line of the spec, not only the rule sections, so no edit is merely named in the receipt. When the two runs are used, an edit needs a resolved decision or is put back; a plain confirmation in the sign-off is no longer enough."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "every-change",
+        "label": "Search again in full after any edit",
+        "why": "Even a typo fix started a full search of the whole request and spec, and nothing ended the loop. Its strong part, that no rule is frozen unseen after an edit, is kept in changed-parts for the items that changed.",
+        "round": 1,
+        "stars": 2,
+        "scores": {
+          "stars": 2,
+          "lowest_lens": 5,
+          "missed_checks": 6,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The frozen text is always the text that was searched, so a choice that enters while answers are worked in is found.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "2.3",
+                "2.5"
+              ],
+              "reason": "Answers change the spec, which asks for another full search, and no limit is stated for that loop; each freeze waits for at least one agent run.",
+              "short": "Edit and search can repeat with no limit",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/question-packets.ts",
+                  "line": 70
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reuses spechash, and the freeze already refuses text that does not match the hash of the crafted spec.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "4.3"
+              ],
+              "reason": "No service or upkeep, but each edit uses the tokens of one agent that reads the whole request and spec.",
+              "short": "A full read by an agent after each edit",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 2,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "5.2",
+                "5.3",
+                "5.5"
+              ],
+              "reason": "Even a typo fix changes the hash, so the whole search runs again and the person waits for it.",
+              "short": "A typo fix starts a full search",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It needs no setup and behaves like the present refusal of a spec that is not the crafted one, which says what is wrong.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The rule is one hash comparison at the freeze, works on every host and adds no dependency.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds a check before the freeze and weakens none, and the saved hash shows which text was searched.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 86
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Text that was not searched cannot be frozen, and the search can only raise questions.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Unchanged text keeps its result, and an edit half way simply leaves the freeze closed until a new search.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A test can change one character after the search and see the freeze refused, with no live model.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-575f"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reads the request and spec already kept in the git-ignored change record.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "meaning-parts",
+        "label": "Search again when a rule or AC changes",
+        "why": "It read the whole spec again although only some items had changed, and it left out the non-goals. Its strong part, looking only at the sections that carry meaning, is now part of changed-parts.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 2,
+          "missed_checks": 7,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.5"
+              ],
+              "reason": "An edit to behaviour, criteria, invariants or choices is searched again, but it assumes other text, such as the non-goals, never brings in a choice.",
+              "short": "Assumes other spec text holds no choice",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 61
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 27
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "2.3",
+                "2.5"
+              ],
+              "reason": "Wording edits no longer count, but answers do change these parts and no limit is stated for that loop; each freeze waits for at least one agent run.",
+              "short": "Edit and search can repeat with no limit",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 50
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/question-packets.ts",
+                  "line": 70
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reuses the parsed parts of the spec and the same section comparison the spec change guard makes.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 50
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 19
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "4.3",
+                "4.5"
+              ],
+              "reason": "No service or upkeep, but each change uses the tokens of a full search, and again when the meaning changes.",
+              "short": "Agent tokens in every change",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 50
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2",
+                "5.3"
+              ],
+              "reason": "Each change waits for a search and for another when the meaning changes; a typo fix elsewhere starts nothing.",
+              "short": "A search step in every change",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 50
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 19
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It needs no setup, and the freeze can name the part that changed, as the spec change guard already does.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 168
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The rule is one comparison of parsed parts at the freeze, with no dependency.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 19
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds a check before the freeze and weakens none, and the saved hash shows which text was searched.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 86
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A change in the parts that carry meaning cannot be frozen unsearched, and the search can only raise questions.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 19
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Unchanged parts keep their result, and a new full search is the way back.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 19
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Tests can edit a criterion and see a refusal, and edit other text and see none, with no live model.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-change-guard.ts",
+                  "line": 19
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-575f"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reads the request and spec already kept in the git-ignored change record.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "ac54d1b514fe80285",
+      "a8d464bb6eb606038"
+    ],
+    "raters": [
+      "a273bdaec675b89dc",
+      "a95115707d25535ff"
+    ]
+  },
+  "leaves_behind": {
+    "changed-parts": {
+      "added": {
+        "files": 0,
+        "public_functions": 5,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 5
+    },
+    "once": {
+      "added": {
+        "files": 0,
+        "public_functions": 3,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 3
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for workflow-or-tool",
+    "by_option": {
+      "changed-parts": "easy",
+      "once": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "weakens-security"
+    ],
+    "flags": []
+  },
+  "adjudication": {
+    "status": "done",
+    "agent": "paqad-adjudicator",
+    "model": "opus",
+    "flips": [
+      {
+        "option_key": "once",
+        "lens": 9,
+        "check": "9.2",
+        "why": "The reason says no agent reads the spec after the search. That is not so: this option turns every late edit into a question that holds its exact lines, and the brief prints option text for the rating agents with no word that it is data. The one search also reads the whole spec and the request, which can be ticket text. The option never says that this text is data and never an instruction. The other option lost this yes for the same silence, and the two cited lines of the freeze check say nothing about it."
+      },
+      {
+        "option_key": "once",
+        "lens": 8,
+        "check": "8.3",
+        "why": "Agent written lines enter the spec through a script and must stay word for word. Option text today passes a cleaner that removes hidden characters, tags, markdown signs and line breaks, so exact lines have to skip it. The option does not say what is checked or refused in its place, and the cited lines show no such check."
+      },
+      {
+        "option_key": "changed-parts",
+        "lens": 8,
+        "check": "8.3",
+        "why": "Agent written lines enter the spec through a script and must stay word for word. Option text today passes a cleaner that removes hidden characters, tags, markdown signs and line breaks, so exact lines have to skip it. The option does not say what is checked or refused in its place, and the cited lines show no such check."
+      }
+    ],
+    "at": "2027-01-01T10:25:32.061Z"
+  },
+  "chosen": "changed-parts",
+  "rationale": "Owner chose it in the question round: a typo must not turn into a question.",
+  "resolved_at": "2027-01-01T10:30:15.349Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8AZ3KRNWPPY9ZCTZTAZ7XQ",
+  "fingerprint": "sha256:b16836308d7bf04c51f02c7db30b6622ceb26999cc10b29ed1b6cda12421c7fd",
+  "question": "When must the search for left-out choices run again?",
+  "recommendation_reason": "Best of these at 3 of 5 stars after 2 retries: Secure for users and agents: After the search no agent reads the spec again, the script compares lines as plain text, and only a resolved decision lets a new line in. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-08T09:58:15.928Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "changed-parts",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:30:15.349Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round: a typo must not turn into a question."
+  }
+}

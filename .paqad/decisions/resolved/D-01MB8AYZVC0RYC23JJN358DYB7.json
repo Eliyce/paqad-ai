@@ -1,0 +1,4587 @@
+{
+  "id": "D-01MB8AYZVC0RYC23JJN358DYB7",
+  "category": "architecture-path",
+  "title": "How does the freeze check a choice against its chosen option?",
+  "context": "The request says spec freeze refuses a spec that differs from the resolved option. A decision file stores the chosen option_key and its label. A spec is plain markdown that buildFeatureSpec reads line by line (AC-n, INV-n, Q-n), so a script can compare keys and words but cannot judge meaning. Part C adds a separate read-only agent that reads the request and the spec before the freeze.\n\nOptions in full:\n- option-key: each choice line in the spec names its decision id and option key. The script compares that key with the saved answer and refuses a mismatch. The wording of the spec is not compared.\n- key-and-reader: the script compares the key as above, and the separate read-only agent also reads the spec against the text of the chosen option and lists each place that says something else. A listed mismatch stops the freeze until the spec or the answer changes.\n- same-words: each choice line repeats the label of the chosen option, and the script refuses a line whose words differ from the saved label.",
+  "options": [
+    {
+      "option_key": "key-and-verdicts",
+      "label": "Check the key, one verdict per decision",
+      "one_line_preview": "Each choice line in the spec names its decision id and option key. First the script compares them with the saved answer and refuses a wrong key, an open decision or a missing one, before any agent starts. Then the one separate read-only run that part C of the request requires before the freeze, the search for left-out choices, also compares meaning. It reads the spec for that search anyway; its brief adds the saved text of each chosen option. It hands over one entry per decision in the same result: same, differs or unsure, with the words of the spec it judged. For a choice with no other line, such as one about process, it quotes the choice line and the entry is marked that way. The script, which knows the list of decisions from the spec, refuses the freeze when a decision has no entry, when quoted words are not in the spec, and when an entry says differs or unsure. So an empty list never passes while the spec names a decision. The refusal names the decision and the quoted words and says to correct the spec or to raise the point as a question. The entries hold for the exact spec text. Edits after the run follow the rule that the open question D-01MB8AZ3KRNWPPY9ZCTZTAZ7XQ sets for the search; the comparison never starts a run of its own. A decision answered after the run passes without an agent only when its chosen option holds exact spec lines that the script finds word for word; otherwise it needs an entry. Where no separate agent can run, the answer already given in D-01MB8AZ2VKVF56FMVH4FJ8SX2N applies: the writer does it, it is saved as not separate, and a person confirms. The receipt shows each decision with verdict and words. Cost: the freeze today runs only scripts. The required run adds tokens and a wait in every option; this comparison makes that run longer by the chosen texts and one short entry per decision, and adds nothing when a spec names no decision. Limit: the script proves that every decision got an entry with real words from the spec, not that the judgement is right. An example case with a right key and a criterion that describes another option runs through the existing agent eval command.",
+      "trade_off": "Cost for users and agents: Past plans hold many choices, so a spec that names decisions is the common case, and there the agent reads each chosen text and writes an entry, which adds tokens and waiting time; a spec with no decision pays nothing and the cheap key check runs first. (misses: It adds no extra step or waiting time to the common task.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "text-in-spec",
+      "label": "Script writes chosen text into the spec",
+      "one_line_preview": "The writer puts only the decision ids in the spec. A script writes the key, label and full text of each chosen option from the saved answer into one marked choices block, which the reader of criteria and invariants skips. At the freeze the script builds the block again from the saved answers and refuses any different word, an open decision or a missing one. So the block cannot differ from the answers, and no agent is needed for that part. What a script cannot see is a criterion elsewhere that says something else. For that, the one separate read-only run that part C of the request requires before the freeze, the search for left-out choices, also checks the rest of the spec against the block. Everything it needs is in the spec it reads for the search anyway. It hands over one entry per decision in the same result: no conflict, conflict or unsure, with the words outside the block that carry the choice out, or the statement that only the block holds it. The script refuses the freeze when a decision has no entry, when quoted words are not in the spec outside the block, and when an entry says conflict or unsure. So an empty list never passes while the spec names a decision. The refusal names the decision and the words and says to correct the line or to raise the point as a question. Edits after the run follow the rule that the open question D-01MB8AZ3KRNWPPY9ZCTZTAZ7XQ sets for the search; the comparison never starts a run of its own. A decision answered after the run gets its block text from the script and still needs an entry for the other lines. Where no separate agent can run, the answer already given in D-01MB8AZ2VKVF56FMVH4FJ8SX2N applies: the writer does it, it is saved as not separate, and a person confirms. Cost: the freeze today runs only scripts. The required run adds tokens and a wait in every option; this option makes that run longer by the block and one short entry per decision, and adds nothing when a spec names no decision. The spec also gets longer for everyone who reads it later, and it holds a copy of the saved text that only the script writes. Limit: whether a line outside the block conflicts is the judgement of the agent; the entry shows what it looked at.",
+      "trade_off": "Easy to maintain: The full option text then lives in the decision file and again in the spec, and the rule to skip the block has to hold in the obligation reader, the invariant reader and the trace reader, which are in different modules. (misses: It adds no second source of truth.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "key-and-verdicts",
+  "created_at": "2027-01-01T09:58:12.076Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "D-01M6M0MA20NEWDHM94RYY6Q276 is about proof that a recipe was used. No earlier answer covers comparing a spec with a chosen option."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "ac10f823133dccba6"
+  },
+  "recommendation_text": "Best of these at 3 of 5 stars after 2 retries: Cost for users and agents: Past plans hold many choices, so a spec that names decisions is the common case, and there the agent reads each chosen text and writes an entry, which adds tokens and waiting time; a spec with no decision pays nothing and the cheap key check runs first. (misses: It adds no extra step or waiting time to the common task.)",
+  "scores": {
+    "key-and-verdicts": {
+      "stars": 3,
+      "lowest_lens": 5,
+      "missed_checks": 5,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The freeze refuses a wrong key, an open decision and a spec that an entry marks as different, which is what the request asks, and it uses the separate read-only run of part C and the fallback the brief says was already answered instead of adding a run of its own.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 69
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 74
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "decision",
+              "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "2.5"
+          ],
+          "reason": "There is one entry per decision and no run of its own, so the work follows the number of decisions; but the freeze runs only scripts today, and the option says itself that its comparison makes the required run longer.",
+          "short": "Makes the run before the freeze longer than today",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 46
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 207
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 115
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A choice line with an id fits the line reader the spec has for questions, the rule that every decision needs an entry mirrors the trace check that every requirement needs a source, and the spec holds only a pointer to the saved answer, not its text.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/feature-spec-builder.ts",
+              "line": 160
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 83
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 58
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "It needs no service, infrastructure or upkeep by hand, but the chosen texts and one entry per decision add tokens to each run before a freeze, where the checks of today cost none.",
+          "short": "Adds tokens for each decision before a freeze",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 193
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 74
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2",
+            "5.3"
+          ],
+          "reason": "Past plans hold many choices, so a spec that names decisions is the common case, and there the agent reads each chosen text and writes an entry, which adds tokens and waiting time; a spec with no decision pays nothing and the cheap key check runs first.",
+          "short": "More tokens and waiting for each decision in a spec",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 115
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 207
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The refusal joins the list of blockers the freeze prints today, names the decision and the quoted words, and says to correct the spec or raise the point as a question; the words same, differs and unsure are plain text.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 213
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 59
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The comparison is one more input to the freeze evaluation, a short id and key line does not disturb the readers of criteria and invariants, and a host without a separate agent uses the saved fallback.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 13
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/feature-spec-builder.ts",
+              "line": 152
+            },
+            {
+              "kind": "file",
+              "path": "src/compliance/spec-review.ts",
+              "line": 98
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds blockers and removes none, the script checks that each entry names a decision of the spec and quotes real words from it, the agent only reads, and the receipt keeps each verdict with its words.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 77
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 168
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 69
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The saved option text and the spec are material to compare and quote, as the decision skill already demands for stored text, the agent is read-only, the script decides on the freeze, and a missing or unsure entry stops it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/base/skills/decision/SKILL.md",
+              "line": 78
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 484
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 74
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Entries hold for the exact spec text, so a second freeze of the same text gives the same answer, a refusal leaves no frozen record, a host without an agent has a named fallback, and the writer can always correct the line an entry quotes.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 119
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 212
+            },
+            {
+              "kind": "decision",
+              "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "Wrong keys, missing entries, invented quotes and unsure entries can be tested with plain files, but whether the agent sees a criterion that describes another option needs trials with a live model through the agent eval command.",
+          "short": "Proving the meaning check needs runs with a live model",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 335
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/agent.ts",
+              "line": 312
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The entries hold a decision id, a verdict and words that are already in the spec, kept with the record of the change, and no package is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 484
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 249
+            }
+          ]
+        }
+      ]
+    },
+    "text-in-spec": {
+      "stars": 3,
+      "lowest_lens": 3,
+      "missed_checks": 10,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The script-written block cannot differ from the saved answer and the entries catch a line elsewhere that conflicts, so the freeze refuses what the request names, inside the run that part C requires anyway.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 69
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 74
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "decision",
+              "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "2.5"
+          ],
+          "reason": "One block and one entry per decision keep the work in line with the number of decisions, but the freeze runs only scripts today and the option says that the block and the entries make the required run longer.",
+          "short": "Makes the run before the freeze longer than today",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 46
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 207
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 115
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "3.3",
+            "3.4"
+          ],
+          "reason": "The full option text then lives in the decision file and again in the spec, and the rule to skip the block has to hold in the obligation reader, the invariant reader and the trace reader, which are in different modules.",
+          "short": "Copies the answer and every spec reader must skip it",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/compliance/obligation-extractor.ts",
+              "line": 30
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/feature-spec-builder.ts",
+              "line": 149
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 98
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 484
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "4.3",
+            "4.5"
+          ],
+          "reason": "It needs no service or upkeep by hand, but the block and the entries add tokens to each run before a freeze and to each later read of the spec, and the block writer and its skip rule stay next to the same entry check.",
+          "short": "Adds tokens at the freeze and in each later read",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 193
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 70
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2",
+            "5.3"
+          ],
+          "reason": "A spec that names decisions is the common case, and there the agent writes an entry per decision and everyone who reads the spec later, people and agents, also reads the full option texts; a spec with no decision pays nothing.",
+          "short": "Longer run, and a longer spec for every later reader",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 115
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 249
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The writer gives only ids, the refusal joins the blockers the freeze prints today, names the decision and the words and says what to do, and all of it is plain text.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 213
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 59
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "7.3"
+          ],
+          "reason": "Only the reader of criteria and invariants is said to skip the block, while the spec review, the trace check and the shape check read the whole text today, so option text that names an AC or INV id makes the trace check ask for a source.",
+          "short": "Other spec checks would read the copied option text",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/compliance/spec-review.ts",
+              "line": 98
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/trace.ts",
+              "line": 98
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/parser-parity.ts",
+              "line": 37
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds blockers and removes none, the script rebuilds the block from the saved answers and checks the quoted words, the agent only reads, and a changed word in the block is refused.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 77
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 484
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 69
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The block and the spec are material to compare and quote, as the decision skill already demands for stored text, the agent is read-only, the script decides on the freeze, and a missing or unsure entry stops it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/base/skills/decision/SKILL.md",
+              "line": 78
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 74
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "10.5"
+          ],
+          "reason": "The block is rebuilt the same way each time, but the spec review also reads its lines, and when a critical defect comes from the copied option text the writer may not change a word of it and the option names no way out.",
+          "short": "A defect inside the fixed block has no way out",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/compliance/spec-review-detectors/formula-detector.ts",
+              "line": 35
+            },
+            {
+              "kind": "file",
+              "path": "src/compliance/spec-review.ts",
+              "line": 140
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 69
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "The block, missing entries and invented quotes can be tested with plain files, but whether the agent sees a conflicting line outside the block needs trials with a live model.",
+          "short": "Proving the conflict check needs a live model",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 335
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The block repeats option text that the project already keeps in its decision files, with nothing about a person, and no package is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 484
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec.ts",
+              "line": 249
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 2,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "option-key": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.5"
+                ],
+                "reason": "The request wants the freeze to refuse a spec that differs from the chosen option. A matching key proves only what the choice line says, so an acceptance criterion that describes another option still freezes.",
+                "short": "A spec that says something else still freezes",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 57
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads each spec line once and opens one saved answer per choice, in the session that freezes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 149
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The parser already reads INV and Q lines one by one and the freeze already collects blockers, so a choice line follows both, and the saved answer stays the one source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 149
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 160
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a script check inside a command that runs anyway, with nothing to pay or keep up.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds no model call and runs only at the freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A mismatch prints as one more blocker line next to the others and can name the decision and both keys.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 163
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more blocker in evaluateSpecFreeze, needs no agent and no host feature, and frozen specs are not read again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 34
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only adds a reason to refuse, and the refusal changes no file.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script compares two keys and never follows text in the spec, and agents gain nothing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 149
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check runs before anything is saved and gives the same result each time, and a missing decision can be named as the blocker.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 507
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Both the parser and the blockers have unit tests on plain text, so a match and a mismatch are both checked there.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/spec/spec-freeze.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/spec/feature-spec-builder.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It keeps an id and a key in the spec record, with no personal data.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          },
+          "key-and-reader": {
+            "stars": 4,
+            "lowest_lens": 2,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script catches a wrong key and the reader compares what the spec says with the chosen option, so a spec that differs is refused as asked. The request already puts a separate read-only reader in front of the freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 57
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "The reader covers one spec per freeze, so the work is bounded, but the freeze waits for a longer read of the spec against each option.",
+                "short": "The freeze waits for a longer agent read",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "A freeze already takes findings from a review report as blockers, so the list of mismatches follows that pattern. The rule then lives in the script and in the instructions of the reader.",
+                "short": "The rule lives in a script and in agent text",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "It needs no service, but each freeze spends tokens on reading the options that it does not spend now.",
+                "short": "Each freeze spends tokens it does not spend now",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "The reader runs once per freeze and only on a spec that has choices, but that is token use on the usual full path.",
+                "short": "Adds token use to every full-lane freeze",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 126
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Each listed place prints as a blocker beside the others, so the person sees which line differs from which answer.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 72
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The reader hands over a list as the review report does, so the script does not depend on who wrote it, and frozen specs are left alone.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 13
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only adds reasons to refuse, and the list of mismatches stays as a record of what was found.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The reader is read-only as the other checking agents are, it can stop a freeze but never pass one, and the spec is text it compares.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/agents/paqad-adjudicator.md",
+                    "line": 6
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.2"
+                ],
+                "reason": "The check sits before anything is saved and a changed spec or answer clears it, but an agent can list a mismatch in one run and miss it in the next.",
+                "short": "Two reads of the same spec can differ",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A unit test can hand the freeze a list with a planted mismatch and check that it is refused, as it does for review findings, without a live agent.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/spec/spec-freeze.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It keeps places in the spec and decision ids in the record of the change, with no personal data.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 105
+                  }
+                ]
+              }
+            ]
+          },
+          "same-words": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.5"
+                ],
+                "reason": "Repeating the label proves that one line was copied. The criteria below it can still describe another option, so a spec that differs still freezes.",
+                "short": "A copied label proves nothing about the spec",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 57
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads each spec line once and opens one saved answer per choice.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 149
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.2",
+                  "3.3"
+                ],
+                "reason": "It reads lines as the parser does, but the label is then kept in the spec as well as in the decision file, and decisions are matched by key everywhere else.",
+                "short": "The label is stored twice and can drift",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 149
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 375
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a script check in a command that runs anyway.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "It adds no model call, but a label with one different word is refused and the spec has to be edited and frozen again.",
+                "short": "One different word means another freeze round",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The blocker can show both texts, but other spec lines are matched by id and not by wording, so this one is stricter than what writers know.",
+                "short": "Other spec lines are matched by id, not wording",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 217
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 163
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more blocker in evaluateSpecFreeze and needs no host feature or package.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 34
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only adds a reason to refuse and changes no file when it does.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script compares two texts and never follows them, and agents gain nothing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 149
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It runs before anything is saved and gives the same result each time.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 507
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests on plain text can check an equal and a changed label.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/spec/spec-freeze.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/spec/feature-spec-builder.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It repeats a label that is already in a tracked decision file, with no personal data.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "key-and-lines": {
+            "stars": 3,
+            "lowest_lens": 4,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "It refuses a spec that differs, but it assumes every decision is carried out by an acceptance criterion or invariant, and a choice about process or tooling may have no such line.",
+                "short": "Assumes every decision shows up in an AC or INV",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 111
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "There is one entry per decision in the same single run, and the same text is not read again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.3"
+                ],
+                "reason": "The trace already links each criterion and invariant to its source, answers included, so the new entries keep a second list of which line belongs to which decision.",
+                "short": "Second list beside the trace of lines to sources",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 97
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/core/types/feature-spec.ts",
+                    "line": 76
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "The freeze today runs scripts only; here the agent also works through every decision and writes an entry for each, so each freeze uses more tokens than now.",
+                "short": "Each freeze uses more tokens than today",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 193
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "It shares the run the request already asks for and saves the result, but the reading and one entry per decision add tokens to every change that freezes a spec.",
+                "short": "Adds tokens to every spec freeze",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 193
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The refusals are freeze blockers like the ones shown today, and each can name the decision and the line id to look at.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more input to the function that lists blockers, the ids it uses exist in every spec, and no host or package is tied in.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 13
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a gate, the script checks that every named id exists, and the saved entries show what the agent claimed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 72
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The agent is read only, its file is data the script checks, and a missing entry means no freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The entries are tied to the text by its hash, a missing or old file refuses clearly, and the same text gives the same result.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Each refusal is a script rule a unit test can show, and after a miss the entry shows which line was taken to carry the decision.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 106
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/spec/spec-freeze.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The entries hold decision ids, line ids and a hash, all about the spec and none about a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-efa4"
+                  }
+                ]
+              }
+            ]
+          },
+          "key-and-reader": {
+            "stars": 4,
+            "lowest_lens": 4,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It refuses a wrong key and a listed mismatch, which is what the request asks, and it says plainly that an overlooked place is not caught.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One read covers all decisions in the run that already happens, and the same text is not read again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A list of open findings that blocks the freeze is how the spec review works today, and the hash is the one the spec already carries.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "The freeze today runs scripts only; here the agent also compares the spec with the text of every chosen option, so each freeze uses more tokens than now.",
+                "short": "Each freeze uses more tokens than today",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 193
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "It shares the run the request already asks for and saves the result, but comparing every chosen option adds tokens to each change that freezes a spec.",
+                "short": "Adds tokens to every spec freeze",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 193
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A listed mismatch is shown as a freeze blocker that names the place to change, like the blockers shown today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 72
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more input to the function that lists blockers, and it ties the project to no host or package.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 13
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a gate and removes none, the agent only reads, and the saved list with its hash is the record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The agent is read only, the script alone refuses or allows, and a missing list means no freeze.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-cf05"
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The list is tied to the text by its hash, and a missing or old list refuses clearly instead of passing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "11.4"
+                ],
+                "reason": "Tests can show each refusal, but an empty list looks the same whether the agent compared every decision or overlooked one, so a miss leaves no trace of where it happened.",
+                "short": "An empty list does not show what was compared",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-2b5e"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The list holds places in the spec and a hash, and nothing about a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 54
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-efa4"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "key-and-reader": "The list is now tied to the spec text by its hash, so freezing the same text twice gives the same result and a missing or old list does not pass. The limit of an empty list is stated.",
+          "key-and-lines": "New option. It combines the key check by script from option-key with the separate reader, and adds an entry per decision that the script can check, so silence from the agent does not pass."
+        }
+      },
+      {
+        "round": 2,
+        "scores": {
+          "key-and-verdicts": {
+            "stars": 3,
+            "lowest_lens": 5,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The freeze refuses a wrong key, an open decision and a spec that an entry marks as different, which is what the request asks, and it uses the separate read-only run of part C and the fallback the brief says was already answered instead of adding a run of its own.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 74
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "decision",
+                    "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "There is one entry per decision and no run of its own, so the work follows the number of decisions; but the freeze runs only scripts today, and the option says itself that its comparison makes the required run longer.",
+                "short": "Makes the run before the freeze longer than today",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 46
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 115
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A choice line with an id fits the line reader the spec has for questions, the rule that every decision needs an entry mirrors the trace check that every requirement needs a source, and the spec holds only a pointer to the saved answer, not its text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 160
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 83
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "It needs no service, infrastructure or upkeep by hand, but the chosen texts and one entry per decision add tokens to each run before a freeze, where the checks of today cost none.",
+                "short": "Adds tokens for each decision before a freeze",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 193
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 74
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Past plans hold many choices, so a spec that names decisions is the common case, and there the agent reads each chosen text and writes an entry, which adds tokens and waiting time; a spec with no decision pays nothing and the cheap key check runs first.",
+                "short": "More tokens and waiting for each decision in a spec",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 115
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The refusal joins the list of blockers the freeze prints today, names the decision and the quoted words, and says to correct the spec or raise the point as a question; the words same, differs and unsure are plain text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 213
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 59
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The comparison is one more input to the freeze evaluation, a short id and key line does not disturb the readers of criteria and invariants, and a host without a separate agent uses the saved fallback.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 13
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 152
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/compliance/spec-review.ts",
+                    "line": 98
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds blockers and removes none, the script checks that each entry names a decision of the spec and quotes real words from it, the agent only reads, and the receipt keeps each verdict with its words.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 168
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 69
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The saved option text and the spec are material to compare and quote, as the decision skill already demands for stored text, the agent is read-only, the script decides on the freeze, and a missing or unsure entry stops it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/skills/decision/SKILL.md",
+                    "line": 78
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 484
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 74
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Entries hold for the exact spec text, so a second freeze of the same text gives the same answer, a refusal leaves no frozen record, a host without an agent has a named fallback, and the writer can always correct the line an entry quotes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 212
+                  },
+                  {
+                    "kind": "decision",
+                    "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "Wrong keys, missing entries, invented quotes and unsure entries can be tested with plain files, but whether the agent sees a criterion that describes another option needs trials with a live model through the agent eval command.",
+                "short": "Proving the meaning check needs runs with a live model",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 335
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/agent.ts",
+                    "line": 312
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The entries hold a decision id, a verdict and words that are already in the spec, kept with the record of the change, and no package is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 484
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 249
+                  }
+                ]
+              }
+            ]
+          },
+          "text-in-spec": {
+            "stars": 3,
+            "lowest_lens": 3,
+            "missed_checks": 10,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The script-written block cannot differ from the saved answer and the entries catch a line elsewhere that conflicts, so the freeze refuses what the request names, inside the run that part C requires anyway.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 69
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 74
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "decision",
+                    "decision_id": "D-01MB8AZ2VKVF56FMVH4FJ8SX2N"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "One block and one entry per decision keep the work in line with the number of decisions, but the freeze runs only scripts today and the option says that the block and the entries make the required run longer.",
+                "short": "Makes the run before the freeze longer than today",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 46
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 115
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.3",
+                  "3.4"
+                ],
+                "reason": "The full option text then lives in the decision file and again in the spec, and the rule to skip the block has to hold in the obligation reader, the invariant reader and the trace reader, which are in different modules.",
+                "short": "Copies the answer and every spec reader must skip it",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/compliance/obligation-extractor.ts",
+                    "line": 30
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/feature-spec-builder.ts",
+                    "line": 149
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 98
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 484
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "It needs no service or upkeep by hand, but the block and the entries add tokens to each run before a freeze and to each later read of the spec, and the block writer and its skip rule stay next to the same entry check.",
+                "short": "Adds tokens at the freeze and in each later read",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 193
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "A spec that names decisions is the common case, and there the agent writes an entry per decision and everyone who reads the spec later, people and agents, also reads the full option texts; a spec with no decision pays nothing.",
+                "short": "Longer run, and a longer spec for every later reader",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 115
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 249
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The writer gives only ids, the refusal joins the blockers the freeze prints today, names the decision and the words and says what to do, and all of it is plain text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 213
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 59
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.3"
+                ],
+                "reason": "Only the reader of criteria and invariants is said to skip the block, while the spec review, the trace check and the shape check read the whole text today, so option text that names an AC or INV id makes the trace check ask for a source.",
+                "short": "Other spec checks would read the copied option text",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/compliance/spec-review.ts",
+                    "line": 98
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/trace.ts",
+                    "line": 98
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/parser-parity.ts",
+                    "line": 37
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds blockers and removes none, the script rebuilds the block from the saved answers and checks the quoted words, the agent only reads, and a changed word in the block is refused.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 484
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 69
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The block and the spec are material to compare and quote, as the decision skill already demands for stored text, the agent is read-only, the script decides on the freeze, and a missing or unsure entry stops it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/skills/decision/SKILL.md",
+                    "line": 78
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 74
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "10.5"
+                ],
+                "reason": "The block is rebuilt the same way each time, but the spec review also reads its lines, and when a critical defect comes from the copied option text the writer may not change a word of it and the option names no way out.",
+                "short": "A defect inside the fixed block has no way out",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/compliance/spec-review-detectors/formula-detector.ts",
+                    "line": 35
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/compliance/spec-review.ts",
+                    "line": 140
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 69
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "The block, missing entries and invented quotes can be tested with plain files, but whether the agent sees a conflicting line outside the block needs trials with a live model.",
+                "short": "Proving the conflict check needs a live model",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 335
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The block repeats option text that the project already keeps in its decision files, with nothing about a person, and no package is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 484
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec.ts",
+                    "line": 249
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "key-and-verdicts": "Combines key-and-reader and key-and-lines. The comparison is now named as an addition to the one run part C requires, with its tokens and wait stated and not called free. An edit no longer starts a comparison of its own. Silence does not pass: every decision needs a verdict with words the script finds in the spec. The second list of line ids is gone, and choices that no criterion carries are covered. Decisions answered after the run and hosts without a separate agent are covered.",
+          "text-in-spec": "New option in place of key-and-lines. It keeps one entry per decision from there and takes the exact words from the earlier same-words idea, but the script writes them, so a writer can neither mistype nor change them. What the copy and the run cost is stated."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "option-key",
+        "label": "Compare the option key by script",
+        "why": "A matching key proves only the choice line, so a spec whose criteria describe another option still freezes, which the request forbids. A script cannot judge that meaning alone. Its strong part, the exact key check, is the first step of both remaining options.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 2,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.1",
+                "1.5"
+              ],
+              "reason": "The request wants the freeze to refuse a spec that differs from the chosen option. A matching key proves only what the choice line says, so an acceptance criterion that describes another option still freezes.",
+              "short": "A spec that says something else still freezes",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 57
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reads each spec line once and opens one saved answer per choice, in the session that freezes.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 149
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 58
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The parser already reads INV and Q lines one by one and the freeze already collects blockers, so a choice line follows both, and the saved answer stays the one source.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 149
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 160
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is a script check inside a command that runs anyway, with nothing to pay or keep up.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds no model call and runs only at the freeze.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 207
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A mismatch prints as one more blocker line next to the others and can name the decision and both keys.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 217
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 163
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is one more blocker in evaluateSpecFreeze, needs no agent and no host feature, and frozen specs are not read again.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 34
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It only adds a reason to refuse, and the refusal changes no file.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The script compares two keys and never follows text in the spec, and agents gain nothing.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 149
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The check runs before anything is saved and gives the same result each time, and a missing decision can be named as the blocker.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 507
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Both the parser and the blockers have unit tests on plain text, so a match and a mismatch are both checked there.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "tests/unit/spec/spec-freeze.test.ts",
+                  "line": 1
+                },
+                {
+                  "kind": "file",
+                  "path": "tests/unit/spec/feature-spec-builder.test.ts",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It keeps an id and a key in the spec record, with no personal data.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "same-words",
+        "label": "Compare the words of the option label",
+        "why": "It has the same gap as option-key, and it also keeps the label in two places and refuses a spec over one different word. Nothing in it is stronger than comparing the key.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 6,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.1",
+                "1.5"
+              ],
+              "reason": "Repeating the label proves that one line was copied. The criteria below it can still describe another option, so a spec that differs still freezes.",
+              "short": "A copied label proves nothing about the spec",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 57
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reads each spec line once and opens one saved answer per choice.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 149
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 58
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "3.2",
+                "3.3"
+              ],
+              "reason": "It reads lines as the parser does, but the label is then kept in the spec as well as in the decision file, and decisions are matched by key everywhere else.",
+              "short": "The label is stored twice and can drift",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 149
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 375
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is a script check in a command that runs anyway.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2"
+              ],
+              "reason": "It adds no model call, but a label with one different word is refused and the spec has to be edited and frozen again.",
+              "short": "One different word means another freeze round",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 207
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "6.4"
+              ],
+              "reason": "The blocker can show both texts, but other spec lines are matched by id and not by wording, so this one is stricter than what writers know.",
+              "short": "Other spec lines are matched by id, not wording",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 217
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 163
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is one more blocker in evaluateSpecFreeze and needs no host feature or package.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 34
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It only adds a reason to refuse and changes no file when it does.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The script compares two texts and never follows them, and agents gain nothing.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 149
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It runs before anything is saved and gives the same result each time.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 507
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Unit tests on plain text can check an equal and a changed label.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "tests/unit/spec/spec-freeze.test.ts",
+                  "line": 1
+                },
+                {
+                  "kind": "file",
+                  "path": "tests/unit/spec/feature-spec-builder.test.ts",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It repeats a label that is already in a tracked decision file, with no personal data.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "key-and-lines",
+        "label": "Compare the key, then name spec lines",
+        "why": "Its entries kept a second list of which line belongs to which decision, beside the sources the spec trace already holds, and it refused a choice that no criterion or invariant carries. Its strong part, one entry per decision that the script can check, is in both new options.",
+        "round": 2,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 4,
+          "missed_checks": 7,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.5"
+              ],
+              "reason": "It refuses a spec that differs, but it assumes every decision is carried out by an acceptance criterion or invariant, and a choice about process or tooling may have no such line.",
+              "short": "Assumes every decision shows up in an AC or INV",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 111
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/trace.ts",
+                  "line": 83
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "2.5"
+              ],
+              "reason": "There is one entry per decision in the same single run, and the same text is not read again.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "3.3"
+              ],
+              "reason": "The trace already links each criterion and invariant to its source, answers included, so the new entries keep a second list of which line belongs to which decision.",
+              "short": "Second list beside the trace of lines to sources",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/trace.ts",
+                  "line": 97
+                },
+                {
+                  "kind": "file",
+                  "path": "src/core/types/feature-spec.ts",
+                  "line": 76
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "4.3",
+                "4.5"
+              ],
+              "reason": "The freeze today runs scripts only; here the agent also works through every decision and writes an entry for each, so each freeze uses more tokens than now.",
+              "short": "Each freeze uses more tokens than today",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 193
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2",
+                "5.3"
+              ],
+              "reason": "It shares the run the request already asks for and saves the result, but the reading and one entry per decision add tokens to every change that freezes a spec.",
+              "short": "Adds tokens to every spec freeze",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 193
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The refusals are freeze blockers like the ones shown today, and each can name the decision and the line id to look at.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 58
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is one more input to the function that lists blockers, the ids it uses exist in every spec, and no host or package is tied in.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 13
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It adds a gate, the script checks that every named id exists, and the saved entries show what the agent claimed.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 72
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The agent is read only, its file is data the script checks, and a missing entry means no freeze.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-cf05"
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The entries are tied to the text by its hash, a missing or old file refuses clearly, and the same text gives the same result.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Each refusal is a script rule a unit test can show, and after a miss the entry shows which line was taken to carry the decision.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/trace.ts",
+                  "line": 106
+                },
+                {
+                  "kind": "file",
+                  "path": "tests/unit/spec/spec-freeze.test.ts",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The entries hold decision ids, line ids and a hash, all about the spec and none about a person.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-efa4"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "key-and-reader",
+        "label": "Compare the key, then an agent reads it",
+        "why": "Its list held only mismatches, so a run that compared nothing could save an empty list and pass. With an entry per decision it becomes key-and-verdicts, which keeps its key check and its reading for meaning.",
+        "round": 2,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 5,
+          "missed_checks": 6,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It refuses a wrong key and a listed mismatch, which is what the request asks, and it says plainly that an overlooked place is not caught.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 69
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "2.5"
+              ],
+              "reason": "One read covers all decisions in the run that already happens, and the same text is not read again.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A list of open findings that blocks the freeze is how the spec review works today, and the hash is the one the spec already carries.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 69
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "4.3"
+              ],
+              "reason": "The freeze today runs scripts only; here the agent also compares the spec with the text of every chosen option, so each freeze uses more tokens than now.",
+              "short": "Each freeze uses more tokens than today",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 193
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2",
+                "5.3"
+              ],
+              "reason": "It shares the run the request already asks for and saves the result, but comparing every chosen option adds tokens to each change that freezes a spec.",
+              "short": "Adds tokens to every spec freeze",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 193
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A listed mismatch is shown as a freeze blocker that names the place to change, like the blockers shown today.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec.ts",
+                  "line": 212
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 72
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It is one more input to the function that lists blockers, and it ties the project to no host or package.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 13
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 29
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "8.5"
+              ],
+              "reason": "It adds a gate and removes none, the agent only reads, and the saved list with its hash is the record.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The agent is read only, the script alone refuses or allows, and a missing list means no freeze.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 77
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-cf05"
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The list is tied to the text by its hash, and a missing or old list refuses clearly instead of passing.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 118
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "11.4"
+              ],
+              "reason": "Tests can show each refusal, but an empty list looks the same whether the agent compared every decision or overlooked one, so a miss leaves no trace of where it happened.",
+              "short": "An empty list does not show what was compared",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/spec-freeze.ts",
+                  "line": 69
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-2b5e"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The list holds places in the spec and a hash, and nothing about a person.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec/feature-spec-builder.ts",
+                  "line": 54
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-efa4"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "acf09889fc5a69df2",
+      "a1cd06267ec9da168"
+    ],
+    "raters": [
+      "a4ef006af76ba659a",
+      "ac10f823133dccba6"
+    ]
+  },
+  "leaves_behind": {
+    "key-and-verdicts": {
+      "added": {
+        "files": 1,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 3
+    },
+    "text-in-spec": {
+      "added": {
+        "files": 2,
+        "public_functions": 3,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 5
+    }
+  },
+  "undo_class": {
+    "class": "costly",
+    "rule": "default for architecture-path",
+    "by_option": {
+      "key-and-verdicts": "costly",
+      "text-in-spec": "costly"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": false,
+    "rows": [],
+    "flags": []
+  },
+  "chosen": "key-and-verdicts",
+  "rationale": "Owner chose it in the question round.",
+  "resolved_at": "2027-01-01T10:30:13.038Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8AYZVC0RYC23JJN358DYB7",
+  "fingerprint": "sha256:c6b6ed2660bb3dccc37d0b915332e4cadceabaea201ba8743266f3f4b291deb1",
+  "question": "How does the freeze check a choice against its chosen option?",
+  "recommendation_reason": "Best of these at 3 of 5 stars after 2 retries: Cost for users and agents: Past plans hold many choices, so a spec that names decisions is the common case, and there the agent reads each chosen text and writes an entry, which adds tokens and waiting time; a spec with no decision pays nothing and the cheap key check runs first. (misses: It adds no extra step or waiting time to the common task.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-04-01T09:58:12.076Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "key-and-verdicts",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:30:13.038Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round."
+  }
+}

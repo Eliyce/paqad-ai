@@ -1,0 +1,1355 @@
+{
+  "id": "D-01MB8DKSABZR4D9PVN8RN3MMQH",
+  "category": "spec.expert_conflict",
+  "title": "Experts disagree on saved request text",
+  "context": "Chief architect: The two claims do not contradict, but a must-level security finding is always put to the owner. This claim is recommended because nothing is lost with it: the other claim, that the text stays local and out of tracked files, is already accepted in EX-security-auditor-18 and holds whichever option is chosen.\n\nTarget: saved request text\n- security-auditor: A later change to request.md is kept as a dated addition with the agent id that saved it, and the sign-off shows any choice quoting an addition. The text is what an agent saved, not proof of the person's words: otherwise an agent can write its choice into the request and quote it.\n- product-owner: paqad keeps the new privacy rule itself: the saved request text, the early answer reason and quoted request words stay in local files and never appear in a tracked decision file, log or outside service.\n\n[expert-conflict-fork:f118991a8f3124f4]",
+  "options": [
+    {
+      "option_key": "a-later-change-to-request-md-is-kept-as-",
+      "label": "A later change to request.md is kept as a dated addition with the agent id that saved it, and the sign-off shows any choice quoting an addition. The text is what an agent saved, not proof of the person's words: otherwise an agent can write its choice into the request and quote it. — security-auditor",
+      "one_line_preview": "A later change to request.md is kept as a dated addition with the agent id that saved it, and the sign-off shows any choice quoting an addition. The text is what an agent saved, not proof of the person's words: otherwise an agent can write its choice into the request and quote it. — security-auditor",
+      "trade_off": "Private and compliant: The request stays in a git-ignored folder, but the sign-off is a tracked file and this option does not say that quoted words stay out of it. (misses: Nothing personal is written to logs or tracked files.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "paqad-keeps-the-new-privacy-rule-itself-",
+      "label": "paqad keeps the new privacy rule itself: the saved request text, the early answer reason and quoted request words stay in local files and never appear in a tracked decision file, log or outside service. — product-owner",
+      "one_line_preview": "paqad keeps the new privacy rule itself: the saved request text, the early answer reason and quoted request words stay in local files and never appear in a tracked decision file, log or outside service. — product-owner",
+      "trade_off": "Fits the request and past rulings: It meets the privacy wish for paqad itself, but an agent can still save its own choice as request text and quote it, so a planted choice gets a source. (misses: It does what the request or acceptance criterion asks.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "a-later-change-to-request-md-is-kept-as-",
+  "created_at": "2027-01-01T10:44:30.667Z",
+  "status": "resolved",
+  "origin": "expert-conflict",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "aadb08a6a36804067"
+  },
+  "recommendation_text": "Recommended by paqad: Private and compliant: The request stays in a git-ignored folder, but the sign-off is a tracked file and this option does not say that quoted words stay out of it. (misses: Nothing personal is written to logs or tracked files.)",
+  "scores": {
+    "a-later-change-to-request-md-is-kept-as-": {
+      "stars": 4,
+      "lowest_lens": 12,
+      "missed_checks": 3,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The request lets a choice rest on a request line, and today a second save replaces the file, so keeping additions apart is what makes that line worth trusting.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 511
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "2.3"
+          ],
+          "reason": "Each later save adds to one small file per change, and no limit on the number of additions is stated.",
+          "short": "No limit is stated on how many additions are kept",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "3.4"
+          ],
+          "reason": "It extends the one request writer and header in place, but the sign-off has to know about additions too, so a later change touches two modules.",
+          "short": "Saving and sign-off both have to know about additions",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 201
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/signoff.ts",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds text to a local file and needs no service, infrastructure or recurring job.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The command already knows the acting agent, so no step, model call or migration is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/decided-by.ts",
+              "line": 20
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The person sees at sign-off which choice rests on added text, in the place they already read.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/signoff.ts",
+              "line": 37
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Reading and writing the request go through one pair of functions, so callers keep working and it can be taken out there.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds a record where today a later save leaves none, so a planted line can be seen with the agent that saved it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 511
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It treats saved text as what an agent wrote and not as proof, and puts any choice resting on it in front of a person.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/signoff.ts",
+              "line": 38
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Writes go through one atomic replace, the first text is kept, and older files have no additions to read.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A test can save a second text, quote it and check that the sign-off names it, with only local files.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/signoff.ts",
+              "line": 23
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "12.2"
+          ],
+          "reason": "The request stays in a git-ignored folder, but the sign-off is a tracked file and this option does not say that quoted words stay out of it.",
+          "short": "Does not say quoted words stay out of the sign-off",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/signoff.ts",
+              "line": 33
+            }
+          ]
+        }
+      ]
+    },
+    "paqad-keeps-the-new-privacy-rule-itself-": {
+      "stars": 3,
+      "lowest_lens": 1,
+      "missed_checks": 6,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "no",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "1.1"
+          ],
+          "reason": "It meets the privacy wish for paqad itself, but an agent can still save its own choice as request text and quote it, so a planted choice gets a source.",
+          "short": "A planted choice can still pass as a request line",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 511
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It limits where text may go and adds no growth, queue or loop.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "3.4"
+          ],
+          "reason": "It matches the existing local ledger folder, but question files, sign-offs and logs each write text, so the rule lives in several writers.",
+          "short": "Several writers each have to keep the rule",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 75
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It needs no service, infrastructure or recurring job.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds no step, model call or migration.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It needs no setup and shows nothing new to learn.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The request file already sits in the local ledger folder, so callers keep working.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "8.5"
+          ],
+          "reason": "It keeps business text out of shared files, but a later save still replaces the request and leaves no trace of who did it.",
+          "short": "A replaced request leaves no trace",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "9.4"
+          ],
+          "reason": "It gives no agent a new power, but nothing stops or shows an agent that writes its own choice into the request.",
+          "short": "Nothing stops an agent editing the request",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 511
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "10.5"
+          ],
+          "reason": "The write is atomic, but the earlier request text is gone after a later save.",
+          "short": "The first request text is lost after a later save",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 209
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "11.5"
+          ],
+          "reason": "A test can check the fields paqad writes, but agents also type text into tracked question files, so the word never cannot be checked from the diff.",
+          "short": "The word never cannot be fully checked",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 75
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Request text, answer reasons and quoted words stay in the git-ignored folder and out of logs and tracked files.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/rules/_shared/observability.md",
+              "line": 8
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 0,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "a-later-change-to-request-md-is-kept-as-": {
+            "stars": 4,
+            "lowest_lens": 12,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request lets a choice rest on a request line, and today a second save replaces the file, so keeping additions apart is what makes that line worth trusting.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 511
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "2.3"
+                ],
+                "reason": "Each later save adds to one small file per change, and no limit on the number of additions is stated.",
+                "short": "No limit is stated on how many additions are kept",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "It extends the one request writer and header in place, but the sign-off has to know about additions too, so a later change touches two modules.",
+                "short": "Saving and sign-off both have to know about additions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 201
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/signoff.ts",
+                    "line": 38
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds text to a local file and needs no service, infrastructure or recurring job.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The command already knows the acting agent, so no step, model call or migration is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/decided-by.ts",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The person sees at sign-off which choice rests on added text, in the place they already read.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/signoff.ts",
+                    "line": 37
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Reading and writing the request go through one pair of functions, so callers keep working and it can be taken out there.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a record where today a later save leaves none, so a planted line can be seen with the agent that saved it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 511
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It treats saved text as what an agent wrote and not as proof, and puts any choice resting on it in front of a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/signoff.ts",
+                    "line": 38
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Writes go through one atomic replace, the first text is kept, and older files have no additions to read.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can save a second text, quote it and check that the sign-off names it, with only local files.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/signoff.ts",
+                    "line": 23
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "12.2"
+                ],
+                "reason": "The request stays in a git-ignored folder, but the sign-off is a tracked file and this option does not say that quoted words stay out of it.",
+                "short": "Does not say quoted words stay out of the sign-off",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/signoff.ts",
+                    "line": 33
+                  }
+                ]
+              }
+            ]
+          },
+          "paqad-keeps-the-new-privacy-rule-itself-": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "1.1"
+                ],
+                "reason": "It meets the privacy wish for paqad itself, but an agent can still save its own choice as request text and quote it, so a planted choice gets a source.",
+                "short": "A planted choice can still pass as a request line",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 511
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It limits where text may go and adds no growth, queue or loop.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "It matches the existing local ledger folder, but question files, sign-offs and logs each write text, so the rule lives in several writers.",
+                "short": "Several writers each have to keep the rule",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 75
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It needs no service, infrastructure or recurring job.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds no step, model call or migration.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It needs no setup and shows nothing new to learn.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request file already sits in the local ledger folder, so callers keep working.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "8.5"
+                ],
+                "reason": "It keeps business text out of shared files, but a later save still replaces the request and leaves no trace of who did it.",
+                "short": "A replaced request leaves no trace",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "9.4"
+                ],
+                "reason": "It gives no agent a new power, but nothing stops or shows an agent that writes its own choice into the request.",
+                "short": "Nothing stops an agent editing the request",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 511
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "10.5"
+                ],
+                "reason": "The write is atomic, but the earlier request text is gone after a later save.",
+                "short": "The first request text is lost after a later save",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 209
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "11.5"
+                ],
+                "reason": "A test can check the fields paqad writes, but agents also type text into tracked question files, so the word never cannot be checked from the diff.",
+                "short": "The word never cannot be fully checked",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 75
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Request text, answer reasons and quoted words stay in the git-ignored folder and out of logs and tracked files.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/rules/_shared/observability.md",
+                    "line": 8
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      }
+    ],
+    "replaced": []
+  },
+  "leaves_behind": {
+    "a-later-change-to-request-md-is-kept-as-": {
+      "added": {
+        "files": 0,
+        "public_functions": 1,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 1
+    },
+    "paqad-keeps-the-new-privacy-rule-itself-": {
+      "added": {
+        "files": 0,
+        "public_functions": 1,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 1
+    }
+  },
+  "undo_class": {
+    "class": "costly",
+    "rule": "default for spec.expert_conflict",
+    "by_option": {
+      "a-later-change-to-request-md-is-kept-as-": "costly",
+      "paqad-keeps-the-new-privacy-rule-itself-": "costly"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "flagged"
+    ],
+    "flags": [
+      "Must-level security finding, and paqad routes those conflicts to the owner"
+    ]
+  },
+  "chosen": "a-later-change-to-request-md-is-kept-as-",
+  "rationale": "Owner chose it in the question round.",
+  "resolved_at": "2027-01-01T10:57:01.714Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8DKSABZR4D9PVN8RN3MMQH",
+  "fingerprint": "sha256:f96840090e0814d88ee0778d12a0523819e4d20d17c8a4dac0a46842134a6dfd",
+  "question": "Experts disagree on saved request text",
+  "recommendation_reason": "Recommended by paqad: Private and compliant: The request stays in a git-ignored folder, but the sign-off is a tracked file and this option does not say that quoted words stay out of it. (misses: Nothing personal is written to logs or tracked files.)",
+  "confidence": 1,
+  "requested_by": "paqad-expert-conflict",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T10:44:30.667Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "a-later-change-to-request-md-is-kept-as-",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:57:01.714Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round."
+  }
+}
