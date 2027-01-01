@@ -22,7 +22,7 @@ function isHiddenCharacter(code: number): boolean {
   );
 }
 
-function replaceHidden(text: string, replacement: string): string {
+export function replaceHidden(text: string, replacement: string): string {
   return Array.from(text, (char) =>
     isHiddenCharacter(char.codePointAt(0) ?? 0) ? replacement : char,
   ).join('');
