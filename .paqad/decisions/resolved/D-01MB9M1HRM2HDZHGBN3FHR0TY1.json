@@ -1,0 +1,58 @@
+{
+  "id": "D-01MB9M1HRM2HDZHGBN3FHR0TY1",
+  "category": "authoring.override",
+  "title": "The skill paqad-planning-recipe cannot run its S6 check. Add it unverified, kept in this project?",
+  "context": "Owner, 1 Jan 2027: \"Use the sample runs\". paqad loads the recipe itself and it has no triggers, so a trigger test measures nothing.",
+  "options": [
+    {
+      "option_key": "add-unverified",
+      "label": "Add it unverified, kept in this project",
+      "one_line_preview": "If you pick this, paqad-planning-recipe is added with the label unverified and cannot leave this project.",
+      "trade_off": "You give up: proof that paqad-planning-recipe helps.",
+      "evidence": {}
+    },
+    {
+      "option_key": "do-not-add",
+      "label": "Do not add it",
+      "one_line_preview": "If you pick this, paqad-planning-recipe is not added.",
+      "trade_off": "You give up: the skill.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "do-not-add",
+  "created_at": "2027-01-01T21:56:07.572Z",
+  "status": "resolved",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01MB9M0RB3GGFN5G0G22KYA0Y6",
+      "D-01MB9M0Q7NYMPEW0SP5KBZZCHC"
+    ],
+    "none_reason": "The owner answered this exact question in chat today. The earlier answers offered are about another skill, agent or gate."
+  },
+  "fixed": true,
+  "chosen": "add-unverified",
+  "rationale": "Owner, 1 Jan 2027: \"Use the sample runs\". paqad loads the recipe itself and it has no triggers, so a trigger test measures nothing.",
+  "resolved_at": "2027-01-01T21:56:08.552Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB9M1HRM2HDZHGBN3FHR0TY1",
+  "fingerprint": "sha256:eceb6ff464d62e1056e6c225f9ca54e36db50d7cb3a0139e56dd2a9478027dc7",
+  "question": "The skill paqad-planning-recipe cannot run its S6 check. Add it unverified, kept in this project?",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "no-active-change",
+  "ttl_until": "2027-01-31T21:56:07.572Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "add-unverified",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T21:56:08.552Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner, 1 Jan 2027: \"Use the sample runs\". paqad loads the recipe itself and it has no triggers, so a trigger test measures nothing."
+  }
+}
