@@ -712,6 +712,11 @@
       "name": "paqad-chief-architect"
     },
     {
+      "path": "runtime/claude-plugin/agents/paqad-choice-finder.md",
+      "folder": "paqad-choice-finder",
+      "name": "paqad-choice-finder"
+    },
+    {
       "path": "runtime/claude-plugin/agents/paqad-development.md",
       "folder": "paqad-development",
       "name": "paqad-development"
