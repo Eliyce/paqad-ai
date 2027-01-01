@@ -8,7 +8,7 @@ import { featureFilePath, type FeatureBundleFile } from '@/feature-evidence/path
 import { currentFeature, readFeatureStageUnit } from '@/feature-evidence/stage-ledger.js';
 import { loadFeatureDevelopmentPolicy } from '@/pipeline/feature-development-policy.js';
 import type { SessionLedgerRow } from '@/session-ledger/ledger.js';
-import { REQUEST_NOT_SAVED, savedRequest, writeRequest } from '@/spec-pipeline/run-store.js';
+import { requestProblem, writeRequest } from '@/spec-pipeline/run-store.js';
 
 import { stageCommandLines } from './stage-brief.js';
 import { stageReportOptions, stageStartRefusal } from './stage-handback.js';
@@ -273,6 +273,7 @@ export function runStageBegin(input: StageBeginInput): StageBeginResult {
     if (!plan.ok) return failed(input, 'checks plan', plan.stderr.trim());
     checksPlan = lastJsonLine(plan.stdout) ?? plan.stdout.trim();
   }
+  const missing = requestProblem(projectRoot, dirName);
   const policy = loadFeatureDevelopmentPolicy(projectRoot).policy;
   const { slots, pillarPaths } = contentSlots(projectRoot, dirName, stage, digestPath);
   const base = {
@@ -288,9 +289,8 @@ export function runStageBegin(input: StageBeginInput): StageBeginResult {
     },
     instructions: policy.stages[stage as FeatureDevelopmentStageName].instructions,
     commands: stageCommandLines(stage, sessionId, input.agentId ?? null),
-    ...((stage === 'planning' || stage === 'specification') &&
-    savedRequest(projectRoot, dirName) === null
-      ? { request_missing: REQUEST_NOT_SAVED }
+    ...((stage === 'planning' || stage === 'specification') && missing !== null
+      ? { request_missing: missing }
       : {}),
     ...(checksPlan === undefined ? {} : { checks_plan: checksPlan }),
   };

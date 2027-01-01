@@ -31,12 +31,7 @@ import {
   keepingLedgerSessionCache,
   resolveSessionId,
 } from '@/rag-ledger/session.js';
-import {
-  REQUEST_NOT_SAVED,
-  SAVE_REQUEST_COMMAND,
-  savedRequest,
-  writeRequest,
-} from '@/spec-pipeline/run-store.js';
+import { requestProblem, SAVE_REQUEST_COMMAND, writeRequest } from '@/spec-pipeline/run-store.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
 import { bundleArtifactFile, checkBundleArtifacts } from '@/stage-evidence/bundle-artifact.js';
 import { recordMarkedStage } from '@/stage-evidence/live-writer.js';
@@ -646,8 +641,10 @@ export function createStageCommand(): Command {
         if (phase === 'start') {
           const dirName = currentFeature(root, sessionId)!;
           if (requestText !== undefined) writeRequest(root, dirName, requestText, { sessionId });
-          if (STAGES_THAT_NEED_THE_REQUEST.includes(stage) && savedRequest(root, dirName) === null)
-            console.log(REQUEST_NOT_SAVED);
+          const problem = STAGES_THAT_NEED_THE_REQUEST.includes(stage)
+            ? requestProblem(root, dirName)
+            : null;
+          if (problem !== null) console.log(problem);
         }
         if (raised.authoring) console.log(laneRaisedLine(raised.authoring));
         if (raised.grown) console.log(laneRaisedLine(raised.grown));

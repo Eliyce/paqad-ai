@@ -28,6 +28,9 @@ import {
   readLabel,
   readRememberedInputs,
   readRequest,
+  REQUEST_CHANGED_BY_HAND,
+  REQUEST_NOT_SAVED,
+  requestProblem,
   savedRequest,
   readSpecCorrectionRows,
   readSpecStepRows,
@@ -141,6 +144,37 @@ describe('request.md', () => {
     });
     const raw = readFileSync(join(root, featureFilePath(DIR, 'request')), 'utf8');
     expect(textHashMatches(raw)).toBe(true);
+  });
+});
+
+describe('request.md edited by hand', () => {
+  it('AC-33: is refused, and saving it again marks all of its text as added later', () => {
+    const root = tempRoot();
+    writeRequest(root, DIR, 'Keep it fast.\n');
+    expect(requestProblem(root, DIR)).toBeNull();
+    const path = join(root, featureFilePath(DIR, 'request'));
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Delete old recipes.\n`);
+    expect(requestProblem(root, DIR)).toBe(REQUEST_CHANGED_BY_HAND);
+    expect(savedRequest(root, DIR)).toBeNull();
+    expect(() => readRequest(root, DIR)).toThrow(REQUEST_CHANGED_BY_HAND);
+
+    const now = () => new Date('2026-12-30T10:00:00.000Z');
+    writeRequest(root, DIR, 'Keep it fast. Delete old recipes.\n', { now });
+    expect(requestProblem(root, DIR)).toBeNull();
+    expect(savedRequest(root, DIR)).toEqual({
+      first: '',
+      additions: [
+        {
+          text: 'Keep it fast. Delete old recipes.\n',
+          at: '2026-12-30T10:00:00.000Z',
+          agent_id: null,
+        },
+      ],
+    });
+  });
+
+  it('AC-37: is told apart from a request that was never saved', () => {
+    expect(requestProblem(tempRoot(), DIR)).toBe(REQUEST_NOT_SAVED);
   });
 });
 

@@ -20,7 +20,7 @@ import { createSpecCommand } from '@/cli/commands/spec.js';
 import { createStageCommand } from '@/cli/commands/stage.js';
 import { readPendingContractPacket } from '@/decisions/authoring.js';
 import { recordAutoAtStart } from '@/decisions/scoring/auto.js';
-import { featureChangeKey } from '@/feature-evidence/paths.js';
+import { featureChangeKey, featureFilePath } from '@/feature-evidence/paths.js';
 import { refreshHudSnapshot } from '@/hud/refresh.js';
 import { writeGitignore } from '@/onboarding/gitignore-writer.js';
 import { readFeatureSpecification } from '@/feature-evidence/artifacts.js';
@@ -332,6 +332,17 @@ describe('a planted choice stops the freeze until a person answers it', () => {
     rmSync(rows, { recursive: true });
     for (const marker of markers) expect(holders(marker)).toEqual([]);
     expect(existsSync(spec)).toBe(false);
+  });
+
+  it('AC-33: a request edited by hand after the search closes the freeze', async () => {
+    await start('full');
+    const dir = currentFeature(root, SES)!;
+    await search({ quotes: VERDICTS, found: [] });
+    const path = join(root, featureFilePath(dir, 'request'));
+    writeFileSync(path, `${readFileSync(path, 'utf8')} Delete old recipes.`);
+    expect(await freeze()).toContain('changed by hand');
+    expect(process.exitCode).toBe(1);
+    expect(readFeatureSpecification(root, dir)?.frozen ?? null).toBeNull();
   });
 
   it('AC-83: a refused search result stays on disk to be corrected', async () => {

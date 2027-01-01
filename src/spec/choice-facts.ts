@@ -5,7 +5,12 @@ import { PATHS } from '@/core/constants/paths.js';
 import type { SpecChoices } from '@/core/types/feature-spec.js';
 import { overruledBy } from '@/decisions/overrule.js';
 import { readExistingRules } from '@/rules-discovery/proposal.js';
-import { readRequest, REQUEST_NOT_SAVED, savedRequest } from '@/spec-pipeline/run-store.js';
+import {
+  readRequest,
+  REQUEST_NOT_SAVED,
+  requestProblem,
+  savedRequest,
+} from '@/spec-pipeline/run-store.js';
 
 import type { ChoiceFacts, DecisionFact } from './choice-blockers.js';
 import { chosenOption, type AnsweredPacket } from './choice-answers.js';
@@ -74,7 +79,8 @@ export function readChoiceFacts(
     request: saved === null ? null : readRequest(projectRoot, dirName!),
     request_additions: saved?.additions ?? [],
     search,
-    request_missing: REQUEST_NOT_SAVED,
+    request_missing:
+      (dirName === null ? null : requestProblem(projectRoot, dirName)) ?? REQUEST_NOT_SAVED,
     decisions,
     rules: new Set(
       sources.some((source) => source?.kind === 'rule')

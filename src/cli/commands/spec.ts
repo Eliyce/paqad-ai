@@ -36,6 +36,7 @@ import {
   clearFrozenRun,
   readFreezeSections,
   readRequest,
+  savedRequest,
   readStagedText,
 } from '@/spec-pipeline/run-store.js';
 
@@ -235,7 +236,10 @@ export function createSpecCommand(): Command {
               dirName: freezeFeature,
               spec,
               markdown,
-              request: freezeFeature ? readRequest(options.projectRoot, freezeFeature) : null,
+              request:
+                freezeFeature && savedRequest(options.projectRoot, freezeFeature) !== null
+                  ? readRequest(options.projectRoot, freezeFeature)
+                  : null,
               signedBy: options.signedOffBy === UNATTRIBUTED ? null : options.signedOffBy,
             }),
           ),
