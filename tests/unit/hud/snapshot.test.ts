@@ -1181,9 +1181,17 @@ describe('refreshHudSnapshot stand-downs (decision 5)', () => {
     );
   });
 
-  it('refreshes after the verbs that move a change, and no others', () => {
+  it('AC-74: refreshes after every decision command and the verbs that move a change', () => {
     for (const verb of [
       'decision create',
+      'decision score',
+      'decision improve',
+      'decision adjudicate',
+      'decision resolve',
+      'decision auto',
+      'decision overrule',
+      'decision suggest',
+      'spec choices record',
       'rules load',
       'rules override',
       'spec pipeline experts notes',
@@ -1197,7 +1205,7 @@ describe('refreshHudSnapshot stand-downs (decision 5)', () => {
     }
     for (const verb of [
       'status',
-      'decision list',
+      'spec choices brief',
       'rules compile',
       'delivery',
       'spec pipeline start',

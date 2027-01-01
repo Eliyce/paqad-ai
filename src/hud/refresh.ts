@@ -7,8 +7,7 @@ import { isFrameworkEnabledForRoot } from '@/core/framework-enabled.js';
 import { writeHudSnapshotSafe } from './snapshot.js';
 
 export const HUD_REFRESH_VERBS: readonly string[] = [
-  'decision create',
-  'decision resolve',
+  'decision',
   'rules load',
   'rules override',
   'fix prove',
@@ -17,6 +16,7 @@ export const HUD_REFRESH_VERBS: readonly string[] = [
   'stage',
   'plan compile',
   'spec pipeline experts',
+  'spec choices record',
   'spec freeze',
   'review record',
   'checks run',

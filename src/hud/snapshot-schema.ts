@@ -25,7 +25,8 @@ import type { GateOwner } from '@/core/types/verification.js';
 import type { VerdictKind } from '@/verification/verdict-kind.js';
 
 import type { ChangeDiff } from './changed-files.js';
-import type { HudPendingDecision, HudResolvedRow } from './decision-rows.js';
+import type { HudNotRecordedChoice } from './choice-rows.js';
+import type { HudPendingDecision, HudRatingDecision, HudResolvedRow } from './decision-rows.js';
 import type { HudChief, HudChiefRulings, HudSeat, HudTrackRecord } from './high-table-view.js';
 import type { RuleStopRecord } from './last-block.js';
 import type { HudVerdictRecord } from './receipt-file.js';
@@ -303,8 +304,40 @@ const pendingDecision: JSONSchemaType<HudPendingDecision> = {
     lowest: nullableNum,
     score_state: { type: 'string', enum: ['rated', 'unrated', 'mismatch'] },
     waits: nullableText,
+    waits_reason: optionalText,
     readable: flag,
   },
+};
+
+const ratingDecision: JSONSchemaType<HudRatingDecision> = {
+  type: 'object',
+  required: needs<HudRatingDecision>()([
+    'id',
+    'category',
+    'question',
+    'at',
+    'file',
+    'lowest',
+    'score_state',
+    'waits',
+    'readable',
+    'step',
+    'retry',
+  ]),
+  properties: {
+    ...pendingDecision.properties!,
+    step: {
+      type: 'string',
+      enum: ['earlier-answers', 'assessor', 'improver', 'adjudicator', 'auto'],
+    },
+    retry: nullableNum,
+  },
+} as JSONSchemaType<HudRatingDecision>;
+
+const notRecordedChoice: JSONSchemaType<HudNotRecordedChoice> = {
+  type: 'object',
+  required: needs<HudNotRecordedChoice>()(['key', 'text', 'place', 'next']),
+  properties: { key: text, text, place: text, next: nullableText },
 };
 
 const resolvedDecision: JSONSchemaType<HudResolvedRow> = {
@@ -325,7 +358,7 @@ const resolvedDecision: JSONSchemaType<HudResolvedRow> = {
     id: text,
     question: text,
     chosen: text,
-    who: { type: 'string', enum: ['ai', 'human', 'recorded'] },
+    who: { type: 'string', enum: ['ai', 'human', 'recorded', 'earlier'] },
     at: text,
     lowest: nullableNum,
     score_state: { type: 'string', enum: ['rated', 'unrated', 'mismatch'] },
@@ -1221,6 +1254,9 @@ export const HUD_SNAPSHOT_JSON_SCHEMA: JSONSchemaType<HudSnapshot> = {
         resolved: num,
         resolved_rows: { type: 'array', items: resolvedDecision },
         elsewhere: num,
+        rating: { type: 'array', items: ratingDecision, nullable: true },
+        not_recorded: { type: 'array', items: notRecordedChoice, nullable: true },
+        no_choices: optionalFlag,
       },
     },
     questions: orNull({

@@ -2,15 +2,20 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
+import type { PendingContractDecision } from '@/decisions/authoring.js';
+import { STANDING_ANSWER_RESPONDER } from '@/decisions/packet-shape.js';
 import { STAR_BAR } from '@/decisions/scoring/lenses.js';
 import { MAX_RETRIES } from '@/decisions/scoring/retries.js';
+import { decisionRoad, type RoadStep, type RoadStepName } from '@/decisions/scoring/road.js';
 import { scoresMatchAnswers } from '@/decisions/scoring/score.js';
 import type { PacketScores } from '@/decisions/scoring/types.js';
+
+import type { HudNotRecordedChoice } from './choice-rows.js';
 
 export const DECISION_ROW_QUESTION_CHARS = 80;
 
 export type HudScoreState = 'rated' | 'unrated' | 'mismatch';
-export type HudDecidedWho = 'ai' | 'human' | 'recorded';
+export type HudDecidedWho = 'ai' | 'human' | 'recorded' | 'earlier';
 export type HudWaitsWhy = 'sensitive' | 'below_bar';
 
 export interface HudPendingDecision {
@@ -22,7 +27,15 @@ export interface HudPendingDecision {
   lowest: number | null;
   score_state: HudScoreState;
   waits: string | null;
+  waits_reason?: string;
   readable: boolean;
+}
+
+export type HudRatingStep = Exclude<RoadStepName, 'person'>;
+
+export interface HudRatingDecision extends HudPendingDecision {
+  step: HudRatingStep;
+  retry: number | null;
 }
 
 export interface HudResolvedRow {
@@ -43,6 +56,9 @@ export interface HudDecisions {
   resolved: number;
   resolved_rows: HudResolvedRow[];
   elsewhere: number;
+  rating?: HudRatingDecision[];
+  not_recorded?: HudNotRecordedChoice[];
+  no_choices?: boolean;
 }
 
 type Raw = Record<string, unknown>;
@@ -109,7 +125,12 @@ function chosenKey(raw: Raw): string | null {
   return str(raw.chosen) ?? str(rec(raw.human_response)?.chosen_option_key);
 }
 
-function whoOf(raw: Raw): HudDecidedWho {
+function whoOf(raw: Raw, changeKey: string): HudDecidedWho {
+  const change = str(raw.change);
+  const responder = str(raw.responded_by) ?? str(rec(raw.human_response)?.responded_by);
+  if ((change !== null && change !== changeKey) || responder === STANDING_ANSWER_RESPONDER) {
+    return 'earlier';
+  }
   const kind = str(rec(raw.decided_by)?.kind);
   if (kind === 'ai') return 'ai';
   return kind === 'human' ? 'human' : 'recorded';
@@ -124,6 +145,15 @@ function waitsWhy(raw: Raw, auto: boolean): HudWaitsWhy | null {
   if (scores === null || count < MAX_RETRIES) return null;
   const best = Math.max(...Object.values(scores).map((option) => option.stars));
   return best < STAR_BAR ? 'below_bar' : null;
+}
+
+function roadOf(projectRoot: string, raw: Raw): RoadStep | null {
+  if (!Array.isArray(raw.options)) return null;
+  try {
+    return decisionRoad(projectRoot, raw as unknown as PendingContractDecision);
+  } catch {
+    return null;
+  }
 }
 
 function recommendedKey(raw: Raw): string | null {
@@ -151,10 +181,13 @@ function readDir(projectRoot: string, relative: string): Array<{ file: string; r
 export interface DecisionRowOptions {
   changeKey: string | null;
   auto: boolean;
+  named?: ReadonlySet<string>;
 }
 
 export function buildDecisionRows(projectRoot: string, options: DecisionRowOptions): HudDecisions {
   const pending: HudPendingDecision[] = [];
+  const rating: HudRatingDecision[] = [];
+  const isNamed = (raw: Raw, file: string) => options.named?.has(idOf(raw, file)) === true;
   const resolvedRows: HudResolvedRow[] = [];
   let elsewhere = 0;
   for (const { file, raw } of readDir(projectRoot, PATHS.DECISIONS_PENDING_DIR)) {
@@ -172,13 +205,16 @@ export function buildDecisionRows(projectRoot: string, options: DecisionRowOptio
       });
       continue;
     }
-    if (options.changeKey === null || raw.change !== options.changeKey) {
+    const ours =
+      raw.change === options.changeKey || (str(raw.change) === null && isNamed(raw, file));
+    if (options.changeKey === null || !ours) {
       elsewhere += 1;
       continue;
     }
     const key = recommendedKey(raw);
     const { lowest, state } = lowestFor(raw, key);
-    pending.push({
+    const road = roadOf(projectRoot, raw);
+    const row: HudPendingDecision = {
       id: idOf(raw, file),
       category: str(raw.category) ?? 'unknown',
       question: shortQuestion(raw),
@@ -188,9 +224,16 @@ export function buildDecisionRows(projectRoot: string, options: DecisionRowOptio
       score_state: state,
       waits: waitsWhy(raw, options.auto),
       readable: true,
-    });
+    };
+    if (road !== null && road.step !== 'person') {
+      rating.push({ ...row, step: road.step, retry: road.retry ?? null });
+    } else {
+      const reason = options.auto ? road?.reason : undefined;
+      pending.push({ ...row, ...(reason === undefined ? {} : { waits_reason: reason }) });
+    }
   }
   pending.sort((a, b) => a.at.localeCompare(b.at));
+  rating.sort((a, b) => a.at.localeCompare(b.at));
   for (const { file, raw } of readDir(projectRoot, PATHS.DECISIONS_RESOLVED_DIR)) {
     if (raw === null) {
       resolvedRows.push({
@@ -207,10 +250,11 @@ export function buildDecisionRows(projectRoot: string, options: DecisionRowOptio
       });
       continue;
     }
-    if (options.changeKey === null || raw.change !== options.changeKey) continue;
+    if (options.changeKey === null) continue;
+    if (raw.change !== options.changeKey && !isNamed(raw, file)) continue;
     const key = chosenKey(raw);
     const { lowest, state } = lowestFor(raw, key);
-    const who = whoOf(raw);
+    const who = whoOf(raw, options.changeKey);
     resolvedRows.push({
       id: idOf(raw, file),
       question: shortQuestion(raw),
@@ -229,5 +273,11 @@ export function buildDecisionRows(projectRoot: string, options: DecisionRowOptio
     });
   }
   resolvedRows.sort((a, b) => b.at.localeCompare(a.at));
-  return { pending, resolved: resolvedRows.length, resolved_rows: resolvedRows, elsewhere };
+  return {
+    pending,
+    resolved: resolvedRows.length,
+    resolved_rows: resolvedRows,
+    elsewhere,
+    rating,
+  };
 }

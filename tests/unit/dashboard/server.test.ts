@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -20,6 +20,7 @@ import { writeDecision } from '@/module-decisions/store.js';
 import type { ModuleDecision } from '@/module-decisions/schema.js';
 import { DecisionStore } from '@/planning/decision-store.js';
 import type { DecisionPacket } from '@/planning/decision-packet.js';
+import { persistLedgerSessionId } from '@/rag-ledger/session.js';
 import { readSiteMapLayout } from '@/site-map/layout-store.js';
 import {
   completeUnit,
@@ -324,6 +325,25 @@ describe('startDashboardServer', () => {
         pendingCount: number;
       };
       expect(feed.pendingCount).toBe(0);
+    });
+
+    it('AC-74: an answer in Approvals writes the snapshot the band and the tab read', async () => {
+      bootstrap(root);
+      writeFileSync(join(root, PATHS.FRAMEWORK_PATH), '~/.paqad-ai/current\n');
+      persistLedgerSessionId(root, 'ses-approvals');
+      const store = new DecisionStore(root);
+      store.initialize();
+      store.writePending(makePacket());
+      await startServer();
+      const snapshot = join(root, '.paqad/session/hud/ses-approvals.json');
+      expect(existsSync(snapshot)).toBe(false);
+
+      await fetch(`${server!.url}/api/decisions/${WID}/resolve`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ chosen_option_key: 'reuse-button' }),
+      });
+      expect(JSON.parse(readFileSync(snapshot, 'utf8')).decisions.pending).toEqual([]);
     });
 
     it('lists journeys and curates a proposed one', async () => {

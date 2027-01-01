@@ -39,6 +39,7 @@ describe('AC-16 AC-17 the decision rows cope with odd and unreadable files', () 
       resolved: 0,
       resolved_rows: [],
       elsewhere: 0,
+      rating: [],
     });
   });
 

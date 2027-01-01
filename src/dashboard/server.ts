@@ -14,6 +14,7 @@ import {
 import { checkSchemaCompatibility, readSchemaMarkerSync } from '@/core/schema-version.js';
 import { engineLog } from '@/core/logger-registry.js';
 import { createGraphRoutes } from '@/graph/routes.js';
+import { refreshHudSnapshot } from '@/hud/refresh.js';
 import { VERSION } from '@/index.js';
 import { startPaqadWatcher, type RunningWatcher } from '@/graph/watcher.js';
 import { runJourneyCuration } from '@/site-map/journey-curation.js';
@@ -512,11 +513,13 @@ export async function startDashboardServer(
         if (typeof body.chosen_option_key !== 'string' || body.chosen_option_key.length === 0) {
           throw new Error('Body must include a non-empty `chosen_option_key` string.');
         }
-        return resolvePauseDecision(options.projectRoot, {
+        const resolved = resolvePauseDecision(options.projectRoot, {
           decisionId,
           chosenOptionKey: body.chosen_option_key,
           ...(typeof body.note === 'string' && body.note.length > 0 ? { note: body.note } : {}),
         });
+        refreshHudSnapshot(options.projectRoot, null, 'dashboard:decision-resolve');
+        return resolved;
       });
       return;
     }
