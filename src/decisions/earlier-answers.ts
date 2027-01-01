@@ -1,5 +1,6 @@
 import { currentDisplayName } from '@/bundle/current.js';
 import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
+import { nextStepFields, type NextStep } from '@/decisions/scoring/road.js';
 import { presentFixed, presentRated, type PresentContext } from '@/decisions/scoring/present.js';
 import { notRatedLine, scoreCheckRefusal } from '@/decisions/scoring/score-check-state.js';
 import type { PacketRetries, PacketScores, ScoreCheck } from '@/decisions/scoring/types.js';
@@ -520,9 +521,20 @@ export interface ScoreRequiredBlock {
 }
 
 export type DecisionCheckOutput =
-  | { id: string; earlier_check: EarlierCheckBlock | EarlierTitlesBlock }
-  | { id: string; earlier_check: { required: false }; score_check: ScoreRequiredBlock }
-  | { id: string; earlier_check: { required: false }; question: QuestionBlock };
+  | { id: string; earlier_check: EarlierCheckBlock | EarlierTitlesBlock; next_step?: NextStep }
+  | {
+      id: string;
+      earlier_check: { required: false };
+      score_check: ScoreRequiredBlock;
+      next_step?: NextStep;
+    }
+  | { id: string; earlier_check: { required: false }; next_step: NextStep; question?: undefined }
+  | {
+      id: string;
+      earlier_check: { required: false };
+      question: QuestionBlock;
+      next_step?: NextStep;
+    };
 
 function requirePendingFile(projectRoot: string, id: string): StoredPendingPacket {
   const packet = readPendingFile(projectRoot, id);
@@ -537,15 +549,20 @@ function requirePendingFile(projectRoot: string, id: string): StoredPendingPacke
 
 export function checkDecision(projectRoot: string, id: string): DecisionCheckOutput {
   const packet = requirePendingFile(projectRoot, id);
+  const road = packet.id === undefined ? {} : nextStepFields(projectRoot, packet as never);
   if (packet.earlier_check?.status === 'required') {
-    return { id, earlier_check: checkBlockFor(projectRoot, id, packet.earlier_check) };
+    return { id, earlier_check: checkBlockFor(projectRoot, id, packet.earlier_check), ...road };
   }
   if (packet.score_check?.status === 'required') {
     return {
       id,
       earlier_check: { required: false },
-      score_check: { required: true, next: scoreCheckRefusal(id) },
+      score_check: { required: true, next: road.next_step?.next ?? scoreCheckRefusal(id) },
+      ...road,
     };
+  }
+  if (road.next_step !== undefined && road.next_step.step !== 'person') {
+    return { id, earlier_check: { required: false }, next_step: road.next_step };
   }
   const context = {
     displayName: currentDisplayName(),
@@ -555,6 +572,7 @@ export function checkDecision(projectRoot: string, id: string): DecisionCheckOut
     id,
     earlier_check: { required: false },
     question: buildQuestionBlock(id, packet, context),
+    ...road,
   };
 }
 

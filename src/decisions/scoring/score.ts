@@ -16,15 +16,15 @@ import {
 } from './types.js';
 
 export class ScoringRefusal extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'ScoringRefusal';
   }
 }
 
 export class NotYetRefusal extends ScoringRefusal {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'NotYetRefusal';
   }
 }

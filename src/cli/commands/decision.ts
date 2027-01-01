@@ -366,7 +366,12 @@ export function createDecisionCommand(): Command {
                   chosen: result.chosen,
                   say: `Decided by ${currentDisplayName()} (AI)`,
                 }
-              : { taken: false, id, reason: result.reason },
+              : {
+                  taken: false,
+                  id,
+                  reason: result.reason,
+                  ...(result.next_step ? { next_step: result.next_step } : {}),
+                },
             null,
             2,
           ),

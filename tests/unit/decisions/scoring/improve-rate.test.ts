@@ -242,7 +242,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     expect(packetOf(unproven).retries!.independence!.independent).toBe(false);
     const verdict = autoEligibility(root, packetOf(unproven));
     expect(verdict.eligible).toBe(false);
-    expect(verdict.reason).toMatch(/could not be proven independent/);
+    expect(verdict.reason).toMatch(/^An agent id was missing for an improvement/);
     expect(autoEligibility(root, packetOf(proven)).eligible).toBe(true);
   });
 
@@ -260,7 +260,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     );
     const verdict = autoEligibility(root, packetOf(id));
     expect(verdict.eligible).toBe(false);
-    expect(verdict.reason).toMatch(/could not be proven independent/);
+    expect(verdict.reason).toMatch(/^The first rating had no agent id/);
   });
 
   it('FR-92 auto refuses an older rating that has no recorded rater', () => {
