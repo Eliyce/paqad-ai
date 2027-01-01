@@ -81,7 +81,7 @@ change, so the live feature-development stage spine is untouched:
 | `plan.json` | always | `paqad-ai plan compile` |
 | `specification.json` | always | `paqad-ai spec freeze` |
 | `spec.md` | always | `paqad-ai spec freeze` (the signed source, header in front matter) |
-| `request.md` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai stage start`, `stage begin` or `stage request` with `--request-file` (on any lane), and `paqad-ai spec pipeline start`. Later text is added and marked, never written over |
+| `request.md` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai stage start`, `stage begin` or `stage request` with `--request-file` (on any lane), and `paqad-ai spec pipeline start`. Later text is added and marked, never written over. A file changed by hand is refused. Saving the request again replaces it, and all of it is marked as added later |
 | `clarification.json` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai spec pipeline` (label + questions) |
 | `experts.json` | `spec_pipeline_enabled` + `spec_pipeline_experts_enabled` (both on by default), graduated or full lane; the standing experts are seated only on the lanes in `spec_pipeline_experts_lanes` (default `full`), so a graduated roster may be empty | `paqad-ai spec pipeline experts` |
 | `choices.json` | checked-when-present | `paqad-ai spec choices record` (the search for choices nobody decided) |
@@ -514,14 +514,16 @@ already finished, and the mod draws Paqad Getting Ready only for this reason.
   flag derives from it.
 - **Decisions.** The snapshot sorts every choice of the change into four groups
   (`src/hud/decision-rows.ts` and `src/hud/choice-rows.ts`):
-  - `not_recorded`: a choice with no decision yet, from a plan entry that is no known decision or a
-    finding of the search, such as one that waits for another answer about the same line. Each has its text, its place and, before the freeze, the next step.
+  - `not_recorded`: a choice with no decision yet, from a plan entry that is no known decision, a
+    finding of the search that waits for another answer about the same line or lost its decision, or a
+    `CH-` line of the spec with no source or an unknown decision. Each has its text, its place and, before the freeze, the next step.
   - `rating`: a question with a step left before it reaches a person, with `step` and `retry`. The step comes from
     the same function the decision commands use. With auto off, a question with rating steps left
     also shows as being rated.
   - `pending`: a question that waits for a person. With auto on, `waits_reason` says why auto did not
     take it. A file that cannot be read stays here.
   - `resolved_rows`, with the `resolved` count: answered questions, and who answered (`ai`, `human`, `recorded` or `earlier`).
+    `early_unproven` is true for an early answer with no proven person. It is optional too.
 
   An answered decision of another change counts only when this change's plan or spec names it, and then reads
   `earlier`, as an answer from a standing answer does. Other open questions are only counted, in `elsewhere`. `no_choices` is true when the frozen
@@ -584,7 +586,8 @@ the overflow. It is `null` when neither scan left a row. A scan with no row read
 never `clean`. An open finding raises a flag (`2 rule findings are open.`, `1 near-copy of
 existing code is open.`), so the band shows findings only as a count in the flag pill.
 
-- **Who writes it.** The verbs that move a change (every `decision` verb, `spec choices record`, `rules load`,
+- **Who writes it.** The verbs that move a change (every `decision` verb, `spec choices record`,
+  `spec choices brief`, which can ask a lost question again, `rules load`,
   `lane set`, `route set`, `stage`, `plan compile`, `spec pipeline experts …`,
   `spec freeze`, `review record`, `checks run`, `delivery-link`, `deliver`) through one
   commander post-action hook, and the hooks `agent-entry-prompt-gate`, `stage-writer`,

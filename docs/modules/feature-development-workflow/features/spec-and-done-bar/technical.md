@@ -91,16 +91,32 @@ did not write the spec. The specification agent hands back and the main session 
 3. The result is saved whole or refused whole, as `choices.json` in the change's bundle. Once saved, the
    result file under `.paqad/tmp/` is deleted. When the result is refused the file stays, so the
    finder can fix it and run the command again. A file outside `.paqad/tmp/` is never deleted.
+   Each brief takes one saved result. A second result needs a new brief.
 4. Each found choice becomes a rated question, masked for email addresses and keys. Two findings on
    the same spec line wait for each other. All questions are asked in one second round.
+   A decision file is shared, so a question, an option name or its description is refused when it
+   repeats a listed request quote of four words or more. The finder says it in its own words.
 5. Each answer writes its exact spec lines and a `CH-` line that names the decision. The same freeze
-   command then passes, with no new search for those lines.
+   command then passes, with no new search for those lines. A line that an answer replaced and
+   someone puts back by hand is searched again. So is a line the answer wrote and someone changed.
 
 The freeze stays refused while a found choice is open, a quote has no `yes`, or a decision has no
 `same`. Any other edit after the search needs a follow-up search of just the changed lines. There are two of
 those at most, and then the refusal quotes the changed line: put it back, or ask it as a question.
 Changes in blank lines, spaces at line ends and line breaks do not count. A changed request starts a
 new full search.
+
+After such an edit, the follow-up search also judges these again:
+
+- Every decision the list names, also one that was `same` before.
+- A request quote when its `CH-` line or its words changed, when its verdict was not `yes`, or when
+  the spec words it was judged on are gone. Any other quote keeps its `yes`.
+
+The decision of a found choice can get lost: its file is missing or cannot be read. The freeze then
+stays refused. Put the file back, or run `paqad-ai spec choices brief` to ask the question again.
+It then opens a new question and prints only `asked_again` with the new ids. No search is due in that
+run. When the spec line is gone, the choice is closed and no question is asked. A decision file that
+the spec names itself and that cannot be read must be put back.
 
 The finder needs an id the start hook saved, and it must not have worked on the spec or raised a
 decision it judges. After two runs with no saved result the spec stays open and the person is told.
@@ -109,9 +125,13 @@ separate, a person confirms the list with the sign-off (`--signed-off-by <name>`
 takes those questions.
 
 The frozen spec, the receipt, the report and the sign-off show every choice with its source, and
-whether the search was separate. The sign-off leaves out request quotes, which stay in the local record.
+whether the search was separate. When the AI signs, its sign-off is a decision file that git tracks.
+That file leaves out the request quotes, the search verdicts, the text of lines added after the full
+search and the text of what was read as settled. For the last two it gives only the number. All of
+it stays in the local record.
 
-An answer that is overruled before the freeze takes its lines out and puts the new ones in. After
+An answer that is overruled before the freeze takes its lines out and puts the new ones in. When that
+brings back the line of a found choice that was closed, its question is asked. After
 the freeze it opens the existing spec change question.
 
 ## The "done" bar

@@ -177,6 +177,8 @@ call, so a static reader sees it:
   `decision-counts.ts` counts once for the band, the tab, the Record tab, the terminal list and `/paqad decisions`.
   Only a question that waits for a person says `Waiting for your answer` and plays the sound. With
   auto off, a question with rating steps left is also shown as being rated.
+  A decided row adds `(early answer, person not proven)` after the chosen option when the answer was
+  given early outside Approvals. Its right word is then `Recorded as human`, never `A person`.
 - The tab reads these lists from the snapshot: `rating`, `pending`, `resolved_rows` with the `resolved` count,
   `not_recorded`, `no_choices` and `elsewhere`. A snapshot from an older version has no `rating` and no
   `not_recorded`, and shows its waiting and decided groups. The decision rows are built

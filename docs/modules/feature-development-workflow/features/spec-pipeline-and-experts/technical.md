@@ -42,7 +42,14 @@ Saving it later reopens no stage and starts no second change.
 
 The first text always stays. Text that is sent later is added below it and marked with its date and
 the id of the agent that saved it. The same text sent twice is saved once. At the freeze, a choice that quotes only an
-addition is marked as added later, and the sign-off shows that mark.
+addition is marked as added later, and the sign-off shows that mark. A quote that starts in the first
+text and runs into an addition gets the mark too.
+
+Do not edit `request.md` by hand. Its header holds a hash of the text. When the two do not match, the
+file is refused: planning and specification say so at their start, and the pipeline, the search and
+the freeze do not use it. Save the user's words again with
+`paqad-ai stage request --request-file <file>`. The new text replaces the changed file, and all of it
+is marked as added later.
 
 ## Choices in the plan
 
@@ -52,6 +59,13 @@ sources as the spec. `decisions` holds only ids of decisions that exist, open or
 decision is not in `decisions`. It prints one line for each, with the `decision create` command to
 run, and leaves `plan.json` as it was. An older plan that holds sentences still opens, and shows
 them as not recorded.
+
+## Questions in the round
+
+`paqad-ai spec pipeline round` lists the open questions of the change. With auto on, a row has no
+`question` block while auto has a step left. The row names that step in `next_step`, so the agents
+finish it first. The block comes once only a person can answer. A question whose earlier answers are
+not checked yet has no block either, with auto on or off.
 
 ## Flags
 

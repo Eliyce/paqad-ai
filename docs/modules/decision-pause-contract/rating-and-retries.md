@@ -45,7 +45,7 @@ With auto off, the commands work as before and print no `next_step`.
 
 With auto on, `decision resolve` refuses an answer while a step is left. It prints the next step and the exact command to answer anyway: `--early '<why it is answered now>'`. `decision check <id> --early '<why>'` prints the question with that flag in each answer command. A stage agent cannot answer early. An answer in Approvals is accepted without the flag.
 
-The decision file keeps `early_answer`: the step that was left and whether a person is proven. Only Approvals proves a person. The reason text stays in the local ledger, as an `early-answer` row, and never reaches the tracked decision file.
+The decision file keeps `early_answer`: the step that was left and whether a person is proven. Only Approvals proves a person. Without that proof, the Ledger row adds `(early answer, person not proven)` after the chosen option and never says `A person`. The reason text stays in the local ledger, as an `early-answer` row, and never reaches the tracked decision file.
 
 The first recorded answer stands. A second one is refused, and the message names who answered and how to change it.
 
