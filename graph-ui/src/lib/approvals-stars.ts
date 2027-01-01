@@ -11,6 +11,13 @@ export function starLabel(stars: number): string {
   return `${Math.max(0, Math.min(STAR_TOTAL, Math.round(stars)))} out of ${STAR_TOTAL}`;
 }
 
+export function specLineTexts(option: ApprovalsPauseOption): string[] {
+  return (option.spec_edits ?? []).flatMap((edit) => [
+    ...(edit.before === null ? [] : [`Removes from the spec: ${edit.before}`]),
+    ...(edit.after === null ? [] : [`Writes into the spec: ${edit.after}`]),
+  ]);
+}
+
 export function optionNote(option: ApprovalsPauseOption): string | null {
   return (
     [option.note, option.weakest].filter((part): part is string => Boolean(part)).join('. ') || null

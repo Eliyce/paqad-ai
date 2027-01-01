@@ -4,7 +4,10 @@ import { dirname, join } from 'node:path';
 import { PATHS } from '@/core/constants/paths.js';
 import { currentDisplayName } from '@/bundle/current.js';
 import { recordSuggestionOutcome } from '@/decision-reuse/index.js';
-import { LENSES } from '@/decisions/scoring/lenses.js';
+import { alreadyAnsweredMessage, readPendingContractPacket } from '@/decisions/authoring.js';
+import { withPacketLock } from '@/decisions/scoring/packet-lock.js';
+import { stepLeft } from '@/decisions/scoring/road.js';
+import { lensByNumber } from '@/decisions/scoring/lenses.js';
 import { rankOptions } from '@/decisions/scoring/order.js';
 import {
   cardLensNumbers,
@@ -13,12 +16,17 @@ import {
 } from '@/decisions/scoring/present.js';
 import { recommendedByLabel } from '@/decisions/scoring/recommended-by.js';
 import { scoresMatchAnswers, weakestLens } from '@/decisions/scoring/score.js';
-import type { PacketScores } from '@/decisions/scoring/types.js';
+import type { EarlyAnswer, PacketScores } from '@/decisions/scoring/types.js';
 import { appendModuleMapEvent } from '@/module-decisions/events.js';
 import { canTransition, isExpired, type ModuleDecision } from '@/module-decisions/schema.js';
 import { listDecisionsByState, readDecision, writeDecision } from '@/module-decisions/store.js';
-import type { DecisionOption, DecisionPacket } from '@/planning/decision-packet.js';
+import {
+  isStrictDecisionId,
+  type DecisionOption,
+  type DecisionPacket,
+} from '@/planning/decision-packet.js';
 import { DecisionStore } from '@/planning/decision-store.js';
+import { specLineWriter } from '@/spec/answer-lines.js';
 
 export const DASHBOARD_ACTOR = 'dashboard';
 
@@ -45,7 +53,7 @@ export interface ApprovalsPauseItem {
   question: string;
   context: string;
   options: Array<
-    Pick<DecisionOption, 'option_key' | 'label' | 'one_line_preview' | 'trade_off'> &
+    Pick<DecisionOption, 'option_key' | 'label' | 'one_line_preview' | 'trade_off' | 'spec_edits'> &
       ApprovalsOptionRating
   >;
   recommendation: string | null;
@@ -121,7 +129,7 @@ function ratingOf(
 
 function compareRows(packet: DecisionPacket, scores: PacketScores): ApprovalsCompareRow[] {
   return cardLensNumbers(scores, differingLenses(scores)).map((number) => ({
-    lens: LENSES.find((lens) => lens.number === number)?.name ?? `Lens ${number}`,
+    lens: lensByNumber(number)?.name ?? `Lens ${number}`,
     cells: packet.options
       .filter((option) => scores[option.option_key])
       .map((option) => {
@@ -167,6 +175,7 @@ function pauseItem(packet: DecisionPacket): ApprovalsPauseItem {
       label: option.label,
       one_line_preview: option.one_line_preview,
       trade_off: option.trade_off,
+      ...(option.spec_edits !== undefined ? { spec_edits: option.spec_edits } : {}),
       ...ratingOf(packet, scores, option.option_key, state),
     })),
     recommendation: packet.recommendation ?? null,
@@ -256,9 +265,25 @@ export function resolvePauseDecision(
   projectRoot: string,
   input: ResolvePauseInput,
 ): ResolvePauseResult {
+  if (!isStrictDecisionId(input.decisionId)) return resolvePauseLocked(projectRoot, input);
+  return withPacketLock(projectRoot, input.decisionId, () =>
+    resolvePauseLocked(projectRoot, input),
+  );
+}
+
+function earlyFromApprovals(projectRoot: string, id: string): EarlyAnswer | undefined {
+  if (!isStrictDecisionId(id)) return undefined;
+  const packet = readPendingContractPacket(projectRoot, id);
+  const left = packet === null ? null : stepLeft(projectRoot, packet);
+  return left === null ? undefined : { step_left: left.step, person_proven: true };
+}
+
+function resolvePauseLocked(projectRoot: string, input: ResolvePauseInput): ResolvePauseResult {
   const store = new DecisionStore(projectRoot);
   const result = store.readPendingResult(input.decisionId);
   if (!result.packet) {
+    const answered = alreadyAnsweredMessage(projectRoot, input.decisionId);
+    if (answered !== null) throw new ApprovalConflictError(answered);
     if (result.error) {
       throw new ApprovalConflictError(
         `Decision ${input.decisionId} cannot be resolved: ${result.error}`,
@@ -274,24 +299,41 @@ export function resolvePauseDecision(
     );
   }
 
-  store.resolve({
-    decisionId: input.decisionId,
-    humanResponse: {
-      chosen_option_key: input.chosenOptionKey,
-      intent: 'explicit',
-      explanation_rounds_used: 0,
-      responded_at: new Date().toISOString(),
-      responded_by: DASHBOARD_ACTOR,
-      carry_over_scope: 'session',
-      ...(input.note ? { note: input.note } : {}),
+  const earlyAnswer = earlyFromApprovals(projectRoot, input.decisionId);
+  const change = (packet as DecisionPacket & { change?: string }).change;
+  const origin = (packet as DecisionPacket & { origin?: string }).origin;
+  specLineWriter(projectRoot)(
+    {
+      packet: {
+        id: input.decisionId,
+        title: packet.question,
+        options: packet.options,
+        ...(change ? { change } : {}),
+        ...(origin ? { origin } : {}),
+      },
+      chosen: input.chosenOptionKey,
     },
-    respondedByProvider: DASHBOARD_ACTOR,
-  });
+    () =>
+      store.resolve({
+        decisionId: input.decisionId,
+        ...(earlyAnswer ? { earlyAnswer } : {}),
+        humanResponse: {
+          chosen_option_key: input.chosenOptionKey,
+          intent: 'explicit',
+          explanation_rounds_used: 0,
+          responded_at: new Date().toISOString(),
+          responded_by: DASHBOARD_ACTOR,
+          carry_over_scope: 'session',
+          ...(input.note ? { note: input.note } : {}),
+        },
+        respondedByProvider: DASHBOARD_ACTOR,
+      }),
+  );
   recordSuggestionOutcome(projectRoot, {
     forDecision: input.decisionId,
     category: packet.category,
     chosen: input.chosenOptionKey,
-    change: (packet as DecisionPacket & { change?: string }).change,
+    change,
     suggestion: packet.suggestion,
   });
   appendDashboardAudit(projectRoot, 'dashboard-decision-resolved', {

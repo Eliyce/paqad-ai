@@ -100,7 +100,7 @@ describe('AC-19 AC-20 AC-21 auto takes the starred pick only when it may', () =>
       kind: 'ai',
       agent: 'paqad-auto',
       model: 'opus',
-      lens_version: '1',
+      lens_version: '2',
     });
     expect(file.review).toBe('not reviewed');
     expect(file.human_response.responded_by).not.toBe('human');

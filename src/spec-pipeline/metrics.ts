@@ -2,7 +2,7 @@ import type { AgentRole } from '@/core/types/agent.js';
 import type { SpecProvenance } from '@/core/types/feature-spec.js';
 import { listFeatureDirs } from '@/feature-evidence/enumerate.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
-import { evaluateSpecFreeze } from '@/spec/spec-freeze.js';
+import { specContentBlockers } from '@/spec/spec-freeze.js';
 
 import type { PipelineConfig } from './config.js';
 import type { QuestionCounts, SpecPipelineMetrics } from './finish.js';
@@ -89,7 +89,7 @@ export function buildRunMetrics(
     }
   }
 
-  const freezeChecksFired = spec ? evaluateSpecFreeze(spec.spec).blockers : [];
+  const freezeChecksFired = spec ? specContentBlockers(spec.spec) : [];
 
   return {
     grounding_sparse: grounding?.sparse ?? false,

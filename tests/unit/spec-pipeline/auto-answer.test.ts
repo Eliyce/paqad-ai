@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PATHS } from '@/core/constants/paths.js';
 import { computeDecisionFingerprint } from '@/planning/decision-fingerprint.js';
@@ -21,7 +21,11 @@ function tempRoot(): string {
   roots.push(r);
   return r;
 }
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-09-05T00:00:00.000Z') });
+});
 afterEach(() => {
+  vi.useRealTimers();
   while (roots.length > 0) rmSync(roots.pop()!, { recursive: true, force: true });
 });
 

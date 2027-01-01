@@ -1188,7 +1188,7 @@ describe('FrameworkUpdater', () => {
       const report = await updater();
       const agents = join(projectRoot, '.claude/agents');
       const names = readdirSync(agents).filter((name) => name.startsWith('paqad-'));
-      expect(names).toHaveLength(16);
+      expect(names).toHaveLength(17);
       expect(readFileSync(join(agents, '.gitignore'), 'utf8')).toContain('paqad-*');
       expect(JSON.stringify(report.team_setup_notes ?? [])).not.toMatch(/paqad-[a-z-]+\.md/u);
       for (const name of names) {
@@ -1275,6 +1275,7 @@ describe('FrameworkUpdater', () => {
         'paqad-assessor.md',
         'paqad-checks.md',
         'paqad-chief-architect.md',
+        'paqad-choice-finder.md',
         'paqad-development.md',
         'paqad-documentation-sync.md',
         'paqad-expert.md',
@@ -1288,7 +1289,7 @@ describe('FrameworkUpdater', () => {
         'paqad-review.md',
         'paqad-specification.md',
       ]);
-      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(16);
+      expect(readdirSync(codexAgents).filter((f) => f.endsWith('.toml'))).toHaveLength(17);
     });
 
     it('writes the Claude stage agents into the project only while team setup is on', async () => {
@@ -1335,7 +1336,7 @@ describe('FrameworkUpdater', () => {
       await new FrameworkUpdater({ generateCandidates: async () => [] }).run(projectRoot);
 
       expect(existsSync(join(userHome, '.claude/agents'))).toBe(false);
-      expect(readdirSync(join(userHome, '.codex/agents'))).toHaveLength(16);
+      expect(readdirSync(join(userHome, '.codex/agents'))).toHaveLength(17);
     });
 
     describe('project Claude settings when the plugin is installed', () => {

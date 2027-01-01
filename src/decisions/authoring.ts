@@ -8,6 +8,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { currentDisplayName } from '@/bundle/current.js';
 import { PATHS } from '@/core/constants/paths.js';
 import { recordDecisionReuse, recordSuggestionOutcome } from '@/decision-reuse/index.js';
 import { renameWithRetrySync } from '@/core/fs/atomic-rename.js';
@@ -17,6 +18,7 @@ import {
   isStrictDecisionId,
   type DecidedBy,
   type DecisionOptionEvidence,
+  type SpecEdit,
   type ReviewState,
   type DecisionSuggestion,
   type EarlierCheck,
@@ -27,17 +29,23 @@ import { noteJourneyDecision } from '@/onboarding/journey/packets.js';
 
 import {
   assertEarlierCheckDone,
+  EARLY_REASON_MISSING,
   earlierCheckFor,
   NO_STANDING_ANSWER_CATEGORIES,
+  shellArg,
   titleCheckFor,
   type DecisionCreateResult,
 } from './earlier-answers.js';
+import { NOT_SEPARATE_REASON } from './scoring/auto.js';
 import { assertScoreCheckDone } from './scoring/score-check-state.js';
 import { stageAgentLiveInSession } from './agent-context.js';
-import { resolverIdentity, responderFor } from './decided-by.js';
+import { isAiAnswer, resolverIdentity, responderFor } from './decided-by.js';
 import { STAR_BAR } from './scoring/lenses.js';
 import { isUnscoredCategory, scoreCheckOnOpen } from './scoring/score-check-state.js';
+import { withPacketLock } from './scoring/packet-lock.js';
+import { stepLeft } from './scoring/road.js';
 import type {
+  EarlyAnswer,
   PacketAdjudication,
   PacketImprovement,
   PacketLeavesBehind,
@@ -47,6 +55,7 @@ import type {
   PacketUndoClass,
   ScoreCheck,
 } from './scoring/types.js';
+import { saveWithSpecLines, type SpecLineWriter } from './spec-line-writer.js';
 import { readAnyDecisionPacket, richFieldsFor, STANDING_ANSWER_RESPONDER } from './packet-shape.js';
 import {
   addStandingAnswer,
@@ -58,7 +67,12 @@ import {
 } from './standing-answers.js';
 
 export type ContractDecisionOrigin =
-  'evidence-armed' | 'expert-conflict' | 'fix-proof' | 'gap-question' | 'spec-question';
+  | 'evidence-armed'
+  | 'expert-conflict'
+  | 'fix-proof'
+  | 'gap-question'
+  | 'spec-question'
+  | 'choice-search';
 
 export interface ContractDecisionOption {
   option_key: string;
@@ -67,6 +81,7 @@ export interface ContractDecisionOption {
   trade_off?: string;
   quality_notes?: Record<string, string>;
   evidence?: DecisionOptionEvidence;
+  spec_edits?: SpecEdit[];
 }
 
 export interface PendingContractDecision {
@@ -81,6 +96,7 @@ export interface PendingContractDecision {
   origin?: ContractDecisionOrigin;
   change?: string;
   workstream?: string;
+  search_not_separate?: true;
   earlier_check?: EarlierCheck;
   suggestion?: DecisionSuggestion;
   score_check?: ScoreCheck;
@@ -106,6 +122,7 @@ export interface ResolvedContractDecision extends Omit<PendingContractDecision, 
   decided_by?: DecidedBy;
   review?: ReviewState;
   overrules?: string;
+  early_answer?: EarlyAnswer;
   invariants?: { invariant_id: string; statement: string }[];
 }
 
@@ -122,6 +139,7 @@ export interface CreateDecisionInput {
   agentWorded?: boolean;
   scored?: boolean;
   fixed?: boolean;
+  searchNotSeparate?: boolean;
 }
 
 export function mintDecisionId(): string {
@@ -202,6 +220,7 @@ export function createPendingDecision(
     ...(input.origin !== undefined ? { origin: input.origin } : {}),
     ...(input.change ? { change: input.change } : {}),
     ...(input.workstream ? { workstream: input.workstream } : {}),
+    ...(input.searchNotSeparate ? { search_not_separate: true as const } : {}),
     ...(process.env.SE_AGENT_ID?.trim() ? { opened_by: process.env.SE_AGENT_ID.trim() } : {}),
   };
 
@@ -318,6 +337,51 @@ export interface AnswerDecisionOptions {
   change?: string | null;
   always?: boolean;
   decidedBy?: DecidedBy;
+  early?: string;
+  byAuto?: true;
+  specLines?: SpecLineWriter;
+}
+
+export interface MayAnswerOptions {
+  early?: string;
+  byAuto?: true;
+  command?: string;
+}
+
+export function assertMayAnswer(
+  projectRoot: string,
+  id: string,
+  chosen: string,
+  options: MayAnswerOptions = {},
+): EarlyAnswer | undefined {
+  const packet = readPendingContractPacket(projectRoot, id);
+  const left = packet === null ? null : stepLeft(projectRoot, packet);
+  if (left === null || (options.byAuto === true && left.step === 'auto')) {
+    assertEarlierCheckDone(projectRoot, id);
+    assertScoreCheckDone(projectRoot, id);
+    return undefined;
+  }
+  if (options.early === undefined) {
+    const command = options.command ?? `paqad-ai decision resolve ${id} ${shellArg(chosen)}`;
+    throw new Error(
+      `${id} is not ready for an answer. ${left.reason} ${left.next} To answer it now on purpose, run: ${command} --early '<why it is answered now>'`,
+    );
+  }
+  assertNotStageAgent('answer a question early');
+  if (options.early.trim() === '') throw new Error(EARLY_REASON_MISSING);
+  return { step_left: left.step, person_proven: false };
+}
+
+export function alreadyAnsweredMessage(projectRoot: string, id: string): string | null {
+  const path = packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id);
+  if (!existsSync(path)) return null;
+  const packet = JSON.parse(readFileSync(path, 'utf8')) as ResolvedContractDecision &
+    Parameters<typeof isAiAnswer>[0];
+  const ai = isAiAnswer(packet);
+  const how = ai
+    ? `To change it, a person runs paqad-ai decision overrule ${id} <option>.`
+    : 'To change it, open the question again with paqad-ai decision create --ask-anyway.';
+  return `${id} was already answered by ${ai ? `${currentDisplayName()} (AI)` : 'a person'}. The first recorded answer stands, and a later answer is refused. ${how}`;
 }
 
 export function answerPendingDecision(
@@ -345,9 +409,21 @@ export function resolvePendingDecision(
   id: string,
   chosen: string,
   rationale = '',
-  options: { change?: string | null; decidedBy?: DecidedBy } = {},
+  options: Omit<AnswerDecisionOptions, 'always'> = {},
 ): { path: string; packet: ResolvedContractDecision } {
   assertContractDecisionId(id);
+  return withPacketLock(projectRoot, id, () =>
+    resolveLocked(projectRoot, id, chosen, rationale, options),
+  );
+}
+
+function resolveLocked(
+  projectRoot: string,
+  id: string,
+  chosen: string,
+  rationale: string,
+  options: Omit<AnswerDecisionOptions, 'always'>,
+): { path: string; packet: ResolvedContractDecision } {
   if (typeof chosen !== 'string' || chosen.trim() === '') {
     throw new Error(
       `An empty answer is not an answer. ${id} stays waiting until an option is picked.`,
@@ -357,17 +433,14 @@ export function resolvePendingDecision(
     options.decidedBy ?? resolverIdentity(process.env, stageAgentLiveInSession(projectRoot));
   const pendingPath = packetPath(projectRoot, PATHS.DECISIONS_PENDING_DIR, id);
   if (!existsSync(pendingPath)) {
-    if (existsSync(packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id))) {
-      throw new Error(
-        `${id} was already answered. The first recorded answer stands, and a later answer is refused.`,
-      );
-    }
+    const answered = alreadyAnsweredMessage(projectRoot, id);
+    if (answered !== null) throw new Error(answered);
     throw new Error(`Pending decision ${id} not found at ${pendingPath}.`);
   }
-  assertEarlierCheckDone(projectRoot, id);
-  assertScoreCheckDone(projectRoot, id);
-
   const stored = JSON.parse(readFileSync(pendingPath, 'utf8')) as StoredPacket;
+  assertAiMayAnswer(stored, chosen, decidedBy);
+  const early = assertMayAnswer(projectRoot, id, chosen, options);
+
   if (stored.id === undefined && stored.decision_id !== undefined) {
     return resolveStorePacket(projectRoot, id, stored, chosen, rationale, decidedBy);
   }
@@ -377,7 +450,6 @@ export function resolvePendingDecision(
     throw new Error(`Chosen option "${chosen}" is not one of the packet's options (${keys}).`);
   }
 
-  assertAiMayAnswer(pending, chosen, decidedBy);
   const resolved: ResolvedContractDecision = {
     ...pending,
     ...(pending.earlier_check ? { earlier_check: earlierCheckToKeep(pending.earlier_check) } : {}),
@@ -387,14 +459,20 @@ export function resolvePendingDecision(
     rationale,
     resolved_at: new Date().toISOString(),
     decided_by: decidedBy,
+    ...(early ? { early_answer: early } : {}),
+    ...(early && pending.score_check?.status === 'required'
+      ? { score_check: { ...pending.score_check, status: 'done', not_rated: 'answered early' } }
+      : {}),
     ...(decidedBy.kind === 'ai'
       ? { responded_by: responderFor(decidedBy), review: 'not reviewed' as const }
       : {}),
   };
 
   const resolvedPath = packetPath(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, id);
-  atomicWriteJson(resolvedPath, withRichFields(resolved));
-  unlinkSync(pendingPath);
+  saveWithSpecLines(options.specLines, { packet: resolved, chosen }, () => {
+    atomicWriteJson(resolvedPath, withRichFields(resolved));
+    unlinkSync(pendingPath);
+  });
   recordSuggestionOutcome(projectRoot, {
     forDecision: id,
     category: resolved.category,
@@ -402,6 +480,17 @@ export function resolvePendingDecision(
     change: resolved.change,
     suggestion: resolved.suggestion,
   });
+  if (early) {
+    recordDecisionReuse(projectRoot, {
+      kind: 'early-answer',
+      decisionId: id,
+      category: resolved.category,
+      chosenOptionKey: chosen,
+      note: options.early,
+      change: resolved.change,
+      forDecision: id,
+    });
+  }
   return { path: resolvedPath, packet: resolved };
 }
 
@@ -489,6 +578,7 @@ function contractOption(option: ContractDecisionOption): ContractDecisionOption 
     ...(option.trade_off ? { trade_off: option.trade_off } : {}),
     ...(option.quality_notes ? { quality_notes: { ...option.quality_notes } } : {}),
     ...(option.evidence !== undefined ? { evidence: option.evidence } : {}),
+    ...(option.spec_edits !== undefined ? { spec_edits: option.spec_edits } : {}),
   };
 }
 
@@ -566,11 +656,16 @@ export function addWriteInOption(projectRoot: string, id: string, label: string)
 }
 
 export function assertAiMayAnswer(
-  packet: PendingContractDecision,
+  packet: Pick<PendingContractDecision, 'sensitive' | 'scores' | 'search_not_separate'>,
   chosen: string,
   decidedBy: DecidedBy,
 ): void {
   if (decidedBy.kind !== 'ai') return;
+  if (packet.search_not_separate === true) {
+    throw new Error(
+      `${NOT_SEPARATE_REASON} Hand it back, and the main session asks the person. If a stopped agent still counts as running, a person can answer in Approvals.`,
+    );
+  }
   if (packet.sensitive?.sensitive === true) {
     throw new Error(
       'This question is sensitive, so only a person answers it. It is never saved as decided by AI.',

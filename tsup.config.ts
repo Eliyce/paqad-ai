@@ -32,6 +32,7 @@ const options = {
     'stage-isolation/subagent-completion': 'src/stage-isolation/subagent-completion.ts',
     'feature-evidence/stage-ledger': 'src/feature-evidence/stage-ledger.ts',
     'stage-isolation/stage-handback': 'src/stage-isolation/stage-handback.ts',
+    'decisions/rating-agents': 'src/decisions/rating-agents.ts',
     'onboarding/journey/agents': 'src/onboarding/journey/agents.ts',
     'stage-isolation/stage-brief': 'src/stage-isolation/stage-brief.ts',
     'stage-isolation/agent-availability': 'src/stage-isolation/agent-availability.ts',

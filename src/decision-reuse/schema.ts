@@ -21,7 +21,9 @@ export const DECISION_REUSE_SCHEMA = {
   properties: {
     schema_version: { type: 'integer', const: 1 },
     doc_type: { const: DECISION_REUSE_DOC_TYPE },
-    kind: { enum: ['open', 'reuse', 'suggestion', 'standing-set', 'standing-removed'] },
+    kind: {
+      enum: ['open', 'reuse', 'suggestion', 'standing-set', 'standing-removed', 'early-answer'],
+    },
     session_id: { type: 'string', minLength: 1 },
     conversation_ordinal: { type: 'integer', minimum: 1 },
     ts: { type: 'string', minLength: 1 },

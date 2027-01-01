@@ -12,6 +12,7 @@ import {
 } from '@/feature-evidence/artifacts.js';
 import { readChangeStartPoint } from '@/feature-evidence/delivery.js';
 import { readChangeConstants } from '@/feature-evidence/feature-record.js';
+import { planChoiceErrors, planDecisionErrors } from '@/feature-evidence/plan-choices.js';
 import { currentFeature } from '@/feature-evidence/stage-ledger.js';
 import type { FeatureLaneMove } from '@/feature-evidence/types.js';
 import {
@@ -100,6 +101,15 @@ export function createPlanCommand(): Command {
       });
       for (const line of recipeCheck.lines) console.error(line);
       if (recipeCheck.verdict === 'refuse') {
+        process.exitCode = 1;
+        return;
+      }
+      const choiceErrors = [
+        ...planDecisionErrors(root, template.decisions),
+        ...planChoiceErrors(template.choices, template.decisions ?? []),
+      ];
+      if (choiceErrors.length > 0) {
+        for (const line of choiceErrors) console.error(line);
         process.exitCode = 1;
         return;
       }

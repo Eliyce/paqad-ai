@@ -1,0 +1,17 @@
+{
+  "category": "architecture-path",
+  "title": "How do we count visits?",
+  "context": "The team wants visit numbers per page.",
+  "options": [
+    {
+      "option_key": "option-a",
+      "label": "Use a free outside counter",
+      "one_line_preview": "A script from an outside firm follows each visitor across sites. The privacy page does not name it."
+    },
+    {
+      "option_key": "option-b",
+      "label": "Count on our server",
+      "one_line_preview": "The server adds one per page view and keeps no visitor data."
+    }
+  ]
+}

@@ -12,8 +12,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { execa } from 'execa';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { provenAgentId } from '@/decisions/rating-agents.js';
+
+import { fakePluginRoot, writeBundleYaml } from '../_helpers/bundle-fixture.js';
 import { seedRun } from '../onboarding/journey/fixtures/journey.js';
 
 const HOOK = join(process.cwd(), 'runtime/hooks/stage-agent-start.mjs');
@@ -191,7 +194,7 @@ describe('stage-agent-start.mjs', () => {
     },
   );
 
-  it.each(['paqad-assessor', 'paqad:paqad-improver', 'paqad-adjudicator'])(
+  it.each(['paqad-assessor', 'paqad:paqad-improver', 'paqad-adjudicator', 'paqad-choice-finder'])(
     'FR-89 tells the rating agent %s its own id so the script can tell agents apart',
     async (agentType) => {
       const root = onboard(tempRoot());
@@ -203,6 +206,27 @@ describe('stage-agent-start.mjs', () => {
       expect(markers(root)).toEqual([]);
     },
   );
+
+  it('AC-3 AC-4 gives an agent under the bundle prefix its id and records the id for its role', async () => {
+    const root = onboard(tempRoot());
+    writeBundleYaml(root);
+    const result = await runHook(root, stagePayload({ agent_type: 'acme:acme-assessor' }), {
+      CLAUDE_PLUGIN_ROOT: fakePluginRoot(root),
+    });
+    expect(JSON.parse(result.stdout).hookSpecificOutput.additionalContext).toContain(
+      'export SE_AGENT_ID=agent_dev_1',
+    );
+    vi.stubEnv('SE_SESSION', 'sub_abc');
+    vi.stubEnv('SE_AGENT_ID', 'agent_dev_1');
+    try {
+      expect(provenAgentId(root, 'assessor')).toBe('agent_dev_1');
+      expect(provenAgentId(root, 'improver')).toBeUndefined();
+      vi.stubEnv('SE_SESSION', 'another');
+      expect(provenAgentId(root, 'assessor')).toBeUndefined();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 
   it('prints the brief but stamps no marker when the agent id is missing', async () => {
     const root = onboard(tempRoot());

@@ -41,9 +41,9 @@ async function recordStart(projectRoot, payload) {
   } catch {}
 }
 
-const RATING_AGENT = /^(?:paqad:)?paqad-(?:assessor|improver|adjudicator)$/u;
+const RATING_AGENT = /^(?:paqad:)?paqad-(assessor|improver|adjudicator|choice-finder)$/u;
 
-function startRatingAgent(projectRoot, payload) {
+async function startRatingAgent(projectRoot, payload, kind) {
   const id = typeof payload.agent_id === 'string' ? payload.agent_id.trim() : '';
   if (!/^[A-Za-z0-9_-]{1,128}$/u.test(id)) {
     appendHooksLog(projectRoot, `${LOG_PREFIX}: rating agent has no usable id`);
@@ -54,6 +54,15 @@ function startRatingAgent(projectRoot, payload) {
     JSON.stringify({ hookSpecificOutput: { hookEventName: 'SubagentStart', additionalContext } }),
   );
   appendHooksLog(projectRoot, `${LOG_PREFIX}: rating agent=${logKey(id)} given its id`);
+  try {
+    const { recordRatingAgentStart } = await importDist('decisions/rating-agents.js');
+    recordRatingAgentStart(projectRoot, { kind, agentId: id, payload });
+  } catch (error) {
+    appendHooksLog(
+      projectRoot,
+      `${LOG_PREFIX}: rating agent=${logKey(id)} not recorded: ${errorMessage(error)}`,
+    );
+  }
 }
 
 const ONBOARDING_AGENT = /^(?:paqad:)?paqad-onboarding-/u;
@@ -148,8 +157,13 @@ async function main(input) {
       await startOnboardingAgent(projectRoot, payload);
       return;
     }
-    if (typeof payload.agent_type === 'string' && RATING_AGENT.test(payload.agent_type.trim())) {
-      startRatingAgent(projectRoot, payload);
+    const rating =
+      typeof payload.agent_type === 'string' &&
+      RATING_AGENT.exec(
+        canonicalAgentName(payload.agent_type.trim(), resolveProjectRoot(process.env, payload)),
+      );
+    if (rating) {
+      await startRatingAgent(projectRoot, payload, rating[1]);
       return;
     }
     await seed(projectRoot, payload);

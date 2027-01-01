@@ -2,6 +2,7 @@ import { ULID_BODY } from '@/core/ids/ulid.js';
 import type { DecisionRecord } from '@/core/types/planning.js';
 import type {
   PacketAdjudication,
+  EarlyAnswer,
   PacketImprovement,
   PacketLeavesBehind,
   PacketRetries,
@@ -85,7 +86,14 @@ export interface DecisionOptionEvidence {
   findings?: string[];
 }
 
+export interface SpecEdit {
+  heading: string;
+  before: string | null;
+  after: string | null;
+}
+
 export interface DecisionOption {
+  spec_edits?: SpecEdit[];
   option_key: string;
   label: string;
   one_line_preview: string;
@@ -179,6 +187,7 @@ export interface DecisionPacket {
   overrules?: string;
   adjudication?: PacketAdjudication;
   improvement?: PacketImprovement;
+  early_answer?: EarlyAnswer;
 }
 
 export interface RulesDiscoveryTag {

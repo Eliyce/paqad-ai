@@ -8,7 +8,7 @@ export const OPEN_SPEC_SKILL_FIELDS: readonly string[] = [
 ];
 
 export const CLAUDE_CODE_SKILL_FIELDS = {
-  checked: '2026-10-31',
+  checked: '2027-01-01',
   source: 'https://code.claude.com/docs/en/skills',
   fields: [
     'name',
@@ -26,10 +26,10 @@ export const CLAUDE_CODE_SKILL_FIELDS = {
     'effort',
     'context',
     'agent',
+    'background',
     'hooks',
     'paths',
     'shell',
-    'version',
     'arguments',
   ],
 } as const;
@@ -59,14 +59,14 @@ export function allowedSkillFields(claudeCode: boolean, paqadRuntime = false): R
 }
 
 export const CLAUDE_PLUGIN_EVAL_SUPPORT = {
-  checked: '2026-10-31',
+  checked: '2027-01-01',
   source: 'https://code.claude.com/docs/en/plugin-evals',
   minimum_version: '2.1.269',
   flags_checked_against: '2.1.302',
 } as const;
 
 export const CLAUDE_CODE_AGENT_FIELDS = {
-  checked: '2026-11-01',
+  checked: '2027-01-01',
   source: 'https://code.claude.com/docs/en/sub-agents',
   fields: [
     'name',
@@ -104,11 +104,17 @@ export const CLAUDE_CODE_AGENT_FIELDS = {
     'Glob',
     'Grep',
     'LSP',
+    'ListAgents',
+    'ListPlugins',
+    'ListSkills',
     'Monitor',
     'NotebookEdit',
     'PowerShell',
+    'REPL',
     'Read',
     'ScheduleWakeup',
+    'SearchPlugins',
+    'SearchSkills',
     'SendMessage',
     'Skill',
     'SubagentHandback',
@@ -140,10 +146,10 @@ export const CLAUDE_CODE_AGENT_FIELDS = {
 } as const;
 
 export const CODEX_AGENT_FIELDS = {
-  checked: '2026-11-01',
-  source: 'https://developers.openai.com/codex/subagents',
+  checked: '2027-01-01',
+  source: 'https://learn.chatgpt.com/docs/agent-configuration/subagents',
   fields: ['name', 'description', 'developer_instructions', 'model', 'model_reasoning_effort'],
-  efforts: ['low', 'medium', 'high', 'xhigh', 'max'],
+  efforts: ['low', 'medium', 'high', 'xhigh', 'max', 'ultra'],
 } as const;
 
 export function isClaudeModel(model: string): boolean {

@@ -1,0 +1,1754 @@
+{
+  "id": "D-01MB8DKSBNGVB45CQNS9PW3M8A",
+  "category": "intake.requirement",
+  "title": "The planning and specification instructions change in this work. Should we measure how well agents follow the new text before it ships, or ship it on the normal tests as we did last time?",
+  "context": "Last time you approved skipping the measurement for both, with full measurement later. That approval was for the older text, and paqad never lets auto take this kind of skip, so you would be asked at the release step anyway.\n\n[spec-question:f9fd6f5de578babe]",
+  "options": [
+    {
+      "option_key": "measure-both-with-a-few-sample-runs-befo",
+      "label": "Measure both with a few sample runs before shipping; it takes longer and costs tokens",
+      "one_line_preview": "Measure both with a few sample runs before shipping; it takes longer and costs tokens",
+      "trade_off": "Cost for the business: It needs no new service, but each release of these two instructions spends model calls that the last releases did not spend. (misses: Running cost per use is no higher than today.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "skip-the-measurement-again-for-both-and-",
+      "label": "Skip the measurement again for both and rely on the normal tests",
+      "one_line_preview": "Skip the measurement again for both and rely on the normal tests",
+      "trade_off": "Secure for the business: Both texts would ship past the reliability check, which asks for far more than planning reached last time. The override is recorded. (misses: It weakens no existing check, gate or audit record.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "measure-only-the-specification-instructi",
+      "label": "Measure only the specification instructions, where most of the change is",
+      "one_line_preview": "Measure only the specification instructions, where most of the change is",
+      "trade_off": "Secure for the business: The planning text would ship past the reliability check on an override, which is recorded but still sets the check aside. (misses: It weakens no existing check, gate or audit record.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "measure-both-with-a-few-sample-runs-befo",
+  "created_at": "2027-01-01T10:44:30.709Z",
+  "status": "resolved",
+  "origin": "gap-question",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "aadb08a6a36804067"
+  },
+  "recommendation_text": "Recommended by paqad: Cost for the business: It needs no new service, but each release of these two instructions spends model calls that the last releases did not spend. (misses: Running cost per use is no higher than today.)",
+  "scores": {
+    "measure-both-with-a-few-sample-runs-befo": {
+      "stars": 4,
+      "lowest_lens": 4,
+      "missed_checks": 3,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The release check already asks for measured runs, and the last approval kept full measurement for later, so sample runs on the new text fit both.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-release.ts",
+              "line": 135
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 257
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "This happens once before a release and no product path runs it, so load and growth do not apply.",
+          "evidence": []
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It uses the measuring command and the run records that already exist, and the cases stay in the local work folder.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 339
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/technical.md",
+              "line": 34
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "It needs no new service, but each release of these two instructions spends model calls that the last releases did not spend.",
+          "short": "Each release of these two spends model calls",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 406
+            },
+            {
+              "kind": "file",
+              "path": "evals/README.md",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The runs happen before release, so people and agents using the product see no added step or tokens.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 339
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "No screen, message or command changes for a business or user whichever way this goes.",
+          "evidence": []
+        },
+        {
+          "lens": 7,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "No part is added to or taken out of the product, so there is nothing to swap or turn off.",
+          "evidence": []
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Both instructions go through the existing reliability check, and a failed result is recorded and needs an owner answer.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-release.ts",
+              "line": 135
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/summary.md",
+              "line": 191
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Trials refuse to start when an agent asks for a power nobody approved, and no agent gains one.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 291
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.2"
+          ],
+          "reason": "A stopped run is kept apart and the current text stays released, but agent runs differ from one time to the next.",
+          "short": "Agent runs differ each time, and the sample is small",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 20
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/summary.md",
+              "line": 135
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "Sample runs are the only check here that shows agents following the text, and they need live model calls.",
+          "short": "The runs need live model calls",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 20
+            },
+            {
+              "kind": "file",
+              "path": "evals/README.md",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Runs use made up cases and keep their output in the git-ignored work folder after secrets are removed.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/summary.md",
+              "line": 30
+            }
+          ]
+        }
+      ]
+    },
+    "measure-only-the-specification-instructi": {
+      "stars": 3,
+      "lowest_lens": 8,
+      "missed_checks": 5,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "It measures the text that has never been measured, but it assumes the planning change is harmless, and planning passed only a third of its last cases.",
+          "short": "Assumes the planning change needs no measuring",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+              "line": 19
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 20
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "This happens once before a release and no product path runs it, so load and growth do not apply.",
+          "evidence": []
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It uses the measuring command and the run records that already exist.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 339
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/technical.md",
+              "line": 34
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "It needs no new service, but each release of this instruction spends model calls that the last releases did not spend.",
+          "short": "Each release of this text spends model calls",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 406
+            },
+            {
+              "kind": "file",
+              "path": "evals/README.md",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The runs happen before release, so people and agents using the product see no added step or tokens.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 339
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "No screen, message or command changes for a business or user whichever way this goes.",
+          "evidence": []
+        },
+        {
+          "lens": 7,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "No part is added to or taken out of the product, so there is nothing to swap or turn off.",
+          "evidence": []
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "8.2"
+          ],
+          "reason": "The planning text would ship past the reliability check on an override, which is recorded but still sets the check aside.",
+          "short": "Planning still ships past the reliability check",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-release.ts",
+              "line": 135
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 256
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Trials refuse to start when an agent asks for a power nobody approved, and no agent gains one.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 291
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "10.2"
+          ],
+          "reason": "The current text stays released until the new one is, but agent runs differ from one time to the next.",
+          "short": "Agent runs differ each time, and the sample is small",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 20
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/summary.md",
+              "line": 135
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "Sample runs can show the specification text working, and they need live model calls.",
+          "short": "The runs need live model calls",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+              "line": 19
+            },
+            {
+              "kind": "file",
+              "path": "evals/README.md",
+              "line": 16
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Runs use made up cases and keep their output in the git-ignored work folder after secrets are removed.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/summary.md",
+              "line": 30
+            }
+          ]
+        }
+      ]
+    },
+    "skip-the-measurement-again-for-both-and-": {
+      "stars": 3,
+      "lowest_lens": 8,
+      "missed_checks": 3,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.5"
+          ],
+          "reason": "It repeats the last answer and the script refusals are still tested, but it assumes agents follow the new text, and the specification text has never been measured.",
+          "short": "Assumes agents follow text nobody has measured",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 257
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "This happens once before a release and no product path runs it, so load and growth do not apply.",
+          "evidence": []
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It uses the existing override record and the existing tests and leaves nothing new behind.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+              "line": 84
+            },
+            {
+              "kind": "file",
+              "path": "package.json",
+              "line": 116
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It spends nothing beyond the tests that run today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "package.json",
+              "line": 116
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Nothing changes for people or agents using the product.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "package.json",
+              "line": 116
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "No screen, message or command changes for a business or user whichever way this goes.",
+          "evidence": []
+        },
+        {
+          "lens": 7,
+          "applicable": false,
+          "score": null,
+          "answers": [],
+          "missed": [],
+          "reason": "No part is added to or taken out of the product, so there is nothing to swap or turn off.",
+          "evidence": []
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "8.2"
+          ],
+          "reason": "Both texts would ship past the reliability check, which asks for far more than planning reached last time. The override is recorded.",
+          "short": "Both ship past the reliability check again",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-release.ts",
+              "line": 135
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+              "line": 20
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/technical.md",
+              "line": 34
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "No agent gains a power, and a person has to approve the override.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/decisions.ts",
+              "line": 92
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The normal tests give the same result each time, and an earlier text can be released again.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "package.json",
+              "line": 116
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "no",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.1"
+          ],
+          "reason": "The normal tests prove the text is there and the scripts refuse, but not that an agent follows the text.",
+          "short": "Tests cannot show that agents follow the text",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/stage-isolation/agent-files.golden.test.ts",
+              "line": 1
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+              "line": 19
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It collects nothing and writes only the override record.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "docs/modules/authoring/index/summary.md",
+              "line": 30
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 0,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "measure-both-with-a-few-sample-runs-befo": {
+            "stars": 4,
+            "lowest_lens": 4,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The release check already asks for measured runs, and the last approval kept full measurement for later, so sample runs on the new text fit both.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-release.ts",
+                    "line": 135
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 257
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "This happens once before a release and no product path runs it, so load and growth do not apply.",
+                "evidence": []
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the measuring command and the run records that already exist, and the cases stay in the local work folder.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 339
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/technical.md",
+                    "line": 34
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "It needs no new service, but each release of these two instructions spends model calls that the last releases did not spend.",
+                "short": "Each release of these two spends model calls",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 406
+                  },
+                  {
+                    "kind": "file",
+                    "path": "evals/README.md",
+                    "line": 16
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The runs happen before release, so people and agents using the product see no added step or tokens.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 339
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No screen, message or command changes for a business or user whichever way this goes.",
+                "evidence": []
+              },
+              {
+                "lens": 7,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No part is added to or taken out of the product, so there is nothing to swap or turn off.",
+                "evidence": []
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Both instructions go through the existing reliability check, and a failed result is recorded and needs an owner answer.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-release.ts",
+                    "line": 135
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/summary.md",
+                    "line": 191
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Trials refuse to start when an agent asks for a power nobody approved, and no agent gains one.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 291
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.2"
+                ],
+                "reason": "A stopped run is kept apart and the current text stays released, but agent runs differ from one time to the next.",
+                "short": "Agent runs differ each time, and the sample is small",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/summary.md",
+                    "line": 135
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "Sample runs are the only check here that shows agents following the text, and they need live model calls.",
+                "short": "The runs need live model calls",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "evals/README.md",
+                    "line": 16
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Runs use made up cases and keep their output in the git-ignored work folder after secrets are removed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/summary.md",
+                    "line": 30
+                  }
+                ]
+              }
+            ]
+          },
+          "measure-only-the-specification-instructi": {
+            "stars": 3,
+            "lowest_lens": 8,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "It measures the text that has never been measured, but it assumes the planning change is harmless, and planning passed only a third of its last cases.",
+                "short": "Assumes the planning change needs no measuring",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 20
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "This happens once before a release and no product path runs it, so load and growth do not apply.",
+                "evidence": []
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the measuring command and the run records that already exist.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 339
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/technical.md",
+                    "line": 34
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "It needs no new service, but each release of this instruction spends model calls that the last releases did not spend.",
+                "short": "Each release of this text spends model calls",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 406
+                  },
+                  {
+                    "kind": "file",
+                    "path": "evals/README.md",
+                    "line": 16
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The runs happen before release, so people and agents using the product see no added step or tokens.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 339
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No screen, message or command changes for a business or user whichever way this goes.",
+                "evidence": []
+              },
+              {
+                "lens": 7,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No part is added to or taken out of the product, so there is nothing to swap or turn off.",
+                "evidence": []
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.2"
+                ],
+                "reason": "The planning text would ship past the reliability check on an override, which is recorded but still sets the check aside.",
+                "short": "Planning still ships past the reliability check",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-release.ts",
+                    "line": 135
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 256
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Trials refuse to start when an agent asks for a power nobody approved, and no agent gains one.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 291
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.2"
+                ],
+                "reason": "The current text stays released until the new one is, but agent runs differ from one time to the next.",
+                "short": "Agent runs differ each time, and the sample is small",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/summary.md",
+                    "line": 135
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "Sample runs can show the specification text working, and they need live model calls.",
+                "short": "The runs need live model calls",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+                    "line": 19
+                  },
+                  {
+                    "kind": "file",
+                    "path": "evals/README.md",
+                    "line": 16
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Runs use made up cases and keep their output in the git-ignored work folder after secrets are removed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/summary.md",
+                    "line": 30
+                  }
+                ]
+              }
+            ]
+          },
+          "skip-the-measurement-again-for-both-and-": {
+            "stars": 3,
+            "lowest_lens": 8,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "It repeats the last answer and the script refusals are still tested, but it assumes agents follow the new text, and the specification text has never been measured.",
+                "short": "Assumes agents follow text nobody has measured",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 257
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "This happens once before a release and no product path runs it, so load and growth do not apply.",
+                "evidence": []
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the existing override record and the existing tests and leaves nothing new behind.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+                    "line": 84
+                  },
+                  {
+                    "kind": "file",
+                    "path": "package.json",
+                    "line": 116
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It spends nothing beyond the tests that run today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "package.json",
+                    "line": 116
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Nothing changes for people or agents using the product.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "package.json",
+                    "line": 116
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No screen, message or command changes for a business or user whichever way this goes.",
+                "evidence": []
+              },
+              {
+                "lens": 7,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No part is added to or taken out of the product, so there is nothing to swap or turn off.",
+                "evidence": []
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.2"
+                ],
+                "reason": "Both texts would ship past the reliability check, which asks for far more than planning reached last time. The override is recorded.",
+                "short": "Both ship past the reliability check again",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-release.ts",
+                    "line": 135
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-planning/evidence.json",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/technical.md",
+                    "line": 34
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No agent gains a power, and a person has to approve the override.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/decisions.ts",
+                    "line": 92
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The normal tests give the same result each time, and an earlier text can be released again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "package.json",
+                    "line": 116
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.1"
+                ],
+                "reason": "The normal tests prove the text is there and the scripts refuse, but not that an agent follows the text.",
+                "short": "Tests cannot show that agents follow the text",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/stage-isolation/agent-files.golden.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/authoring/agents/paqad-specification/evidence.json",
+                    "line": 19
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It collects nothing and writes only the override record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/authoring/index/summary.md",
+                    "line": 30
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      }
+    ],
+    "replaced": []
+  },
+  "leaves_behind": {
+    "measure-both-with-a-few-sample-runs-befo": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    },
+    "measure-only-the-specification-instructi": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    },
+    "skip-the-measurement-again-for-both-and-": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for intake.requirement",
+    "by_option": {
+      "measure-both-with-a-few-sample-runs-befo": "easy",
+      "measure-only-the-specification-instructi": "easy",
+      "skip-the-measurement-again-for-both-and-": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "flagged"
+    ],
+    "flags": [
+      "Two options set a release quality check aside, which only the owner may allow"
+    ]
+  },
+  "chosen": "measure-both-with-a-few-sample-runs-befo",
+  "rationale": "Owner chose it in the question round.",
+  "resolved_at": "2027-01-01T10:57:00.800Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8DKSBNGVB45CQNS9PW3M8A",
+  "fingerprint": "sha256:fe2aaee0190742445a517765041e65cb15c298d1df2fca3dcbf854070e4d4252",
+  "question": "The planning and specification instructions change in this work. Should we measure how well agents follow the new text before it ships, or ship it on the normal tests as we did last time?",
+  "recommendation_reason": "Recommended by paqad: Cost for the business: It needs no new service, but each release of these two instructions spends model calls that the last releases did not spend. (misses: Running cost per use is no higher than today.)",
+  "confidence": 1,
+  "requested_by": "paqad-gap-question",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-15T10:44:30.709Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "measure-both-with-a-few-sample-runs-befo",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:57:00.800Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round."
+  }
+}

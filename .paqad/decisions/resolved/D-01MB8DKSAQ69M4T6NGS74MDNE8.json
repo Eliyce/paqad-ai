@@ -1,0 +1,1343 @@
+{
+  "id": "D-01MB8DKSAQ69M4T6NGS74MDNE8",
+  "category": "spec.expert_conflict",
+  "title": "Experts disagree on LENS_VERSION",
+  "context": "Chief architect: The two claims do not contradict, but a must-level security finding is always put to the owner. This claim is the stricter one and covers the other: the version is written at rating time, so a question still waiting for its first rating at upgrade gets a normal first rating on the new points.\n\nTarget: LENS_VERSION\n- security-auditor: It changes with the new points and is written at rating time. A rating without points 13 and 14 is never taken by auto, whatever version it claims.\n- application-architect: moves from 1 to 2 with the privacy points, and auto compares the version saved with the scores, not the one on a question still waiting for its first rating, so questions open at upgrade go to a normal first rating on the new points\n\n[expert-conflict-fork:9bc0408ceff113f6]",
+  "options": [
+    {
+      "option_key": "it-changes-with-the-new-points-and-is-wr",
+      "label": "It changes with the new points and is written at rating time. A rating without points 13 and 14 is never taken by auto, whatever version it claims. — security-auditor",
+      "one_line_preview": "It changes with the new points and is written at rating time. A rating without points 13 and 14 is never taken by auto, whatever version it claims. — security-auditor",
+      "trade_off": "Easy to maintain: It extends the auto check and the version already written at rating time, but it names points 13 and 14, so a later point changes the auto check as well as the list. (misses: A later change to this behaviour touches one module.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "moves-from-1-to-2-with-the-privacy-point",
+      "label": "moves from 1 to 2 with the privacy points, and auto compares the version saved with the scores, not the one on a question still waiting for its first rating, so questions open at upgrade go to a normal first rating on the new points — application-architect",
+      "one_line_preview": "moves from 1 to 2 with the privacy points, and auto compares the version saved with the scores, not the one on a question still waiting for its first rating, so questions open at upgrade go to a normal first rating on the new points — application-architect",
+      "trade_off": "Secure for users and agents: The scorer writes the version, but auto would trust that label alone, so a question that claims version 2 without privacy points could be taken. (misses: A harmful action needs a person or a script to allow it.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "it-changes-with-the-new-points-and-is-wr",
+  "created_at": "2027-01-01T10:44:30.679Z",
+  "status": "resolved",
+  "origin": "expert-conflict",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "aadb08a6a36804067"
+  },
+  "recommendation_text": "Recommended by paqad: Easy to maintain: It extends the auto check and the version already written at rating time, but it names points 13 and 14, so a later point changes the auto check as well as the list. (misses: A later change to this behaviour touches one module.)",
+  "scores": {
+    "it-changes-with-the-new-points-and-is-wr": {
+      "stars": 4,
+      "lowest_lens": 3,
+      "missed_checks": 1,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Auto must take no option that fails privacy, and this refuses any answer that never got the two privacy points.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 58
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Auto looks at one question at a time and a question has a fixed number of options, so the check stays small.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 58
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "3.4"
+          ],
+          "reason": "It extends the auto check and the version already written at rating time, but it names points 13 and 14, so a later point changes the auto check as well as the list.",
+          "short": "A later new point means changing two places",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 428
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 99
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It reads answers already saved in the question and needs nothing else.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 80
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The check reads saved answers with no model call, and older questions stay readable without migration.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 99
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Auto already gives its reason in a plain sentence when it refuses, and this is one more reason of the same kind.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 101
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one more refusal inside the auto check, and saved questions keep their format.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/types.ts",
+              "line": 173
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds a refusal to auto and loosens none, and the refusal reason is returned.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto-pick.ts",
+              "line": 36
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Auto looks at the points themselves and not at a claimed version, so missing privacy points always go to a person.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 80
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 428
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It only reads before auto acts, gives the same answer each time, and older ratings stay as they are.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 58
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 157
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A test can take away the two points, or claim the new version without them, and check the refusal with local files.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 58
+            },
+            {
+              "kind": "file",
+              "path": "tests/unit/decisions/scoring/auto-adjudicate.test.ts",
+              "line": 103
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It reads answers already in the question and stores no data about people.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 80
+            }
+          ]
+        }
+      ]
+    },
+    "moves-from-1-to-2-with-the-privacy-point": {
+      "stars": 4,
+      "lowest_lens": 9,
+      "missed_checks": 1,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It sends ratings made on the older points away from auto and gives waiting questions a normal first rating on the new points.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 428
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 20
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Auto looks at one question at a time and a question has a fixed number of options, so the check stays small.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 58
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It uses the version constant already saved with each rating, so a later change to the points is made in one place.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/lenses.ts",
+              "line": 1
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 428
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It reads a version already saved in the question and needs nothing else.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 428
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The check compares saved text with no model call, and waiting questions need no migration.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 20
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Auto already gives its reason in a plain sentence when it refuses, and this is one more reason of the same kind.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 101
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one more refusal inside the auto check, and saved questions keep their format.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/types.ts",
+              "line": 173
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds a refusal to auto and loosens none, and the refusal reason is returned.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto-pick.ts",
+              "line": 36
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "9.4"
+          ],
+          "reason": "The scorer writes the version, but auto would trust that label alone, so a question that claims version 2 without privacy points could be taken.",
+          "short": "Auto trusts the version and not the points",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 428
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 80
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It only reads before auto acts, gives the same answer each time, and older ratings stay as they are.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 58
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score.ts",
+              "line": 157
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A test can rate on each version and check what auto does, with local files.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 58
+            },
+            {
+              "kind": "file",
+              "path": "tests/unit/decisions/scoring/auto-adjudicate.test.ts",
+              "line": 103
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It reads a version already in the question and stores no data about people.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 428
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 0,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "it-changes-with-the-new-points-and-is-wr": {
+            "stars": 4,
+            "lowest_lens": 3,
+            "missed_checks": 1,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Auto must take no option that fails privacy, and this refuses any answer that never got the two privacy points.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Auto looks at one question at a time and a question has a fixed number of options, so the check stays small.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "It extends the auto check and the version already written at rating time, but it names points 13 and 14, so a later point changes the auto check as well as the list.",
+                "short": "A later new point means changing two places",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 428
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 99
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads answers already saved in the question and needs nothing else.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 80
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check reads saved answers with no model call, and older questions stay readable without migration.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 99
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Auto already gives its reason in a plain sentence when it refuses, and this is one more reason of the same kind.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 101
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more refusal inside the auto check, and saved questions keep their format.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 173
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a refusal to auto and loosens none, and the refusal reason is returned.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto-pick.ts",
+                    "line": 36
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Auto looks at the points themselves and not at a claimed version, so missing privacy points always go to a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 80
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 428
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only reads before auto acts, gives the same answer each time, and older ratings stay as they are.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 157
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can take away the two points, or claim the new version without them, and check the refusal with local files.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/auto-adjudicate.test.ts",
+                    "line": 103
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads answers already in the question and stores no data about people.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 80
+                  }
+                ]
+              }
+            ]
+          },
+          "moves-from-1-to-2-with-the-privacy-point": {
+            "stars": 4,
+            "lowest_lens": 9,
+            "missed_checks": 1,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It sends ratings made on the older points away from auto and gives waiting questions a normal first rating on the new points.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 428
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 20
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Auto looks at one question at a time and a question has a fixed number of options, so the check stays small.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the version constant already saved with each rating, so a later change to the points is made in one place.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/lenses.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 428
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads a version already saved in the question and needs nothing else.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 428
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check compares saved text with no model call, and waiting questions need no migration.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 20
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Auto already gives its reason in a plain sentence when it refuses, and this is one more reason of the same kind.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 101
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more refusal inside the auto check, and saved questions keep their format.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 173
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a refusal to auto and loosens none, and the refusal reason is returned.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto-pick.ts",
+                    "line": 36
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "9.4"
+                ],
+                "reason": "The scorer writes the version, but auto would trust that label alone, so a question that claims version 2 without privacy points could be taken.",
+                "short": "Auto trusts the version and not the points",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 428
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 80
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only reads before auto acts, gives the same answer each time, and older ratings stay as they are.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score.ts",
+                    "line": 157
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A test can rate on each version and check what auto does, with local files.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/auto-adjudicate.test.ts",
+                    "line": 103
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads a version already in the question and stores no data about people.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 428
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      }
+    ],
+    "replaced": []
+  },
+  "leaves_behind": {
+    "it-changes-with-the-new-points-and-is-wr": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    },
+    "moves-from-1-to-2-with-the-privacy-point": {
+      "added": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 0
+    }
+  },
+  "undo_class": {
+    "class": "costly",
+    "rule": "default for spec.expert_conflict",
+    "by_option": {
+      "it-changes-with-the-new-points-and-is-wr": "costly",
+      "moves-from-1-to-2-with-the-privacy-point": "costly"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "flagged"
+    ],
+    "flags": [
+      "Must-level security finding, and paqad routes those conflicts to the owner"
+    ]
+  },
+  "chosen": "it-changes-with-the-new-points-and-is-wr",
+  "rationale": "Owner chose it in the question round.",
+  "resolved_at": "2027-01-01T10:57:02.574Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8DKSAQ69M4T6NGS74MDNE8",
+  "fingerprint": "sha256:5221911f9000acd4149d84ccc78583ac6bc2cedb4fe6670b0b422bcb15be88e1",
+  "question": "Experts disagree on LENS_VERSION",
+  "recommendation_reason": "Recommended by paqad: Easy to maintain: It extends the auto check and the version already written at rating time, but it names points 13 and 14, so a later point changes the auto check as well as the list. (misses: A later change to this behaviour touches one module.)",
+  "confidence": 1,
+  "requested_by": "paqad-expert-conflict",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T10:44:30.679Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "it-changes-with-the-new-points-and-is-wr",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:57:02.574Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round."
+  }
+}

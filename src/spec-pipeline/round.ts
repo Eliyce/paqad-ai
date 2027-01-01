@@ -7,6 +7,7 @@ import {
   needsAssessor,
   needsImprover,
 } from '@/decisions/scoring/retry-brief.js';
+import { decisionRoad, nextStepFields, stepLeft, type NextStep } from '@/decisions/scoring/road.js';
 import { readChangeConstants } from '@/feature-evidence/feature-record.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 
@@ -25,6 +26,7 @@ export interface RoundPacket {
   needs_assessor?: true;
   needs_improver?: true;
   next_agent?: 'assessor' | 'improver';
+  next_step?: NextStep;
   next?: string;
   question?: QuestionBlock;
 }
@@ -71,25 +73,29 @@ export function mergedClaims(projectRoot: string, dirName: string): RoundMergedC
     .map((conflict) => ({ target: conflict.target, merged_claim: conflict.merged_claim! }));
 }
 
-function earlierCheckFields(packet: PendingContractDecision): Partial<RoundPacket> {
+function earlierCheckFields(
+  projectRoot: string,
+  packet: PendingContractDecision,
+): Partial<RoundPacket> {
   if (packet.earlier_check?.status === 'required') {
     return {
       earlier_check_required: true,
-      next: `Before asking, run paqad-ai decision check ${packet.id}, read up to 5 with --read where it lists titles, then run paqad-ai decision suggest ${packet.id}.`,
     };
   }
-  return packet.suggestion ? { question: buildQuestionBlock(packet.id, packet) } : {};
+  return packet.suggestion && stepLeft(projectRoot, packet) === null
+    ? { question: buildQuestionBlock(packet.id, packet) }
+    : {};
 }
 
-function nextAgentFields(packet: PendingContractDecision): Partial<RoundPacket> {
+function nextStepRow(projectRoot: string, packet: PendingContractDecision): Partial<RoundPacket> {
   const agent = nextAgentFor(packet);
-  if (agent === null) return {};
+  const step = nextStepFields(projectRoot, packet);
+  const road = decisionRoad(projectRoot, packet);
+  const shown = step.next_step !== undefined || road.step !== 'person';
   return {
-    next_agent: agent,
-    next:
-      agent === 'improver'
-        ? `Start paqad-improver for ${packet.id}: it runs paqad-ai decision retry-brief ${packet.id}, then decision improve. A different agent rates it next.`
-        : `Start paqad-assessor for ${packet.id}: it runs only paqad-ai decision rate-brief ${packet.id}, then decision score.`,
+    ...(agent !== null ? { next_agent: agent } : {}),
+    ...(shown ? { next: road.next } : {}),
+    ...step,
   };
 }
 
@@ -105,8 +111,8 @@ export function pendingRoundPackets(projectRoot: string, dirName: string): Round
       ...(packet.score_check?.status === 'required' ? { needs_rating: true as const } : {}),
       ...(needsAssessor(packet) ? { needs_assessor: true as const } : {}),
       ...(needsImprover(packet) ? { needs_improver: true as const } : {}),
-      ...nextAgentFields(packet),
-      ...earlierCheckFields(packet),
+      ...nextStepRow(projectRoot, packet),
+      ...earlierCheckFields(projectRoot, packet),
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }

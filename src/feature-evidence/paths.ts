@@ -25,6 +25,7 @@ export const FEATURE_BUNDLE_FILES = {
   visualEvidence: 'visual-evidence.json',
   specMd: 'spec.md',
   request: 'request.md',
+  choices: 'choices.json',
   clarification: 'clarification.json',
   experts: 'experts.json',
   highTable: 'high-table.jsonl',

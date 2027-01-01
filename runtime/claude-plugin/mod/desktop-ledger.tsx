@@ -21,6 +21,8 @@ import {
 import {
   CANNOT_READ,
   NOT_MATCHING,
+  NOT_RECORDED_WORD,
+  RECOMMENDED_WORD,
   type DecisionRowView,
   type DecisionsView,
   type OpenedDecision,
@@ -28,7 +30,7 @@ import {
 import { NOT_COMMITTED, type JourneyLedger } from './journey-ledger';
 import { SIGNAL, STATUS_B, signalColor } from './palette';
 import { hairline, meter, nodeIcon, stars, starsAlt, tabRule, tableRing } from './strip';
-import type { PaqadPaneTab } from './types';
+import type { PaqadNotRecordedChoice, PaqadPaneTab } from './types';
 
 type D = Elements['desktop'];
 
@@ -124,7 +126,7 @@ function row(
   return (
     <Box key={key} flexDirection="column">
       <Box flexDirection="row" alignItems="center" columnGap="sm">
-        <Box flexDirection="column" flexGrow={1}>
+        <Box flexDirection="column" flexGrow={1} minWidth={0}>
           {typeof left === 'string' ? <Text>{left}</Text> : left}
           {sub ? note(ui, sub) : null}
         </Box>
@@ -518,9 +520,10 @@ function deliveryTab(ui: D, view: DeliveryView) {
 
 function recordTab(ui: D, view: RecordView) {
   const { Box, Text } = ui;
-  if (view.empty) return note(ui, view.empty);
   return (
     <Box flexDirection="column">
+      {view.counts ? note(ui, view.counts, 'paqad-record-counts') : null}
+      {view.empty ? note(ui, view.empty) : null}
       {view.rows.map((entry) => (
         <Box key={`paqad-record-${entry.key}`} flexDirection="column">
           <Text size="footnote">
@@ -577,6 +580,7 @@ function openedDecisionBody(ui: D, view: OpenedDecision, actions: LedgerActions)
       {view.retries ? note(ui, view.retries) : null}
       {view.noScores ? note(ui, view.noScores) : null}
       <Text size="footnote">{view.who}</Text>
+      {view.guide.map((words, index) => note(ui, words, `paqad-guide-${index}`))}
       {view.review ? note(ui, view.review) : null}
       {view.reasons.length > 0 ? heading(ui, 'WHY EACH SCORE') : null}
       {openedReasons(ui, view)}
@@ -586,6 +590,7 @@ function openedDecisionBody(ui: D, view: OpenedDecision, actions: LedgerActions)
           <Text size="footnote" weight={option.chosen ? 'semibold' : undefined}>
             {option.label}
           </Text>
+          {option.recommended ? word(ui, RECOMMENDED_WORD, 'dim') : null}
           {option.stars === null
             ? null
             : starMark(ui, option.stars, `paqad-option-stars-${option.key}`)}
@@ -606,6 +611,40 @@ function openedDecisionBody(ui: D, view: OpenedDecision, actions: LedgerActions)
   );
 }
 
+function openSign(ui: D, id: string, right: RenderNode | null, actions: LedgerActions) {
+  const { Box, Button } = ui;
+  return (
+    <Box flexDirection="row" alignItems="center" columnGap="xs" flexShrink={0}>
+      {right}
+      <Button plain dimColor key={`paqad-decision-${id}`} onPress={() => actions.decision(id)}>
+        ›
+      </Button>
+    </Box>
+  );
+}
+
+function notRecordedRow(
+  ui: D,
+  choice: PaqadNotRecordedChoice,
+  state: LedgerState,
+  actions: LedgerActions,
+) {
+  const { Box, Text } = ui;
+  return row(
+    ui,
+    `paqad-decision-row-${choice.key}`,
+    <Text wrap="truncate-end">{choice.text}</Text>,
+    openSign(ui, choice.key, word(ui, NOT_RECORDED_WORD, 'cau'), actions),
+    choice.place,
+    state.decision === choice.key ? (
+      <Box key={`paqad-opened-${choice.key}`} flexDirection="column" marginLeft={2} rowGap="xs">
+        <Text size="footnote">{choice.text}</Text>
+        {choice.next ? note(ui, choice.next) : null}
+      </Box>
+    ) : null,
+  );
+}
+
 function decisionRow(
   ui: D,
   entry: DecisionRowView,
@@ -614,7 +653,7 @@ function decisionRow(
   opened: OpenedDecision | null,
   actions: LedgerActions,
 ) {
-  const { Box, Text, Button } = ui;
+  const { Box, Text } = ui;
   const open = state.decision === entry.id;
   return row(
     ui,
@@ -625,17 +664,12 @@ function decisionRow(
         <Text wrap="truncate-end">{entry.question}</Text>
       </Box>
     </Box>,
-    <Box flexDirection="row" alignItems="center" columnGap="xs">
-      {entry.right ? word(ui, entry.right, waiting ? 'att' : 'dim') : null}
-      <Button
-        plain
-        dimColor
-        key={`paqad-decision-${entry.id}`}
-        onPress={() => actions.decision(entry.id)}
-      >
-        ›
-      </Button>
-    </Box>,
+    openSign(
+      ui,
+      entry.id,
+      entry.right ? word(ui, entry.right, waiting ? 'att' : 'dim') : null,
+      actions,
+    ),
     entry.note,
     open && opened ? openedDecisionBody(ui, opened, actions) : null,
   );
@@ -649,12 +683,17 @@ function decisionsTab(
   actions: LedgerActions,
 ) {
   const { Box, Button } = ui;
-  if (view.empty) return note(ui, view.empty, 'paqad-decisions-empty');
+  const group = (words: string) => heading(ui, words.toUpperCase());
   return (
     <Box flexDirection="column" rowGap="xs">
-      {view.waiting.length > 0 ? heading(ui, 'WAITING FOR YOU') : null}
+      {view.empty ? note(ui, view.empty, 'paqad-decisions-empty') : null}
+      {view.notRecorded.length > 0 ? group(view.headings.notRecorded) : null}
+      {view.notRecorded.map((choice) => notRecordedRow(ui, choice, state, actions))}
+      {view.rating.length > 0 ? group(view.headings.rating) : null}
+      {view.rating.map((entry) => decisionRow(ui, entry, false, state, opened, actions))}
+      {view.waiting.length > 0 ? group(view.headings.waiting) : null}
       {view.waiting.map((entry) => decisionRow(ui, entry, true, state, opened, actions))}
-      {view.decided.length > 0 ? heading(ui, 'DECIDED') : null}
+      {view.hasDecided ? group(view.headings.decided) : null}
       {view.decided.map((entry) => decisionRow(ui, entry, false, state, opened, actions))}
       {view.showAll ? (
         <Button plain dimColor key="paqad-show-all" onPress={actions.showAll}>

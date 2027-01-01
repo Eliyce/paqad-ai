@@ -1,9 +1,10 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
+import { renameWithRetry } from '@/core/fs/atomic-rename.js';
 import type { TraceabilityMap } from '@/core/types/traceability.js';
 
 export function traceabilityMapPath(projectRoot: string): string {
@@ -19,7 +20,7 @@ export async function writeTraceabilityMap(
   const tmp = `${target}.tmp-${process.pid}-${randomBytes(6).toString('hex')}`;
   try {
     await writeFile(tmp, JSON.stringify(map, null, 2) + '\n', 'utf8');
-    await rename(tmp, target);
+    await renameWithRetry(tmp, target);
   } catch (error) {
     await rm(tmp, { force: true });
     throw error;

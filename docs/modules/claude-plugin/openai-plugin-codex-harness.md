@@ -46,6 +46,9 @@ not yet confirmed by hand: the stage-agent rows H-9 and H-10 are still open.
 
 The Codex app and Windows were not run for any row.
 
+Row H-10 covers shell writes and `apply_patch`. For `paqad-choice-finder` the edit limit is only an
+instruction on Codex: no tool list stops an `apply_patch`, and the write guard looks at shell commands only.
+
 ### Trust after an upgrade
 
 Each release was installed fresh, trusted (14 of 14 hooks read `trusted`), then moved forward one

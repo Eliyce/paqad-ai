@@ -8,6 +8,10 @@ import { reviewSpecification } from '@/compliance/spec-review.js';
 import { sha256Hex } from '@/compliance/markdown.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
+import { recoverAnswers } from '@/spec/answer-lines.js';
+import { readChoiceFacts } from '@/spec/choice-facts.js';
+import { readSearchFacts } from '@/spec/search-facts.js';
+import { assertNotChoiceFinder } from '@/decisions/rating-agents.js';
 import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
 import { AI_SIGNER, writeAiSignoff } from '@/decisions/scoring/signoff.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
@@ -26,10 +30,19 @@ import { laneRunsSpecPipeline } from '@/feature-evidence/manifest.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import type { FeatureSpec } from '@/core/types/feature-spec.js';
-import type { FreezeSpecInput } from '@/spec/spec-freeze.js';
+import type { FreezeSpecInput, SpecFreezeChecks } from '@/spec/spec-freeze.js';
 import { readPipelineConfig } from '@/spec-pipeline/config.js';
-import { clearFrozenRun, readFreezeSections, readStagedText } from '@/spec-pipeline/run-store.js';
+import {
+  clearFrozenRun,
+  readFreezeSections,
+  readRequest,
+  savedRequest,
+  readStagedText,
+} from '@/spec-pipeline/run-store.js';
 
+import { choiceLines } from '@/spec/choice-lines.js';
+
+import { createSpecChoicesCommand } from './spec-choices.js';
 import { createSpecPipelineCommand } from './spec-pipeline.js';
 import { currentDisplayName } from '@/bundle/current.js';
 
@@ -83,6 +96,15 @@ export function createSpecCommand(): Command {
           reason?: string;
         },
       ) => {
+        try {
+          assertNotChoiceFinder(options.projectRoot, 'freeze the spec');
+          recoverAnswers(options.projectRoot);
+        } catch (error) {
+          console.error((error as Error).message);
+          process.exitCode = 1;
+          return;
+        }
+
         let relSpec: string;
         try {
           relSpec = normalizeArtifactPath(options.projectRoot, specFile);
@@ -204,11 +226,26 @@ export function createSpecCommand(): Command {
           ...planFiles,
           ...(await loadChangeEvidence(options.projectRoot)).files,
         ]);
-        const evaluation = evaluateSpecFreeze(
-          spec,
-          specReview,
-          visualFiles.length > 0 ? { requireVisualAc: { files: visualFiles } } : {},
-        );
+        const checks: SpecFreezeChecks = {
+          choices: readChoiceFacts(
+            options.projectRoot,
+            freezeFeature,
+            spec.choices!,
+            readSearchFacts({
+              projectRoot: options.projectRoot,
+              dirName: freezeFeature,
+              spec,
+              markdown,
+              request:
+                freezeFeature && savedRequest(options.projectRoot, freezeFeature) !== null
+                  ? readRequest(options.projectRoot, freezeFeature)
+                  : null,
+              signedBy: options.signedOffBy === UNATTRIBUTED ? null : options.signedOffBy,
+            }),
+          ),
+          ...(visualFiles.length > 0 ? { requireVisualAc: { files: visualFiles } } : {}),
+        };
+        const evaluation = evaluateSpecFreeze(spec, specReview, checks);
         if (!evaluation.can_freeze) {
           console.error(
             `**▸ ${currentDisplayName()}** · can't freeze this spec yet — ${evaluation.blockers.length} ` +
@@ -230,6 +267,7 @@ export function createSpecCommand(): Command {
           signed_off_by: aiSigns ? AI_SIGNER : options.signedOffBy,
           frozen_at: new Date().toISOString(),
           spec_review: specReview,
+          checks,
           ...(sections ? { sections } : {}),
         });
 
@@ -275,6 +313,7 @@ export function createSpecCommand(): Command {
             change: changeKey,
             specId,
             invariants: frozen.invariants,
+            choices: choiceLines(frozen.choices, { local: false }),
           });
           console.log(
             `**▸ ${currentDisplayName()}** · signed as ${AI_SIGNER}; the decision file ${signoff.id} lists every invariant`,
@@ -284,6 +323,7 @@ export function createSpecCommand(): Command {
         console.log(
           `**▸ ${currentDisplayName()}** · spec ${specId} frozen and signed off — sign-off recorded`,
         );
+        for (const line of choiceLines(frozen.choices, { local: true })) console.log(`  ${line}`);
         const nudge =
           bundleDir === null ? null : freezeNudge(options.projectRoot, sessionId, bundleDir);
         if (nudge !== null) console.log(nudge);
@@ -299,6 +339,7 @@ export function createSpecCommand(): Command {
     );
 
   command.addCommand(createSpecPipelineCommand());
+  command.addCommand(createSpecChoicesCommand());
 
   return command;
 }

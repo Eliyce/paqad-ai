@@ -1,0 +1,23 @@
+{
+  "id": "D-01MB8AZ1B55A6VAWM2EP3G2ZZR",
+  "category": "architecture-path",
+  "title": "How long does a shared recipe link work?",
+  "context": "People share links to recipes.",
+  "options": [
+    {
+      "option_key": "seven-days",
+      "label": "Seven days"
+    },
+    {
+      "option_key": "for-ever",
+      "label": "For ever"
+    }
+  ],
+  "recommendation": null,
+  "created_at": "2026-12-01T09:00:00.000Z",
+  "status": "resolved",
+  "change": "__CHANGE__",
+  "chosen": "seven-days",
+  "rationale": "",
+  "resolved_at": "2026-12-01T09:05:00.000Z"
+}

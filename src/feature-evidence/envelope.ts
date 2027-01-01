@@ -173,8 +173,14 @@ export function buildTextHeader(input: EnvelopeIdentity & { body: string }): Env
 
 const FRONT_MATTER_FENCE = '---';
 
-export function renderFrontMatter(header: EnvelopeHeader, body: string): string {
-  const lines = ENVELOPE_HEADER_KEYS.map((key) => `${key}: ${JSON.stringify(header[key])}`);
+export function renderFrontMatter(
+  header: EnvelopeHeader,
+  body: string,
+  extra: Readonly<Record<string, string>> = {},
+): string {
+  const lines = Object.entries({ ...header, ...extra }).map(
+    ([key, value]) => `${key}: ${JSON.stringify(value)}`,
+  );
   return `${FRONT_MATTER_FENCE}\n${lines.join('\n')}\n${FRONT_MATTER_FENCE}\n${body}`;
 }
 

@@ -137,7 +137,7 @@ describe('plugin manifest-build generators', () => {
     expect(manifest.version).toBe('9.9.9');
     expect(manifest.hooks).toBe('./runtime/claude-plugin/hooks.json');
     expect(Array.isArray(manifest.agents)).toBe(true);
-    expect(manifest.agents).toHaveLength(16);
+    expect(manifest.agents).toHaveLength(17);
     expect(manifest.agents).toContain('./runtime/claude-plugin/agents/paqad-onboarding-docs.md');
     expect(manifest.agents).toContain('./runtime/claude-plugin/agents/paqad-development.md');
     expect(manifest.agents).toContain('./runtime/claude-plugin/agents/paqad-expert.md');
@@ -158,6 +158,7 @@ describe('plugin manifest-build generators', () => {
       'paqad-assessor.md',
       'paqad-checks.md',
       'paqad-chief-architect.md',
+      'paqad-choice-finder.md',
       'paqad-development.md',
       'paqad-documentation-sync.md',
       'paqad-expert.md',
@@ -183,12 +184,13 @@ describe('plugin manifest-build generators', () => {
 
     it('writes the six stage-agent files, the two High Table agents and the five onboarding agents into the destination dir', () => {
       const written = writeClaudePluginStageAgents(dir);
-      expect(written).toHaveLength(16);
+      expect(written).toHaveLength(17);
       expect(readdirSync(dir).sort()).toEqual([
         'paqad-adjudicator.md',
         'paqad-assessor.md',
         'paqad-checks.md',
         'paqad-chief-architect.md',
+        'paqad-choice-finder.md',
         'paqad-development.md',
         'paqad-documentation-sync.md',
         'paqad-expert.md',

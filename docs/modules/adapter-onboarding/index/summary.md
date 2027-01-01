@@ -74,8 +74,9 @@ The reasons below are not obvious from the code in `src/adapters/`.
 - **SubagentStart (Claude Code and Codex).** Codex's `.codex/hooks.json` now wires SubagentStart
   too, along with the guard that stops a stage agent writing files through Bash. A host with no
   native name for an event still gets no entry for it. The matcher
-  (`PAQAD_STAGE_HELPER_MATCHER`) accepts only the six stage helpers, with or without the
-  `paqad:` plugin prefix, and never `paqad-expert`, `paqad-chief-architect` or a user's own
+  (`PAQAD_SUBAGENT_START_MATCHER`) accepts the six stage helpers, the three rating agents,
+  `paqad-choice-finder` and the five onboarding agents, with or without the `paqad:` plugin prefix, and
+  never `paqad-expert`, `paqad-chief-architect` or a user's own
   agents. The entry carries a 10 second timeout and no `onFailure`, so it can never block; the
   plugin chain renders the same entry with the same matcher and timeout.
 - **The plugin chain.** Commands are rooted at the literal `${CLAUDE_PLUGIN_ROOT}/runtime`, which the

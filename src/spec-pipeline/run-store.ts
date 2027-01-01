@@ -18,6 +18,7 @@ import {
   ENVELOPE_HEADER_KEYS,
   renderFrontMatter,
   splitFrontMatter,
+  textHashMatches,
 } from '@/feature-evidence/envelope.js';
 import {
   featureChangeKey,
@@ -72,6 +73,7 @@ export const STAGED_FILES = {
   expertQuestions: 'expert-questions.json',
   expertVerdicts: 'expert-verdicts.json',
   inputs: 'inputs.json',
+  choiceBrief: 'choice-brief.json',
 } as const;
 
 export type StagedFile = keyof typeof STAGED_FILES;
@@ -192,11 +194,97 @@ function writeBundleBody(
   );
 }
 
+export interface RequestAddition {
+  text: string;
+  at: string;
+  agent_id: string | null;
+}
+
+export interface SavedRequest {
+  first: string;
+  additions: RequestAddition[];
+}
+
+const REQUEST_ADDITIONS_KEY = 'additions';
+
+interface AdditionMark {
+  start: number;
+  at: string;
+  agent_id: string | null;
+}
+
+function additionMarks(value: unknown): AdditionMark[] {
+  const marks = typeof value === 'string' ? parseJson(value) : undefined;
+  return Array.isArray(marks) ? (marks as AdditionMark[]) : [];
+}
+
+function requestDocument(
+  projectRoot: string,
+  dirName: string,
+): { body: string; marks: AdditionMark[]; changed: boolean } | null {
+  const raw = readText(join(projectRoot, featureFilePath(dirName, 'request')));
+  if (raw === null) return null;
+  const { header, body } = splitFrontMatter(raw);
+  if (body.trim() === '') return null;
+  return {
+    body,
+    marks: additionMarks(header?.[REQUEST_ADDITIONS_KEY]),
+    changed: textHashMatches(raw) !== true,
+  };
+}
+
+export function savedRequest(projectRoot: string, dirName: string): SavedRequest | null {
+  const saved = requestDocument(projectRoot, dirName);
+  if (saved === null || saved.changed) return null;
+  const { body, marks } = saved;
+  return {
+    first: body.slice(0, marks[0]?.start ?? body.length),
+    additions: marks.map((mark, index) => ({
+      text: body.slice(mark.start, marks[index + 1]?.start ?? body.length),
+      at: mark.at,
+      agent_id: mark.agent_id,
+    })),
+  };
+}
+
+function addedText(saved: SavedRequest, body: string, text: string): string | null {
+  const sent = text.trim();
+  const known = [body, saved.first, ...saved.additions.map((addition) => addition.text)];
+  if (sent === '' || known.some((part) => part.trim() === sent)) return null;
+  return sent.startsWith(body.trim()) ? sent.slice(body.trim().length).trim() : sent;
+}
+
 export function writeRequest(
   projectRoot: string,
   dirName: string,
   text: string,
   options: StoreWriteOptions = {},
+): void {
+  const document = requestDocument(projectRoot, dirName);
+  if (document === null) {
+    writeRequestDocument(projectRoot, dirName, text, [], options);
+    return;
+  }
+  const at = (options.now ?? (() => new Date()))().toISOString();
+  const agent_id = process.env.SE_AGENT_ID?.trim() || null;
+  if (document.changed) {
+    writeRequestDocument(projectRoot, dirName, text, [{ start: 0, at, agent_id }], options);
+    return;
+  }
+  const { body, marks } = document;
+  const added = addedText(savedRequest(projectRoot, dirName)!, body, text);
+  if (added === null) return;
+  const kept = `${body.trimEnd()}\n\n`;
+  const mark: AdditionMark = { start: kept.length, at, agent_id };
+  writeRequestDocument(projectRoot, dirName, `${kept}${added}\n`, [...marks, mark], options);
+}
+
+function writeRequestDocument(
+  projectRoot: string,
+  dirName: string,
+  text: string,
+  marks: readonly AdditionMark[],
+  options: StoreWriteOptions,
 ): void {
   const header = buildTextHeader({
     docType: REQUEST_DOC_TYPE,
@@ -208,13 +296,30 @@ export function writeRequest(
   });
   atomicWrite(
     join(projectRoot, featureFilePath(dirName, 'request')),
-    renderFrontMatter(header, text),
+    renderFrontMatter(
+      header,
+      text,
+      marks.length === 0 ? {} : { [REQUEST_ADDITIONS_KEY]: JSON.stringify(marks) },
+    ),
   );
 }
 
 export function readRequest(projectRoot: string, dirName: string): string {
-  const raw = readText(join(projectRoot, featureFilePath(dirName, 'request')));
-  return raw === null ? '' : splitFrontMatter(raw).body;
+  const saved = requestDocument(projectRoot, dirName);
+  if (saved?.changed) throw new Error(REQUEST_CHANGED_BY_HAND);
+  return saved?.body ?? '';
+}
+
+export const SAVE_REQUEST_COMMAND = 'paqad-ai stage request --request-file <file>';
+
+export const REQUEST_NOT_SAVED = `The text of the request is not saved for this change. Put the user's words in a file and run: ${SAVE_REQUEST_COMMAND}`;
+
+export const REQUEST_CHANGED_BY_HAND = `The saved request was changed by hand, so it is not used. Put the user's words in a file and run: ${SAVE_REQUEST_COMMAND}. All of it then counts as added later.`;
+
+export function requestProblem(projectRoot: string, dirName: string): string | null {
+  const saved = requestDocument(projectRoot, dirName);
+  if (saved === null) return REQUEST_NOT_SAVED;
+  return saved.changed ? REQUEST_CHANGED_BY_HAND : null;
 }
 
 export interface ClarificationLabel {

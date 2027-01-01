@@ -31,11 +31,12 @@ export function buildQuestionRound(projectRoot: string, dirName: string): Questi
 | Command | What it does |
 | --- | --- |
 | `decision create ... [--ask-anyway]` | Opens a packet and prints `earlier_check` with the earlier titles when any earlier answer is eligible. Prints `reused: true` when a standing answer settled it. `--ask-anyway` asks this one time, with the same check. |
-| `decision check <id>` | While the check is required, prints the titles or candidates and the method. Once done, prints the `question` block. |
+| `decision check <id>` | While the check is required, prints the titles or candidates and the method. Once done, prints the `question` block, with `context` when an option writes spec lines. |
 | `decision check <id> --read <D-id> ...` | Prints up to 5 offered answers in full. Writes nothing. Exits 1 and prints no answer for an id not offered, more than 5 ids, or a packet with no `earlier_check`. A repeated id counts once. |
 | `decision suggest <id> --earlier <D-id> --option <key> --reason <text>` | Records the earlier answer that fits. The key belongs to the open question. |
 | `decision suggest <id> --none --reason <text>` | Records that none fits. |
-| `decision resolve <id> <key> [--always]` | Resolves. Refuses while the check is required. `--always` also keeps a standing answer. |
+| `decision check <id> --early <reason>` | Prints the question although auto still has a step left, with `--early` in each answer command. |
+| `decision resolve <id> <key> [--always] [--early <reason>]` | Resolves. Refuses while the check is required, and with auto on while any step is left, unless `--early` gives a reason. `--always` also keeps a standing answer. |
 | `decision standing list` | Lists standing answers. |
 | `decision standing remove <id>` | Removes one. Refused for a stage agent. |
 
@@ -44,7 +45,12 @@ Commit the resolved packet with the change it justifies, and
 
 ### The two kinds of check
 
-A question an agent opens with `decision create` or `create.mjs` prints one line of JSON:
+`decision create` and `create.mjs` open a question the same way, through `openQuestion`. Both tie it to
+the active change, ask for a rating with `score_check` unless the category is never rated, take `--session` and `--workstream`, and refuse
+an unknown category with the nearest valid one. `decision resolve` and `resolve.mjs` both answer
+through `answerQuestion`. `resolve.mjs` takes `--always` and `--early`, but not `--session` or `--other`.
+
+When earlier answers are eligible, the output is one line of JSON:
 
 ```json
 { "id": "D-...", "path": "...", "earlier_check": {
@@ -62,8 +68,8 @@ id first on a tie. A title over 140 characters prints cut at 140 with `…`, and
 whole. The output stays under 24,000 characters, so it holds at most 200 rows and stops adding rows
 before the limit. `older_omitted` counts the older answers left out. Only printed rows are offered,
 so `--read` and `suggest --earlier` refuse any other id. `suggest` accepts any offered id, read or
-not, and `--none` needs no read. With no eligible earlier answer the output is exactly
-`{ "id", "path" }`.
+not, and `--none` needs no read. With no eligible earlier answer there is no `earlier_check`. A
+question that must be rated also prints `score_check`.
 
 A packet from an automated caller or `DecisionStore.writePending` keeps the word match. Its check
 exists only on a match at 0.5 or more, and `decision check` prints full `candidates` with `id`,
@@ -75,6 +81,9 @@ The `question` block's shape depends on how the packet was opened. A packet from
 has no `other`, holds up to four entries and lists a fifth option under `not_shown` with its
 resolve command. `--other` on a store-shape packet is refused with `This question takes only its
 listed options, so --other can't be used. Pick one of them.`
+
+When an option of a `decision create` or choice search packet holds `spec_edits`, the block also has `context`. For a question from `spec choices ask`
+it names every spec line the answer settles, so show it in full before asking.
 
 ## Synthesis rulings
 

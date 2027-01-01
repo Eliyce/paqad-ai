@@ -2,9 +2,16 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createPendingDecision, resolvePendingDecision } from '@/decisions/authoring.js';
+import { createDecisionCommand } from '@/cli/commands/decision.js';
+import {
+  createPendingDecision,
+  readPendingContractPacket,
+  resolvePendingDecision,
+} from '@/decisions/authoring.js';
+import { recordRatingAgentStart } from '@/decisions/rating-agents.js';
+import { openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 
 import { runScript } from '../_helpers/run-script.js';
 
@@ -79,7 +86,7 @@ describe('the decision skill scripts', () => {
     expect(output.earlier_check).not.toHaveProperty('candidates');
   });
 
-  it('AC-51 create.mjs prints exactly id and path with no earlier answer', () => {
+  it('AC-51 create.mjs prints id, path and the rating step with no earlier answer', () => {
     const result = runScript(CREATE, [
       root,
       '--category',
@@ -93,7 +100,95 @@ describe('the decision skill scripts', () => {
       '--option',
       'b=Fix B',
     ]);
-    expect(Object.keys(JSON.parse(result.stdout)).sort()).toEqual(['id', 'path']);
+    expect(Object.keys(JSON.parse(result.stdout)).sort()).toEqual(['id', 'path', 'score_check']);
+  });
+});
+
+describe('the script and the command are one road', () => {
+  const SES = 'ses_one_road';
+  const args = (category: string) => [
+    '--category',
+    category,
+    '--title',
+    'Where are drafts kept?',
+    '--context',
+    'Drafts need a home.',
+    '--option',
+    'db=Database',
+    '--option',
+    'file=File',
+    '--recommendation',
+    'db',
+  ];
+
+  beforeEach(() => {
+    vi.stubEnv('SE_SESSION', SES);
+    vi.stubEnv('SE_AGENT_ID', '');
+    vi.stubEnv('SE_WORKSTREAM', 'ws-1');
+    openFeatureChange(root, SES, { adapter: 'claude-code', title: 'Drafts', ulidSeed: 5 });
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllEnvs();
+    process.exitCode = undefined;
+  });
+
+  async function command(...given: string[]): Promise<{ out: string; error: string }> {
+    const printed = { out: '', error: '' };
+    vi.spyOn(console, 'log').mockImplementation((line: unknown) => void (printed.out += line));
+    vi.spyOn(console, 'error').mockImplementation((line: unknown) => void (printed.error += line));
+    await createDecisionCommand().parseAsync([...given, '--project-root', root], { from: 'user' });
+    return printed;
+  }
+
+  function packetOf(output: string): object {
+    const { id } = JSON.parse(output) as { id: string };
+    const packet = readPendingContractPacket(root, id)!;
+    rmSync(join(root, '.paqad/decisions/pending', `${id}.json`));
+    return JSON.parse(
+      JSON.stringify(packet)
+        .replaceAll(id, '<id>')
+        .replace(/\d{4}-\d{2}-\d{2}T[\d:.]+Z/gu, '<time>'),
+    ) as object;
+  }
+
+  it('AC-6, AC-64: both open the same rated packet of the same change', async () => {
+    const byScript = packetOf(runScript(CREATE, [root, ...args('architecture-path')]).stdout);
+    const byCommand = packetOf((await command('create', ...args('architecture-path'))).out);
+    expect(byScript).toEqual(byCommand);
+    expect(byScript).toMatchObject({
+      score_check: { status: 'required' },
+      change: expect.stringMatching(/\S/u),
+      workstream: 'ws-1',
+    });
+  });
+
+  it('takes the session from its flag, as the command does', () => {
+    vi.stubEnv('SE_SESSION', 'another-session');
+    const made = runScript(CREATE, [root, ...args('architecture-path'), '--session', SES]);
+    expect(packetOf(made.stdout)).toHaveProperty('change');
+  });
+
+  it('refuses an unknown category with the same words', async () => {
+    const byScript = runScript(CREATE, [root, ...args('product')]);
+    expect(byScript.status).toBe(1);
+    expect(byScript.stderr).toContain('Unknown category "product". Did you mean');
+    expect(byScript.stderr.trim()).toBe((await command('create', ...args('product'))).error);
+  });
+
+  it('INV-3: the choice finder answers nothing, on either road', async () => {
+    const { id } = JSON.parse(runScript(CREATE, [root, ...args('architecture-path')]).stdout);
+    recordRatingAgentStart(root, {
+      kind: 'choice-finder',
+      agentId: 'finder-1',
+      payload: { session_id: SES },
+    });
+    vi.stubEnv('SE_AGENT_ID', 'finder-1');
+    const byScript = runScript(RESOLVE, [root, id, 'db', 'Why not', '--early', 'now']);
+    expect(byScript.status).toBe(1);
+    expect(byScript.stderr).toContain('The choice finder cannot answer a question');
+    expect(byScript.stderr.trim()).toBe((await command('resolve', id, 'db')).error);
+    expect(readPendingContractPacket(root, id)).not.toBeNull();
   });
 });
 

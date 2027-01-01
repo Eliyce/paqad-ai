@@ -1,10 +1,11 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { sha256Hex } from '@/compliance/markdown.js';
+import { openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import {
   RECIPE_BUDGET_CHARS,
   RECIPE_HEADING,
@@ -123,6 +124,31 @@ describe('seeding a stage agent', () => {
       expect(seeded.injected?.recipe_hash).toBe(
         sha256Hex(`${RECIPE_HEADING}\n\n${resolveRecipe(stage).body}`),
       );
+      expect(seeded.notes).toEqual([]);
+    },
+  );
+});
+
+describe('the recipes that carry the choice rules', () => {
+  it.each(['planning', 'specification'])(
+    'AC-80 (delivery only, not the release record): the %s recipe arrives whole in an open change',
+    (stage) => {
+      const root = tempRoot();
+      mkdirSync(join(root, '.paqad'), { recursive: true });
+      const dir = openFeatureChange(root, 'ses_whole', {
+        adapter: 'claude-code',
+        title: 'A change with a long title that fills the first lines of the brief',
+        issue: '12345',
+        lane: 'full',
+      });
+      const seeded = seedStageAgentDetailed(stage, root, { session_id: 'ses_whole' }, {});
+      const context = (
+        JSON.parse(seeded.output) as { hookSpecificOutput: { additionalContext: string } }
+      ).hookSpecificOutput.additionalContext;
+      expect(context).toContain(basename(dir));
+      expect(context).toContain(resolveRecipe(stage).body);
+      expect(context.length).toBeLessThanOrEqual(RECIPE_BUDGET_CHARS);
+      expect(seeded.injected?.truncated).toBe(false);
       expect(seeded.notes).toEqual([]);
     },
   );

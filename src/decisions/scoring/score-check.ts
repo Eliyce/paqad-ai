@@ -5,8 +5,10 @@ import {
   type ContractDecisionOption,
   type PendingContractDecision,
 } from '@/decisions/authoring.js';
+import { provenAgentId } from '@/decisions/rating-agents.js';
 import { DECISION_CATEGORY_DEFAULTS, type DecisionCategory } from '@/planning/decision-packet.js';
 
+import { agentRoles, withIndependence } from './agent-roles.js';
 import { checkEvidence, sanitizeAgentText } from './evidence.js';
 import { STAR_LINE_TEXT_MAX, assertWithin } from './limits.js';
 import { assertNoEffortArgument } from './effort-language.js';
@@ -15,8 +17,10 @@ import { LENS_VERSION, STAR_BAR } from './lenses.js';
 import { rankOptions, type RankableOption } from './order.js';
 import { resultingOptions } from './improvement.js';
 import { withPacketLock } from './packet-lock.js';
-import { firstRound, nextRound, retryStatus, type RetryStatus } from './retries.js';
+import { canRateAgain } from './rate-again.js';
+import { firstRound, nextRound, replaceRound, retryStatus, type RetryStatus } from './retries.js';
 import { recommendedByLabel } from './recommended-by.js';
+import { nextStepFields, type NextStep } from './road.js';
 import { MAX_REFUSED_ATTEMPTS, isUnscoredCategory } from './score-check-state.js';
 import { NotYetRefusal, ScoringRefusal, scoreOption, weakestPointText } from './score.js';
 import { evaluateSensitive } from './sensitive.js';
@@ -24,8 +28,6 @@ import type {
   LensRatingInput,
   OptionRatingInput,
   PacketLeavesBehind,
-  PacketImprovement,
-  PacketIndependence,
   PacketRetries,
   PacketScores,
   PacketUndoClass,
@@ -43,6 +45,13 @@ export {
   scoreCheckOnOpen,
   scoreCheckRefusal,
 } from './score-check-state.js';
+
+class MissingIdRefusal extends NotYetRefusal {
+  constructor(message: string) {
+    super(message);
+    this.name = 'MissingIdRefusal';
+  }
+}
 
 const MIN_OPTIONS = 2;
 const MAX_OPTIONS = 5;
@@ -79,6 +88,7 @@ export interface ScoreOutcome {
   options?: { option_key: string; stars: number; weakest: string }[];
   retry?: RetryStatus;
   sensitive?: boolean;
+  next_step?: NextStep;
 }
 
 export interface ScoreOptions {
@@ -192,7 +202,35 @@ function undoFor(
   return { class: reversibility === 'easy' ? 'easy' : 'costly', stated: false };
 }
 
-function assertMayRate(packet: PendingContractDecision, raterId: string | undefined): void {
+function assertNotAnotherRole(packet: PendingContractDecision): void {
+  const claimed = process.env.SE_AGENT_ID?.trim();
+  if (!claimed || packet.improvement?.solo === true) return;
+  const { raised, improved, checked } = agentRoles(packet);
+  if ([...raised, ...improved, ...checked].includes(claimed)) {
+    throw new NotYetRefusal(
+      'This question cannot be rated by this agent. A different agent has to rate it.',
+    );
+  }
+}
+
+const RATE_AGAIN_NEXT = 'Start a new paqad-assessor, so the start hook gives it an id.';
+
+function assertMayRateAgain(packet: PendingContractDecision, raterId: string | undefined): void {
+  if (!raterId) {
+    throw new MissingIdRefusal(
+      (packet.retries?.refused_without_id ?? 0) + 1 >= MAX_REFUSED_ATTEMPTS
+        ? 'This question cannot be rated without a recorded agent id. That was the last try, so a person answers it.'
+        : `This question cannot be rated without a recorded agent id. ${RATE_AGAIN_NEXT}`,
+    );
+  }
+  if (agentRoles(packet).rated.includes(raterId)) {
+    throw new NotYetRefusal(
+      `This question cannot be rated by this agent. A different agent has to rate it.`,
+    );
+  }
+}
+
+function assertMayRate(packet: PendingContractDecision): void {
   const status = retryStatus(packet.scores, packet.retries);
   if (status.belowBar.length === 0) {
     throw new NotYetRefusal('This question cannot be rated now. The rating stays as it is.');
@@ -200,50 +238,22 @@ function assertMayRate(packet: PendingContractDecision, raterId: string | undefi
   if (status.exhausted) {
     throw new NotYetRefusal('This question cannot be rated now. The rating stays as it is.');
   }
-  const waiting = packet.improvement;
-  if (waiting?.status !== 'waiting') {
+  if (packet.improvement?.status !== 'waiting') {
     throw new NotYetRefusal('This question cannot be rated now. The rating stays as it is.');
-  }
-  if (waiting.solo !== true && raterId && waiting.agent && raterId === waiting.agent) {
-    throw new NotYetRefusal(
-      'This question cannot be rated by this agent. A different agent has to rate it.',
-    );
   }
 }
 
 function withAgents(
+  packet: PendingContractDecision,
   retries: PacketRetries,
-  improvement: PacketImprovement | undefined,
   raterId: string | undefined,
 ): PacketRetries {
-  const reasons = [...(retries.independence?.reasons ?? [])];
-  if (improvement?.solo === true) {
-    reasons.push('The raising agent improved and rated it, so there was no second agent.');
-  } else if (!raterId || !improvement?.agent) {
-    reasons.push('An agent id was missing, so a different agent could not be proven.');
-  }
-  const independence: PacketIndependence = {
-    independent:
-      retries.independence?.independent !== false &&
-      reasons.length === (retries.independence?.reasons.length ?? 0),
-    reasons,
-  };
+  const improvement = packet.improvement;
   return {
     ...retries,
-    independence,
     improvers: [...(retries.improvers ?? []), ...(improvement?.agent ? [improvement.agent] : [])],
-    raters: [...(retries.raters ?? []), ...(raterId ? [raterId] : [])],
-  };
-}
-
-function firstIndependence(retries: PacketRetries, raterId: string | undefined): PacketRetries {
-  if (raterId) return retries;
-  return {
-    ...retries,
-    independence: {
-      independent: false,
-      reasons: ['The first rating had no agent id, so a different agent could not be proven.'],
-    },
+    raters: [...new Set([...agentRoles(packet).rated, ...(raterId ? [raterId] : [])])],
+    ...(improvement?.solo === true ? { solo: true as const } : {}),
   };
 }
 
@@ -263,8 +273,11 @@ function applyRating(
   const improvement = packet.improvement;
   const resulting = resultingOptions(packet.options, retrying ? improvement : undefined);
   const wanted = new Set(resulting.map((entry) => entry.option_key));
-  const raterId = process.env.SE_AGENT_ID?.trim();
-  if (retrying) assertMayRate(packet, raterId);
+  const raterId = provenAgentId(projectRoot, 'assessor');
+  assertNotAnotherRole(packet);
+  const again = canRateAgain(projectRoot, packet);
+  if (again) assertMayRateAgain(packet, raterId);
+  else if (retrying) assertMayRate(packet);
   for (const input of inputs) {
     if (typeof input.option_key !== 'string' || input.option_key.trim() === '') {
       throw new ScoringRefusal('An option in the rating has no option_key.');
@@ -338,19 +351,25 @@ function applyRating(
     changed[entry.option_key] = entry.note ?? 'The label or description differs.';
   }
 
-  const round = retrying
-    ? nextRound(
+  const round = again
+    ? replaceRound(
         packet.scores as PacketScores,
         packet.retries ?? firstRound(packet.scores as PacketScores).retries,
-        {
-          scores,
-          changedKeys,
-          changed,
-          replaced,
-          labelOf: (key) => labels.get(key) ?? key,
-        },
+        scores,
       )
-    : firstRound(scores);
+    : retrying
+      ? nextRound(
+          packet.scores as PacketScores,
+          packet.retries ?? firstRound(packet.scores as PacketScores).retries,
+          {
+            scores,
+            changedKeys,
+            changed,
+            replaced,
+            labelOf: (key) => labels.get(key) ?? key,
+          },
+        )
+      : firstRound(scores);
 
   const leaves: PacketLeavesBehind = Object.fromEntries(counts);
   const undo = new Map(
@@ -391,15 +410,15 @@ function applyRating(
   );
   const options: ContractDecisionOption[] = ranked.map((entry) => {
     const existing = known.get(entry.option_key);
-    const description =
-      resulting.find((item) => item.option_key === entry.option_key)?.description ??
-      existing?.one_line_preview;
+    const result = resulting.find((item) => item.option_key === entry.option_key);
+    const description = result?.description ?? existing?.one_line_preview;
     return {
       option_key: entry.option_key,
       label: labels.get(entry.option_key) ?? entry.option_key,
       ...(description ? { one_line_preview: description } : {}),
       ...(existing?.quality_notes ? { quality_notes: existing.quality_notes } : {}),
       ...(existing?.evidence !== undefined ? { evidence: existing.evidence } : {}),
+      ...(result?.spec_edits !== undefined ? { spec_edits: result.spec_edits } : {}),
       trade_off: weakestPointText(entry.score),
     };
   });
@@ -410,15 +429,13 @@ function applyRating(
       ? `${recommendedByLabel(displayName)}: ${weakest}`
       : `Best of these at ${stars} of 5 stars after ${round.retries.count} retries: ${weakest}`;
 
-  return {
+  const rated: PendingContractDecision = {
     ...packet,
     options,
     recommendation: best.option_key,
     recommendation_text: recommendationText,
     scores: round.scores,
-    retries: retrying
-      ? withAgents(round.retries, improvement, raterId)
-      : firstIndependence(round.retries, raterId),
+    retries: withAgents(packet, round.retries, raterId),
     leaves_behind: leaves,
     undo_class: undoClass,
     assumptions: [...(packet.assumptions ?? []), ...textList('assumptions', file.assumptions)],
@@ -426,11 +443,12 @@ function applyRating(
     score_check: {
       status: 'done',
       lens_version: LENS_VERSION,
-      ...(process.env.SE_AGENT_ID?.trim() ? { rated_by: process.env.SE_AGENT_ID.trim() } : {}),
+      ...(raterId ? { rated_by: raterId } : {}),
     },
     adjudication: undefined,
     improvement: undefined,
   };
+  return withIndependence(rated);
 }
 
 export function scoreOutcomeFor(packet: PendingContractDecision): ScoreOutcome {
@@ -459,7 +477,12 @@ export function markNotRated(
     score_check: { status: 'done', not_rated: reason, lens_version: LENS_VERSION },
   };
   writePendingContractPacket(projectRoot, next);
-  return { id: packet.id, rated: false, not_rated: reason };
+  return {
+    id: packet.id,
+    rated: false,
+    not_rated: reason,
+    ...nextStepFields(projectRoot, next),
+  };
 }
 
 export function scoreDecision(
@@ -481,6 +504,17 @@ export function scoreDecision(
   return withPacketLock(projectRoot, id, () => rateLocked(projectRoot, id, raw, displayName));
 }
 
+function withNextStep(
+  projectRoot: string,
+  packet: PendingContractDecision,
+  refusal: NotYetRefusal,
+): NotYetRefusal {
+  const { next_step } = nextStepFields(projectRoot, packet);
+  return next_step === undefined
+    ? refusal
+    : new NotYetRefusal(`${refusal.message} ${next_step.next}`, { cause: refusal });
+}
+
 function rateLocked(
   projectRoot: string,
   id: string,
@@ -493,9 +527,17 @@ function rateLocked(
     assertAgentSuppliedNothing(raw, displayName);
     const rated = applyRating(projectRoot, packet, parseFile(raw), displayName);
     writePendingContractPacket(projectRoot, rated);
-    return scoreOutcomeFor(rated);
+    return { ...scoreOutcomeFor(rated), ...nextStepFields(projectRoot, rated) };
   } catch (error) {
-    if (error instanceof NotYetRefusal) throw error;
+    if (error instanceof MissingIdRefusal) {
+      const retries = packet.retries as PacketRetries;
+      writePendingContractPacket(projectRoot, {
+        ...packet,
+        retries: { ...retries, refused_without_id: (retries.refused_without_id ?? 0) + 1 },
+      });
+    }
+    if (error instanceof MissingIdRefusal) throw error;
+    if (error instanceof NotYetRefusal) throw withNextStep(projectRoot, packet, error);
     if (error instanceof ScoringRefusal) {
       const refusals = (packet.score_check?.refusals ?? 0) + 1;
       if (refusals >= MAX_REFUSED_ATTEMPTS) {

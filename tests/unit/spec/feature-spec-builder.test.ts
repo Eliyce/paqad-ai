@@ -97,6 +97,29 @@ describe('buildFeatureSpec', () => {
     ]);
   });
 
+  it('AC-62: keeps the choice list and the "No choices:" line', () => {
+    const build = (line: string) =>
+      buildFeatureSpec({
+        spec_id: 'S-102',
+        spec_file: 'S-102.md',
+        spec_markdown: `${SPEC_MARKDOWN}\n${line}\n`,
+      }).choices;
+    expect(build('- CH-1: Files are CSV. Source: request, "export a CSV".')).toEqual({
+      listed: [
+        {
+          choice_id: 'CH-1',
+          text: 'Files are CSV.',
+          source: { kind: 'request', quote: 'export a CSV' },
+        },
+      ],
+      none: null,
+    });
+    expect(build('No choices: The request settles everything.')).toEqual({
+      listed: [],
+      none: 'The request settles everything.',
+    });
+  });
+
   it('extracts open questions', () => {
     const spec = buildFeatureSpec({
       spec_id: 'S-102',

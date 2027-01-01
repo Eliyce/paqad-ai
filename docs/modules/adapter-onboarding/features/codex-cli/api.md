@@ -21,7 +21,7 @@ The rest of the surface comes from `BaseAdapter` (`src/adapters/adapter.interfac
 | --- | --- |
 | `getConfigPath()` | `AGENTS.md` |
 | `generateSkills(skills)` | `.codex/skills/` |
-| `generateAgents(agents)` | `.codex/agents/`, all 13 paqad agents, the 5 onboarding agents included |
+| `generateAgents(agents)` | `.codex/agents/`, all 17 paqad agents, the 5 onboarding agents and the choice finder included |
 | `installHooks(hooks)` | `.codex/settings.hooks.json` |
 | `getMcpPath()` | `.codex/mcp.json`, read only, used by the doctor MCP check |
 | `installMcp(mcpConfigs, profile)` | returns nothing |

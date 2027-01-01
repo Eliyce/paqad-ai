@@ -24,6 +24,7 @@ type D = Elements['desktop'];
 export interface BandActions {
   ledger: () => void;
   flags: () => void;
+  decisions: () => void;
   minimise: () => void;
   expand: () => void;
   close: () => void;
@@ -145,12 +146,25 @@ function messageRow(ui: D, band: CardBand, tick: number) {
   );
 }
 
-function bodyRow(ui: D, band: CardBand) {
-  const { Text } = ui;
-  return (
+function bodyRow(ui: D, band: CardBand, actions: BandActions) {
+  const { Box, Text, Button } = ui;
+  const line = (
     <Text key="paqad-gap" size="footnote" dimColor wrap="truncate-end">
       {band.activity[0] ?? band.headline.gap ?? ' '}
     </Text>
+  );
+  if (band.count === null) return line;
+  return (
+    <Box key="paqad-body" flexDirection="row" alignItems="center" columnGap="sm">
+      <Box flexGrow={1} minWidth={0}>
+        {line}
+      </Box>
+      <Box flexShrink={0}>
+        <Button plain dimColor key="paqad-decision-count" onPress={actions.decisions}>
+          {band.count}
+        </Button>
+      </Box>
+    </Box>
   );
 }
 
@@ -246,7 +260,7 @@ function featureBand(ui: D, band: CardBand, tick: number, actions: BandActions) 
       {identityRow(ui, band.identity, actions)}
       {band.menu ? closeMenu(ui, actions) : null}
       {messageRow(ui, band, tick)}
-      {bodyRow(ui, band)}
+      {bodyRow(ui, band, actions)}
       {stripRow(ui, band, actions)}
       {estimateRow(ui, band)}
     </Box>

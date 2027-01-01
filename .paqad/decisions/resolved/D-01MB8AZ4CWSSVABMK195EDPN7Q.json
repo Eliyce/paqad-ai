@@ -1,0 +1,3607 @@
+{
+  "id": "D-01MB8AZ4CWSSVABMK195EDPN7Q",
+  "category": "ux-pattern",
+  "title": "Where does the band show the decision count?",
+  "context": "The band on Claude Code Desktop must show a count such as Decisions: 9 decided, 2 waiting, 1 not recorded, and open the Decisions tab. docs/instructions/design-system/hud.md fixes the band at 6 rows in every state, every row starts with text, an image cannot be pressed, and narrow bands (57 to 93 columns) already drop the cost first, then the lane, then the workflow. No rule there gives the count a place. Coral means waiting for you only.\n\nOptions in full:\n- identity-button: a plain dim button in the top row, left of Ledger, in the same style as the flag button. On a narrow band it shortens to the counts alone and drops before the change name.\n- body-line: the dim line under the headline carries the count as text with a small button to open the tab. A running subagent or a gap message takes that line, and the count is hidden while it does.\n- strip-section: a fourth section beside Stage, High Table and Delivery draws the three counts. It is an image, so a button on its caption row opens the tab. Narrow bands hide whole sections, this one first.\n- existing-flags: the existing flag button counts unrecorded choices, and the full count shows in the Ledger tab label only.",
+  "options": [
+    {
+      "option_key": "body-line",
+      "label": "Right end of the line under the headline",
+      "one_line_preview": "The dim line under the headline is split in two. Its left part keeps the text it has today: the newest subagent line, a gap message, or blank. Its right end holds a plain dim text button, in the same style as the flag button, that shows the count and opens the Decisions tab. The button has its own fixed place, so it is drawn in every state while a change is active, also while a stage or a subagent runs; the text on the left is cut with an ellipsis before the button loses a letter. The counts come from the snapshot the band already holds, and waiting counts only questions that wait for the person, not ones still being rated. From 80 columns it reads 'Decisions: 9 decided, 2 waiting, 1 not recorded' (47 columns); below 80 it drops only the first word and reads '9 decided, 2 waiting, 1 not recorded' (36 columns), so all three counts show with words at every Desktop width. At the narrowest width, 57 columns, 20 columns stay for the text on the left, so a longer subagent line or gap message is cut there. The top row does not change, so the cost, lane, workflow and flags stay where they are. The row still starts with text, and the card keeps its 6 rows. hud.md describes this line as text only and blank when there is nothing to say; the same change adds the button to that text, and the rule that no gap message shows while a stage runs stays. The minimised row does not change.",
+      "trade_off": "Cost for users and agents: The cost, lane and flags people read today stay in the top row and the counts need no press; only a long subagent line or gap message is cut earlier, and no model call or migration is added. (misses: It adds no extra step or waiting time to the common task.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "identity-button",
+      "label": "A button in the top row",
+      "one_line_preview": "A plain dim text button in the top row, left of Ledger and in the same style as the flag button, shows the count and opens the Decisions tab. It is always drawn while a change is active and never drops. The counts come from the snapshot the band already holds, and waiting counts only questions that wait for the person, not ones still being rated. It has three forms, all with words: 'Decisions: 9 decided, 2 waiting, 1 not recorded' (47 columns), then '9 decided, 2 waiting, 1 not recorded' (36 columns), then '9 of 12 decided' (15 columns). When the row is too narrow, the cost, the lane and the workflow drop first, in the order of today, and then the button takes its next shorter form. With a change name such as #965, all three counts fit from 66 columns, or from 75 when the flag button is also shown. Below that the shortest form shows, and the waiting and not recorded counts are one press away in the tab. On most Desktop widths the count takes the place of the cost and the lane in this row; the cost stays in the Ledger. hud.md gets the button and its forms in the same change. The card keeps its 6 rows, and the minimised row does not change.",
+      "trade_off": "Fits the request and past rulings: Desktop bands start at 57 columns, and below 66 columns, or 75 with a flag, the button shows only '9 of 12 decided', so the waiting and not recorded counts the request asks for are missing from the band there. (misses: It does what the request or acceptance criterion asks.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "body-line",
+  "created_at": "2027-01-01T09:58:16.732Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers a place for a count on the band."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "aa64a30dc5f3afa67"
+  },
+  "recommendation_text": "Recommended by paqad: Cost for users and agents: The cost, lane and flags people read today stay in the top row and the counts need no press; only a long subagent line or gap message is cut earlier, and no model call or migration is added. (misses: It adds no extra step or waiting time to the common task.)",
+  "scores": {
+    "body-line": {
+      "stars": 4,
+      "lowest_lens": 5,
+      "missed_checks": 2,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "All three counts and a press to the Decisions tab stay visible at every Desktop width from 57 to 93 columns, the row still starts with text and the card keeps 6 rows; the body line text in hud.md is extended in the same change, which the design system rule allows.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 98
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 64
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 60
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The label is worked out from the snapshot the band already holds, so drawing it reads no disk and adds no loop, lock or wait.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 117
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It puts the existing plain dim flag button style at the right end of the existing body row and opens the tab through the existing showLedger call, with the two label forms kept apart from the top row's drop order.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 148
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 70
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1282
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one more text button fed from local decision files, with no service, no infrastructure and nothing to run by hand.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 148
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2"
+          ],
+          "reason": "The cost, lane and flags people read today stay in the top row and the counts need no press; only a long subagent line or gap message is cut earlier, and no model call or migration is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 152
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 98
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is a worded text button like the flag button, with every count named in plain words at all widths and no colour meaning, and an unreadable snapshot keeps its own worded band.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 66
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 52
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 921
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The change sits inside the body row, so identityView and its drop order keep working as they are and the button can be taken out without touching another row.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 148
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 205
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It only shows counts of records the Ledger already lists and opens a tab; it changes no gate, and a choice that was not recorded becomes visible on the band.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1282
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Decision rows are limited to this change, the label holds numbers and fixed words and never text from a packet, and the press only opens a panel.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 175
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1197
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is a drawing of the last snapshot that writes no project file, redraws the same from the same snapshot, and an unreadable snapshot still shows the unreadable band.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 921
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1197
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "11.4"
+          ],
+          "reason": "Width and press tests of this kind already run on fixed snapshots, but the band's press handler swallows an error at register.tsx line 1278, so a failed press leaves no record.",
+          "short": "A failed press is swallowed and leaves no record",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+              "line": 345
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.test.ts",
+              "line": 607
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1278
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Only counts are drawn from decision files that stay where they are, nothing personal is written and no package is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "package.json",
+              "line": 6
+            }
+          ]
+        }
+      ]
+    },
+    "identity-button": {
+      "stars": 3,
+      "lowest_lens": 1,
+      "missed_checks": 3,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "no",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "1.1"
+          ],
+          "reason": "Desktop bands start at 57 columns, and below 66 columns, or 75 with a flag, the button shows only '9 of 12 decided', so the waiting and not recorded counts the request asks for are missing from the band there.",
+          "short": "Narrow bands lose the waiting and not recorded counts",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 64
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 82
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 196
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The label is worked out from the snapshot the band already holds, so drawing it reads no disk and adds no loop, lock or wait.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 117
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It extends the existing identityView drop steps, copies the flag button beside it and opens the tab through the existing showLedger call.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 205
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 70
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1282
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one more text button fed from local decision files, with no service, no infrastructure and nothing to run by hand.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 76
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2"
+          ],
+          "reason": "The full button takes 47 columns of a row that is at most 93 wide, so the cost that fits today at 93 columns drops and reading it, or the waiting count on a narrow band, now takes a press into the Ledger.",
+          "short": "Cost leaves the band, so reading it takes a press",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 196
+            },
+            {
+              "kind": "file",
+              "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+              "line": 347
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is a worded text button next to the flag button and behaves like it, all three forms use plain words and no colour meaning, and an unreadable snapshot keeps its own worded band.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 66
+            },
+            {
+              "kind": "file",
+              "path": "docs/instructions/design-system/hud.md",
+              "line": 79
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 921
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The change stays inside the identity row and its view function, no file or setting changes, and removing the button gives the row back its current drop order.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 205
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+              "line": 76
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It only shows counts of records the Ledger already lists and opens a tab, and it changes no gate or record.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1282
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Decision rows are limited to this change, the label holds numbers and fixed words and never text from a packet, and the press only opens a panel.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 175
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1197
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is a drawing of the last snapshot that writes no project file, redraws the same from the same snapshot, and an unreadable snapshot still shows the unreadable band.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/desktop-view.ts",
+              "line": 921
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1197
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "11.4"
+          ],
+          "reason": "The identity row's width steps and presses are already tested on fixed snapshots, but the band's press handler swallows an error at register.tsx line 1278, so a failed press leaves no record.",
+          "short": "A failed press is swallowed and leaves no record",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+              "line": 345
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.test.ts",
+              "line": 607
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/mod/register.tsx",
+              "line": 1278
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Only counts are drawn from decision files that stay where they are, nothing personal is written and no package is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/hud/decision-rows.ts",
+              "line": 156
+            },
+            {
+              "kind": "file",
+              "path": "package.json",
+              "line": 6
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 1,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "body-line": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.2"
+                ],
+                "reason": "The body line gives way to the newest subagent line or a gap message, so the count the band must show is absent for those spells, and the contract says nothing shows on this line while a stage runs.",
+                "short": "Count vanishes while a subagent runs or a gap shows",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 99
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 103
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 152
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count draws one fixed-size count from the snapshot rows the mod already holds, so it adds no disk read, lock or growing list.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 232
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses the existing line and the existing way to open the Decisions tab, and the counts still come from the one snapshot.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count is drawn by the existing mod from the existing snapshot, with no paid service, server or upkeep task.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count is display only in the HUD mod; it makes no model call, adds no step to a change and needs no migration.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "The words are plain and the button is text, but the body line is a text-only slot today and its count would come and go, unlike the flag and Ledger buttons that never drop.",
+                "short": "Button comes and goes, unlike the flag and Ledger ones",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 83
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 151
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/overview.md",
+                    "line": 45
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count sits inside the HUD mod behind the snapshot and view boundary, adds no package, and the terminal drawing stays separate.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 1063
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count reads decision rows the HUD already shows and writes nothing, so no gate, permission or record changes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 16
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count shows numbers for this change only, with other changes kept apart in their own field, and a press only opens a panel.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 45
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count holds no state of its own, redraws the same from one snapshot, and an unreadable snapshot already leads with its own message.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 598
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 100
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The view tests already check which text owns the body line and that the card keeps its height, with no outside service.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 1071
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 796
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The body line count shows counts only, from files that stay where they are; it collects, logs and sends nothing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  }
+                ]
+              }
+            ]
+          },
+          "existing-flags": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 4,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.2"
+                ],
+                "reason": "The band would show only a flag number, never the decided or waiting counts, and its press opens Trust instead of Decisions; the full count in a tab label also strains the rule that no label is cut with six tabs at the docked width.",
+                "short": "Band never shows decided or waiting; press opens Trust",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 79
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1282
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 488
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view-ledger.test.ts",
+                    "line": 261
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count draws one fixed-size count from the snapshot rows the mod already holds, so it adds no disk read, lock or growing list.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 232
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses the flag button and the tab list and keeps the snapshot as the only source for the counts.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 1096
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count is drawn by the existing mod from the existing snapshot, with no paid service, server or upkeep task.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count is display only in the HUD mod; it makes no model call, adds no step to a change and needs no migration.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.2",
+                  "6.4"
+                ],
+                "reason": "An unrecorded choice is mixed with other flags under the word flag, so the person cannot tell it is about decisions, and the press lands on Trust while the count lives on another tab.",
+                "short": "The word flag hides that a decision was not recorded",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 238
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 1315
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1282
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count sits inside the HUD mod behind the snapshot and view boundary, adds no package, and the terminal drawing stays separate.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 1063
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count reads decision rows the HUD already shows and writes nothing, so no gate, permission or record changes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 16
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count shows numbers for this change only, with other changes kept apart in their own field, and a press only opens a panel.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 45
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count holds no state of its own, redraws the same from one snapshot, and an unreadable snapshot already leads with its own message.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 598
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 100
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Flag wording and the open flag list already have unit tests that need no outside service.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 373
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view-ledger.test.ts",
+                    "line": 354
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The flag and tab label count shows counts only, from files that stay where they are; it collects, logs and sends nothing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              }
+            ]
+          },
+          "identity-button": {
+            "stars": 4,
+            "lowest_lens": 6,
+            "missed_checks": 1,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A second plain dim button beside the flags shows all three counts and opens the Decisions tab; the short form leaves room beside a short change chip at 57 columns, and dim ink keeps coral for waiting.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 82
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 92
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 205
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/band.ts",
+                    "line": 74
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button draws one fixed-size count from the snapshot rows the mod already holds, so it adds no disk read, lock or growing list.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 232
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It copies the flag button, extends the one function that decides what the top row drops, and reuses the existing way to open the Decisions tab.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 70
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 196
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button is drawn by the existing mod from the existing snapshot, with no paid service, server or upkeep task.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button is display only in the HUD mod; it makes no model call, adds no step to a change and needs no migration.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "6.2"
+                ],
+                "reason": "It is a text button like the flags, but on a narrow band it shows the counts alone, without words that say what each number means, while the flag button keeps its word at every width.",
+                "short": "Bare numbers on a narrow band do not say what they count",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/overview.md",
+                    "line": 45
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 70
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 238
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button sits inside the HUD mod behind the snapshot and view boundary, adds no package, and the terminal drawing stays separate.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 1063
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button reads decision rows the HUD already shows and writes nothing, so no gate, permission or record changes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 16
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button shows numbers for this change only, with other changes kept apart in their own field, and a press only opens a panel.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 45
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button holds no state of its own, redraws the same from one snapshot, and an unreadable snapshot already leads with its own message.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 598
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 100
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The drop order of the top row is already tested width by width in a pure function, so the short form and the last drop can be asserted the same way.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 345
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 372
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The top row button shows counts only, from files that stay where they are; it collects, logs and sends nothing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 66
+                  }
+                ]
+              }
+            ]
+          },
+          "strip-section": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "1.1"
+                ],
+                "reason": "Stage and Delivery need 530 px and High Table takes it to 680 px, which is 80 columns, so on much of the 57 to 93 column range a fourth section that hides first is not drawn and the band shows no count.",
+                "short": "Hides first, so many real band widths show no count",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 117
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/strip.ts",
+                    "line": 460
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 64
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The strip section draws one fixed-size count from the snapshot rows the mod already holds, so it adds no disk read, lock or growing list.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 232
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It follows the existing section layout and the sign-off button pattern on the caption row, with the snapshot still the only source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/strip.ts",
+                    "line": 460
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 157
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "The strip section is drawn by the existing mod from the existing snapshot, with no paid service, server or upkeep task.",
+                "short": "Leaves more behind: section art plus the count words",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 189
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The strip section is display only in the HUD mod; it makes no model call, adds no step to a change and needs no migration.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 189
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 2148
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The section carries alt text, its button is text like the sign-off one, and a hidden section's words move into the Stage alt text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 120
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 157
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/overview.md",
+                    "line": 44
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The strip section sits inside the HUD mod behind the snapshot and view boundary, adds no package, and the terminal drawing stays separate.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 189
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 1063
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The strip section reads decision rows the HUD already shows and writes nothing, so no gate, permission or record changes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 16
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The strip section shows numbers for this change only, with other changes kept apart in their own field, and a press only opens a panel.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 45
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The strip section holds no state of its own, redraws the same from one snapshot, and an unreadable snapshot already leads with its own message.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 598
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 100
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The section layout is a pure function that is already tested per column width.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/strip.ts",
+                    "line": 460
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/strip.test.ts",
+                    "line": 270
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The strip section shows counts only, from files that stay where they are; it collects, logs and sends nothing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 41
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 189
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "body-line": {
+            "stars": 4,
+            "lowest_lens": 11,
+            "missed_checks": 1,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "All three counts and a press to the Decisions tab stay visible at every Desktop width from 57 to 93 columns, the row still starts with text and the card keeps 6 rows; the body line text in hud.md is extended in the same change, which the design system rule allows.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 98
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 64
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 60
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The label is worked out from the snapshot the band already holds, so drawing it reads no disk and adds no loop, lock or wait.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 117
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It puts the existing plain dim flag button style at the right end of the existing body row and opens the tab through the existing showLedger call, with the two label forms kept apart from the top row's drop order.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 70
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1282
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more text button fed from local decision files, with no service, no infrastructure and nothing to run by hand.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The cost, lane and flags people read today stay in the top row and the counts need no press; only a long subagent line or gap message is cut earlier, and no model call or migration is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 152
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 98
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a worded text button like the flag button, with every count named in plain words at all widths and no colour meaning, and an unreadable snapshot keeps its own worded band.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 52
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 921
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The change sits inside the body row, so identityView and its drop order keep working as they are and the button can be taken out without touching another row.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 148
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 205
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only shows counts of records the Ledger already lists and opens a tab; it changes no gate, and a choice that was not recorded becomes visible on the band.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1282
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Decision rows are limited to this change, the label holds numbers and fixed words and never text from a packet, and the press only opens a panel.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 175
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1197
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a drawing of the last snapshot that writes no project file, redraws the same from the same snapshot, and an unreadable snapshot still shows the unreadable band.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 921
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1197
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "11.4"
+                ],
+                "reason": "Width and press tests of this kind already run on fixed snapshots, but the band's press handler swallows an error at register.tsx line 1278, so a failed press leaves no record.",
+                "short": "A failed press is swallowed and leaves no record",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 345
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.test.ts",
+                    "line": 607
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1278
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Only counts are drawn from decision files that stay where they are, nothing personal is written and no package is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "package.json",
+                    "line": 6
+                  }
+                ]
+              }
+            ]
+          },
+          "identity-button": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "1.1"
+                ],
+                "reason": "Desktop bands start at 57 columns, and below 66 columns, or 75 with a flag, the button shows only '9 of 12 decided', so the waiting and not recorded counts the request asks for are missing from the band there.",
+                "short": "Narrow bands lose the waiting and not recorded counts",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 64
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 82
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 196
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The label is worked out from the snapshot the band already holds, so drawing it reads no disk and adds no loop, lock or wait.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 117
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It extends the existing identityView drop steps, copies the flag button beside it and opens the tab through the existing showLedger call.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 205
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 70
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1282
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more text button fed from local decision files, with no service, no infrastructure and nothing to run by hand.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 76
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "The full button takes 47 columns of a row that is at most 93 wide, so the cost that fits today at 93 columns drops and reading it, or the waiting count on a narrow band, now takes a press into the Ledger.",
+                "short": "Cost leaves the band, so reading it takes a press",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 196
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 347
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a worded text button next to the flag button and behaves like it, all three forms use plain words and no colour meaning, and an unreadable snapshot keeps its own worded band.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 66
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/instructions/design-system/hud.md",
+                    "line": 79
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 921
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The change stays inside the identity row and its view function, no file or setting changes, and removing the button gives the row back its current drop order.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 205
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                    "line": 76
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It only shows counts of records the Ledger already lists and opens a tab, and it changes no gate or record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1282
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Decision rows are limited to this change, the label holds numbers and fixed words and never text from a packet, and the press only opens a panel.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 175
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1197
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a drawing of the last snapshot that writes no project file, redraws the same from the same snapshot, and an unreadable snapshot still shows the unreadable band.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                    "line": 921
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1197
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "11.4"
+                ],
+                "reason": "The identity row's width steps and presses are already tested on fixed snapshots, but the band's press handler swallows an error at register.tsx line 1278, so a failed press leaves no record.",
+                "short": "A failed press is swallowed and leaves no record",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                    "line": 345
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.test.ts",
+                    "line": 607
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/mod/register.tsx",
+                    "line": 1278
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Only counts are drawn from decision files that stay where they are, nothing personal is written and no package is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "package.json",
+                    "line": 6
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "identity-button": "The narrow form was bare numbers. Every form now has words that say what the numbers mean, the button never drops, and the widths and what gives way are stated.",
+          "body-line": "The count no longer shares one slot with the subagent line and the gap message. It has its own place at the right end, so it never disappears, and it is a text button like the flag button."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "existing-flags",
+        "label": "The flag button and the tab label",
+        "why": "Combined into identity-button. The flag button mixes unrecorded choices with other flags, opens the Trust tab, and never shows the decided or waiting counts. Its strong part, a small text button that never drops, is now how the count button in the top row behaves, next to an unchanged flag button.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 4,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "1.1",
+                "1.2"
+              ],
+              "reason": "The band would show only a flag number, never the decided or waiting counts, and its press opens Trust instead of Decisions; the full count in a tab label also strains the rule that no label is cut with six tabs at the docked width.",
+              "short": "Band never shows decided or waiting; press opens Trust",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/hud.md",
+                  "line": 79
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/register.tsx",
+                  "line": 1282
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/hud.md",
+                  "line": 488
+                },
+                {
+                  "kind": "file",
+                  "path": "tests/unit/plugin/mod/desktop-view-ledger.test.ts",
+                  "line": 261
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count draws one fixed-size count from the snapshot rows the mod already holds, so it adds no disk read, lock or growing list.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 232
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reuses the flag button and the tab list and keeps the snapshot as the only source for the counts.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                  "line": 1096
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count is drawn by the existing mod from the existing snapshot, with no paid service, server or upkeep task.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                },
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 41
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count is display only in the HUD mod; it makes no model call, adds no step to a change and needs no migration.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/register.tsx",
+                  "line": 2148
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "6.2",
+                "6.4"
+              ],
+              "reason": "An unrecorded choice is mixed with other flags under the word flag, so the person cannot tell it is about decisions, and the press lands on Trust while the count lives on another tab.",
+              "short": "The word flag hides that a decision was not recorded",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                  "line": 238
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                  "line": 1315
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/register.tsx",
+                  "line": 1282
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count sits inside the HUD mod behind the snapshot and view boundary, adds no package, and the terminal drawing stays separate.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                  "line": 1063
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count reads decision rows the HUD already shows and writes nothing, so no gate, permission or record changes.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 16
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count shows numbers for this change only, with other changes kept apart in their own field, and a press only opens a panel.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 45
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count holds no state of its own, redraws the same from one snapshot, and an unreadable snapshot already leads with its own message.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/hud.md",
+                  "line": 598
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                  "line": 100
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Flag wording and the open flag list already have unit tests that need no outside service.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "tests/unit/plugin/mod/desktop-view.test.ts",
+                  "line": 373
+                },
+                {
+                  "kind": "file",
+                  "path": "tests/unit/plugin/mod/desktop-view-ledger.test.ts",
+                  "line": 354
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The flag and tab label count shows counts only, from files that stay where they are; it collects, logs and sends nothing.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 41
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 66
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "strip-section",
+        "label": "A fourth section in the strip",
+        "why": "Combined into body-line. Stage needs 340 px and Delivery 190 px, so a fourth section that hides first has no room on most Desktop widths, and showing it there would hide High Table or Delivery. Its strong part, a fixed place of its own for the three counts with a text button, is now the right end of the line under the headline.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 2,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "1.1"
+              ],
+              "reason": "Stage and Delivery need 530 px and High Table takes it to 680 px, which is 80 columns, so on much of the 57 to 93 column range a fourth section that hides first is not drawn and the band shows no count.",
+              "short": "Hides first, so many real band widths show no count",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/hud.md",
+                  "line": 117
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/strip.ts",
+                  "line": 460
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/hud.md",
+                  "line": 64
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The strip section draws one fixed-size count from the snapshot rows the mod already holds, so it adds no disk read, lock or growing list.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 232
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 189
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It follows the existing section layout and the sign-off button pattern on the caption row, with the snapshot still the only source.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/strip.ts",
+                  "line": 460
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 157
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/register.tsx",
+                  "line": 2148
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "4.5"
+              ],
+              "reason": "The strip section is drawn by the existing mod from the existing snapshot, with no paid service, server or upkeep task.",
+              "short": "Leaves more behind: section art plus the count words",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 189
+                },
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 41
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The strip section is display only in the HUD mod; it makes no model call, adds no step to a change and needs no migration.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 189
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/register.tsx",
+                  "line": 2148
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The section carries alt text, its button is text like the sign-off one, and a hidden section's words move into the Stage alt text.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/hud.md",
+                  "line": 120
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 157
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/overview.md",
+                  "line": 44
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The strip section sits inside the HUD mod behind the snapshot and view boundary, adds no package, and the terminal drawing stays separate.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 189
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                  "line": 1063
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The strip section reads decision rows the HUD already shows and writes nothing, so no gate, permission or record changes.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 16
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 189
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The strip section shows numbers for this change only, with other changes kept apart in their own field, and a press only opens a panel.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 45
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 189
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The strip section holds no state of its own, redraws the same from one snapshot, and an unreadable snapshot already leads with its own message.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/instructions/design-system/hud.md",
+                  "line": 598
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-view.ts",
+                  "line": 100
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The section layout is a pure function that is already tested per column width.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/strip.ts",
+                  "line": 460
+                },
+                {
+                  "kind": "file",
+                  "path": "tests/unit/plugin/mod/strip.test.ts",
+                  "line": 270
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The strip section shows counts only, from files that stay where they are; it collects, logs and sends nothing.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/hud/decision-rows.ts",
+                  "line": 41
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/mod/desktop-band.tsx",
+                  "line": 189
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "a0cb81e4397f0aa09"
+    ],
+    "raters": [
+      "aa64a30dc5f3afa67"
+    ]
+  },
+  "leaves_behind": {
+    "body-line": {
+      "added": {
+        "files": 0,
+        "public_functions": 1,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 1
+    },
+    "identity-button": {
+      "added": {
+        "files": 0,
+        "public_functions": 1,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 1
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for ux-pattern",
+    "by_option": {
+      "body-line": "easy",
+      "identity-button": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": false,
+    "rows": [],
+    "flags": []
+  },
+  "adjudication": {
+    "status": "done",
+    "agent": "paqad-adjudicator",
+    "model": "opus",
+    "flips": [
+      {
+        "option_key": "body-line",
+        "lens": 5,
+        "check": "5.2",
+        "why": "The count is always drawn and takes its place from the line people read while a stage agent works. At 57 columns only 20 stay, so the subagent line and a gap message such as \"paqad could not record which change this verdict judged\" (55 characters), which has the whole row today, are cut and reading them takes an extra step. The rating says these lines are cut earlier, and the other option got a no here for the same effect on the cost."
+      }
+    ],
+    "at": "2027-01-01T10:10:13.860Z"
+  },
+  "chosen": "body-line",
+  "rationale": "Decided by paqad (AI). Recommended by paqad: Cost for users and agents: The cost, lane and flags people read today stay in the top row and the counts need no press; only a long subagent line or gap message is cut earlier, and no model call or migration is added. (misses: It adds no extra step or waiting time to the common task.)",
+  "resolved_at": "2027-01-01T10:10:23.885Z",
+  "decided_by": {
+    "kind": "ai",
+    "agent": "paqad-auto",
+    "lens_version": "1"
+  },
+  "responded_by": "paqad-agent",
+  "review": "not reviewed",
+  "decision_id": "D-01MB8AZ4CWSSVABMK195EDPN7Q",
+  "fingerprint": "sha256:1e577a7b4e38e99fe97c90ba308fe1c8e3f1cecd43e1be0ae17a32e956974f11",
+  "question": "Where does the band show the decision count?",
+  "recommendation_reason": "Recommended by paqad: Cost for users and agents: The cost, lane and flags people read today stay in the top row and the counts need no press; only a long subagent line or gap message is cut earlier, and no model call or migration is added. (misses: It adds no extra step or waiting time to the common task.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T09:58:16.732Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "body-line",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:10:23.885Z",
+    "responded_by": "paqad-agent",
+    "carry_over_scope": "task",
+    "note": "Decided by paqad (AI). Recommended by paqad: Cost for users and agents: The cost, lane and flags people read today stay in the top row and the counts need no press; only a long subagent line or gap message is cut earlier, and no model call or migration is added. (misses: It adds no extra step or waiting time to the common task.)"
+  }
+}

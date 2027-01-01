@@ -99,6 +99,48 @@ export function firstRound(scores: PacketScores): RoundResult {
   };
 }
 
+function holdUnchanged(
+  previous: PacketScores,
+  next: PacketScores,
+  changedKeys: ReadonlySet<string>,
+): { scores: PacketScores; held: HeldLens[] } {
+  const held: HeldLens[] = [];
+  const scores: PacketScores = {};
+  for (const [key, score] of Object.entries(next)) {
+    const before = previous[key];
+    if (!before || changedKeys.has(key)) {
+      scores[key] = score;
+      continue;
+    }
+    const outcome = holdRises(before, score, key);
+    scores[key] = outcome.score;
+    held.push(...outcome.held);
+  }
+  return { scores, held };
+}
+
+export function replaceRound(
+  previous: PacketScores,
+  retries: PacketRetries,
+  next: PacketScores,
+): RoundResult {
+  const { scores, held } = holdUnchanged(previous, next, new Set());
+  const earlier = retries.rounds.map((entry, index) =>
+    index === retries.rounds.length - 1 ? { ...entry, replaced: true as const } : entry,
+  );
+  return {
+    scores,
+    retries: {
+      ...retries,
+      rounds: [
+        ...earlier,
+        { round: retries.count, scores, changed: {}, ...(held.length > 0 ? { held } : {}) },
+      ],
+      rated_again: true,
+    },
+  };
+}
+
 export function nextRound(
   previous: PacketScores,
   retries: PacketRetries,
@@ -115,18 +157,7 @@ export function nextRound(
       `A fourth retry is refused. The ${MAX_RETRIES} retries are used, so the top rated option stands and a person decides.`,
     );
   }
-  const held: HeldLens[] = [];
-  const scores: PacketScores = {};
-  for (const [key, score] of Object.entries(next.scores)) {
-    const before = previous[key];
-    if (!before || next.changedKeys.has(key)) {
-      scores[key] = score;
-      continue;
-    }
-    const outcome = holdRises(before, score, key);
-    scores[key] = outcome.score;
-    held.push(...outcome.held);
-  }
+  const { scores, held } = holdUnchanged(previous, next.scores, next.changedKeys);
   const round = retries.count + 1;
   const replaced: ReplacedOption[] = [...retries.replaced];
   for (const [key, score] of Object.entries(previous)) {

@@ -25,6 +25,8 @@ import {
   readSpecStepRows,
 } from '@/spec-pipeline/run-store.js';
 
+import { NO_CHOICES_LINE, readyToFreeze } from '../../shared/choice-list.js';
+
 const SES = 'ses_run_flow';
 const roots: string[] = [];
 afterEach(() => {
@@ -44,6 +46,8 @@ const SPEC = [
   '',
   '## Invariants',
   '- INV-1: The invoices table keeps its customer_id index.',
+  '',
+  NO_CHOICES_LINE,
   '',
   '## Edge cases',
   '- A customer with no invoices lists nothing.',
@@ -159,6 +163,7 @@ describe('a whole spec pipeline run never touches the old scratch folder (AC-2)'
       '.paqad/tmp/trace.json',
     ]);
     expect(existsSync(join(root, '.paqad', 'tmp', 'spec-pipeline'))).toBe(true);
+    readyToFreeze(root, SES, specPath);
     await run(
       'freeze',
       specPath,

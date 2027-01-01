@@ -72,6 +72,9 @@ dashboard, reached through the shared `graph-ui` bundle via a hash router.
 - `src/dashboard/collectors/**` — per-section collectors (health, drift,
   approvals, trust, module map, rules, workflows, …).
 - `src/dashboard/scoring/**` — freshness / presence / band primitives.
+- An answer in Approvals is also accepted while auto still has steps left. The decision file then
+  says it was early, which step was left, and that a person is proven. An option's exact spec lines
+  show on its card, and the answer writes them.
 - `src/dashboard/approvals.ts` answers a decision directly, so it needs no earlier-answer check,
   and logs how a suggestion turned out. Each waiting question carries stars, the weakest point, a
   comparison of the lenses where the options differ, `Recommended by <display name>` on the first

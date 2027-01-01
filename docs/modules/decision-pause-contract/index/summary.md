@@ -12,13 +12,15 @@ available.
 
 ### One packet shape
 
-`paqad-ai decision create` (`createPendingDecision` in `src/decisions/authoring.ts`) writes a
+`paqad-ai decision create` and the skill's `create.mjs` (`openQuestion` in
+`src/decisions/question-verbs.ts`, then `createPendingDecision` in `src/decisions/authoring.ts`) write a
 packet that keeps every contract field (`id`, `title`, `options`, `chosen` once resolved) and
 also carries the rich `DecisionPacket` fields (`decision_id`, `question`, `fingerprint`,
 `human_response` once resolved). So Approvals, the completion gate, decision precedents and
 the spec pipeline's auto-answer all see the same packet the edit gate counts. A packet that
 cannot be a `DecisionPacket` (a category outside the canonical list, or more than five
-options) is stored in contract shape alone.
+options) is stored in contract shape alone. The command and the script refuse an unknown category, so
+only other callers can store one.
 
 `readAnyDecisionPacket` (`src/decisions/packet-shape.ts`) is the one tolerant reader:
 `DecisionStore` and the precedent scan read through it, so a contract-only packet written
@@ -39,7 +41,27 @@ related-but-not-identical precedents the human still decides.
 
 ### Stars, retries and the auto setting
 
-A question with agent-worded options is rated on 12 lenses before it is asked, and each option gets 1 to 5 stars. An option under 4 stars gets up to 3 retries, and one retry is two different fresh agents: `paqad-improver` (`decision retry-brief`, then `decision improve`) and a blind `paqad-assessor` (`decision rate-brief`, then `decision score`). The packet carries the stars, the recommendation and the retry record. `paqad-ai decision overrule` lets a person replace an AI answer, and `decision replay` rates old decisions blind. With `auto` on (default off), paqad takes its own best rated recommendation, but never a sensitive question or a retry that could not be proven independent. See [Rating and retries](../rating-and-retries.md).
+A question with agent-worded options is rated on 13 points before it is asked, and each option gets 1 to 5 stars. Two of the points are privacy: for users and for the business. An option under 4 stars gets up to 3 retries, and one retry is two different fresh agents: `paqad-improver` (`decision retry-brief`, then `decision improve`) and a blind `paqad-assessor` (`decision rate-brief`, then `decision score`). The packet carries the stars, the recommendation and the retry record. `paqad-ai decision overrule` lets a person replace an AI answer, and `decision replay` rates old decisions blind. With `auto` on (default off), paqad takes its own best rated recommendation, but never a sensitive question, a rating without the two privacy points, or one where a different agent could not be proven. While auto is on, paqad names one next step for each question and refuses an answer until the steps are done, unless a person answers early on purpose. See [Rating and retries](../rating-and-retries.md).
+
+### Every choice has a source
+
+A plan and a spec name a source for each choice: a decision with its option key, quoted words of
+the request, or a project rule. A choice with no source becomes a packet, technical ones too. A
+separate agent, `paqad-choice-finder`, searches the spec for choices nobody decided before the
+freeze. Each one it finds becomes a rated question with the origin `choice-search`. An option can hold `spec_edits`, the exact
+spec lines it writes. The answer saves those lines and the decision together, or neither: a
+journal under `.paqad/tmp/answer-lines/` lets the next `paqad-ai decision`, `spec choices` or `spec freeze` command
+finish or undo a write that was cut off. It also asks a finding that waited for that answer.
+After the last search, `paqad-ai spec choices ask` asks about a changed line, so its answer settles it.
+Only a person answers that question, also with auto on. When an option writes spec lines, the `question` block of `paqad-ai decision check`
+also prints `context`. Show it in full before asking: for such a question it names every line the answer settles.
+
+Commands that write search results, questions or spec lines take turns, so two at once do not overwrite
+each other. When a journal file cannot be read, the `decision`, `spec choices` and `spec freeze` commands
+stop and name it. Delete that file, check that the spec says what the answer chose, then run the command again.
+
+The freeze side is on the
+[spec and done bar](../../feature-development-workflow/features/spec-and-done-bar/technical.md#a-source-for-every-choice) page.
 
 ### Earlier answers and standing answers
 

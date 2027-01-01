@@ -13,6 +13,7 @@ export const SPECIFICATION_DOC_TYPE = 'paqad.specification';
 export const SPEC_SOURCE_DOC_TYPE = 'paqad.spec';
 
 export const REQUEST_DOC_TYPE = 'paqad.request';
+export const CHOICES_DOC_TYPE = 'paqad.choices';
 
 export const CLARIFICATION_DOC_TYPE = 'paqad.clarification';
 
@@ -120,12 +121,18 @@ export interface PlanRisk {
   mitigation: string;
 }
 
+export interface PlanChoice {
+  choice: string;
+  source: string;
+}
+
 export interface PlanRecord extends EnvelopeHeader {
   doc_type: typeof PLAN_DOC_TYPE;
   summary: string;
   steps: PlanStep[];
   modules_touched: string[];
   decisions: string[];
+  choices?: PlanChoice[];
   risks: PlanRisk[];
   reuse?: PlanReuse;
   workstreams?: Workstream[];

@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
+
 import { describe, expect, it } from 'vitest';
 
 import {
+  buildCodexPluginHookChain,
   buildHostHookChain,
   PAQAD_ONBOARDING_AGENT_MATCHER,
   PAQAD_STAGE_AGENT_MATCHER,
@@ -27,7 +30,7 @@ describe('hook matchers and ignore lines from the agent prefix (AC-13, AC-14, AC
       '^(paqad:)?paqad-onboarding-(docs|modules|rules|analyze|scripts)$',
     );
     expect(PAQAD_SUBAGENT_START_MATCHER).toBe(
-      '^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|onboarding-(docs|modules|rules|analyze|scripts))$',
+      '^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|assessor|improver|adjudicator|choice-finder|onboarding-(docs|modules|rules|analyze|scripts))$',
     );
     expect(AGENTS_IGNORE_LINES).toEqual([
       '# paqad writes and refreshes these files itself. Never commit them.',
@@ -53,6 +56,25 @@ describe('hook matchers and ignore lines from the agent prefix (AC-13, AC-14, AC
     expect(chain.some((hook) => hook.matcher === matchers.stageAgent)).toBe(true);
     expect(chain.some((hook) => hook.matcher === PAQAD_STAGE_AGENT_MATCHER)).toBe(false);
   });
+
+  it.each(['assessor', 'improver', 'adjudicator', 'choice-finder'])(
+    'AC-3 the shipped hook files of both hosts start the %s with its id',
+    (agent) => {
+      const shipped = JSON.parse(readFileSync('runtime/claude-plugin/hooks.json', 'utf8')) as {
+        hooks: { SubagentStart: { matcher: string }[] };
+      };
+      const codex = buildCodexPluginHookChain({}).filter(
+        (hook) => hook.nativeEvent === 'SubagentStart',
+      );
+      const acme = stageAgentMatchers(ACME).subagentStart;
+      expect(new RegExp(shipped.hooks.SubagentStart[0].matcher).test(`paqad:paqad-${agent}`)).toBe(
+        true,
+      );
+      expect(codex).toHaveLength(1);
+      expect(new RegExp(codex[0].matcher!).test(`paqad-${agent}`)).toBe(true);
+      expect(new RegExp(acme).test(`acme:acme-${agent}`)).toBe(true);
+    },
+  );
 
   it('AC-14 a user agent named planner matches no stage matcher', () => {
     const matchers = stageAgentMatchers(ACME);

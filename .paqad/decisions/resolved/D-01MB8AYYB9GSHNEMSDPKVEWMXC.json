@@ -1,0 +1,4398 @@
+{
+  "id": "D-01MB8AYYB9GSHNEMSDPKVEWMXC",
+  "category": "architecture-path",
+  "title": "How does a question rated without an agent id get rated again?",
+  "context": "The start hook never gave the rating agents their id in the plugin, so open questions carry a first rating saved with no id. Auto refuses those for good: score-check.ts refuses a second rating unless an improvement is waiting, and auto.ts needs rated_by. The request asks for a way to rate them again and does not say which.\n\nOptions in full:\n- new-first-rating: decision score accepts one more blind rating from an agent that has an id, when the saved first rating has none. The question round names the assessor for such a question. The old rating stays in the packet history and the retries start again at 0.\n- rerate-command: a new command, decision rerate <id>, puts the question back to not rated and keeps the old rating as history. Nothing is rated again until someone runs it.\n- last-check-proves: no new rating. An Adjudicator with an id reads every yes against its evidence, and its finished check counts as the proof that a different agent looked at the stars.\n- reopen-question: the old question is closed as superseded and a new one with the same words and options is opened, rated from the start. Two decision files remain for one question.",
+  "options": [
+    {
+      "option_key": "new-first-rating",
+      "label": "Accept one new rating, nothing reset",
+      "one_line_preview": "When a saved rating has no agent id, decision score accepts one new blind rating of all current options, and only from an agent that has an id. The question round names the assessor for it, so nobody has to run a command. Nothing that limits a question is reset. Retries already used stay used: a question that used 2 of 3 has 1 left, and one that used all 3 gets no more, so if its best option is then still below 4 stars a person decides, as today. The saved ids of the agents that raised, improved or rated the question stay too. An agent on that list is refused as the new rater, and the new rater is added to the list, so it cannot do the last check later. If an earlier improvement was saved without an id, nobody can prove that the new rater did not write it. That mark stays, and the question still goes to a person. A lens of an unchanged option can rise above its old score only with new evidence, the rule that holds for a retry today. The last check has to run again on the new stars. The old rating and its last check stay valid until the new rating is saved, in one step, and then stay in the history of the question, marked as replaced because it had no id. After that the question has a rating with an id, so this cannot be used a second time. A new rating without an id is refused and changes no stars. The refusal says what to do: start the assessor again with its id, or let a person answer. After 3 such refusals the round stops naming the assessor and a person answers with the old stars in view. The round asks for the new rating only where it can change who answers: auto is on for the change, the question is not sensitive, and no earlier improvement lacks an id. Everywhere else a person answers with the old stars, as today, and no extra agent runs. Auto still refuses every rating without an id.",
+      "trade_off": "Secure for users and agents: Today the script refuses every second rating with no improvement waiting; here any fresh agent with an id can once replace saved stars with nobody asking for it, although the script limits it to one time, cleans the text and keeps the default of sending an unproven question to a person. (misses: No agent gains a power it did not have.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "rerate-command",
+      "label": "Rate again only when someone asks",
+      "one_line_preview": "Nothing is rated again by itself. The main conversation or a person runs one new command, decision rerate. One call covers every open question of the change that has a rating without an agent id, and lists them; it can also name a single question. The command takes no stars away and changes no answer. It only notes that a new rating is asked for, and the question round then names the assessor. Running it twice changes nothing more. Until the new rating is saved, the old one stays valid and a person can still answer. Agents with an id, such as stage and rating agents, are refused, as they are for decision overrule. Questions whose ratings all carry an id are refused too. Nothing that limits a question is reset. Retries already used stay used, and a question that used all 3 gets no more, so below 4 stars a person decides, as today. The saved ids of the agents that raised, improved or rated the question stay. An agent on that list is refused as the new rater, and the new rater is added to it, so it cannot do the last check later. If an earlier improvement was saved without an id, that mark stays and the question still goes to a person; the command says so. A lens of an unchanged option can rise only with new evidence, as in a retry today, and the last check has to run again. The new rating needs an agent id and is saved in one step; the old rating and its last check then stay in the history, marked as replaced because it had no id. A rating without an id is refused, changes no stars and says what to do next; after 3 such refusals the request ends and a person answers with the old stars. When auto refuses a question for this cause, its message prints the command. Auto still refuses every rating without an id. What stays behind: one public command that has no use once no open question lacks an id, and someone has to run it once per change.",
+      "trade_off": "Cost for the business: An affected question still runs one more assessor and a fresh last check, someone has to run the command once per change, and a further command stays to look after next to the same rating path. (misses: Running cost per use is no higher than today.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "new-first-rating",
+  "created_at": "2027-01-01T09:58:10.538Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "D-01MB41BJG7A5VCPNJDF9HS0TSY split a retry between two agents. It says nothing about a first rating saved with no agent id."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "ac10f823133dccba6"
+  },
+  "recommendation_text": "Recommended by paqad: Secure for users and agents: Today the script refuses every second rating with no improvement waiting; here any fresh agent with an id can once replace saved stars with nobody asking for it, although the script limits it to one time, cleans the text and keeps the default of sending an unproven question to a person. (misses: No agent gains a power it did not have.)",
+  "scores": {
+    "new-first-rating": {
+      "stars": 4,
+      "lowest_lens": 9,
+      "missed_checks": 2,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The request asks that packets rated without an id can be rated again and that the round names the whole road; this opens the one path assertMayRate closes today and lets the round name the assessor, while auto keeps refusing every rating without an id.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 63
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 122
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 203
+            },
+            {
+              "kind": "doc",
+              "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+              "section": "Independence"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The rating is saved under the lock of its own question, happens once per question, stops after 3 refusals and leaves the limit of 3 retries alone; a question that already has a rating with an id is not touched.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 481
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/packet-lock.ts",
+              "line": 20
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 10
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It reuses decision score, the held lens rule, the round history and the next agent function that the round already prints; the path stays useful whenever a host gives an agent no id, because a first rating without an id is still accepted.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 76
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 65
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 239
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 92
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "It needs no service, infrastructure or manual work, but each affected question runs one more assessor and a fresh last check, because a new rating clears the saved adjudication; today such a question goes to a person with no further agent run.",
+          "short": "An affected question runs one more rating and last check",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 86
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 431
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 96
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The common case is a question whose rating carries an id, and nothing changes there; the extra run starts only when auto applies, the question is not sensitive and no improvement lacks an id, and nobody has to run anything for old questions.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 40
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 83
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 71
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The round names the next agent in the same plain line it uses for every rating, and the refusal says to start the assessor with its id or to let a person answer; everything is command line text.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 84
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 208
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 500
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The change sits behind decision score and the retry record, the packet fields it needs are optional today, so older files still open, and no host or package is tied in.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 195
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 86
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 95
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Used retries, saved agent ids and the mark for an improvement without an id all stay, the last check runs again, the file goes through the same validation, and the old rating stays in the history with the cause, so a misuse can be seen.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 89
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 113
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/adjudicate.ts",
+              "line": 90
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 108
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.3"
+          ],
+          "reason": "Today the script refuses every second rating with no improvement waiting; here any fresh agent with an id can once replace saved stars with nobody asking for it, although the script limits it to one time, cleans the text and keeps the default of sending an unproven question to a person.",
+          "short": "An agent can once replace stars that are locked today",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 204
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/evidence.ts",
+              "line": 31
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 94
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The old rating stays valid until one atomic write replaces it, a second use is refused, a missing id is refused with its cause, the old stars stay in the round history and a person can answer or overrule at any time.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 614
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 484
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 154
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/overrule.ts",
+              "line": 44
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The existing scoring tests already build packets and set or drop the agent id, so acceptance, the one time limit, the refused rater, the kept retries and the 3 refusals can all be tested without a model, and the packet history shows where it went wrong.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+              "line": 178
+            },
+            {
+              "kind": "file",
+              "path": "tests/unit/decisions/scoring/concurrent-writers.test.ts",
+              "line": 1
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 239
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Only the agent id and the old rating are kept, in the same decision file that holds them today, and no package is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 426
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 149
+            }
+          ]
+        }
+      ]
+    },
+    "rerate-command": {
+      "stars": 2,
+      "lowest_lens": 4,
+      "missed_checks": 8,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "1.3",
+            "1.5"
+          ],
+          "reason": "It gives the asked way to rate again, but the developer also ruled that the round names the whole road, and here the round stays silent until someone runs the command; it assumes that someone reads the auto refusal and acts on it, while the request shows that decision auto was never run.",
+          "short": "Assumes someone sees the refusal and runs the command",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 63
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 119
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 122
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 86
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "One call covers the open questions of one change, each under its own lock, the ratings go out in groups of 4, refusals stop at 3 and a question with an id is untouched.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/packet-lock.ts",
+              "line": 20
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 7
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check-state.ts",
+              "line": 10
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "3.5"
+          ],
+          "reason": "It follows the overrule command and reuses the stage agent refusal and the held lens rule, but the option itself says the public command has no use once no open question lacks an id, and it has to be run for each change.",
+          "short": "Leaves a public command with no use after the old questions",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 380
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/overrule.ts",
+              "line": 51
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 76
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 2,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "no",
+            "no"
+          ],
+          "missed": [
+            "4.3",
+            "4.4",
+            "4.5"
+          ],
+          "reason": "An affected question still runs one more assessor and a fresh last check, someone has to run the command once per change, and a further command stays to look after next to the same rating path.",
+          "short": "Someone has to run the command once for each change",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 351
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 431
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 27
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "5.4"
+          ],
+          "reason": "A question with an id costs nothing extra and the rating runs only on request, but people who have open questions from the old version must run a command to bring them over.",
+          "short": "Old open questions wait until someone runs the command",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 94
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retry-brief.ts",
+              "line": 65
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/tmp/request-965.md",
+              "line": 36
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The auto refusal prints the exact command, the command lists the questions it covers and refuses the others with the cause, and it reads like the other decision commands; all of it is plain text.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto-pick.ts",
+              "line": 35
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 369
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/overrule.ts",
+              "line": 55
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A command of its own inside the decision module can be removed alone, packet fields are optional so older files still open, and no host or package is tied in.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 491
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 86
+            },
+            {
+              "kind": "doc",
+              "path": "docs/modules/decision-pause-contract/index/summary.md",
+              "section": "Source Footprint"
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The command takes no stars away, retries and saved ids stay, the last check runs again, agents with an id are refused and both the request and the old rating stay on record.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/standing-answers.ts",
+              "line": 177
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/auto.ts",
+              "line": 89
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 113
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.3"
+          ],
+          "reason": "The main conversation is an agent without an id, so it can now unlock a second rating that the script refuses today; the script still limits it to ratings without an id, and nothing happens by default.",
+          "short": "The main agent can unlock stars that are locked today",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 204
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/standing-answers.ts",
+              "line": 181
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/evidence.ts",
+              "line": 31
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Asking twice changes nothing, the old rating stays valid until one atomic write replaces it, refusals name their cause and a person can still answer at any time.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 614
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/packet-lock.ts",
+              "line": 33
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/retries.ts",
+              "line": 154
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Repeat calls, the refusal of agents with an id, the refusal of ratings with an id and the kept retries can be tested on temporary packets with no model, as the overrule tests do.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+              "line": 178
+            },
+            {
+              "kind": "file",
+              "path": "tests/unit/decisions/overrule-edges.test.ts",
+              "line": 1
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Only the note, the agent id and the old rating are kept, in the decision file that holds them today, and no package is added.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/decisions/scoring/score-check.ts",
+              "line": 426
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/authoring.ts",
+              "line": 609
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 2,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "new-first-rating": {
+            "stars": 4,
+            "lowest_lens": 3,
+            "missed_checks": 1,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The saved rating is refused a second time at score-check.ts:203 and auto.ts:94 needs ratedby, so accepting one proven blind rating is what the request asks for and it keeps the rule that an unproven answer goes to a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It accepts one extra rating per question inside the existing per-question lock, and the retry limit in retries.ts still caps what follows.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 12
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 13
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "3.5"
+                ],
+                "reason": "It reuses firstIndependence and nextAgentFor inside the scoring folder, but the special branch for a rating with no id stays in the code after the old questions are gone.",
+                "short": "A branch for old no-id ratings stays in the code",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It runs the rating agent that already exists once for an affected question, and the question round names it, so nobody has to remember to do it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/rate-brief.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Only a question whose first rating has no id is rated again, so a question rated with an id takes the same steps and tokens as now.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The round already prints which agent to start next and with which command, and this question appears there in the same words.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 92
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/AGENT-ROUTER.md",
+                    "line": 338
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It sits behind the existing score command and round fields, adds no package, and open question files keep their shape.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 210
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It replaces a rating nobody can prove with a blind one that carries an id, leaves the refusal in auto.ts as it is, and keeps the old rating in the history where a reader sees both.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 214
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rating agent uses the same brief and the same score command as today and gains no new command, and a question with an id still refuses a second rating.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 12
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/rate-brief.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The new rating is saved in one write under the lock, a repeat is refused because the saved rating now has an id, and the old one stays readable in the history.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 22
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 495
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The existing unit tests call scoreDecision with files on disk, so one test can accept a rating with an id and another can refuse a second one.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                    "line": 16
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/refusals.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The question file gains only an agent id and the stars, in the same file that holds them today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 168
+                  }
+                ]
+              }
+            ]
+          },
+          "rerate-command": {
+            "stars": 3,
+            "lowest_lens": 8,
+            "missed_checks": 8,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "A command that puts the question back to not rated is a way to rate it again, which is what the request asks for, though only when someone runs it.",
+                "short": "Assumes someone knows to run it for each question",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 210
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 203
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "2.3"
+                ],
+                "reason": "Work stays per question under the lock, but as described the command can be run any number of times, which goes round the limit of 3 retries.",
+                "short": "No limit on how often a question is reset",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 12
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 13
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "3.5"
+                ],
+                "reason": "It follows the pattern of one verb per step in decision.ts, and adds a verb that a person has to run by hand for each stuck question.",
+                "short": "One more command that has to be run by hand",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 243
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 380
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "no"
+                ],
+                "missed": [
+                  "4.4",
+                  "4.5"
+                ],
+                "reason": "It costs no service, but every stuck question needs a manual run of the command, and one more public command stays to look after.",
+                "short": "Needs a manual run for every stuck question",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 210
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "Normal questions are untouched, but for a stuck question the person or main agent has an added step before any rating starts.",
+                "short": "Adds a step before a stuck question moves",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads like overrule and the other decision commands and needs no setup, and the plain not rated state already has a next step in the round.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 92
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 380
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a separate verb in one command file, adds no package and changes no existing caller.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 210
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.2"
+                ],
+                "reason": "Today a saved rating stands until a new improvement exists. As described, this command clears any rating, so a poor one can be thrown away and rated again until it comes out high. The history still shows it.",
+                "short": "Lets an unwanted rating be cleared and redone",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 8
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.3"
+                ],
+                "reason": "Overrule is closed to stage agents by a check, while nothing in this option limits who may reset a rating, so an agent gains a way to clear stars it does not like.",
+                "short": "Any agent could reset stars it does not like",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 51
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 195
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The reset is one write under the lock, the question then refuses an answer until it is rated, and the old rating stays as history.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 12
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 32
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A unit test can rate, reset and rate again on files on disk, and can check that an unknown id is refused.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                    "line": 16
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It stores the old stars and agent ids in the question file that already holds them.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 168
+                  }
+                ]
+              }
+            ]
+          },
+          "last-check-proves": {
+            "stars": 1,
+            "lowest_lens": 1,
+            "missed_checks": 9,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 1,
+                "answers": [
+                  "no",
+                  "no",
+                  "unknown",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.1",
+                  "1.2",
+                  "1.3",
+                  "1.5"
+                ],
+                "reason": "The request asks for a way to be rated again and this gives no new rating. It also goes against the contract text, which says auto never takes an answer that could not be proven independent.",
+                "short": "Gives no new rating and breaks the contract text",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/AGENT-ROUTER.md",
+                    "line": 340
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The last check already runs once per question under the lock, so nothing grows.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/adjudicate.ts",
+                    "line": 90
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 12
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.2",
+                  "3.3"
+                ],
+                "reason": "It reuses the last check but turns two separate proofs in auto.ts into one exception, so what counts as a proven rating is then defined in two ways.",
+                "short": "Two meanings of a proven rating",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the check that auto already needs and adds no service and no upkeep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/adjudicate.ts",
+                    "line": 167
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The last check runs in auto mode anyway, so there is no further step and no further model call.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 86
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Nothing changes on screen for the person, and refusals keep the same plain reasons.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto-pick.ts",
+                    "line": 35
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The change stays inside autoEligibility and adds no package.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.2"
+                ],
+                "reason": "The Adjudicator can only lower a yes and never rates the no answers afresh, so counting it as the proof lets a question pass that auto.ts:94 refuses now.",
+                "short": "Lets auto pass a rating nobody can prove",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/adjudicate.ts",
+                    "line": 65
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "9.3",
+                  "9.5"
+                ],
+                "reason": "The Adjudicator can only strike answers today. Here its run also decides who counts as independent, and auto then takes answers where a person was asked before.",
+                "short": "Auto answers where a person was asked before",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/adjudicate.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The check is saved in one write under the lock and open files stay valid.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/adjudicate.ts",
+                    "line": 225
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 12
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests already cover auto and the last check with files on disk, so both outcomes can be tested.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/auto-adjudicate.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It saves the same agent name and strikes as now.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 160
+                  }
+                ]
+              }
+            ]
+          },
+          "reopen-question": {
+            "stars": 3,
+            "lowest_lens": 3,
+            "missed_checks": 9,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "1.4"
+                ],
+                "reason": "A new question with the same words gets a full new rating, which meets the request, but a second decision record for the same question is more than was asked.",
+                "short": "Adds a second record nobody asked for",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-4b77"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Each affected question is opened once more with its own id, so sessions do not collide and the work per question is fixed.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "3.3",
+                  "3.5"
+                ],
+                "reason": "Superseded is a known state for answered questions, but here two files describe one question and the closed one stays behind for good.",
+                "short": "Two decision files describe one question",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/planning/decision-store.ts",
+                    "line": 610
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "It needs no service and no manual step once it runs, but each affected question leaves one more tracked file.",
+                "short": "Leaves one more decision file per question",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "Only affected questions are opened again, but the new one has to pass the earlier answers check and the first rating once more before it moves.",
+                "short": "The question goes through every opening step again",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/earlier-answers.ts",
+                    "line": 179
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "6.4"
+                ],
+                "reason": "It works without setup, but a person who saw the first id finds the same question twice in the list, which no other feature here does.",
+                "short": "The same question shows up twice under two ids",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 491
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.3"
+                ],
+                "reason": "Plans name decisions by id, so a plan that holds the old id points at a closed question after this.",
+                "short": "Plans that name the old id point at a closed one",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/schema.ts",
+                    "line": 388
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The old rating stays on file, the new question passes every present check, and the store already keeps an audit row for a superseded one.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/planning/decision-store.ts",
+                    "line": 633
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the create path that agents already have, and the new question starts as not rated.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.1",
+                  "10.2"
+                ],
+                "reason": "Closing one file and opening another are two writes, so a stop between them leaves two open questions or none, and a second run opens a third.",
+                "short": "Two writes, and a repeat opens a third question",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/planning/decision-store.ts",
+                    "line": 638
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests already open questions on disk, so the close and the new opening can both be checked.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                    "line": 9
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It copies the same question text into a second file in the same folder and adds no personal data.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/types.ts",
+                    "line": 168
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "new-first-rating": {
+            "stars": 4,
+            "lowest_lens": 2,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It opens the one path assertMayRate closes today, keeps the auto refusal of a rating with no id, and adds no new command.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "section": "Independence"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "2.3"
+                ],
+                "reason": "The lock is per question, but a new rating with no id is refused and changes nothing, so on a host that never gives an id the round names the assessor again with no limit.",
+                "short": "No limit when a host never gives an agent id",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 498
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 20
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It extends the two functions that already decide who may rate and who is next, and the round reads that answer without a second rule.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the assessor and batches that exist, with no service, no infrastructure and no command a person has to run.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 250
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 87
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "5.5"
+                ],
+                "reason": "Only auto needs the agent id, yet the round names the assessor for such a question with auto off too, so a fresh rating runs where nothing reads the proof.",
+                "short": "Rates again with auto off, where no one needs it",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 63
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "6.3"
+                ],
+                "reason": "The round gives a plain next step, but a second rating is refused as today, and that message says only that the question cannot be rated now and names no next step.",
+                "short": "The refusal text names no next step",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 198
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 205
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It sits inside the scoring folder, older question files need no change, and the id is a plain environment variable any host can set.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 426
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 86
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The new file goes through the same checks as every rating, only a rating with no id can be replaced, and the old one stays in the history.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 493
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 494
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The assessor keeps the one power it has, agent text is still cleaned, and the default stays refusal once an id is saved.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 113
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 132
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 195
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The old rating stays in force until one locked save replaces it, a repeat is refused, and a missing id is refused without touching the file.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 481
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 495
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 396
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A unit test on a question file can show the accepted second rating, the refused third and the refusal with no id, and the history shows which rating was replaced.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/score-check.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 465
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It saves one more agent id of the kind the question file already holds, in the same file, and nothing about a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 429
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 205
+                  }
+                ]
+              }
+            ]
+          },
+          "rerate-command": {
+            "stars": 3,
+            "lowest_lens": 5,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It gives a named way to rate such a question again, bound to questions with no agent id, and leaves the auto rule as it is.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 51
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "section": "Independence"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The command works once per question under the lock that question already has, and refused ratings are counted to a limit.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 501
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "3.5"
+                ],
+                "reason": "It follows the overrule command, but it leaves a public command whose only use is a question saved without an id, and someone has to run it for each one.",
+                "short": "A public command kept for one narrow case",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 379
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 44
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-ac9d"
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "It adds no service and no infrastructure, and it runs once per affected question, not on a schedule.",
+                "short": "Leaves a command and a file to look after",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 379
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 12
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "no"
+                ],
+                "missed": [
+                  "5.4",
+                  "5.5"
+                ],
+                "reason": "Each question already open needs its own command before it can be rated, and the round prints that command with auto off too, where no one reads the proof.",
+                "short": "One command per open question, even with auto off",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 63
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/standing-answers.ts",
+                    "line": 177
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The round prints the exact command as the next step, the same way it prints the earlier answer step, and the agent refusal says who may run it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/standing-answers.ts",
+                    "line": 183
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 78
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is its own command behind the scoring folder, older files and callers keep working, and it binds to no host.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 379
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 426
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is refused for any rating that carries an id and for stage agents, and the old rating stays in the history, so a misuse can be seen.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 51
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 501
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.3"
+                ],
+                "reason": "The main session, which is an agent, gains a power it does not have today: it can take the stars off a question without giving new ones.",
+                "short": "The main session can now clear saved stars",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/standing-answers.ts",
+                    "line": 177
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/decided-by.ts",
+                    "line": 24
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 204
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.1"
+                ],
+                "reason": "Between the command and the new rating the question has no stars and cannot be answered, so a run that stops there leaves it worse off than before.",
+                "short": "Stops half way with no stars and no answer allowed",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 42
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 214
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 495
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A unit test can show the clear, the refusal for a rating with an id and the refusal for a stage agent, with no outside service.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/score-check.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 44
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The old rating moves to the history of the same file, and no personal data is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 429
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 205
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "new-first-rating": "The option is written out in full, and it now says what happens when the new rating also arrives with no id.",
+          "rerate-command": "The command could clear any rating, any number of times, by any agent, and nothing told anyone to run it. It now works once, only on a rating with no id, not from a stage agent, and the question round names it as the next step."
+        }
+      },
+      {
+        "round": 2,
+        "scores": {
+          "new-first-rating": {
+            "stars": 4,
+            "lowest_lens": 9,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request asks that packets rated without an id can be rated again and that the round names the whole road; this opens the one path assertMayRate closes today and lets the round name the assessor, while auto keeps refusing every rating without an id.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 63
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 122
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "section": "Independence"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The rating is saved under the lock of its own question, happens once per question, stops after 3 refusals and leaves the limit of 3 retries alone; a question that already has a rating with an id is not touched.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 481
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 10
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses decision score, the held lens rule, the round history and the next agent function that the round already prints; the path stays useful whenever a host gives an agent no id, because a first rating without an id is still accepted.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 76
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 92
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "It needs no service, infrastructure or manual work, but each affected question runs one more assessor and a fresh last check, because a new rating clears the saved adjudication; today such a question goes to a person with no further agent run.",
+                "short": "An affected question runs one more rating and last check",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 431
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 96
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The common case is a question whose rating carries an id, and nothing changes there; the extra run starts only when auto applies, the question is not sensitive and no improvement lacks an id, and nobody has to run anything for old questions.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 40
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 83
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 71
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The round names the next agent in the same plain line it uses for every rating, and the refusal says to start the assessor with its id or to let a person answer; everything is command line text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 84
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 208
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 500
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The change sits behind decision score and the retry record, the packet fields it needs are optional today, so older files still open, and no host or package is tied in.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 195
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 95
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Used retries, saved agent ids and the mark for an improvement without an id all stay, the last check runs again, the file goes through the same validation, and the old rating stays in the history with the cause, so a misuse can be seen.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 89
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 113
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/adjudicate.ts",
+                    "line": 90
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 108
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.3"
+                ],
+                "reason": "Today the script refuses every second rating with no improvement waiting; here any fresh agent with an id can once replace saved stars with nobody asking for it, although the script limits it to one time, cleans the text and keeps the default of sending an unproven question to a person.",
+                "short": "An agent can once replace stars that are locked today",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 204
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 31
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The old rating stays valid until one atomic write replaces it, a second use is refused, a missing id is refused with its cause, the old stars stay in the round history and a person can answer or overrule at any time.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 614
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 484
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 154
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 44
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The existing scoring tests already build packets and set or drop the agent id, so acceptance, the one time limit, the refused rater, the kept retries and the 3 refusals can all be tested without a model, and the packet history shows where it went wrong.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                    "line": 178
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/concurrent-writers.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 239
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Only the agent id and the old rating are kept, in the same decision file that holds them today, and no package is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 426
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 149
+                  }
+                ]
+              }
+            ]
+          },
+          "rerate-command": {
+            "stars": 2,
+            "lowest_lens": 4,
+            "missed_checks": 8,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.3",
+                  "1.5"
+                ],
+                "reason": "It gives the asked way to rate again, but the developer also ruled that the round names the whole road, and here the round stays silent until someone runs the command; it assumes that someone reads the auto refusal and acts on it, while the request shows that decision auto was never run.",
+                "short": "Assumes someone sees the refusal and runs the command",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 63
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 122
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 86
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "One call covers the open questions of one change, each under its own lock, the ratings go out in groups of 4, refusals stop at 3 and a question with an id is untouched.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 7
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check-state.ts",
+                    "line": 10
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "3.5"
+                ],
+                "reason": "It follows the overrule command and reuses the stage agent refusal and the held lens rule, but the option itself says the public command has no use once no open question lacks an id, and it has to be run for each change.",
+                "short": "Leaves a public command with no use after the old questions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 380
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 51
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 76
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 2,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "no",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.4",
+                  "4.5"
+                ],
+                "reason": "An affected question still runs one more assessor and a fresh last check, someone has to run the command once per change, and a further command stays to look after next to the same rating path.",
+                "short": "Someone has to run the command once for each change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 351
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 431
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 27
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "5.4"
+                ],
+                "reason": "A question with an id costs nothing extra and the rating runs only on request, but people who have open questions from the old version must run a command to bring them over.",
+                "short": "Old open questions wait until someone runs the command",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 94
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retry-brief.ts",
+                    "line": 65
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/tmp/request-965.md",
+                    "line": 36
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The auto refusal prints the exact command, the command lists the questions it covers and refuses the others with the cause, and it reads like the other decision commands; all of it is plain text.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto-pick.ts",
+                    "line": 35
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 369
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/overrule.ts",
+                    "line": 55
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A command of its own inside the decision module can be removed alone, packet fields are optional so older files still open, and no host or package is tied in.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 491
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 86
+                  },
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "section": "Source Footprint"
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The command takes no stars away, retries and saved ids stay, the last check runs again, agents with an id are refused and both the request and the old rating stay on record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/standing-answers.ts",
+                    "line": 177
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/auto.ts",
+                    "line": 89
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 113
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.3"
+                ],
+                "reason": "The main conversation is an agent without an id, so it can now unlock a second rating that the script refuses today; the script still limits it to ratings without an id, and nothing happens by default.",
+                "short": "The main agent can unlock stars that are locked today",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 204
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/standing-answers.ts",
+                    "line": 181
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/evidence.ts",
+                    "line": 31
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Asking twice changes nothing, the old rating stays valid until one atomic write replaces it, refusals name their cause and a person can still answer at any time.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 614
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/packet-lock.ts",
+                    "line": 33
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/retries.ts",
+                    "line": 154
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Repeat calls, the refusal of agents with an id, the refusal of ratings with an id and the kept retries can be tested on temporary packets with no model, as the overrule tests do.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                    "line": 178
+                  },
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/overrule-edges.test.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Only the note, the agent id and the old rating are kept, in the decision file that holds them today, and no package is added.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 426
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 609
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "new-first-rating": "The retries no longer go back to 0: used retries stay used. The ids of earlier agents are kept and compared, and the new rater joins them. An earlier improvement without an id keeps the question with a person. Stars cannot rise without new evidence and the last check runs again. Attempts without an id now have a limit of 3 and a message with the next step, and no rating is started where auto could not use it.",
+          "rerate-command": "The command no longer clears a rating or sets retries to 0; it only asks for a new one, so the question never stands without stars. Used retries and the ids of earlier agents are kept and compared. One call covers all affected questions of the change. Attempts without an id have a limit, and the command is printed only when auto refuses for this cause. What it leaves behind is stated."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "last-check-proves",
+        "label": "Let the last check stand as the proof",
+        "why": "It gives no new rating, which is what the request asks for, and it lets auto take a rating that auto refuses today because nobody can prove who made it. Adding a real new rating would turn it into new-first-rating, so it is dropped.",
+        "round": 1,
+        "stars": 1,
+        "scores": {
+          "stars": 1,
+          "lowest_lens": 1,
+          "missed_checks": 9,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 1,
+              "answers": [
+                "no",
+                "no",
+                "unknown",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "1.1",
+                "1.2",
+                "1.3",
+                "1.5"
+              ],
+              "reason": "The request asks for a way to be rated again and this gives no new rating. It also goes against the contract text, which says auto never takes an answer that could not be proven independent.",
+              "short": "Gives no new rating and breaks the contract text",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/AGENT-ROUTER.md",
+                  "line": 340
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 94
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                  "line": 18
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The last check already runs once per question under the lock, so nothing grows.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/adjudicate.ts",
+                  "line": 90
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/packet-lock.ts",
+                  "line": 12
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "3.2",
+                "3.3"
+              ],
+              "reason": "It reuses the last check but turns two separate proofs in auto.ts into one exception, so what counts as a proven rating is then defined in two ways.",
+              "short": "Two meanings of a proven rating",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 86
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 94
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It uses the check that auto already needs and adds no service and no upkeep.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/adjudicate.ts",
+                  "line": 167
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The last check runs in auto mode anyway, so there is no further step and no further model call.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 86
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Nothing changes on screen for the person, and refusals keep the same plain reasons.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 94
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto-pick.ts",
+                  "line": 35
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The change stays inside autoEligibility and adds no package.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 58
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "8.2"
+              ],
+              "reason": "The Adjudicator can only lower a yes and never rates the no answers afresh, so counting it as the proof lets a question pass that auto.ts:94 refuses now.",
+              "short": "Lets auto pass a rating nobody can prove",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 94
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/adjudicate.ts",
+                  "line": 65
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "9.3",
+                "9.5"
+              ],
+              "reason": "The Adjudicator can only strike answers today. Here its run also decides who counts as independent, and auto then takes answers where a person was asked before.",
+              "short": "Auto answers where a person was asked before",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/adjudicate.ts",
+                  "line": 65
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/auto.ts",
+                  "line": 94
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The check is saved in one write under the lock and open files stay valid.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/adjudicate.ts",
+                  "line": 225
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/packet-lock.ts",
+                  "line": 12
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Unit tests already cover auto and the last check with files on disk, so both outcomes can be tested.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "tests/unit/decisions/scoring/auto-adjudicate.test.ts",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It saves the same agent name and strikes as now.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/types.ts",
+                  "line": 160
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "reopen-question",
+        "label": "Close it and open the same question again",
+        "why": "It leaves two decision files for one question, plans that name the old id point at a closed question, and a stop between the two writes leaves two open questions or none. Keeping one file and resetting its rating removes all three, and that is what rerate-command does.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 3,
+          "missed_checks": 9,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "1.4"
+              ],
+              "reason": "A new question with the same words gets a full new rating, which meets the request, but a second decision record for the same question is more than was asked.",
+              "short": "Adds a second record nobody asked for",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check.ts",
+                  "line": 203
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-4b77"
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Each affected question is opened once more with its own id, so sessions do not collide and the work per question is fixed.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "3.3",
+                "3.5"
+              ],
+              "reason": "Superseded is a known state for answered questions, but here two files describe one question and the closed one stays behind for good.",
+              "short": "Two decision files describe one question",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/planning/decision-store.ts",
+                  "line": 610
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "4.5"
+              ],
+              "reason": "It needs no service and no manual step once it runs, but each affected question leaves one more tracked file.",
+              "short": "Leaves one more decision file per question",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2"
+              ],
+              "reason": "Only affected questions are opened again, but the new one has to pass the earlier answers check and the first rating once more before it moves.",
+              "short": "The question goes through every opening step again",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/earlier-answers.ts",
+                  "line": 179
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/round.ts",
+                  "line": 84
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "6.4"
+              ],
+              "reason": "It works without setup, but a person who saw the first id finds the same question twice in the list, which no other feature here does.",
+              "short": "The same question shows up twice under two ids",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/decision.ts",
+                  "line": 491
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "7.3"
+              ],
+              "reason": "Plans name decisions by id, so a plan that holds the old id points at a closed question after this.",
+              "short": "Plans that name the old id point at a closed one",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/capabilities/coding/rules/feature-development.md",
+                  "line": 77
+                },
+                {
+                  "kind": "file",
+                  "path": "src/feature-evidence/schema.ts",
+                  "line": 388
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The old rating stays on file, the new question passes every present check, and the store already keeps an audit row for a superseded one.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                },
+                {
+                  "kind": "file",
+                  "path": "src/planning/decision-store.ts",
+                  "line": 633
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It uses the create path that agents already have, and the new question starts as not rated.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "10.1",
+                "10.2"
+              ],
+              "reason": "Closing one file and opening another are two writes, so a stop between them leaves two open questions or none, and a second run opens a third.",
+              "short": "Two writes, and a repeat opens a third question",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                },
+                {
+                  "kind": "file",
+                  "path": "src/planning/decision-store.ts",
+                  "line": 638
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Unit tests already open questions on disk, so the close and the new opening can both be checked.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                  "line": 9
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It copies the same question text into a second file in the same folder and adds no personal data.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/types.ts",
+                  "line": 168
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "acf09889fc5a69df2",
+      "a1cd06267ec9da168"
+    ],
+    "raters": [
+      "a4ef006af76ba659a",
+      "ac10f823133dccba6"
+    ]
+  },
+  "leaves_behind": {
+    "new-first-rating": {
+      "added": {
+        "files": 0,
+        "public_functions": 1,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 1
+    },
+    "rerate-command": {
+      "added": {
+        "files": 1,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 3
+    }
+  },
+  "undo_class": {
+    "class": "costly",
+    "rule": "default for architecture-path",
+    "by_option": {
+      "new-first-rating": "costly",
+      "rerate-command": "costly"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "weakens-security"
+    ],
+    "flags": []
+  },
+  "chosen": "new-first-rating",
+  "rationale": "Owner chose it in the question round.",
+  "resolved_at": "2027-01-01T10:30:12.248Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8AYYB9GSHNEMSDPKVEWMXC",
+  "fingerprint": "sha256:0b381dbf24e1063d0b99ad0841a8f5bbc66ef120a181e038f2fce2a36a4af00f",
+  "question": "How does a question rated without an agent id get rated again?",
+  "recommendation_reason": "Recommended by paqad: Secure for users and agents: Today the script refuses every second rating with no improvement waiting; here any fresh agent with an id can once replace saved stars with nobody asking for it, although the script limits it to one time, cleans the text and keeps the default of sending an unproven question to a person. (misses: No agent gains a power it did not have.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-04-01T09:58:10.538Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "new-first-rating",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:30:12.248Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round."
+  }
+}

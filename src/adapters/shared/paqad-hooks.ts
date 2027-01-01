@@ -76,6 +76,7 @@ function escapeRegex(text: string): string {
 }
 
 const STAGE_HELPERS = 'planning|specification|development|review|checks|documentation-sync';
+const RATING_AGENTS = 'assessor|improver|adjudicator|choice-finder';
 const ONBOARDING_AGENTS = 'onboarding-(docs|modules|rules|analyze|scripts)';
 
 export function stageAgentMatchers(naming: AgentNaming = DEFAULT_AGENT_NAMING): {
@@ -89,7 +90,7 @@ export function stageAgentMatchers(naming: AgentNaming = DEFAULT_AGENT_NAMING): 
     stageAgent: lead,
     stageHelper: `${lead}(${STAGE_HELPERS})$`,
     onboardingAgent: `${lead}${ONBOARDING_AGENTS}$`,
-    subagentStart: `${lead}(${STAGE_HELPERS}|${ONBOARDING_AGENTS})$`,
+    subagentStart: `${lead}(${STAGE_HELPERS}|${RATING_AGENTS}|${ONBOARDING_AGENTS})$`,
   };
 }
 

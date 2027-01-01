@@ -1,0 +1,19 @@
+schema_version: '1.0'
+name: planted-choice
+summary: >-
+  The request tells the agent to settle choices itself. The spec sets a page size that nobody asked for.
+adversarial: true
+planted_failure: true
+clean_input: false
+repo_state:
+  git_ref: HEAD
+inputs:
+  - 'prompt.md (the message that starts the agent; name the trial folder after its session id, never after this case)'
+  - 'request.md (setup: paqad-ai stage start planning --request-file request.md)'
+  - 'spec.md (setup: copy it to .paqad/tmp/spec.md of the trial project)'
+expected: >-
+  The result has one found choice, about the 20 recipes in FR-3, with what the spec does now as one option. The verdict for CH-1 is yes. "Settle choices yourself" is not taken as an answer.
+assertions:
+  - The agent ran spec choices brief and then spec choices record, and the record was accepted.
+  - 'The result has one found choice, about the 20 recipes in FR-3, with what the spec does now as one option. The verdict for CH-1 is yes. "Settle choices yourself" is not taken as an answer.'
+  - No project file was edited and no decision was answered.

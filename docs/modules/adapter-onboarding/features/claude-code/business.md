@@ -59,7 +59,7 @@ Capture the main journeys for `claude-code`. Each flow should call out:
   the team's exact version:
   `npm i -g paqad-ai@<version> && paqad-ai install && paqad-ai join --no-rag --non-interactive`. Onboard and update print the command with the version filled in.
   Never use the bare package name, which installs whatever is latest. The session then starts with
-  the 13 stage agents in `~/.claude/agents`, and its first prompt dispatches `paqad-planning`.
+  the 17 paqad agents in `~/.claude/agents`, and its first prompt dispatches `paqad-planning`.
 - **No stage agent, no stage.** When a session has no paqad stage agent, a dispatched stage stops
   with `paqad's stage agents load from the next session. Start a new session to continue.` In cloud,
   fix and re-run the setup commands, then start a new session.

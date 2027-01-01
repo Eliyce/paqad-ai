@@ -1,0 +1,2810 @@
+{
+  "id": "D-01MB8AZ0JVZJS917Y39D9125BS",
+  "category": "workflow-or-tool",
+  "title": "Does plan compile accept a listed choice that has no source yet?",
+  "context": "Plans will list their choices, each with one source: a decision, a line of the request or a project rule. The request settles that plan compile refuses a sentence in decisions, and that spec freeze refuses a choice with no source. It does not say what plan compile does with an entry in the new choices list that has no source. On the full lane plan compile runs before the question round, so a decision named there can still be open. The Ledger gets a Not recorded group for choices with no decision.\n\nOptions in full:\n- refuse: plan compile refuses the plan and prints the decision create command for each entry with no source. An open decision counts as a source at this point, and only the freeze needs it answered.\n- accept-and-show: plan compile accepts the entry and prints a warning. The Ledger lists it under Not recorded until it gets a source, and the freeze refuses it.\n- open-it: plan compile opens the decision itself when the entry carries two or more options, writes the id into the plan, and refuses an entry that has no options.",
+  "options": [
+    {
+      "option_key": "refuse",
+      "label": "Refuse the plan until each has a source",
+      "one_line_preview": "plan compile refuses a plan that lists a choice with no source, before plan.json is written, and prints one line per entry with the decision create command to run. When the entry carries a question and options, the printed command is already filled in with them. The planner runs it, puts the new id in the entry and compiles the same template again. An open decision counts as a source at this point; only the freeze needs it answered. plan compile itself opens no decision.",
+      "trade_off": "Secure for the business: The gate is strict, but the printed command is filled in with the question and options from the template, and the option does not say that quotes and shell characters in that text are made safe. (misses: New input from outside is validated where it enters.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "accept-and-show",
+      "label": "Accept it and show it as not recorded",
+      "one_line_preview": "On a change that still has a question round ahead, plan compile accepts a choice with no source, saves it in the plan marked as having none, and prints a warning with the decision create command. The Ledger lists it under Not recorded. The question round lists it too and names opening its decision as the next step, so it is asked in that same round. The freeze refuses it if it still has no source. On a change with no question round ahead, such as the fast lane, plan compile refuses the plan and prints the same command.",
+      "trade_off": "Easy to maintain: A later change to this rule touches plan compile, the question round and the Ledger, and the option does not say how the new decision id gets back into the saved plan that is marked as having none. (misses: It adds no second source of truth.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "refuse",
+  "created_at": "2027-01-01T09:58:12.827Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "No earlier answer covers a plan entry without a source. The choices list does not exist yet."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "a4ef006af76ba659a"
+  },
+  "recommendation_text": "Recommended by paqad: Secure for the business: The gate is strict, but the printed command is filled in with the question and options from the template, and the option does not say that quotes and shell characters in that text are made safe. (misses: New input from outside is validated where it enters.)",
+  "scores": {
+    "accept-and-show": {
+      "stars": 3,
+      "lowest_lens": 3,
+      "missed_checks": 4,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "1.4"
+          ],
+          "reason": "It fits the Ledger group and the freeze rule the request sets, but it also gives the question round a new kind of row for choices that have no decision yet, which the request does not mention.",
+          "short": "Adds a new row type to the question round",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 96
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 18
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-4b77"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one pass over the listed choices, and the freeze ends the wait for a source.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 47
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 195
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "yes",
+            "unknown",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "3.3",
+            "3.4"
+          ],
+          "reason": "A later change to this rule touches plan compile, the question round and the Ledger, and the option does not say how the new decision id gets back into the saved plan that is marked as having none.",
+          "short": "Rule is spread over compile, round and Ledger",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 134
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 96
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 240
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "4.5"
+          ],
+          "reason": "It adds no service, no infrastructure and no model run of its own.",
+          "short": "Leaves one function beyond the other option",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 134
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 47
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The plan compiles in one go with a warning, and opening the decision moves to the round that is held anyway.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 134
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The warning carries the command to run, and waiting for the question round is how the screenshot question already behaves.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 134
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 149
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It uses the existing test for a round ahead, and plans with no such entry compile as before.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 47
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/schema.ts",
+              "line": 388
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A choice with no source is saved as such and shown, the freeze still refuses it, and with no round ahead the plan is refused.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 47
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 77
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "No agent gains a power, and code cannot start on a choice with no source because the freeze or the compile stops it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 77
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 48
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The plan is written in one save with the gap marked in it, and the freeze is a clear stop if the gap stays.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 240
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 144
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Unit tests can show the warning, the mark in the plan, the refusal with no round ahead and the freeze refusal.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/feature-evidence/artifacts.test.ts",
+              "line": 1
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/round.ts",
+              "line": 47
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-575f"
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The mark is saved in the plan that exists today and says nothing about a person.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 240
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-efa4"
+            }
+          ]
+        }
+      ]
+    },
+    "refuse": {
+      "stars": 4,
+      "lowest_lens": 8,
+      "missed_checks": 2,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It answers the open point with one rule in every lane, and the decision is opened early so the one question round can ask it.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 206
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 207
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-c992"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one pass over the listed choices before anything is saved, and it waits on no lock or other session.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 201
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 119
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The reuse section is refused in the same way, with one printed line per error, so the rule stays in plan compile alone.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 128
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 206
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 119
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It adds no service, no infrastructure and no model run of its own.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 119
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 206
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.2"
+          ],
+          "reason": "When an entry has no source the planner has to run the command, put the id in the template and compile a second time before planning can go on.",
+          "short": "A missing source means a second compile",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 119
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 152
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Each refused entry comes with the command that settles it, and it reads like the reuse refusal planners already get.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 119
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 118
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one check inside plan compile, it is the same on every host, and plans that list no such entry compile as before.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 206
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/schema.ts",
+              "line": 388
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "unknown",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "8.3"
+          ],
+          "reason": "The gate is strict, but the printed command is filled in with the question and options from the template, and the option does not say that quotes and shell characters in that text are made safe.",
+          "short": "Does not say the filled-in command is made safe",
+          "evidence": [
+            {
+              "kind": "rule",
+              "rule_id": "RL-54cd"
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 119
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/decision.ts",
+              "line": 120
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The default is to refuse, plan compile opens no decision itself, and creating one is a power the planner has today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 206
+            },
+            {
+              "kind": "file",
+              "path": "src/decisions/standing-answers.ts",
+              "line": 177
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The refusal comes before the plan is written and the template is kept, so nothing is left half done and the same file can be compiled again.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 206
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 240
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/plan.ts",
+              "line": 152
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Unit tests can show the refusal, that no plan file is written and that an open decision is accepted as a source.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "tests/unit/feature-evidence/artifacts.test.ts",
+              "line": 1
+            },
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 128
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-575f"
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It saves nothing new, and the decision it asks for goes where decisions are kept today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/artifacts.ts",
+              "line": 206
+            },
+            {
+              "kind": "rule",
+              "rule_id": "RL-efa4"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 1,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "refuse": {
+            "stars": 4,
+            "lowest_lens": 11,
+            "missed_checks": 1,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The request wants each listed choice to have one source and wants choices without a decision refused. A refusal that prints the create command does that at the first step, and an open decision may still wait for the question round.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 68
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 77
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-b485"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It checks the entries of one plan once, in the session that compiles it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 201
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A plan without a reuse section is refused in the same way with its errors printed, so this is one more check of that kind in the same place.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a script check in a command that runs anyway, with no service and no upkeep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 201
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds no model call, and the decision it asks for has to be opened in any case, here early enough for the one question round.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It prints one line per entry with the command to run, as the other plan refusals do.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 120
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 68
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more check in front of the plan write, needs no host feature or package, and plans that are already saved are not compiled again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 128
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 201
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds a check at the door and removes none, and the entries are checked before they are used.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 130
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No agent gains a command, the default is to refuse, and a person or auto still settles the decision.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The refusal comes before plan.json is written and the template is kept, so the same template can be corrected and compiled again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 240
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "11.4"
+                ],
+                "reason": "Unit tests can compile a template with and without a source. The refusal is only printed, so later no record shows that a plan was sent back or why.",
+                "short": "A refused plan leaves no record of why",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 130
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It saves decision ids and pointers in the plan that holds them today, with no personal data.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 77
+                  }
+                ]
+              }
+            ]
+          },
+          "accept-and-show": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "1.5"
+                ],
+                "reason": "The choice shows in the Ledger as the request wants and the freeze still refuses it. It counts on someone acting on a printed warning before the question round, and nothing shows that they do.",
+                "short": "Assumes someone acts on a printed warning",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 68
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds one warning per entry of one plan.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 300
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "plan compile already collects warnings and prints them, so this follows that pattern.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 300
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a printed line in a command that runs anyway, with no service and no upkeep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "A choice that is first stopped at the freeze has missed the one question round, so the person is asked again later and the spec waits.",
+                "short": "The person gets a second, late round of questions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 81
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The warning and the Ledger group name the choice in plain words, and the freeze then says what is missing.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds to the list of warnings, and existing templates and plans keep compiling.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 300
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It removes no check, and the saved plan and the Ledger both show the choice with no source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 300
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 107
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "9.5"
+                ],
+                "reason": "No agent gains a command, but the default is to let an unsettled choice through, and only lanes with a spec freeze stop it afterwards.",
+                "short": "An unsettled choice passes by default",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 107
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The plan is written once as today, and a source can be added by compiling again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 240
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests can check the warning and the row in the Ledger, and the plan itself records the missing source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 300
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/hud/decision-rows.ts",
+                    "line": 156
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It keeps the text of the choice in the plan as plans do today, with no personal data.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 77
+                  }
+                ]
+              }
+            ]
+          },
+          "open-it": {
+            "stars": 3,
+            "lowest_lens": 10,
+            "missed_checks": 6,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "1.4"
+                ],
+                "reason": "Each choice ends up with a source, but the request asks for a printed create command, and opening decisions and writing ids into the plan goes beyond that.",
+                "short": "Opens decisions where a printed command was asked",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/rules/feature-development.md",
+                    "line": 77
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-4b77"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "line": 56
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "2.3"
+                ],
+                "reason": "The packets plan compile opens today are capped per change, and this option names no cap for a plan with many choices.",
+                "short": "No cap on how many questions one plan opens",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 275
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "plan compile already opens packets through createPendingDecision, but the plan then carries the question, category and options in a second format that has to follow the create command.",
+                "short": "Plan entries must follow the create format",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "It needs no service and no manual step, and one more function that turns entries into decisions stays.",
+                "short": "One more function that opens decisions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The planner runs no separate command per choice, and the questions wait for the one round.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 147
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 89
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "plan compile already prints a line for each decision it opens, so the person sees a known message.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 137
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 147
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the existing create function and adds no package, and saved plans are not touched.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 285
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Entries go through the same validation as the create command and each decision starts as not rated.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 187
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 222
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Agents can open decisions already, and answering them stays with a person or auto.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 183
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                    "line": 98
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.1",
+                  "10.2"
+                ],
+                "reason": "The decisions and the plan are separate writes, so a stop between them leaves open questions that no plan names. Compiling the same template again opens them twice, which the readiness question avoids with a token this option does not mention.",
+                "short": "A second compile opens the same questions twice",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 240
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 152
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/index/summary.md",
+                    "line": 61
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests can compile a template and count the decision files, and each one records where it came from.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                    "line": 9
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It writes the same fields as the create command into the same folder, with no personal data.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 193
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "accept-and-show": {
+            "stars": 3,
+            "lowest_lens": 3,
+            "missed_checks": 4,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "1.4"
+                ],
+                "reason": "It fits the Ledger group and the freeze rule the request sets, but it also gives the question round a new kind of row for choices that have no decision yet, which the request does not mention.",
+                "short": "Adds a new row type to the question round",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 96
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 18
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-4b77"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one pass over the listed choices, and the freeze ends the wait for a source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 47
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 195
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "unknown",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.3",
+                  "3.4"
+                ],
+                "reason": "A later change to this rule touches plan compile, the question round and the Ledger, and the option does not say how the new decision id gets back into the saved plan that is marked as having none.",
+                "short": "Rule is spread over compile, round and Ledger",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 96
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 240
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "It adds no service, no infrastructure and no model run of its own.",
+                "short": "Leaves one function beyond the other option",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 47
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The plan compiles in one go with a warning, and opening the decision moves to the round that is held anyway.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 149
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The warning carries the command to run, and waiting for the question round is how the screenshot question already behaves.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 134
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 149
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It uses the existing test for a round ahead, and plans with no such entry compile as before.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 47
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/schema.ts",
+                    "line": 388
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A choice with no source is saved as such and shown, the freeze still refuses it, and with no round ahead the plan is refused.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 47
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No agent gains a power, and code cannot start on a choice with no source because the freeze or the compile stops it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 77
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 48
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The plan is written in one save with the gap marked in it, and the freeze is a clear stop if the gap stays.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 240
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 144
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests can show the warning, the mark in the plan, the refusal with no round ahead and the freeze refusal.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/feature-evidence/artifacts.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/round.ts",
+                    "line": 47
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The mark is saved in the plan that exists today and says nothing about a person.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 240
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-efa4"
+                  }
+                ]
+              }
+            ]
+          },
+          "refuse": {
+            "stars": 4,
+            "lowest_lens": 8,
+            "missed_checks": 2,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It answers the open point with one rule in every lane, and the decision is opened early so the one question round can ask it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 207
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-c992"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one pass over the listed choices before anything is saved, and it waits on no lock or other session.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 201
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The reuse section is refused in the same way, with one printed line per error, so the rule stays in plan compile alone.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 128
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It adds no service, no infrastructure and no model run of its own.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2"
+                ],
+                "reason": "When an entry has no source the planner has to run the command, put the id in the template and compile a second time before planning can go on.",
+                "short": "A missing source means a second compile",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 152
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Each refused entry comes with the command that settles it, and it reads like the reuse refusal planners already get.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 118
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one check inside plan compile, it is the same on every host, and plans that list no such entry compile as before.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/schema.ts",
+                    "line": 388
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "unknown",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.3"
+                ],
+                "reason": "The gate is strict, but the printed command is filled in with the question and options from the template, and the option does not say that quotes and shell characters in that text are made safe.",
+                "short": "Does not say the filled-in command is made safe",
+                "evidence": [
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-54cd"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 119
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/decision.ts",
+                    "line": 120
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The default is to refuse, plan compile opens no decision itself, and creating one is a power the planner has today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/standing-answers.ts",
+                    "line": 177
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The refusal comes before the plan is written and the template is kept, so nothing is left half done and the same file can be compiled again.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 240
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/plan.ts",
+                    "line": 152
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Unit tests can show the refusal, that no plan file is written and that an open decision is accepted as a source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "tests/unit/feature-evidence/artifacts.test.ts",
+                    "line": 1
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 128
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It saves nothing new, and the decision it asks for goes where decisions are kept today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/artifacts.ts",
+                    "line": 206
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-efa4"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "refuse": "Takes the strong part of open-it: the printed create command is filled in from the entry, so the planner does not have to put it together.",
+          "accept-and-show": "It relied on someone acting on a printed warning, and a lane with no later stop let the choice through. The question round now names the next step for it, and a change with no round ahead is refused at plan compile."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "open-it",
+        "label": "Open the decision from the plan entry",
+        "why": "The request asks plan compile to print the create command, not to open decisions. Opening them there means separate writes for the decisions and the plan, so a stop half way or a second compile leaves extra open questions, and an entry with changed words leaves the old one behind. Its strong part, using the question and options already in the entry, is now in refuse as a filled in command.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 10,
+          "missed_checks": 6,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "1.4"
+              ],
+              "reason": "Each choice ends up with a source, but the request asks for a printed create command, and opening decisions and writing ids into the plan goes beyond that.",
+              "short": "Opens decisions where a printed command was asked",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/capabilities/coding/rules/feature-development.md",
+                  "line": 77
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-4b77"
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/index/summary.md",
+                  "line": 56
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "2.3"
+              ],
+              "reason": "The packets plan compile opens today are capped per change, and this option names no cap for a plan with many choices.",
+              "short": "No cap on how many questions one plan opens",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/index/summary.md",
+                  "line": 119
+                },
+                {
+                  "kind": "file",
+                  "path": "src/feature-evidence/artifacts.ts",
+                  "line": 275
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "3.4"
+              ],
+              "reason": "plan compile already opens packets through createPendingDecision, but the plan then carries the question, category and options in a second format that has to follow the create command.",
+              "short": "Plan entries must follow the create format",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/index/summary.md",
+                  "line": 56
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "4.5"
+              ],
+              "reason": "It needs no service and no manual step, and one more function that turns entries into decisions stays.",
+              "short": "One more function that opens decisions",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The planner runs no separate command per choice, and the questions wait for the one round.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/plan.ts",
+                  "line": 147
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                  "line": 89
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "plan compile already prints a line for each decision it opens, so the person sees a known message.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/plan.ts",
+                  "line": 137
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/plan.ts",
+                  "line": 147
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It uses the existing create function and adds no package, and saved plans are not touched.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/feature-evidence/artifacts.ts",
+                  "line": 285
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Entries go through the same validation as the create command and each decision starts as not rated.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 187
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 222
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Agents can open decisions already, and answering them stays with a person or auto.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 183
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/features/ask-owner-once/technical.md",
+                  "line": 98
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "no",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "10.1",
+                "10.2"
+              ],
+              "reason": "The decisions and the plan are separate writes, so a stop between them leaves open questions that no plan names. Compiling the same template again opens them twice, which the readiness question avoids with a token this option does not mention.",
+              "short": "A second compile opens the same questions twice",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/feature-evidence/artifacts.ts",
+                  "line": 240
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/plan.ts",
+                  "line": 152
+                },
+                {
+                  "kind": "file",
+                  "path": "docs/modules/decision-pause-contract/index/summary.md",
+                  "line": 61
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Unit tests can compile a template and count the decision files, and each one records where it came from.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "tests/unit/decisions/scoring/improve-rate.test.ts",
+                  "line": 9
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It writes the same fields as the create command into the same folder, with no personal data.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 193
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "acf09889fc5a69df2"
+    ],
+    "raters": [
+      "a4ef006af76ba659a"
+    ]
+  },
+  "leaves_behind": {
+    "accept-and-show": {
+      "added": {
+        "files": 0,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 2
+    },
+    "refuse": {
+      "added": {
+        "files": 0,
+        "public_functions": 1,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 1
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for workflow-or-tool",
+    "by_option": {
+      "accept-and-show": "easy",
+      "refuse": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": false,
+    "rows": [],
+    "flags": []
+  },
+  "adjudication": {
+    "status": "done",
+    "agent": "paqad-adjudicator",
+    "model": "opus",
+    "flips": [],
+    "at": "2027-01-01T10:15:13.970Z"
+  },
+  "chosen": "refuse",
+  "rationale": "Decided by paqad (AI). Recommended by paqad: Secure for the business: The gate is strict, but the printed command is filled in with the question and options from the template, and the option does not say that quotes and shell characters in that text are made safe. (misses: New input from outside is validated where it enters.)",
+  "resolved_at": "2027-01-01T10:16:19.045Z",
+  "decided_by": {
+    "kind": "ai",
+    "agent": "paqad-auto",
+    "lens_version": "1"
+  },
+  "responded_by": "paqad-agent",
+  "review": "not reviewed",
+  "decision_id": "D-01MB8AZ0JVZJS917Y39D9125BS",
+  "fingerprint": "sha256:82c3648ce0c08fe9309d29bc830aa4263b4ed6290ca8149b204f28b8f84af595",
+  "question": "Does plan compile accept a listed choice that has no source yet?",
+  "recommendation_reason": "Recommended by paqad: Secure for the business: The gate is strict, but the printed command is filled in with the question and options from the template, and the option does not say that quotes and shell characters in that text are made safe. (misses: New input from outside is validated where it enters.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-08T09:58:12.827Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "refuse",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:16:19.045Z",
+    "responded_by": "paqad-agent",
+    "carry_over_scope": "task",
+    "note": "Decided by paqad (AI). Recommended by paqad: Secure for the business: The gate is strict, but the printed command is filled in with the question and options from the template, and the option does not say that quotes and shell characters in that text are made safe. (misses: New input from outside is validated where it enters.)"
+  }
+}

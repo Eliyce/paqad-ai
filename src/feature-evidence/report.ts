@@ -34,7 +34,10 @@ import type { FeatureBundleExport } from './export.js';
 import { parseFeatureDirName } from './paths.js';
 import type { FeatureLaneMove } from './types.js';
 import type { DecisionIndexEntry, IndexedDecisionView } from './decisions-index.js';
+import { planDecisionLine } from './plan-choices.js';
 import { splitReceiptEvidenceRows } from './receipt.js';
+import { choiceLines } from '@/spec/choice-lines.js';
+import type { SpecChoices } from '@/core/types/feature-spec.js';
 import { verdictKindFor, type VerdictKind } from '@/verification/verdict-kind.js';
 
 export interface RenderFeatureReportOptions {
@@ -375,7 +378,7 @@ function renderPlan(bundle: FeatureBundleExport): string {
   const decisions = plan.decisions ?? [];
   if (decisions.length > 0) {
     parts.push(
-      `<h3>Decisions</h3><ul>${decisions.map((d) => `<li>${escapeHtml(d)}</li>`).join('')}</ul>`,
+      `<h3>Decisions</h3><ul>${decisions.map((d) => `<li>${escapeHtml(planDecisionLine(d))}</li>`).join('')}</ul>`,
     );
   }
   const risks = plan.risks ?? [];
@@ -465,6 +468,7 @@ function renderSpec(bundle: FeatureBundleExport): string {
           proof_type?: string;
         }[];
         invariants?: { invariant_id?: string; statement?: string; confirmed?: boolean }[];
+        choices?: SpecChoices;
         frozen?: { frozen_at?: string; signed_off_by?: string } | null;
         pipeline?: { findings?: { id?: string; role?: string; claim?: string }[] };
         trace?: Record<string, string>;
@@ -515,6 +519,12 @@ function renderSpec(bundle: FeatureBundleExport): string {
       )
       .join('');
     parts.push(`<h3>Invariants</h3><ul class="invariants">${items}</ul>`);
+  }
+  const choices = choiceLines(spec.choices, { local: true });
+  if (choices.length > 0) {
+    parts.push(
+      `<h3>Choices</h3><ul class="choices">${choices.map((line) => `<li>${escapeHtml(line)}</li>`).join('')}</ul>`,
+    );
   }
   const findings = spec.pipeline?.findings ?? [];
   const trace = spec.trace ?? {};

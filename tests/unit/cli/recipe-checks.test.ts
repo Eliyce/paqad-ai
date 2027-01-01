@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { execa } from 'execa';
+import { readyToFreeze } from '../../shared/choice-list.js';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { checkRecipe, runRecipeScript } from '@/stage-isolation/recipe-check.js';
@@ -318,8 +319,9 @@ describe('spec freeze checks the spec', () => {
     const spec = join(root, 'spec.md');
     writeFileSync(
       spec,
-      '# Spec\n\n## Functional requirements\n- FR-1: The widget greets.\n\n## Acceptance criteria\n\n- AC-1: Given a, when b, then c (proof: automated).\n\n## Invariants\n- INV-1: It never throws.\n\n## Edge cases\n\n- EC-1: an empty input.\n',
+      '# Spec\n\n## Functional requirements\n- FR-1: The widget greets.\n\n## Acceptance criteria\n\n- AC-1: Given a, when b, then c (proof: automated).\n\n## Invariants\n- INV-1: It never throws.\n\nNo choices: the request settles everything.\n\n## Edge cases\n\n- EC-1: an empty input.\n',
     );
+    readyToFreeze(root, SESSION, spec);
     const run = await cli(root, [
       'spec',
       'freeze',

@@ -47,7 +47,7 @@ describe('AC-1 AC-3 the presented question in every state it can be in', () => {
     const shown = presentRated(packet(), { displayName: 'Ada' })!;
     expect(shown.options.map((entry) => entry.option_key)).toEqual(['b', 'a']);
     expect(shown.options[0].name).toMatch(/Recommended by Ada/);
-    expect(shown.header).toMatch(/rated these on 12 points\. They differ on 1\./);
+    expect(shown.header).toMatch(/rated these on 13 points\. They differ on 1\./);
     expect(shown.table).toHaveLength(4);
   });
 

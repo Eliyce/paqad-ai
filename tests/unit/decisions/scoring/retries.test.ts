@@ -203,6 +203,6 @@ describe('replaced options are kept with their scores and why', () => {
       round: 1,
       stars: 3,
     });
-    expect(next.retries.replaced[0].scores.lenses).toHaveLength(12);
+    expect(next.retries.replaced[0].scores.lenses).toHaveLength(13);
   });
 });

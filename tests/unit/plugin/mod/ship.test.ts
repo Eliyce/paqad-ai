@@ -183,6 +183,9 @@ describe('the ship rail (FR-15, FR-35)', () => {
       decisions: { pending: [{ id: 'D-1', category: 'x', question: 'q' }], resolved: 0 },
     });
     expect(allGreenKey(asking)).toBeNull();
+    for (const open of [{ rating: [{ id: 'D-R' }] }, { not_recorded: [{ key: 'plan-1' }] }]) {
+      expect(allGreenKey(parse({ ...raw, decisions: open }))).toBeNull();
+    }
     const noNumber = parse({
       ...shipping({ ci: ci('pass', 6, 6), all_green: true, pr: { ...OWN_PR, number: null } }),
       headline: { text: 'Done', tone: 'good', row: 16 },

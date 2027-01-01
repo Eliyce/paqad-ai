@@ -33,7 +33,7 @@ steps:
       when: a Claude Code cloud session
   - surface: node-cli-join
     action: The cloud session starts.
-    expect: All 13 paqad stage agents are already in `~/.claude/agents`, and RAG is off.
+    expect: All 17 paqad agents are already in `~/.claude/agents`, and RAG is off.
     variant:
       group: cloud
       when: a Claude Code cloud session

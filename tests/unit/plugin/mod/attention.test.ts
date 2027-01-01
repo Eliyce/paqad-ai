@@ -29,4 +29,11 @@ describe('waitingOnHuman — the one definition of needs you', () => {
     }
     expect(waitingOnHuman(null)).toBe(false);
   });
+
+  it('AC-72: is false for questions being rated and choices not recorded, true once one waits', () => {
+    const open = { rating: [{ id: 'D-R' }], not_recorded: [{ key: 'plan-1' }] };
+    expect(waitingOnHuman(parse({ ...FULL_ORD_501, decisions: open }))).toBe(false);
+    const waits = { ...open, pending: [{ id: 'D-W' }] };
+    expect(waitingOnHuman(parse({ ...FULL_ORD_501, decisions: waits }))).toBe(true);
+  });
 });

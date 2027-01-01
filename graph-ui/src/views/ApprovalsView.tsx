@@ -2,7 +2,13 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { DashboardChrome } from '../components/DashboardChrome';
 import { actOnModuleProposal, fetchApprovals, fetchDashboard, resolvePause } from '../lib/api';
-import { compareCell, optionNote, starLabel, starText } from '../lib/approvals-stars';
+import {
+  compareCell,
+  optionNote,
+  specLineTexts,
+  starLabel,
+  starText,
+} from '../lib/approvals-stars';
 import { PAGE_WHY } from '../lib/copy';
 import type {
   ApprovalsFeed,
@@ -40,7 +46,7 @@ function WinCard({ title }: { title: string }) {
   );
 }
 
-function PauseCard({
+export function PauseCard({
   item,
   onResolved,
 }: {
@@ -158,6 +164,15 @@ function PauseCard({
                   {note}
                 </span>
               )}
+              {specLineTexts(option).map((line) => (
+                <span
+                  key={line}
+                  className="mt-0.5 block text-xs whitespace-pre-wrap"
+                  style={{ color: 'var(--color-muted)' }}
+                >
+                  {line}
+                </span>
+              ))}
             </button>
           );
         })}

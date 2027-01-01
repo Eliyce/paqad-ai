@@ -12,6 +12,7 @@ import { PAQAD_VERDICT } from '@/core/constants/paqad-voice.js';
 import { appendHooksLog } from '@/core/logging/hooks-log.js';
 import { readContractDecisions, type StoredContractDecision } from '@/decisions/authoring.js';
 import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
+import { buildChoiceRows } from './choice-rows.js';
 import { buildDecisionRows, type HudDecisions } from './decision-rows.js';
 import {
   FIX_PROOF_STATE_LABEL,
@@ -1165,12 +1166,20 @@ function changeDecisions(projectRoot: string, dirName: string | null): StoredCon
   );
 }
 
-function buildDecisions(projectRoot: string, dirName: string | null): HudDecisions {
+function buildDecisions(
+  projectRoot: string,
+  dirName: string | null,
+  specification: unknown = null,
+): HudDecisions {
   const changeKey = dirName === null ? null : featureChangeKey(dirName);
-  return buildDecisionRows(projectRoot, {
-    changeKey,
-    auto: autoAppliesToChange(projectRoot, changeKey),
-  });
+  const auto = autoAppliesToChange(projectRoot, changeKey);
+  if (dirName === null) return buildDecisionRows(projectRoot, { changeKey, auto });
+  const choices = buildChoiceRows(projectRoot, dirName, specification);
+  return {
+    ...buildDecisionRows(projectRoot, { changeKey, auto, named: choices.named }),
+    not_recorded: choices.not_recorded,
+    ...(choices.no_choices ? { no_choices: true } : {}),
+  };
 }
 
 function buildEvidenceExpected(
@@ -1415,6 +1424,8 @@ export interface HudHeadlineInput {
   active: boolean;
   stages: HudStage[];
   pendingDecisions: number;
+  ratingDecisions?: number;
+  choicesNotRecorded?: number;
   verdict: HudVerdictRecord | null;
   flags: HudFlag[];
   paused: number;
@@ -1674,6 +1685,18 @@ function notProvenLines(verdict: HudVerdictRecord): string[] {
 }
 
 export const WATCHING_CI = 'Coding Done: Watching CI';
+export const STAGES_DONE = 'Stages done';
+
+function openChoicesHeadline(input: HudHeadlineInput, gap: { gap?: string }): HudHeadline | null {
+  const rating = input.ratingDecisions ?? 0;
+  const missing = input.choicesNotRecorded ?? 0;
+  const parts = [
+    ...(rating > 0 ? [`${rating} ${rating === 1 ? 'question' : 'questions'} being rated`] : []),
+    ...(missing > 0 ? [`${missing} ${missing === 1 ? 'choice' : 'choices'} not recorded`] : []),
+  ];
+  if (parts.length === 0) return null;
+  return headlineRow(17, 'neutral', `${STAGES_DONE}: ${parts.join(', ')}`, STAGES_DONE, gap);
+}
 
 function doneHeadline(
   input: HudHeadlineInput,
@@ -1729,6 +1752,8 @@ export function computeHudHeadline(input: HudHeadlineInput): HudHeadline {
     return headlineRow(12, 'bad', failurePhrase('code-tests-lint'), 'Needs your attention', gap);
   }
   if (verdict && workIsDone({ ...input, verdict })) {
+    const open = openChoicesHeadline(input, gapLine([...gaps, ...notProvenLines(verdict)]));
+    if (open) return open;
     const done = doneHeadline(input, ladder, [...gaps, ...notProvenLines(verdict)]);
     if (ship?.pr_state === 'open' && ship.ci?.state === 'pending') {
       return headlineRow(14, 'good', WATCHING_CI, RUNG_WORDS.done, {
@@ -1867,7 +1892,10 @@ function buildHudSnapshotForRoute(
   const scope = qualifyHudChange(projectRoot, sessionId, now);
   const dirName = scope.dir;
   const decisionRows = changeDecisions(projectRoot, dirName);
-  const decisions = buildDecisions(projectRoot, dirName);
+  const specJson = dirName
+    ? readJsonFile(join(projectRoot, featureFilePath(dirName, 'specification')))
+    : null;
+  const decisions = buildDecisions(projectRoot, dirName, specJson);
   const lastBlock = readRuleStopRecord(projectRoot, sessionId);
 
   if (!dirName) {
@@ -1937,7 +1965,6 @@ function buildHudSnapshotForRoute(
     gapStages(Array.isArray(verdict?.record_gaps) ? verdict.record_gaps : []),
   );
   const gates = buildGates(projectRoot, dirName);
-  const specJson = readJsonFile(join(projectRoot, featureFilePath(dirName, 'specification')));
   const lane = fold.lane ?? record?.lane ?? workflow.active?.lane ?? null;
   const table = withTrackRecords(
     projectRoot,
@@ -2039,6 +2066,8 @@ function buildHudSnapshotForRoute(
       active: true,
       stages,
       pendingDecisions: decisions.pending.length,
+      ratingDecisions: decisions.rating?.length ?? 0,
+      choicesNotRecorded: decisions.not_recorded?.length ?? 0,
       verdict,
       flags,
       paused: paused.length,

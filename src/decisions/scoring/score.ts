@@ -16,15 +16,15 @@ import {
 } from './types.js';
 
 export class ScoringRefusal extends Error {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'ScoringRefusal';
   }
 }
 
 export class NotYetRefusal extends ScoringRefusal {
-  constructor(message: string) {
-    super(message);
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'NotYetRefusal';
   }
 }
@@ -110,11 +110,16 @@ export function assertEveryLensRated(inputs: readonly LensRatingInput[]): void {
   const seen = new Set<number>();
   for (const input of inputs) {
     if (seen.has(input.lens)) throw new ScoringRefusal(`Lens ${input.lens} is rated twice.`);
+    if (!LENSES.some((lens) => lens.number === input.lens)) {
+      throw new ScoringRefusal(`Lens ${String(input.lens)} does not exist.`);
+    }
     seen.add(input.lens);
   }
   const missing = LENSES.filter((lens) => !seen.has(lens.number)).map((lens) => lens.number);
   if (missing.length > 0) {
-    throw new ScoringRefusal(`Lens ${missing.join(', ')} has no rating. All 12 lenses are needed.`);
+    throw new ScoringRefusal(
+      `Lens ${missing.join(', ')} has no rating. All ${LENSES.length} lenses are needed.`,
+    );
   }
 }
 

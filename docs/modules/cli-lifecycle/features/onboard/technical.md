@@ -37,7 +37,7 @@ Source directories owned by this feature:
 - With `team_bootstrap_enabled` on, onboard (and update) also write the Claude team files:
   `.claude/settings.json`, `.claude/.gitignore` and `.claude/agents/.gitignore`, and the
   summary lists them as files to commit together, followed by the cloud setup command with the team's
-  exact version. The 13 `.claude/agents/paqad-*.md` files are written for
+  exact version. The 17 `.claude/agents/paqad-*.md` files are written for
   every Claude Code project and git-ignored by pattern, never listed to commit.
 
 ## Error Codes

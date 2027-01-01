@@ -57,7 +57,7 @@ describe('AC-7 the assessor brief and the round listing', () => {
     expect(brief.retries_left).toBe(3);
     expect(brief.below_the_bar).toEqual(['inline']);
     expect(brief.options).toHaveLength(2);
-    expect(brief.options.find((entry) => entry.option_key === 'inline')!.lenses).toHaveLength(12);
+    expect(brief.options.find((entry) => entry.option_key === 'inline')!.lenses).toHaveLength(13);
     expect(brief.history).toHaveLength(1);
     expect(brief.how.join(' ')).toContain('Building is free and code is a cost');
 

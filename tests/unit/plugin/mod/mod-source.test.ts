@@ -36,6 +36,7 @@ describe('the HUD mod source', () => {
         'commands.ts',
         'config.ts',
         'cost.ts',
+        'decision-counts.ts',
         'decision-lenses.ts',
         'decisions-tab.ts',
         'desktop-band.tsx',

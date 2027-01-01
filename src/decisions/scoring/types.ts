@@ -1,3 +1,4 @@
+import type { SpecEdit } from '@/planning/decision-packet.js';
 export type CheckAnswer = 'yes' | 'no' | 'unknown';
 
 export const CHECK_ANSWERS: readonly CheckAnswer[] = ['yes', 'no', 'unknown'];
@@ -103,6 +104,7 @@ export interface RetryRound {
   scores: PacketScores;
   changed: Record<string, string>;
   held?: HeldLens[];
+  replaced?: true;
 }
 
 export interface ImprovedOption {
@@ -110,6 +112,7 @@ export interface ImprovedOption {
   label: string;
   description?: string;
   changed?: string;
+  spec_edits?: SpecEdit[];
 }
 
 export interface PacketImprovement {
@@ -142,6 +145,10 @@ export interface PacketRetries {
   independence?: PacketIndependence;
   improvers?: string[];
   raters?: string[];
+  adjudicators?: string[];
+  solo?: true;
+  rated_again?: true;
+  refused_without_id?: number;
 }
 
 export interface PacketSensitive {
@@ -160,9 +167,15 @@ export interface AdjudicationFlip {
 export interface PacketAdjudication {
   status: 'done';
   agent: string;
+  agent_id?: string;
   model?: string;
   flips: AdjudicationFlip[];
   at: string;
+}
+
+export interface EarlyAnswer {
+  step_left: string;
+  person_proven: boolean;
 }
 
 export interface ScoreCheck {

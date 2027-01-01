@@ -37,14 +37,7 @@ import { allGreenKey, bandHeadline, laneMode, layoutBand, spinnerWord } from './
 import { chimeBase64 } from './chime';
 import { chipFor, chipLine, paqadCall, type Chip } from './chips';
 import { COMMAND_NAMES, refusalReason, setCommandName, takenLine } from './command-name';
-import {
-  ARGUMENT_HINT,
-  COMMAND_DESCRIPTION,
-  readRepoDecision,
-  runPaqadCommand,
-  subcommandOf,
-  type RepoDecision,
-} from './commands';
+import { ARGUMENT_HINT, COMMAND_DESCRIPTION, runPaqadCommand, subcommandOf } from './commands';
 import {
   ancestorDirs,
   decideStatus,
@@ -927,24 +920,6 @@ async function chooseRuleStop($: EngineInterface, stop: RuleStop): Promise<strin
   });
 }
 
-async function readRepoDecisions($: EngineInterface, root: string): Promise<RepoDecision[]> {
-  const dir = joinPath(root, PENDING_DECISIONS_DIR);
-  if (!(await $.fs.exists(dir))) return [];
-  try {
-    const names = (await $.fs.list(dir))
-      .filter((entry) => entry.kind === 'file' && entry.name.endsWith('.json'))
-      .map((entry) => entry.name)
-      .sort();
-    const packets: RepoDecision[] = [];
-    for (const name of names) {
-      packets.push(readRepoDecision(name, await readText($, joinPath(dir, name))));
-    }
-    return packets;
-  } catch {
-    return [];
-  }
-}
-
 async function hasPendingDecision($: EngineInterface, root: string): Promise<boolean> {
   const dir = joinPath(root, PENDING_DECISIONS_DIR);
   if (!(await $.fs.exists(dir))) return false;
@@ -1216,7 +1191,9 @@ async function openedDecisionOf(
 ): Promise<{ id: string; text: string | null } | null> {
   if (!live || !snapshot || id === null) return null;
   const done = snapshot.decisions.resolved_rows.find((row) => row.id === id);
-  const waiting = snapshot.decisions.pending.find((row) => row.id === id);
+  const waiting = [...snapshot.decisions.pending, ...snapshot.decisions.rating].find(
+    (row) => row.id === id,
+  );
   const file = done?.file ?? waiting?.file;
   if (!file) return null;
   const dir = done ? DECISIONS_DIRS.resolved : DECISIONS_DIRS.pending;
@@ -1280,6 +1257,7 @@ function desktopActions($: EngineInterface): BandActions {
   return {
     ledger: act(() => toggleLedger($)),
     flags: act(() => showLedger($, DEFAULT_PANE_TAB)),
+    decisions: act(() => showLedger($, 'decisions')),
     minimise: act(async () => {
       await closing(false);
       await setMinimised($, true);
@@ -1563,9 +1541,6 @@ async function answerCommand($: EngineInterface, args: string): Promise<{ text: 
   if (status?.on && at && sub === 'show') await showBand($, true);
   if (status?.on && at && sub === 'hide') await setHidden($, true);
   const answer = runPaqadCommand({
-    ...(status?.on && at && sub === 'decisions'
-      ? { repoDecisions: await readRepoDecisions($, at.root) }
-      : {}),
     args,
     standDown: status?.on ? null : (status?.reason ?? 'not-onboarded'),
     snapshot: await read($, snapshotAtom),
@@ -2120,7 +2095,8 @@ export const register: Register = (on) => {
     const at = live;
     if (!status?.on || !at || isOwnQuestion(e.props.questions)) return next(e);
     const texts = questionTexts(e.props.questions);
-    const pending = (await read($, snapshotAtom))?.decisions.pending ?? [];
+    const open = (await read($, snapshotAtom))?.decisions;
+    const pending = [...(open?.pending ?? []), ...(open?.rating ?? [])];
     const decision = matchPending(texts, pending);
     const path = decision ? pendingPacketPath(at.root, decision.id) : null;
     const rows = path ? evidenceRows(await readText($, path)) : [];

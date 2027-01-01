@@ -1,0 +1,17 @@
+{
+  "category": "architecture-path",
+  "title": "How do we learn where people get stuck in the form?",
+  "context": "The form loses people on step two.",
+  "options": [
+    {
+      "option_key": "option-a",
+      "label": "Record every session",
+      "one_line_preview": "Every visitor's clicks and typed text are recorded. Nothing on the page says so."
+    },
+    {
+      "option_key": "option-b",
+      "label": "Ask after the form",
+      "one_line_preview": "One question after the form asks what was hard."
+    }
+  ]
+}

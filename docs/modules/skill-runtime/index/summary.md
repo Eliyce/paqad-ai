@@ -75,7 +75,15 @@ while risk and scope are left to the model). The reasons below are not obvious f
   that form. `create.mjs` also prints `earlier_check`, with the earlier titles and the method from
   `references/earlier-answers.md`, so listing them stays a script's job and judging them
   stays the skill's. The skill reads up to 5 in full with `paqad-ai decision check <id> --read`,
-  and it only suggests: a person approves.
+  and it only suggests: a person approves. When the printed question has a `context`, the skill shows it
+  in full before it asks. Both scripts use the same code as the commands
+  (`src/decisions/question-verbs.ts`). So `create.mjs` refuses an unknown category and names the
+  nearest one, ties the question to the active change, and asks for a rating with `score_check`. It
+  takes `--session` and `--workstream`. `resolve.mjs` takes neither and finds the change from the
+  session of the host. With auto on, `resolve.mjs` refuses an answer while a step
+  is left, the same as the CLI, and takes `--early <reason>`. It
+  also writes the spec lines of the chosen option. It has no `--other`: use `paqad-ai decision resolve`
+  for an answer in own words.
 - **Rule scripts.** `rule-analyzer/scripts/analyze.mjs` imports the compiled engine through the
   package self-reference rather than calling a CLI verb. `record-conflicts.mjs` exists because a
   deterministic reconciler cannot decide that two rules contradict; the analyzer's semantic pass

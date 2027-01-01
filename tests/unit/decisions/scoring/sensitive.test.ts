@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { evaluateSensitive, mergeFlags, sensitiveRowsFor } from '@/decisions/scoring/sensitive.js';
 import { scoreOption } from '@/decisions/scoring/score.js';
-import type { PacketScores } from '@/decisions/scoring/types.js';
+import type { CheckAnswer, PacketScores } from '@/decisions/scoring/types.js';
 
-import { allLenses } from './fixtures.js';
+import { allLenses, oldOptionScore } from './fixtures.js';
 
 function scores(overrides: Parameters<typeof allLenses>[0] = {}): PacketScores {
   return { a: scoreOption(allLenses(overrides as never), 'yes') };
@@ -44,15 +44,20 @@ describe('AC-19 the sensitive table is one function', () => {
     expect(sensitiveRowsFor({ category: 'x', undoClass: 'costly' })).toEqual([]);
   });
 
-  it('flags spending money when check 4.1 or 12.4 is not a yes on the picked option', () => {
+  it('flags spending money when check 4.1, 14.3 or the old 12.4 is not a yes on the picked option', () => {
     const paid = scores({ 4: { answers: ['no', 'yes', 'yes', 'yes', 'yes'] } });
     expect(sensitiveRowsFor({ category: 'x', scores: paid, pickedKey: 'a' })).toEqual([
       'spends-money',
     ]);
-    const licence = scores({ 12: { answers: ['yes', 'yes', 'yes', 'unknown', 'yes'] } });
-    expect(sensitiveRowsFor({ category: 'x', scores: licence, pickedKey: 'a' })).toContain(
-      'spends-money',
-    );
+    const licence = scores({ 14: { answers: ['yes', 'yes', 'unknown', 'yes', 'yes'] } });
+    const oldLicence = {
+      a: oldOptionScore({ 12: { answers: ['yes', 'yes', 'yes', 'unknown', 'yes'] } }),
+    };
+    for (const rated of [licence, oldLicence]) {
+      expect(sensitiveRowsFor({ category: 'x', scores: rated, pickedKey: 'a' })).toContain(
+        'spends-money',
+      );
+    }
     expect(sensitiveRowsFor({ category: 'x', scores: scores(), pickedKey: 'a' })).toEqual([]);
     expect(sensitiveRowsFor({ category: 'x', scores: paid })).toEqual([]);
   });
@@ -62,8 +67,15 @@ describe('AC-19 the sensitive table is one function', () => {
     expect(sensitiveRowsFor({ category: 'x', scores: failing })).toEqual(['weakens-security']);
     const mixed: PacketScores = { ...failing, b: scores().a };
     expect(sensitiveRowsFor({ category: 'x', scores: mixed })).toEqual([]);
-    const privacy = scores({ 12: { answers: ['unknown', 'yes', 'yes', 'yes', 'yes'] } });
-    expect(sensitiveRowsFor({ category: 'x', scores: privacy })).toEqual(['weakens-security']);
+    const failed = { answers: ['yes', 'unknown', 'yes', 'yes', 'yes'] as const };
+    const oldFailed = { answers: ['unknown', 'yes', 'yes', 'yes', 'yes'] as CheckAnswer[] };
+    for (const privacy of [
+      scores({ 13: failed as never }),
+      scores({ 14: failed as never }),
+      { a: oldOptionScore({ 12: oldFailed }) },
+    ]) {
+      expect(sensitiveRowsFor({ category: 'x', scores: privacy })).toEqual(['weakens-security']);
+    }
     const ordinary = scores({ 2: { answers: ['no', 'no', 'no', 'no', 'no'] } });
     expect(sensitiveRowsFor({ category: 'x', scores: ordinary })).toEqual([]);
   });

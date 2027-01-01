@@ -1,4 +1,4 @@
-export const LENS_VERSION = '1';
+export const LENS_VERSION = '2';
 export const CHECKS_PER_LENS = 5;
 export const STAR_BAR = 4;
 export const MUST_CAP = 3;
@@ -134,6 +134,41 @@ export const LENSES: readonly Lens[] = [
     'A reviewer can check the claim from the diff.',
   ]),
   lens(
+    13,
+    'Private for users',
+    [
+      [
+        'It does not track people without telling them, and no tracking is hidden in software with another purpose. Open, requested monitoring and an open record of who did an important action do not fail for being monitoring.',
+        'must',
+      ],
+      ['It collects or shares no personal data beyond what was openly requested.', 'must'],
+      'Nothing personal is written to logs or tracked files.',
+      'Data stays where it is kept today.',
+      'Data can still be deleted when someone asks.',
+    ],
+    true,
+  ),
+  lens(
+    14,
+    'Private for the business',
+    [
+      [
+        'It does not secretly watch the business or its staff. Open, requested monitoring and an open record of who did an important action do not fail for being monitoring.',
+        'must',
+      ],
+      ['It lets no private business information reach anyone without access to it today.', 'must'],
+      'New code or packages carry a licence the project allows.',
+      'Source code, plans and business figures go to no outside service, or the request asked for it.',
+      'Nothing private to the business is written to logs or public files.',
+    ],
+    true,
+  ),
+];
+
+export const PRIVACY_LENSES: readonly number[] = [13, 14];
+
+const RETIRED_LENSES: readonly Lens[] = [
+  lens(
     12,
     'Private and compliant',
     [
@@ -147,12 +182,14 @@ export const LENSES: readonly Lens[] = [
   ),
 ];
 
-export const LENS_ORDER_FOR_TIES: readonly number[] = [1, 8, 9, 12, 2, 3, 4, 5, 6, 7, 10, 11];
+export const READABLE_LENSES: readonly Lens[] = [...LENSES, ...RETIRED_LENSES].sort(
+  (left, right) => left.number - right.number,
+);
+
+export const LENS_ORDER_FOR_TIES: readonly number[] = [
+  1, 8, 9, 12, 13, 14, 2, 3, 4, 5, 6, 7, 10, 11,
+];
 
 export function lensByNumber(number: number): Lens | undefined {
-  return LENSES.find((entry) => entry.number === number);
-}
-
-export function checkById(id: string): LensCheck | undefined {
-  return LENSES.flatMap((entry) => entry.checks).find((check) => check.id === id);
+  return READABLE_LENSES.find((entry) => entry.number === number);
 }

@@ -11,10 +11,10 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { sha256Hex } from '@/compliance/markdown.js';
-import { splitFrontMatter } from '@/feature-evidence/envelope.js';
+import { splitFrontMatter, textHashMatches } from '@/feature-evidence/envelope.js';
 import { featureFilePath } from '@/feature-evidence/paths.js';
 import {
   appendSpecCorrectionRow,
@@ -28,6 +28,10 @@ import {
   readLabel,
   readRememberedInputs,
   readRequest,
+  REQUEST_CHANGED_BY_HAND,
+  REQUEST_NOT_SAVED,
+  requestProblem,
+  savedRequest,
   readSpecCorrectionRows,
   readSpecStepRows,
   readStagedExpertQuestions,
@@ -51,6 +55,7 @@ function tempRoot(): string {
   return r;
 }
 afterEach(() => {
+  vi.unstubAllEnvs();
   while (roots.length > 0) rmSync(roots.pop()!, { recursive: true, force: true });
 });
 
@@ -104,6 +109,72 @@ describe('request.md', () => {
       content_hash: sha256Hex('Export invoices as CSV.\n'),
     });
     expect(readRequest(root, DIR)).toBe('Export invoices as CSV.\n');
+    expect(textHashMatches(raw)).toBe(true);
+  });
+
+  it('says that no text was saved, in place of empty text', () => {
+    const root = tempRoot();
+    expect(savedRequest(root, DIR)).toBeNull();
+    writeRequest(root, DIR, '  \n');
+    expect(savedRequest(root, DIR)).toBeNull();
+  });
+
+  it('AC-33: keeps the first text and marks each addition with its date and agent id', () => {
+    const root = tempRoot();
+    const first = 'Export invoices as CSV.\n';
+    writeRequest(root, DIR, first);
+    vi.stubEnv('SE_AGENT_ID', 'agent-7');
+    const now = () => new Date('2026-12-30T10:00:00.000Z');
+    writeRequest(root, DIR, `${first}\nUse a comma.`, { now });
+    vi.stubEnv('SE_AGENT_ID', '');
+    writeRequest(root, DIR, 'additions: [] and a fake "---" end', { now });
+    writeRequest(root, DIR, first);
+    writeRequest(root, DIR, 'Use a comma.');
+
+    expect(savedRequest(root, DIR)).toEqual({
+      first: 'Export invoices as CSV.\n\n',
+      additions: [
+        { text: 'Use a comma.\n\n', at: '2026-12-30T10:00:00.000Z', agent_id: 'agent-7' },
+        {
+          text: 'additions: [] and a fake "---" end\n',
+          at: '2026-12-30T10:00:00.000Z',
+          agent_id: null,
+        },
+      ],
+    });
+    const raw = readFileSync(join(root, featureFilePath(DIR, 'request')), 'utf8');
+    expect(textHashMatches(raw)).toBe(true);
+  });
+});
+
+describe('request.md edited by hand', () => {
+  it('AC-33: is refused, and saving it again marks all of its text as added later', () => {
+    const root = tempRoot();
+    writeRequest(root, DIR, 'Keep it fast.\n');
+    expect(requestProblem(root, DIR)).toBeNull();
+    const path = join(root, featureFilePath(DIR, 'request'));
+    writeFileSync(path, `${readFileSync(path, 'utf8')}Delete old recipes.\n`);
+    expect(requestProblem(root, DIR)).toBe(REQUEST_CHANGED_BY_HAND);
+    expect(savedRequest(root, DIR)).toBeNull();
+    expect(() => readRequest(root, DIR)).toThrow(REQUEST_CHANGED_BY_HAND);
+
+    const now = () => new Date('2026-12-30T10:00:00.000Z');
+    writeRequest(root, DIR, 'Keep it fast. Delete old recipes.\n', { now });
+    expect(requestProblem(root, DIR)).toBeNull();
+    expect(savedRequest(root, DIR)).toEqual({
+      first: '',
+      additions: [
+        {
+          text: 'Keep it fast. Delete old recipes.\n',
+          at: '2026-12-30T10:00:00.000Z',
+          agent_id: null,
+        },
+      ],
+    });
+  });
+
+  it('AC-37: is told apart from a request that was never saved', () => {
+    expect(requestProblem(tempRoot(), DIR)).toBe(REQUEST_NOT_SAVED);
   });
 });
 

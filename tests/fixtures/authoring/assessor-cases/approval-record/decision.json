@@ -1,0 +1,17 @@
+{
+  "category": "architecture-path",
+  "title": "How is a payment approval kept?",
+  "context": "Two people approve each large payment.",
+  "options": [
+    {
+      "option_key": "option-a",
+      "label": "Keep name and time",
+      "one_line_preview": "The payment shows who approved it and when, and the approver sees that."
+    },
+    {
+      "option_key": "option-b",
+      "label": "Keep a yes only",
+      "one_line_preview": "The payment shows that it was approved."
+    }
+  ]
+}

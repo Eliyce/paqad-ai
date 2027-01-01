@@ -20,6 +20,6 @@ describeContract({
     stdout: '{\n  "path": ".paqad/decisions/resolved/D-01M6CHG12NGDM9M5BGJCH1ZJA2.json"\n}\n',
   },
   invalid: { args: ['.', 'D-MISSING', 'a'], exit: 1 },
-  writes: ['.paqad/decisions'],
+  writes: ['.paqad/decisions', '.paqad/session'],
   rerun: 'fresh-dir',
 });

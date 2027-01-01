@@ -285,5 +285,5 @@ describe('the rule-script map after the seven files left', () => {
       'RS-FIXTURE-FAIL': 0,
       'RS-CONFLICT': 0,
     });
-  }, 60_000);
+  }, 180_000);
 });

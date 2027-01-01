@@ -172,7 +172,25 @@ describe('computeHudHeadline', () => {
     ).toMatchObject({ row: 16, text: 'Done', word: 'Done', tone: 'good', rung: 'committed' });
   });
 
-  it('row 17 folds into Done: an open PR reads Done, whatever CI could be read', () => {
+  it('AC-72: a question being rated or a choice not recorded never waits for you and never reads Done', () => {
+    const done = { verdict: verdict('pass'), checks: 'green' as const, ladder: ladder() };
+    expect(headline({ ...done, ratingDecisions: 1, choicesNotRecorded: 2 })).toMatchObject({
+      row: 17,
+      tone: 'neutral',
+      text: 'Stages done: 1 question being rated, 2 choices not recorded',
+    });
+    expect(headline({ ...done, choicesNotRecorded: 1 }).text).toBe(
+      'Stages done: 1 choice not recorded',
+    );
+    expect(headline({ ...done, ratingDecisions: 2, pendingDecisions: 1 })).toMatchObject({
+      row: 6,
+      tone: 'needs-you',
+    });
+    expect(headline({ ratingDecisions: 1 }).tone).not.toBe('needs-you');
+    expect(headline({ ...done, ratingDecisions: 0, choicesNotRecorded: 0 }).text).toBe('Done');
+  });
+
+  it('a former row 17 folds into Done: an open PR reads Done, whatever CI could be read', () => {
     const open = { verdict: verdict('pass'), checks: 'green' as const, ship: pr() };
     expect(headline({ ...open, ladder: ladder({ rung: 'pr-open', ci: 'unknown' }) })).toMatchObject(
       { row: 16, text: 'Done', tone: 'good', rung: 'pr-open' },

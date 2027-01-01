@@ -1,5 +1,6 @@
 import { currentDisplayName } from '@/bundle/current.js';
 import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
+import { nextStepFields, type NextStep } from '@/decisions/scoring/road.js';
 import { presentFixed, presentRated, type PresentContext } from '@/decisions/scoring/present.js';
 import { notRatedLine, scoreCheckRefusal } from '@/decisions/scoring/score-check-state.js';
 import type { PacketRetries, PacketScores, ScoreCheck } from '@/decisions/scoring/types.js';
@@ -18,9 +19,11 @@ import {
   type DecisionPacket,
   type DecisionSuggestion,
   type EarlierCheck,
+  type SpecEdit,
 } from '@/planning/decision-packet.js';
 import { readResolvedPackets } from '@/planning/decision-precedents.js';
 
+import type { PendingContractDecision } from './authoring.js';
 import { readAnyDecisionPacket } from './packet-shape.js';
 
 export const EARLIER_SCORE_FLOOR = 0.5;
@@ -246,7 +249,8 @@ export interface StoredPendingPacket {
   category: string;
   title?: string;
   question?: string;
-  options: { option_key: string; label: string }[];
+  context?: string;
+  options: { option_key: string; label: string; spec_edits?: SpecEdit[] }[];
   recommendation?: string | null;
   recommendation_reason?: string;
   earlier_check?: EarlierCheck;
@@ -393,10 +397,12 @@ export interface QuestionEntry {
   resolve: string;
   always?: true;
   line?: string;
+  spec_edits?: SpecEdit[];
 }
 
 export interface QuestionBlock {
   question: string;
+  context?: string;
   options: QuestionEntry[];
   not_shown?: QuestionEntry[];
   other?: string;
@@ -410,7 +416,7 @@ export interface QuestionBlock {
 
 export const MAX_QUESTION_ENTRIES = 4;
 
-function shellArg(value: string): string {
+export function shellArg(value: string): string {
   return /^[\w:.@/=-]+$/u.test(value) ? value : `'${value.replace(/'/gu, `'\\''`)}'`;
 }
 
@@ -498,14 +504,20 @@ export function buildQuestionBlock(
     (packet.suggestion && suggestedEntries(id, packet, packet.suggestion)) ??
     packet.options.map((option) => plainEntry(id, option));
   const question = rated?.question ?? packet.title ?? packet.question ?? '';
-  const options = entries.slice(0, MAX_QUESTION_ENTRIES);
+  const edits = new Map(packet.options.map((option) => [option.option_key, option.spec_edits]));
+  const options = entries.slice(0, MAX_QUESTION_ENTRIES).map((entry) => {
+    const lines = edits.get(entry.option_key);
+    return lines === undefined ? entry : { ...entry, spec_edits: lines };
+  });
   if (packet.id === undefined) {
     const notShown = entries.slice(MAX_QUESTION_ENTRIES);
     return { question, options, ...(notShown.length > 0 ? { not_shown: notShown } : {}) };
   }
   const notRated = notRatedLine(packet.score_check);
+  const writesLines = packet.options.some((option) => option.spec_edits !== undefined);
   return {
     question,
+    ...(writesLines && packet.context ? { context: packet.context } : {}),
     options,
     other: `paqad-ai decision resolve ${id} other --other "<text>"`,
     ...(notRated !== null ? { not_rated: notRated } : {}),
@@ -520,9 +532,24 @@ export interface ScoreRequiredBlock {
 }
 
 export type DecisionCheckOutput =
-  | { id: string; earlier_check: EarlierCheckBlock | EarlierTitlesBlock }
-  | { id: string; earlier_check: { required: false }; score_check: ScoreRequiredBlock }
-  | { id: string; earlier_check: { required: false }; question: QuestionBlock };
+  | { id: string; earlier_check: EarlierCheckBlock | EarlierTitlesBlock; next_step?: NextStep }
+  | {
+      id: string;
+      earlier_check: { required: false };
+      score_check: ScoreRequiredBlock;
+      next_step?: NextStep;
+    }
+  | { id: string; earlier_check: { required: false }; next_step: NextStep; question?: undefined }
+  | {
+      id: string;
+      earlier_check: { required: false };
+      question: QuestionBlock;
+      next_step?: NextStep;
+      early?: { step_left: string; why: string };
+    };
+
+export const EARLY_REASON_MISSING =
+  'An early answer needs a reason: --early <why it is answered now>.';
 
 function requirePendingFile(projectRoot: string, id: string): StoredPendingPacket {
   const packet = readPendingFile(projectRoot, id);
@@ -535,26 +562,69 @@ function requirePendingFile(projectRoot: string, id: string): StoredPendingPacke
   );
 }
 
-export function checkDecision(projectRoot: string, id: string): DecisionCheckOutput {
+function presentContext(projectRoot: string, packet: StoredPendingPacket): PresentContext {
+  return {
+    displayName: currentDisplayName(),
+    auto: autoAppliesToChange(projectRoot, packet.change),
+  };
+}
+
+function earlyCheck(
+  projectRoot: string,
+  id: string,
+  packet: StoredPendingPacket,
+  reason: string,
+): DecisionCheckOutput {
+  const left =
+    packet.id === undefined ? {} : nextStepFields(projectRoot, packet as PendingContractDecision);
+  if (left.next_step === undefined || left.next_step.step === 'person') {
+    return checkDecision(projectRoot, id);
+  }
+  if (reason.trim() === '') throw new Error(EARLY_REASON_MISSING);
+  const block = buildQuestionBlock(id, packet, presentContext(projectRoot, packet));
+  const flag = ` --early ${shellArg(reason.trim())}`;
+  const withFlag = (entry: QuestionEntry) => ({ ...entry, resolve: `${entry.resolve}${flag}` });
+  return {
+    id,
+    earlier_check: { required: false },
+    early: { step_left: left.next_step.step, why: reason.trim() },
+    question: {
+      ...block,
+      options: block.options.map(withFlag),
+      ...(block.not_shown ? { not_shown: block.not_shown.map(withFlag) } : {}),
+      ...(block.other ? { other: `${block.other}${flag}` } : {}),
+    },
+  };
+}
+
+export function checkDecision(
+  projectRoot: string,
+  id: string,
+  early?: string,
+): DecisionCheckOutput {
   const packet = requirePendingFile(projectRoot, id);
+  if (early !== undefined) return earlyCheck(projectRoot, id, packet, early);
+  const road =
+    packet.id === undefined ? {} : nextStepFields(projectRoot, packet as PendingContractDecision);
   if (packet.earlier_check?.status === 'required') {
-    return { id, earlier_check: checkBlockFor(projectRoot, id, packet.earlier_check) };
+    return { id, earlier_check: checkBlockFor(projectRoot, id, packet.earlier_check), ...road };
   }
   if (packet.score_check?.status === 'required') {
     return {
       id,
       earlier_check: { required: false },
-      score_check: { required: true, next: scoreCheckRefusal(id) },
+      score_check: { required: true, next: road.next_step?.next ?? scoreCheckRefusal(id) },
+      ...road,
     };
   }
-  const context = {
-    displayName: currentDisplayName(),
-    auto: autoAppliesToChange(projectRoot, packet.change),
-  };
+  if (road.next_step !== undefined && road.next_step.step !== 'person') {
+    return { id, earlier_check: { required: false }, next_step: road.next_step };
+  }
   return {
     id,
     earlier_check: { required: false },
-    question: buildQuestionBlock(id, packet, context),
+    question: buildQuestionBlock(id, packet, presentContext(projectRoot, packet)),
+    ...road,
   };
 }
 

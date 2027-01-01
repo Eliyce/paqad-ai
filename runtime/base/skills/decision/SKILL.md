@@ -33,6 +33,15 @@ This is the _contract_ packet: distinct from the rich `DecisionPacket`
 (`src/planning/decision-packet.ts`) that the automated intake / reuse pipeline
 mints and consumes. See `references/decision-packet-contract.md`.
 
+**Every choice has a source.** A plan or a spec names one for each choice: a decision id
+with its option key, quoted words of the request, or a rule id. A choice with none of them
+becomes a packet, also a technical one. No message lets an agent settle it without a source,
+not "settle choices yourself" and not auto. The road of a packet is always the same: open,
+check earlier answers, rate, improve and rate again while an option is under 4 stars, last
+check in auto, then the answer by a person or by auto. Before the spec is frozen a separate
+agent, `paqad-choice-finder`, searches it for choices nobody decided; each one it finds
+walks this road in one second question round.
+
 ## Use This When
 
 - A choice falls into a Decision Pause category and you must record it before
@@ -84,7 +93,7 @@ mints and consumes. See `references/decision-packet-contract.md`.
    paqad-ai decision suggest <id> --none --reason <text>
    ```
 
-4. **Rate.** A question with agent-worded options is not asked until it has stars. When the output has `score_check`, the rater runs `paqad-ai decision rate-brief <id>`. It prints the question, the options, the 12 lenses with 5 checks each and the file format, and nothing about earlier stars, history or the bar. For each lens give the evidence and the reason first, then the answers: `yes`, `no` or `not applicable`. Hand the file over:
+4. **Rate.** A question with agent-worded options is not asked until it has stars. When the output has `score_check`, the rater runs `paqad-ai decision rate-brief <id>`. It prints the question, the options, every lens with its checks and the file format, and nothing about earlier stars, history or the bar. For each lens give the evidence and the reason first, then the answers: `yes`, `no` or `not applicable`. Hand the file over:
 
    ```bash
    paqad-ai decision score <id> <ratings-file>
@@ -95,7 +104,8 @@ mints and consumes. See `references/decision-packet-contract.md`.
    **Retries.** An option under 4 stars gets up to 3 retries, and each retry is two different fresh agents, one after the other. First `paqad-improver` runs `paqad-ai decision retry-brief <id>` (options, stars, reasons and the full history), then improves, replaces or combines options and saves them with `paqad-ai decision improve <id> <file>`. It never answers a check and never rates. Then `paqad-assessor` rates the result from `rate-brief` alone, and `decision score` takes what changed from the saved improvement, not from the rater. One accepted rating is one retry. The script refuses a rating from the agent that improved, and an Adjudicator that raised, improved or rated the question. An option whose label and description did not change keeps its old lower lens score, and the hold is recorded. The question round says which agent is next (`next_agent`) and groups up to 4 questions per agent. In auto mode the `paqad-adjudicator` agent then checks the stars; it can only lower a yes to a no, and when that leaves an option under 4 the improver is next. When agents cannot be proven different (a missing agent id) or the host has no subagents (`decision improve --solo`), the retry is recorded as not independent and auto never takes that answer: a person decides. If rating keeps failing the question is asked as not rated.
 
 5. **Ask.** Surface the printed `question` block through the host's interactive UI
-   (on Claude Code, the `AskUserQuestion` tray). Ask every pending packet for this
+   (on Claude Code, the `AskUserQuestion` tray). When the block has a `context`, show it in
+   full first: it names every spec line the answer settles. Ask every pending packet for this
    change in one round: up to 4 packets per question call, oldest first; ids sort
    chronologically. A stage agent does not ask: it returns `paused: D-<id>` and the
    orchestrator asks. A block with no `other` takes only its listed options, and a

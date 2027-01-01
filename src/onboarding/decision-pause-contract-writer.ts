@@ -32,6 +32,10 @@ The categories are unchanged, but a \`create-vs-reuse\` pause no longer waits fo
 
 Both mints go through \`paqad-ai decision create\` — never hand-authored — carry \`origin: "evidence-armed"\`, and are capped at \`decision_arm_max_per_change\` (default 1, the strongest fork only). An identical fork already answered in \`.paqad/decisions/resolved/\` auto-applies that prior answer instead of re-asking. Under \`warn\` (the default) the fork is reported but nothing is minted; under \`off\` the behavior is identical to before this feature.
 
+## Every choice has a source
+
+A plan and a spec name one source for each choice, technical ones too: a decision id with its option key, quoted words of the request, or a rule id. A choice with none of them becomes a packet and walks the whole road: earlier answers, rating, improving, the last check in auto, the answer. No message lets an agent settle a choice without a source, not "settle choices yourself" and not auto. Save the request text with \`paqad-ai stage start planning --request-file <file>\` so that its words can be quoted.
+
 ## Resolution flow
 
 1. Create the packet with the \`decision\` CLI verb — it mints the \`D-<ULID>\` id and writes \`.paqad/decisions/pending/D-{id}.json\` for you (resolved from the installed package on every onboarded project, so it never ENOENTs like a repo-local script):

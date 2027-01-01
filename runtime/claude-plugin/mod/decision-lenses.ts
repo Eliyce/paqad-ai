@@ -127,4 +127,27 @@ export const DECISION_LENSES: Readonly<Record<number, DecisionLensText>> = {
       '12.5': 'Data can still be deleted when someone asks.',
     },
   },
+  13: {
+    name: 'Private for users',
+    checks: {
+      '13.1':
+        'It does not track people without telling them, and no tracking is hidden in software with another purpose. Open, requested monitoring and an open record of who did an important action do not fail for being monitoring.',
+      '13.2': 'It collects or shares no personal data beyond what was openly requested.',
+      '13.3': 'Nothing personal is written to logs or tracked files.',
+      '13.4': 'Data stays where it is kept today.',
+      '13.5': 'Data can still be deleted when someone asks.',
+    },
+  },
+  14: {
+    name: 'Private for the business',
+    checks: {
+      '14.1':
+        'It does not secretly watch the business or its staff. Open, requested monitoring and an open record of who did an important action do not fail for being monitoring.',
+      '14.2': 'It lets no private business information reach anyone without access to it today.',
+      '14.3': 'New code or packages carry a licence the project allows.',
+      '14.4':
+        'Source code, plans and business figures go to no outside service, or the request asked for it.',
+      '14.5': 'Nothing private to the business is written to logs or public files.',
+    },
+  },
 };

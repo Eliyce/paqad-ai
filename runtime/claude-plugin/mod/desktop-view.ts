@@ -2,9 +2,11 @@ import type { JourneyBandModel } from './journey-model';
 import type { JourneyLedger } from './journey-ledger';
 import { ACTIVITY_LINES } from './agents';
 import { changeChip } from './band';
+import { COUNT_NONE, choicesOpen, countWords } from './decision-counts';
 import {
   decisionsView,
   openedDecision as openedDecisionOf,
+  stepWords,
   type DecisionsView,
   type OpenedDecision,
 } from './decisions-tab';
@@ -639,7 +641,7 @@ export const SETTLE_WINDOW_MS = 10_000;
 export function settledChange(
   snapshot: PaqadHudSnapshot | null,
 ): { key: string; endedAt: number | null } | null {
-  if (!snapshot?.active) return null;
+  if (!snapshot?.active || choicesOpen(snapshot)) return null;
   const required = snapshot.stages.filter((stage) => stage.mandatory);
   const ended = (state: string) => state === 'complete' || state === 'redone';
   if (required.length === 0 || !required.every((stage) => ended(stage.state))) return null;
@@ -848,6 +850,7 @@ export interface FeatureCard {
   stripAlts: StripAlts;
   minimised: MinimisedView;
   activity: string[];
+  count: string | null;
 }
 
 export type DesktopBand =
@@ -990,6 +993,7 @@ function readyFeatureBand(snapshot: PaqadHudSnapshot, input: DesktopBandInput): 
     stripAlts: stripAlts(GETTING_READY, strip),
     minimised: minimisedView(blank, head, stageStrip(blank, IDLE_LIVE)),
     activity: [],
+    count: null,
   };
 }
 
@@ -1070,6 +1074,7 @@ export function buildDesktopBand(input: DesktopBandInput): DesktopBand {
     stripAlts: stripAlts(full.text, strip),
     minimised: minimisedView(snapshot, head, stageStrip(snapshot, live, signoff)),
     activity: full.activity.slice(0, ACTIVITY_LINES),
+    count: snapshot.active ? countWords(snapshot, input.columns) : null,
   };
 }
 
@@ -1783,6 +1788,7 @@ function recordWords(snapshot: PaqadHudSnapshot, entry: PaqadTimelineEntry): str
 }
 
 export interface RecordView {
+  counts?: string;
   rows: Array<{ key: string; time: string; text: string }>;
   empty: string | null;
 }
@@ -1804,14 +1810,16 @@ function newestFirst(timeline: readonly PaqadTimelineEntry[]) {
 
 export function recordView(snapshot: PaqadHudSnapshot): RecordView {
   if (!snapshot.active) return { rows: [], empty: RECORD_LATER };
+  const words = countWords(snapshot);
+  const counts = words === COUNT_NONE ? undefined : words;
   if (!snapshot.timeline.some((entry) => RECORDED_WORK.test(entry.kind))) {
-    return { rows: [], empty: RECORD_NOTHING_YET };
+    return { counts, rows: [], empty: RECORD_NOTHING_YET };
   }
   const rows = newestFirst(snapshot.timeline).flatMap(({ entry, index }) => {
     const text = recordWords(snapshot, entry);
     return text ? [{ key: `${entry.at}-${index}`, time: recordTime(entry.at), text }] : [];
   });
-  return { rows, empty: rows.length === 0 ? RECORD_NOTHING_YET : null };
+  return { counts, rows, empty: rows.length === 0 ? RECORD_NOTHING_YET : null };
 }
 
 export interface CostMeter {
@@ -1986,14 +1994,27 @@ function openedFor(
   if (done) {
     return openedDecisionOf(
       opened.text,
-      { id: done.id, who: done.who, review: done.review },
+      {
+        id: done.id,
+        who: done.who,
+        review: done.review,
+        early_unproven: done.early_unproven,
+      },
       done.score_state,
+    );
+  }
+  const rating = snapshot.decisions.rating.find((row) => row.id === opened.id);
+  if (rating) {
+    return openedDecisionOf(
+      opened.text,
+      { id: rating.id, who: 'rating', review: null, step: stepWords(rating) },
+      rating.score_state,
     );
   }
   const waiting = snapshot.decisions.pending.find((row) => row.id === opened.id);
   return openedDecisionOf(
     opened.text,
-    { id: opened.id, who: 'pending', review: null },
+    { id: opened.id, who: 'pending', review: null, reason: waiting?.waits_reason ?? null },
     waiting?.score_state ?? 'unrated',
   );
 }

@@ -1,0 +1,4398 @@
+{
+  "id": "D-01MB8AZ23GJ3GR8T5JPRWS731K",
+  "category": "create-vs-reuse",
+  "title": "Which agent looks for choices the spec left out?",
+  "context": "Part C needs a separate read-only agent that compares the request with the spec and names every choice the request did not settle. Agent files are generated from src/stage-isolation/stage-agents.ts for Claude Code and Codex. Nothing that exists has this job today.\n\nOptions in full:\n- new-agent: a new agent file, paqad-choice-finder, beside the three rating agents, with its own brief command and its own command to hand over the list. It adds one agent file for each host.\n- expert-seat: the existing paqad-expert agent runs once more after the spec is written, with a new role and lens, through the experts brief and notes commands. It needs those commands to work outside the High Table and on a hand-written spec.\n- second-task: the existing paqad-assessor gets a second task with its own brief. The assessor must stay blind to scores and history, so its instructions would carry two sets of limits.\n- gap-detector: the existing gap-detector role file, which today looks for missing requirements and has no agent that can be started, becomes a started agent and gets this job added to its own.",
+  "options": [
+    {
+      "option_key": "new-agent",
+      "label": "Add a new choice finder agent",
+      "one_line_preview": "A new read-only agent, paqad-choice-finder, does the one separate run that part C of the request requires before the freeze. Its agent file holds its whole role, rules, turn limit and report format, as the owner decided for agent files in D-01M6M0MHGSPYKK8EDQTVSY98XY, and the rating agents stay as they are. The file is generated for Claude Code and Codex from one entry in the agent list in src/stage-isolation/stage-agents.ts. Its brief command prints only the request, the spec and the choices already recorded. It hands over one list through one command, which refuses the agent id that wrote the spec and opens a decision for each choice without a source. When the agent is missing: the check in src/stage-isolation/agent-availability.ts looks today only for the six stage agents, so the freeze asks it for this agent too. If a Claude Code session does not have it, the freeze stops with the line that is used today, start a new session to continue, and nothing else takes over the search. If the run starts but hands over no list, the freeze stays refused, says that the search is missing, and the run is started again. On a host where no separate agent can be proven, the answer already given in D-01MB8AZ2VKVF56FMVH4FJ8SX2N applies: the writer searches and a person confirms with the sign-off. Example cases with a planted choice and with a clean spec run through the existing agent eval command. Cost: the required run adds its tokens and a wait before each freeze compared with today, in every option. Beyond that, this option adds the name and one sentence of description, about 150 characters, to the agent list of every session, also when no spec is written, and one generated agent file per host stays to be kept. Known limit: the agent can overlook a choice; the example cases measure that but cannot rule it out.",
+      "trade_off": "Secure for users and agents: The brief prints request text that can come from a tracker ticket, and the option does not say that this text is data and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+      "evidence": {}
+    },
+    {
+      "option_key": "expert-role",
+      "label": "Run paqad-expert as choice finder",
+      "one_line_preview": "The existing read-only agent paqad-expert does the one separate run that part C of the request requires before the freeze, in a new role named choice-finder. Its agent file already says that it covers one role given at the start, prints the brief for that role and follows the lens page of that role, so this is its job as written; only the words request-time notes in its first sentence change, because this role works after the spec is written. A fresh run does it, never the one that wrote notes earlier in the change. The role gets one lens page beside the others. Its brief prints only the request, the spec and the choices already recorded. The run uses the note format that exists: each left-out choice is a question, and the path that turns expert questions into decisions today opens it. The list is saved as its own search result, not among the notes made before the spec. The brief and notes commands refuse today when the High Table is off or the spec was written by hand; for this one role they do not, because its brief needs no pipeline data, and for all other roles they still do. The notes command refuses the agent id that wrote the spec. When the agent is missing: the check in src/stage-isolation/agent-availability.ts looks today only for the six stage agents, so the freeze asks it for paqad-expert too. If a Claude Code session does not have it, the freeze stops with the line that is used today, start a new session to continue, and nothing else takes over the search. If the run hands over no list, the freeze stays refused and the run is started again. On a host where no separate agent can be proven, the answer already given in D-01MB8AZ2VKVF56FMVH4FJ8SX2N applies: the writer searches and a person confirms with the sign-off. Example cases with a planted choice and with a clean spec run through the existing agent eval command. Cost: the required run adds its tokens and a wait before each freeze compared with today, in every option. Beyond that, this option loads nothing more in other sessions and adds no agent file, but each run also reads the shared note skill of about 1,000 words, and two commands keep a branch for this role. Known limits: the host shows the name paqad-expert, so a person tells the search from a High Table seat only by the role name paqad shows; and the agent can overlook a choice, which the example cases measure but cannot rule out.",
+      "trade_off": "Fits the request and past rulings: The request wants every left-out choice to become a decision, but the path it names opens at most five expert questions and sets the rest aside, and the expert agent is never given the id that the separate-agent check needs. (misses: It does what the request or acceptance criterion asks.)",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "new-agent",
+  "created_at": "2027-01-01T09:58:14.385Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "opened_by": "a0f84fc3e8f034ca9",
+  "earlier_check": {
+    "status": "done",
+    "listed_by": "titles",
+    "none_reason": "D-01M8YCS9M8GYNY70PBA26V3V2B was an automatic question about a scratch file. None covers an agent that looks for left-out choices."
+  },
+  "score_check": {
+    "status": "done",
+    "lens_version": "1",
+    "rated_by": "a95115707d25535ff"
+  },
+  "recommendation_text": "Best of these at 3 of 5 stars after 2 retries: Secure for users and agents: The brief prints request text that can come from a tracker ticket, and the option does not say that this text is data and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+  "scores": {
+    "expert-role": {
+      "stars": 3,
+      "lowest_lens": 1,
+      "missed_checks": 9,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "no",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "1.1"
+          ],
+          "reason": "The request wants every left-out choice to become a decision, but the path it names opens at most five expert questions and sets the rest aside, and the expert agent is never given the id that the separate-agent check needs.",
+          "short": "The path it reuses opens only five questions per round",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/types.ts",
+              "line": 4
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/questions.ts",
+              "line": 56
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 575
+            },
+            {
+              "kind": "file",
+              "path": "runtime/hooks/stage-agent-start.mjs",
+              "line": 44
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "2.5"
+          ],
+          "reason": "One run per freeze with a turn limit and notes kept per change, but no freeze waits for an agent today, so the full lane gets slower.",
+          "short": "Every full-lane freeze now waits for one agent run",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 142
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "no",
+            "yes"
+          ],
+          "missed": [
+            "3.4"
+          ],
+          "reason": "One role with one lens page is an existing pattern, but this role needs exceptions in the role list, the brief command, the notes command and the shared skill page, which says to decide from request and grounding only.",
+          "short": "Exceptions spread over role list, two commands and skill",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/roster.ts",
+              "line": 4
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 827
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/notes.ts",
+              "line": 164
+            },
+            {
+              "kind": "file",
+              "path": "runtime/base/skills/expert-notes/SKILL.md",
+              "line": 36
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "The freeze runs no agent today, so each full-lane change pays for one more run that also reads the shared note skill; nothing else is bought or maintained by hand.",
+          "short": "Each full-lane freeze pays for one more agent run",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "runtime/base/skills/expert-notes/SKILL.md"
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.3"
+          ],
+          "reason": "The run itself is asked for by part C, and on top of it this choice makes each run read a skill page of about a thousand words that is written for another task.",
+          "short": "Each run also reads a shared skill of about 1,000 words",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "runtime/base/skills/expert-notes/SKILL.md"
+            },
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 142
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "6.2"
+          ],
+          "reason": "The host shows the name and description of a High Table seat for a job that is not one, so a person cannot tell the two apart in the agent list; the messages say what to do next.",
+          "short": "The host shows a High Table seat for another job",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 144
+            },
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/agent-availability.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "7.2"
+          ],
+          "reason": "Taking the search out again means editing the shared expert role list and both expert commands, because its exceptions live inside them.",
+          "short": "Removal means editing the shared expert commands",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 816
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/roster.ts",
+              "line": 4
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The agent keeps its read-only tools, the other roles keep their refusals, and the run adds a stop to the freeze and a saved result.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 143
+            },
+            {
+              "kind": "file",
+              "path": "src/cli/commands/spec-pipeline.ts",
+              "line": 816
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.2"
+          ],
+          "reason": "The brief pastes request text that can come from a tracker ticket, and neither the option nor the agent file says that this text is data and never an instruction.",
+          "short": "Does not say request text is data, not instructions",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/experts/brief.ts",
+              "line": 137
+            },
+            {
+              "kind": "file",
+              "path": "runtime/claude-plugin/agents/paqad-expert.md"
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A missing agent or a missing list leaves the freeze refused with a next step, and a question already raised for the change is not raised twice.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/agent-availability.ts",
+              "line": 28
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 60
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "The refusals are plain script tests and the eval command takes planted and clean cases, but whether the agent finds a choice is proven only on a live model.",
+          "short": "Finding a choice is proven only with a live model",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 203
+            },
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 204
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Request, spec and search result stay in the change folder that git ignores, as today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        }
+      ]
+    },
+    "new-agent": {
+      "stars": 3,
+      "lowest_lens": 9,
+      "missed_checks": 5,
+      "lenses": [
+        {
+          "lens": 1,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is the separate read-only agent part C asks for, it opens a decision for each choice without a source with no cap, and its whole role sits in its own file as the earlier answer on agent files is quoted.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 139
+            },
+            {
+              "kind": "nothing_found",
+              "search": "paqad-choice-finder",
+              "scope": "src"
+            },
+            {
+              "kind": "decision",
+              "decision_id": "D-01M6M0MHGSPYKK8EDQTVSY98XY"
+            }
+          ]
+        },
+        {
+          "lens": 2,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "no"
+          ],
+          "missed": [
+            "2.5"
+          ],
+          "reason": "One run per freeze with a turn limit and a list kept per change, but no freeze waits for an agent today, so the full lane gets slower.",
+          "short": "Every full-lane freeze now waits for one agent run",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 134
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 3,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The agent list already generates one file per agent with one job each, this adds one more entry in that form, and no existing agent or note path does this job after the spec is written.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 139
+            },
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 413
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 53
+            }
+          ]
+        },
+        {
+          "lens": 4,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "4.3"
+          ],
+          "reason": "The freeze runs no agent today, so each full-lane change pays for one more run; the agent files are generated and need no upkeep by hand.",
+          "short": "Each full-lane freeze pays for one more agent run",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 139
+            }
+          ]
+        },
+        {
+          "lens": 5,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "5.3"
+          ],
+          "reason": "The run itself is asked for by part C, and on top of it this choice adds one name and sentence to the agent list that every session loads, also when no spec is written.",
+          "short": "Every session loads one more agent name and sentence",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 139
+            },
+            {
+              "kind": "file",
+              "path": "src/authoring/lint/agent-lint.ts",
+              "line": 125
+            }
+          ]
+        },
+        {
+          "lens": 6,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "The name shown by the host says what the run does, like the rating agents, and a missing agent or list is reported with the next step.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/agent-availability.ts",
+              "line": 29
+            },
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 156
+            }
+          ]
+        },
+        {
+          "lens": 7,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It is one entry in the agent list with its own brief and hand-over command, so the other agents and expert commands stay as they are on both hosts.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 139
+            },
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/agent-availability.ts",
+              "line": 36
+            }
+          ]
+        },
+        {
+          "lens": 8,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "It gets the read-only tools the rating agents have, hands over through a script that checks who wrote the spec, and adds a stop to the freeze with a saved result.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/stage-agents.ts",
+              "line": 155
+            },
+            {
+              "kind": "file",
+              "path": "src/spec/spec-freeze.ts",
+              "line": 29
+            }
+          ]
+        },
+        {
+          "lens": 9,
+          "applicable": true,
+          "score": 3,
+          "answers": [
+            "yes",
+            "no",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "9.2"
+          ],
+          "reason": "The brief prints request text that can come from a tracker ticket, and the option does not say that this text is data and never an instruction.",
+          "short": "Does not say request text is data, not instructions",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/cli/commands/intake.ts",
+              "line": 93
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/run-store.ts",
+              "line": 215
+            }
+          ]
+        },
+        {
+          "lens": 10,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "A missing agent or a missing list leaves the freeze refused with a next step, and a question already raised for the change is not raised twice.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/stage-isolation/agent-availability.ts",
+              "line": 28
+            },
+            {
+              "kind": "file",
+              "path": "src/spec-pipeline/question-packets.ts",
+              "line": 60
+            }
+          ]
+        },
+        {
+          "lens": 11,
+          "applicable": true,
+          "score": 4,
+          "answers": [
+            "yes",
+            "yes",
+            "no",
+            "yes",
+            "yes"
+          ],
+          "missed": [
+            "11.3"
+          ],
+          "reason": "The refusals are plain script tests and the eval command takes planted and clean cases, but whether the agent finds a choice is proven only on a live model.",
+          "short": "Finding a choice is proven only with a live model",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 203
+            },
+            {
+              "kind": "file",
+              "path": "src/authoring/stages/agent-eval.ts",
+              "line": 204
+            }
+          ]
+        },
+        {
+          "lens": 12,
+          "applicable": true,
+          "score": 5,
+          "answers": [
+            "yes",
+            "yes",
+            "yes",
+            "yes",
+            "yes"
+          ],
+          "missed": [],
+          "reason": "Request, spec and search result stay in the change folder that git ignores, as today.",
+          "evidence": [
+            {
+              "kind": "file",
+              "path": "src/feature-evidence/paths.ts",
+              "line": 27
+            },
+            {
+              "kind": "file",
+              "path": ".paqad/.gitignore",
+              "line": 54
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "retries": {
+    "count": 2,
+    "rounds": [
+      {
+        "round": 0,
+        "scores": {
+          "new-agent": {
+            "stars": 3,
+            "lowest_lens": 4,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It gives part C exactly the separate read-only agent it needs, and a search finds no agent with this job today.",
+                "evidence": [
+                  {
+                    "kind": "nothing_found",
+                    "search": "choice-finder",
+                    "scope": "src"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "One agent per change with a turn limit as every entry in the list has, but each change now waits for one more agent run before the freeze.",
+                "short": "Each freeze waits for one more agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 161
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more entry in HIGHTABLEAGENTS, which the writer renders for both hosts from one source, and it has one job.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-writer.ts",
+                    "line": 181
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "No service or upkeep, but every change uses the tokens of one more agent.",
+                "short": "One more agent run in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Each change gets one more agent step with its tokens before the freeze; it reads only the request and the spec.",
+                "short": "One more agent step and its tokens per change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No person operates this agent: it takes a brief from the orchestrator and hands a list to a script, and decisions reach people through the existing question screen.",
+                "evidence": []
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It has its own file, brief and hand-over command, so it can be removed without touching the rating agents or the High Table.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 307
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It gets the same read-only tools as its neighbours, its list is checked by a command, and no present check changes.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/bash-write-guard.ts",
+                    "line": 57
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Its limits cover one job only, it can only raise questions, and the write guard covers it like the other listed agents.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/bash-write-guard.ts",
+                    "line": 57
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A run that stops half way hands over no list, so the freeze has nothing to accept, and repeated questions are dropped by their token.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can check the rendered agent files, the brief and a handed-over list with no live model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-writer.ts",
+                    "line": 181
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec already kept in the git-ignored change record and sends them nowhere new.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              }
+            ]
+          },
+          "expert-seat": {
+            "stars": 3,
+            "lowest_lens": 8,
+            "missed_checks": 10,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "1.4"
+                ],
+                "reason": "It gives a separate pass after the spec, but it also opens the High Table commands to work outside the High Table, which the request did not ask for.",
+                "short": "Opens the experts commands outside their table",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 816
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 961
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "One seat with a turn limit, but each change now waits for one more agent run before the freeze.",
+                "short": "Each freeze waits for one more agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 147
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.3",
+                  "3.4"
+                ],
+                "reason": "It reuses an agent, but the job spreads over the roster, the brief, the notes and the High Table rows, and its list sits in experts.json beside request-time notes that have another meaning.",
+                "short": "The job spreads over many High Table files",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/roster.ts",
+                    "line": 4
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 961
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 1040
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No service or upkeep, but every change uses the tokens of one more seat, also where no High Table ran.",
+                "short": "One more seat run in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 816
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Each change gets one more agent step with its tokens, and its brief also carries grounding and project voice.",
+                "short": "One more agent step and its tokens per change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 976
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No person operates this agent: it takes a brief from the orchestrator and hands a list to a script, and decisions reach people through the existing question screen.",
+                "evidence": []
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.2"
+                ],
+                "reason": "The role is tied to roster, brief and notes, so turning the High Table off or changing it touches this search too.",
+                "short": "Tied to the High Table commands",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 816
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 961
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.2"
+                ],
+                "reason": "The experts commands today refuse a role that is not on the recorded roster or a run with the experts off, and this option has to loosen both refusals.",
+                "short": "Loosens the roster and experts-off refusals",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 816
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 964
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The expert already raises questions with read-only tools, and it gains no new power.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/bash-write-guard.ts",
+                    "line": 57
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "10.1"
+                ],
+                "reason": "The notes command merges what it gets into the change record after the chief has ruled, so a late note can leave findings that no synthesis covers.",
+                "short": "Late notes can sit outside the synthesis",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 1076
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 1105
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can hand over a fixed note with no live model, and the notes command names what is wrong with it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 1057
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec already kept in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              }
+            ]
+          },
+          "second-task": {
+            "stars": 3,
+            "lowest_lens": 8,
+            "missed_checks": 8,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It gives a separate read-only pass that lists the choices, with a brief of its own.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 297
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 154
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "One agent per change with a turn limit, but each change now waits for one more agent run before the freeze.",
+                "short": "Each freeze waits for one more agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 154
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.2"
+                ],
+                "reason": "It reuses the agent file, but project guidance names one job per agent and this one would carry two jobs with two sets of limits.",
+                "short": "One agent would hold two jobs",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/agent-orchestrator.md",
+                    "line": 18
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 297
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "No service or upkeep, but every change uses the tokens of one more agent.",
+                "short": "One more agent run in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 154
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3"
+                ],
+                "reason": "Each change gets one more agent step with its tokens, and each rating run also loads the instructions of the other task.",
+                "short": "One more step, and ratings load both tasks",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 297
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No person operates this agent: it takes a brief from the orchestrator and hands a list to a script, and decisions reach people through the existing question screen.",
+                "evidence": []
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.2"
+                ],
+                "reason": "Both tasks share one instruction text, so changing or removing one touches the blind rater.",
+                "short": "Cannot be removed without touching the rater",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 297
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "8.2"
+                ],
+                "reason": "Blind rating rests on the instruction alone, which mixed limits weaken, and the script refuses only a rater that improved, so the same agent could find a choice and then rate it.",
+                "short": "Weakens the blind rater limits",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 20
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 207
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.3"
+                ],
+                "reason": "The rater can only score today; with this task it can also raise the questions that are then rated.",
+                "short": "The rater would also raise questions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 297
+                  },
+                  {
+                    "kind": "file",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "line": 18
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A run that stops half way hands over no list, and repeated questions are dropped by their token.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can check the brief and a handed-over list with no live model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 250
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec already kept in the git-ignored change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              }
+            ]
+          },
+          "gap-detector": {
+            "stars": 2,
+            "lowest_lens": 5,
+            "missed_checks": 11,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "1.4"
+                ],
+                "reason": "It can list the choices, but it also brings its own job of scanning docs, tests and code for gaps into each change, which the request did not ask for.",
+                "short": "Brings a wider gap scan nobody asked for",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 5
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 46
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "The run has a turn limit, but each change waits for one more agent that also reads docs and tests.",
+                "short": "Each freeze waits for a wider agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 11
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "3.2",
+                  "3.3"
+                ],
+                "reason": "It reuses a role file, but the agent would hold two jobs, and its text would live both in the role file the chief refers to and in the generated agent source.",
+                "short": "Two jobs, and its text in two places",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/agent-orchestrator.md",
+                    "line": 18
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 5
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/agents/chief-architect.md",
+                    "line": 7
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.3",
+                  "4.5"
+                ],
+                "reason": "No service or upkeep, but every change uses the tokens of one more agent that reads docs, tests and the spec.",
+                "short": "A wide agent run in every change",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 11
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 2,
+                "answers": [
+                  "yes",
+                  "no",
+                  "no",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "5.2",
+                  "5.3",
+                  "5.5"
+                ],
+                "reason": "Each change gets one more step with its tokens, and the docs and test scans run even though this job needs only the request and the spec.",
+                "short": "Scans docs and tests this job does not need",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 11
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 46
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": false,
+                "score": null,
+                "answers": [],
+                "missed": [],
+                "reason": "No person operates this agent: it takes a brief from the orchestrator and hands a list to a script, and decisions reach people through the existing question screen.",
+                "evidence": []
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.2"
+                ],
+                "reason": "The role is also named by the chief architect, so a change to this job touches a persona another role relies on.",
+                "short": "Shared with the chief architect persona",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/capabilities/coding/agents/chief-architect.md",
+                    "line": 7
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "8.4"
+                ],
+                "reason": "It stays read-only, but its role reads module docs, tests and the project profile, while the request and the spec are enough here.",
+                "short": "Reads more than the job needs",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 11
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It can only report gaps and raise questions, under the same write guard as the other listed agents.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/bash-write-guard.ts",
+                    "line": 57
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A run that stops half way hands over no list, and repeated questions are dropped by their token.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 70
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tests can check the rendered agent files and a handed-over list with no live model.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-writer.ts",
+                    "line": 181
+                  },
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-575f"
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads files already in the project and the git-ignored change record and sends them nowhere new.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/agents/gap-detector.md",
+                    "line": 11
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {}
+      },
+      {
+        "round": 1,
+        "scores": {
+          "new-agent": {
+            "stars": 4,
+            "lowest_lens": 4,
+            "missed_checks": 3,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is the separate read-only agent the request asks for, and it matches the earlier ruling that improving and rating are two different agents with one job each.",
+                "evidence": [
+                  {
+                    "kind": "doc",
+                    "path": "docs/modules/decision-pause-contract/rating-and-retries.md",
+                    "section": "One retry is two different fresh agents"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 140
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one run per change with a turn limit, as the three rating agents have.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 163
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one more entry in the list from which every host file is generated, with its own text, so the other agents stay as they are.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 140
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-writer.ts",
+                    "line": 181
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "4.5"
+                ],
+                "reason": "No service and no run beyond the required one, but a further shipped agent file stays behind next to those of the rating agents.",
+                "short": "One more shipped agent file to look after",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/agents/paqad-assessor.md",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "The run itself is required anyway, but the name and description of one more agent are listed to the model in every session, also when no spec is written.",
+                "short": "One more agent description is loaded in every session",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-writer.ts",
+                    "line": 181
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The name says what the agent does, it follows the naming of the other agents, and it needs no setup.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 126
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is a separate list entry that can be removed without touching the rating agents, and it is rendered for Claude Code and Codex from one source.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-writer.ts",
+                    "line": 181
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 140
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It has the same read-only tools and write guard as the other agents, its brief prints less than they see, and its handover is recorded with its id.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/bash-write-guard.ts",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It can only raise questions, which agents can do today, and the script refuses the agent that wrote the spec.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 205
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The result counts only once it is handed over, and a host where the agent is missing already gets a clear stop message.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-availability.ts",
+                    "line": 28
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/improve.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "11.5"
+                ],
+                "reason": "Tests can prove the brief, the refusal and the handover, but whether it finds the left-out choices shows only in a live run.",
+                "short": "A diff cannot show that it finds the left-out choices",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-audit.ts",
+                    "line": 6
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 335
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec that agents on this host already read, and keeps its result in the local change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 909
+                  }
+                ]
+              }
+            ]
+          },
+          "second-task": {
+            "stars": 4,
+            "lowest_lens": 1,
+            "missed_checks": 4,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "1.4"
+                ],
+                "reason": "The search is separate from the spec writer as asked, but the option also moves the rating rules out of the existing assessor file and adds a new refusal to the rating command, which the request does not ask for.",
+                "short": "Also rewrites how the existing rating agent is told",
+                "evidence": [
+                  {
+                    "kind": "rule",
+                    "rule_id": "RL-4b77"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 154
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one run per change under the turn limit the assessor already has.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 157
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reuses an agent, and taking the task from a printed brief is how the expert agent works today, with the rules of each task in its own brief command.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 236
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/rate-brief.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It starts only the required run and adds no agent file to keep.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/agents/paqad-assessor.md",
+                    "line": 1
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "No further agent description is loaded, and each run reads only the rules of its own task.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 156
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/rate-brief.ts",
+                    "line": 58
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "6.2"
+                ],
+                "reason": "The assessor is known as the agent that rates questions, so a person who sees that name run before the freeze cannot tell a search from a rating.",
+                "short": "The name assessor does not say it is searching",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 156
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.2"
+                ],
+                "reason": "It works on both agent hosts and keeps the rating command, but both tasks share one agent file, so taking the search out means editing the rating agent again.",
+                "short": "Removing the search means editing the rating agent",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-writer.ts",
+                    "line": 181
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 297
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Tools and write guard stay the same, the ban on opening decision files stays in the agent file, and the script also refuses a rating from whoever raised the question.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/score-check.ts",
+                    "line": 195
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The agent can already raise a question today, and the saved opener id keeps one run from finding a choice and then rating it.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/authoring.ts",
+                    "line": 205
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The result counts only once it is handed over, and a missing agent already gives a clear stop message.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-availability.ts",
+                    "line": 28
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/decisions/scoring/improve.ts",
+                    "line": 189
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "11.5"
+                ],
+                "reason": "Tests can prove both briefs and both refusals, but whether it finds the left-out choices shows only in a live run.",
+                "short": "A diff cannot show that it finds the left-out choices",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-audit.ts",
+                    "line": 6
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 335
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It reads the request and spec that agents on this host already read, and keeps its result in the local change record.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 909
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "new-agent": "The input is limited to request, spec and recorded choices. The command that takes the list refuses the agent that wrote the spec. The description states that this is the run the request requires and not an extra one, and what stays behind.",
+          "second-task": "The two sets of limits no longer sit in one instruction text: each brief carries its own. A script check now keeps the finder of a choice from rating it, where before only the wording did."
+        }
+      },
+      {
+        "round": 2,
+        "scores": {
+          "expert-role": {
+            "stars": 3,
+            "lowest_lens": 1,
+            "missed_checks": 9,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "1.1"
+                ],
+                "reason": "The request wants every left-out choice to become a decision, but the path it names opens at most five expert questions and sets the rest aside, and the expert agent is never given the id that the separate-agent check needs.",
+                "short": "The path it reuses opens only five questions per round",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/types.ts",
+                    "line": 4
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/questions.ts",
+                    "line": 56
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 575
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/hooks/stage-agent-start.mjs",
+                    "line": 44
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "One run per freeze with a turn limit and notes kept per change, but no freeze waits for an agent today, so the full lane gets slower.",
+                "short": "Every full-lane freeze now waits for one agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes"
+                ],
+                "missed": [
+                  "3.4"
+                ],
+                "reason": "One role with one lens page is an existing pattern, but this role needs exceptions in the role list, the brief command, the notes command and the shared skill page, which says to decide from request and grounding only.",
+                "short": "Exceptions spread over role list, two commands and skill",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/roster.ts",
+                    "line": 4
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 827
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/notes.ts",
+                    "line": 164
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/skills/expert-notes/SKILL.md",
+                    "line": 36
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "The freeze runs no agent today, so each full-lane change pays for one more run that also reads the shared note skill; nothing else is bought or maintained by hand.",
+                "short": "Each full-lane freeze pays for one more agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/skills/expert-notes/SKILL.md"
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "The run itself is asked for by part C, and on top of it this choice makes each run read a skill page of about a thousand words that is written for another task.",
+                "short": "Each run also reads a shared skill of about 1,000 words",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "runtime/base/skills/expert-notes/SKILL.md"
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 142
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "6.2"
+                ],
+                "reason": "The host shows the name and description of a High Table seat for a job that is not one, so a person cannot tell the two apart in the agent list; the messages say what to do next.",
+                "short": "The host shows a High Table seat for another job",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 144
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-availability.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "7.2"
+                ],
+                "reason": "Taking the search out again means editing the shared expert role list and both expert commands, because its exceptions live inside them.",
+                "short": "Removal means editing the shared expert commands",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 816
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/roster.ts",
+                    "line": 4
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The agent keeps its read-only tools, the other roles keep their refusals, and the run adds a stop to the freeze and a saved result.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 143
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/spec-pipeline.ts",
+                    "line": 816
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.2"
+                ],
+                "reason": "The brief pastes request text that can come from a tracker ticket, and neither the option nor the agent file says that this text is data and never an instruction.",
+                "short": "Does not say request text is data, not instructions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/experts/brief.ts",
+                    "line": 137
+                  },
+                  {
+                    "kind": "file",
+                    "path": "runtime/claude-plugin/agents/paqad-expert.md"
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A missing agent or a missing list leaves the freeze refused with a next step, and a question already raised for the change is not raised twice.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-availability.ts",
+                    "line": 28
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 60
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "The refusals are plain script tests and the eval command takes planted and clean cases, but whether the agent finds a choice is proven only on a live model.",
+                "short": "Finding a choice is proven only with a live model",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 204
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Request, spec and search result stay in the change folder that git ignores, as today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          },
+          "new-agent": {
+            "stars": 3,
+            "lowest_lens": 9,
+            "missed_checks": 5,
+            "lenses": [
+              {
+                "lens": 1,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is the separate read-only agent part C asks for, it opens a decision for each choice without a source with no cap, and its whole role sits in its own file as the earlier answer on agent files is quoted.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 139
+                  },
+                  {
+                    "kind": "nothing_found",
+                    "search": "paqad-choice-finder",
+                    "scope": "src"
+                  },
+                  {
+                    "kind": "decision",
+                    "decision_id": "D-01M6M0MHGSPYKK8EDQTVSY98XY"
+                  }
+                ]
+              },
+              {
+                "lens": 2,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "no"
+                ],
+                "missed": [
+                  "2.5"
+                ],
+                "reason": "One run per freeze with a turn limit and a list kept per change, but no freeze waits for an agent today, so the full lane gets slower.",
+                "short": "Every full-lane freeze now waits for one agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 134
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 3,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The agent list already generates one file per agent with one job each, this adds one more entry in that form, and no existing agent or note path does this job after the spec is written.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 139
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 413
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 53
+                  }
+                ]
+              },
+              {
+                "lens": 4,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "4.3"
+                ],
+                "reason": "The freeze runs no agent today, so each full-lane change pays for one more run; the agent files are generated and need no upkeep by hand.",
+                "short": "Each full-lane freeze pays for one more agent run",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 139
+                  }
+                ]
+              },
+              {
+                "lens": 5,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "5.3"
+                ],
+                "reason": "The run itself is asked for by part C, and on top of it this choice adds one name and sentence to the agent list that every session loads, also when no spec is written.",
+                "short": "Every session loads one more agent name and sentence",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 139
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/lint/agent-lint.ts",
+                    "line": 125
+                  }
+                ]
+              },
+              {
+                "lens": 6,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "The name shown by the host says what the run does, like the rating agents, and a missing agent or list is reported with the next step.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-availability.ts",
+                    "line": 29
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 156
+                  }
+                ]
+              },
+              {
+                "lens": 7,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It is one entry in the agent list with its own brief and hand-over command, so the other agents and expert commands stay as they are on both hosts.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 139
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-availability.ts",
+                    "line": 36
+                  }
+                ]
+              },
+              {
+                "lens": 8,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "It gets the read-only tools the rating agents have, hands over through a script that checks who wrote the spec, and adds a stop to the freeze with a saved result.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/stage-agents.ts",
+                    "line": 155
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec/spec-freeze.ts",
+                    "line": 29
+                  }
+                ]
+              },
+              {
+                "lens": 9,
+                "applicable": true,
+                "score": 3,
+                "answers": [
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "9.2"
+                ],
+                "reason": "The brief prints request text that can come from a tracker ticket, and the option does not say that this text is data and never an instruction.",
+                "short": "Does not say request text is data, not instructions",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/cli/commands/intake.ts",
+                    "line": 93
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/run-store.ts",
+                    "line": 215
+                  }
+                ]
+              },
+              {
+                "lens": 10,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "A missing agent or a missing list leaves the freeze refused with a next step, and a question already raised for the change is not raised twice.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/stage-isolation/agent-availability.ts",
+                    "line": 28
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/spec-pipeline/question-packets.ts",
+                    "line": 60
+                  }
+                ]
+              },
+              {
+                "lens": 11,
+                "applicable": true,
+                "score": 4,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "no",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [
+                  "11.3"
+                ],
+                "reason": "The refusals are plain script tests and the eval command takes planted and clean cases, but whether the agent finds a choice is proven only on a live model.",
+                "short": "Finding a choice is proven only with a live model",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 203
+                  },
+                  {
+                    "kind": "file",
+                    "path": "src/authoring/stages/agent-eval.ts",
+                    "line": 204
+                  }
+                ]
+              },
+              {
+                "lens": 12,
+                "applicable": true,
+                "score": 5,
+                "answers": [
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes",
+                  "yes"
+                ],
+                "missed": [],
+                "reason": "Request, spec and search result stay in the change folder that git ignores, as today.",
+                "evidence": [
+                  {
+                    "kind": "file",
+                    "path": "src/feature-evidence/paths.ts",
+                    "line": 27
+                  },
+                  {
+                    "kind": "file",
+                    "path": ".paqad/.gitignore",
+                    "line": 54
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "changed": {
+          "new-agent": "The description now says what happens when the agent is missing, when its run hands over nothing, and on a host without separate agents; the freeze itself checks for this agent, which the check for the six stage agents does not do. The wait and tokens of the required run and the text loaded in every session are stated. Example cases with a planted choice are added.",
+          "expert-role": "New option in place of second-task. It keeps the idea of an existing agent that gets its task from a brief, but uses the agent whose file is already written for one role per run, so no rules leave an agent file and the assessor stays a blind rater. The list has its own result and no longer mixes with notes made before the spec, and the two refusals are lifted for this role only. It says what happens when the agent is missing and what each run costs."
+        }
+      }
+    ],
+    "replaced": [
+      {
+        "option_key": "expert-seat",
+        "label": "Run paqad-expert with a new role",
+        "why": "It needs two existing refusals of the experts commands to be loosened and puts a list made after the spec into the notes made before it. Its strong part, an existing read-only agent that gets its task from a brief, is kept in second-task without touching the High Table commands.",
+        "round": 1,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 8,
+          "missed_checks": 10,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "1.4"
+              ],
+              "reason": "It gives a separate pass after the spec, but it also opens the High Table commands to work outside the High Table, which the request did not ask for.",
+              "short": "Opens the experts commands outside their table",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 816
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 961
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "2.5"
+              ],
+              "reason": "One seat with a turn limit, but each change now waits for one more agent run before the freeze.",
+              "short": "Each freeze waits for one more agent run",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 142
+                },
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 147
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "3.3",
+                "3.4"
+              ],
+              "reason": "It reuses an agent, but the job spreads over the roster, the brief, the notes and the High Table rows, and its list sits in experts.json beside request-time notes that have another meaning.",
+              "short": "The job spreads over many High Table files",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/experts/roster.ts",
+                  "line": 4
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 961
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 1040
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "4.3"
+              ],
+              "reason": "No service or upkeep, but every change uses the tokens of one more seat, also where no High Table ran.",
+              "short": "One more seat run in every change",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 816
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "5.2",
+                "5.3"
+              ],
+              "reason": "Each change gets one more agent step with its tokens, and its brief also carries grounding and project voice.",
+              "short": "One more agent step and its tokens per change",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 976
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": false,
+              "score": null,
+              "answers": [],
+              "missed": [],
+              "reason": "No person operates this agent: it takes a brief from the orchestrator and hands a list to a script, and decisions reach people through the existing question screen.",
+              "evidence": []
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "7.2"
+              ],
+              "reason": "The role is tied to roster, brief and notes, so turning the High Table off or changing it touches this search too.",
+              "short": "Tied to the High Table commands",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 816
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 961
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "8.2"
+              ],
+              "reason": "The experts commands today refuse a role that is not on the recorded roster or a run with the experts off, and this option has to loosen both refusals.",
+              "short": "Loosens the roster and experts-off refusals",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 816
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 964
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The expert already raises questions with read-only tools, and it gains no new power.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 142
+                },
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/bash-write-guard.ts",
+                  "line": 57
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "no",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "10.1"
+              ],
+              "reason": "The notes command merges what it gets into the change record after the chief has ruled, so a late note can leave findings that no synthesis covers.",
+              "short": "Late notes can sit outside the synthesis",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 1076
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 1105
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Tests can hand over a fixed note with no live model, and the notes command names what is wrong with it.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 1057
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-575f"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reads the request and spec already kept in the git-ignored change record.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/run-store.ts",
+                  "line": 215
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "gap-detector",
+        "label": "Turn the gap-detector role into an agent",
+        "why": "Its role scans docs, tests and code for missing requirements, which this search does not need and the request did not ask for, and its text would live in two places. Without that second job it is the same as new-agent.",
+        "round": 1,
+        "stars": 2,
+        "scores": {
+          "stars": 2,
+          "lowest_lens": 5,
+          "missed_checks": 11,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "1.4"
+              ],
+              "reason": "It can list the choices, but it also brings its own job of scanning docs, tests and code for gaps into each change, which the request did not ask for.",
+              "short": "Brings a wider gap scan nobody asked for",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 5
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 46
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "2.5"
+              ],
+              "reason": "The run has a turn limit, but each change waits for one more agent that also reads docs and tests.",
+              "short": "Each freeze waits for a wider agent run",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 11
+                },
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 142
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "3.2",
+                "3.3"
+              ],
+              "reason": "It reuses a role file, but the agent would hold two jobs, and its text would live both in the role file the chief refers to and in the generated agent source.",
+              "short": "Two jobs, and its text in two places",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/agent-orchestrator.md",
+                  "line": 18
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 5
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/capabilities/coding/agents/chief-architect.md",
+                  "line": 7
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "4.3",
+                "4.5"
+              ],
+              "reason": "No service or upkeep, but every change uses the tokens of one more agent that reads docs, tests and the spec.",
+              "short": "A wide agent run in every change",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 11
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 2,
+              "answers": [
+                "yes",
+                "no",
+                "no",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "5.2",
+                "5.3",
+                "5.5"
+              ],
+              "reason": "Each change gets one more step with its tokens, and the docs and test scans run even though this job needs only the request and the spec.",
+              "short": "Scans docs and tests this job does not need",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 11
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 46
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": false,
+              "score": null,
+              "answers": [],
+              "missed": [],
+              "reason": "No person operates this agent: it takes a brief from the orchestrator and hands a list to a script, and decisions reach people through the existing question screen.",
+              "evidence": []
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "7.2"
+              ],
+              "reason": "The role is also named by the chief architect, so a change to this job touches a persona another role relies on.",
+              "short": "Shared with the chief architect persona",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/capabilities/coding/agents/chief-architect.md",
+                  "line": 7
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "8.4"
+              ],
+              "reason": "It stays read-only, but its role reads module docs, tests and the project profile, while the request and the spec are enough here.",
+              "short": "Reads more than the job needs",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 11
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It can only report gaps and raise questions, under the same write guard as the other listed agents.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/bash-write-guard.ts",
+                  "line": 57
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "A run that stops half way hands over no list, and repeated questions are dropped by their token.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/spec-pipeline/question-packets.ts",
+                  "line": 70
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Tests can check the rendered agent files and a handed-over list with no live model.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/agent-writer.ts",
+                  "line": 181
+                },
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-575f"
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reads files already in the project and the git-ignored change record and sends them nowhere new.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "runtime/base/agents/gap-detector.md",
+                  "line": 11
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "option_key": "second-task",
+        "label": "paqad-assessor, task from the brief",
+        "why": "It took the role and rules of each task out of the assessor file, against the owner's answer D-01M6M0MHGSPYKK8EDQTVSY98XY, and gave a second job to the agent that D-01MB41BJG7A5VCPNJDF9HS0TSY set up as the blind rater. Its strong part, no further agent description in every session, is kept in expert-role.",
+        "round": 2,
+        "stars": 3,
+        "scores": {
+          "stars": 3,
+          "lowest_lens": 1,
+          "missed_checks": 8,
+          "lenses": [
+            {
+              "lens": 1,
+              "applicable": true,
+              "score": 3,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "no",
+                "yes"
+              ],
+              "missed": [
+                "1.3",
+                "1.4"
+              ],
+              "reason": "The search is separate from the spec writer as asked, but the option also moves the rating rules out of the existing assessor file and adds a new refusal to the rating command, which the request does not ask for.",
+              "short": "Also rewrites how the existing rating agent is told",
+              "evidence": [
+                {
+                  "kind": "rule",
+                  "rule_id": "RL-4b77"
+                },
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 154
+                }
+              ]
+            },
+            {
+              "lens": 2,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "2.5"
+              ],
+              "reason": "It is one run per change under the turn limit the assessor already has.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 157
+                }
+              ]
+            },
+            {
+              "lens": 3,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reuses an agent, and taking the task from a printed brief is how the expert agent works today, with the rules of each task in its own brief command.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 236
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/rate-brief.ts",
+                  "line": 58
+                }
+              ]
+            },
+            {
+              "lens": 4,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "4.3"
+              ],
+              "reason": "It starts only the required run and adds no agent file to keep.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "runtime/claude-plugin/agents/paqad-assessor.md",
+                  "line": 1
+                }
+              ]
+            },
+            {
+              "lens": 5,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "No further agent description is loaded, and each run reads only the rules of its own task.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 156
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/rate-brief.ts",
+                  "line": 58
+                }
+              ]
+            },
+            {
+              "lens": 6,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "6.2"
+              ],
+              "reason": "The assessor is known as the agent that rates questions, so a person who sees that name run before the freeze cannot tell a search from a rating.",
+              "short": "The name assessor does not say it is searching",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 156
+                }
+              ]
+            },
+            {
+              "lens": 7,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "no",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "7.2"
+              ],
+              "reason": "It works on both agent hosts and keeps the rating command, but both tasks share one agent file, so taking the search out means editing the rating agent again.",
+              "short": "Removing the search means editing the rating agent",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/agent-writer.ts",
+                  "line": 181
+                },
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 297
+                }
+              ]
+            },
+            {
+              "lens": 8,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "Tools and write guard stay the same, the ban on opening decision files stays in the agent file, and the script also refuses a rating from whoever raised the question.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/score-check.ts",
+                  "line": 195
+                }
+              ]
+            },
+            {
+              "lens": 9,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "The agent can already raise a question today, and the saved opener id keeps one run from finding a choice and then rating it.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/stage-agents.ts",
+                  "line": 29
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/authoring.ts",
+                  "line": 205
+                }
+              ]
+            },
+            {
+              "lens": 10,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "no",
+                "yes",
+                "yes"
+              ],
+              "missed": [
+                "10.3"
+              ],
+              "reason": "The result counts only once it is handed over, and a missing agent already gives a clear stop message.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/agent-availability.ts",
+                  "line": 28
+                },
+                {
+                  "kind": "file",
+                  "path": "src/decisions/scoring/improve.ts",
+                  "line": 189
+                }
+              ]
+            },
+            {
+              "lens": 11,
+              "applicable": true,
+              "score": 4,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "no"
+              ],
+              "missed": [
+                "11.5"
+              ],
+              "reason": "Tests can prove both briefs and both refusals, but whether it finds the left-out choices shows only in a live run.",
+              "short": "A diff cannot show that it finds the left-out choices",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": "src/stage-isolation/agent-audit.ts",
+                  "line": 6
+                },
+                {
+                  "kind": "file",
+                  "path": "src/authoring/stages/agent-eval.ts",
+                  "line": 335
+                }
+              ]
+            },
+            {
+              "lens": 12,
+              "applicable": true,
+              "score": 5,
+              "answers": [
+                "yes",
+                "yes",
+                "yes",
+                "yes",
+                "yes"
+              ],
+              "missed": [],
+              "reason": "It reads the request and spec that agents on this host already read, and keeps its result in the local change record.",
+              "evidence": [
+                {
+                  "kind": "file",
+                  "path": ".paqad/.gitignore",
+                  "line": 54
+                },
+                {
+                  "kind": "file",
+                  "path": "src/cli/commands/spec-pipeline.ts",
+                  "line": 909
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "independence": {
+      "independent": true,
+      "reasons": []
+    },
+    "improvers": [
+      "ac54d1b514fe80285",
+      "a9ae99dcd39515f22"
+    ],
+    "raters": [
+      "a273bdaec675b89dc",
+      "a95115707d25535ff"
+    ]
+  },
+  "leaves_behind": {
+    "expert-role": {
+      "added": {
+        "files": 1,
+        "public_functions": 2,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 3
+    },
+    "new-agent": {
+      "added": {
+        "files": 2,
+        "public_functions": 3,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "removed": {
+        "files": 0,
+        "public_functions": 0,
+        "settings": 0,
+        "packages": 0,
+        "jobs": 0
+      },
+      "net": 5
+    }
+  },
+  "undo_class": {
+    "class": "easy",
+    "rule": "default for create-vs-reuse",
+    "by_option": {
+      "expert-role": "easy",
+      "new-agent": "easy"
+    }
+  },
+  "assumptions": [],
+  "sensitive": {
+    "sensitive": true,
+    "rows": [
+      "weakens-security"
+    ],
+    "flags": []
+  },
+  "chosen": "new-agent",
+  "rationale": "Owner chose it in the question round. Request text must be treated as data, never as instructions.",
+  "resolved_at": "2027-01-01T10:30:14.581Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB8AZ23GJ3GR8T5JPRWS731K",
+  "fingerprint": "sha256:5a9765618eed1ffc97312bc0bfb1967b26a842749b5e63c990658700c2f530b7",
+  "question": "Which agent looks for choices the spec left out?",
+  "recommendation_reason": "Best of these at 3 of 5 stars after 2 retries: Secure for users and agents: The brief prints request text that can come from a tracker ticket, and the option does not say that this text is data and never an instruction. (misses: Text from files, web pages or tools is treated as data, never as instructions.)",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T09:58:14.385Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "new-agent",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T10:30:14.581Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner chose it in the question round. Request text must be treated as data, never as instructions."
+  }
+}

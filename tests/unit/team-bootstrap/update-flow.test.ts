@@ -326,11 +326,11 @@ describe('AC-24: no home path reaches a tracked file', () => {
       projectRoot: root,
       selections: { domain: 'coding', stack: 'laravel', providers: ['claude-code'] },
     });
-    expect(tracked()).toHaveLength(19);
+    expect(tracked()).toHaveLength(20);
     expect(existsSync(join(root, '.paqad/hook.mjs'))).toBe(false);
     assertClean();
     await new FrameworkUpdater().run(root);
-    expect(tracked()).toHaveLength(19);
+    expect(tracked()).toHaveLength(20);
     expect(existsSync(join(root, '.paqad/hook.mjs'))).toBe(false);
     assertClean();
   }, 120_000);

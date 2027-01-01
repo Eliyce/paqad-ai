@@ -1,10 +1,14 @@
 import { readPendingContractPacket } from '@/decisions/authoring.js';
+import { recordRatingAgentStart } from '@/decisions/rating-agents.js';
 import { improveDecision } from '@/decisions/scoring/improve.js';
+import { LENSES } from '@/decisions/scoring/lenses.js';
+import { buildLensScore, summarize } from '@/decisions/scoring/score.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 import type {
   CheckAnswer,
   LensRatingInput,
   OptionRatingInput,
+  OptionScore,
   ScoreFileInput,
 } from '@/decisions/scoring/types.js';
 
@@ -27,10 +31,17 @@ export function lensRating(
 }
 
 export function allLenses(overrides: Record<number, Partial<LensRatingInput>> = {}) {
-  return Array.from({ length: 12 }, (_, index) => {
-    const lens = index + 1;
-    return lensRating(lens, 'all-yes', overrides[lens]);
-  });
+  return LENSES.map(({ number }) => lensRating(number, 'all-yes', overrides[number]));
+}
+
+export function oldOptionScore(
+  overrides: Record<number, Partial<LensRatingInput>> = {},
+): OptionScore {
+  return summarize(
+    Array.from({ length: 12 }, (_, index) =>
+      buildLensScore(lensRating(index + 1, 'all-yes', overrides[index + 1]), 'yes'),
+    ),
+  );
 }
 
 export function option(
@@ -50,10 +61,15 @@ export interface RetryAgents {
   rater?: string | null;
 }
 
-function withAgent<T>(id: string | null | undefined, action: () => T): T {
+export function asAgent<T>(projectRoot: string, id: string | null | undefined, action: () => T): T {
   const before = process.env.SE_AGENT_ID;
   if (id === null || id === undefined) delete process.env.SE_AGENT_ID;
-  else process.env.SE_AGENT_ID = id;
+  else {
+    process.env.SE_AGENT_ID = id;
+    for (const kind of ['assessor', 'improver', 'adjudicator'] as const) {
+      recordRatingAgentStart(projectRoot, { kind, agentId: id });
+    }
+  }
   try {
     return action();
   } finally {
@@ -92,17 +108,17 @@ export function improveThenRate(
 ) {
   const improver = agents.improver === undefined ? 'improver-1' : agents.improver;
   const rater = agents.rater === undefined ? 'rater-1' : agents.rater;
-  withAgent(improver, () =>
+  asAgent(projectRoot, improver, () =>
     improveDecision(projectRoot, id, improvementFor(projectRoot, id, file, tag)),
   );
-  return withAgent(rater, () => scoreDecision(projectRoot, id, file));
+  return asAgent(projectRoot, rater, () => scoreDecision(projectRoot, id, file));
 }
 
 export function rateFirst(
   projectRoot: string,
   id: string,
   file: ScoreFileInput,
-  agent = 'first-rater',
+  agent: string | null = 'first-rater',
 ) {
-  return withAgent(agent, () => scoreDecision(projectRoot, id, file));
+  return asAgent(projectRoot, agent, () => scoreDecision(projectRoot, id, file));
 }

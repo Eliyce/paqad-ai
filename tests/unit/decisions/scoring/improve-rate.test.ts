@@ -16,7 +16,14 @@ import { withPacketLock } from '@/decisions/scoring/packet-lock.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 
-import { improveThenRate, improvementFor, option, rateFirst, scoreFile } from './fixtures.js';
+import {
+  asAgent as asRecordedAgent,
+  improveThenRate,
+  improvementFor,
+  option,
+  rateFirst,
+  scoreFile,
+} from './fixtures.js';
 
 const WEAK = {
   5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] as const, short: 'Adds a model call' },
@@ -92,14 +99,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
   const strong = () => scoreFile(option('inline'), option('ledger'));
   const packetOf = (id: string) => readPendingContractPacket(root, id)!;
 
-  function asAgent<T>(id: string, action: () => T): T {
-    process.env.SE_AGENT_ID = id;
-    try {
-      return action();
-    } finally {
-      delete process.env.SE_AGENT_ID;
-    }
-  }
+  const asAgent = <T>(id: string, action: () => T): T => asRecordedAgent(root, id, action);
 
   it('FR-90 the rate brief hides stars, scores, history, retries, changes and the bar, in one shape every time', () => {
     const id = open('Where do results live a?');
@@ -117,7 +117,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
       for (const word of ['stars', 'retry', 'history', 'recommend', 'trade_off', 'the bar']) {
         expect(printed, word).not.toContain(word);
       }
-      expect(brief.lenses).toHaveLength(12);
+      expect(brief.lenses).toHaveLength(13);
       expect(brief.file_format).toBeDefined();
       expect(brief.options.map((entry) => entry.option_key)).toEqual(
         [...brief.options.map((entry) => entry.option_key)].sort(),
@@ -169,7 +169,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     expect(after.improvement).toBeUndefined();
     expect(after.retries!.independence).toEqual({ independent: true, reasons: [] });
     expect(after.retries!.improvers).toEqual(['improver-1']);
-    expect(after.retries!.raters).toEqual(['rater-1']);
+    expect(after.retries!.raters).toEqual(['first-rater', 'rater-1']);
     expect(after.options.find((entry) => entry.option_key === 'inline')!.one_line_preview).toBe(
       'Variant v1',
     );
@@ -242,7 +242,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     expect(packetOf(unproven).retries!.independence!.independent).toBe(false);
     const verdict = autoEligibility(root, packetOf(unproven));
     expect(verdict.eligible).toBe(false);
-    expect(verdict.reason).toMatch(/could not be proven independent/);
+    expect(verdict.reason).toMatch(/^An agent id was missing for an improvement/);
     expect(autoEligibility(root, packetOf(proven)).eligible).toBe(true);
   });
 
@@ -260,7 +260,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     );
     const verdict = autoEligibility(root, packetOf(id));
     expect(verdict.eligible).toBe(false);
-    expect(verdict.reason).toMatch(/could not be proven independent/);
+    expect(verdict.reason).toMatch(/^The first rating had no agent id/);
   });
 
   it('FR-92 auto refuses an older rating that has no recorded rater', () => {

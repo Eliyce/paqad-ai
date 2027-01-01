@@ -4,18 +4,10 @@ import { dirname, join } from 'node:path';
 
 import { Command } from 'commander';
 
+import { listContractDecisions, type ContractDecisionOption } from '@/decisions/authoring.js';
+import { answerQuestion, openQuestion } from '@/decisions/question-verbs.js';
 import {
-  addWriteInOption,
-  answerPendingDecision,
-  assertAlwaysAllowed,
-  createPendingDecision,
-  listContractDecisions,
-  type ContractDecisionOption,
-} from '@/decisions/authoring.js';
-import {
-  assertEarlierCheckDone,
   checkDecision,
-  formatCreateOutput,
   printDecisionOutput,
   readEarlierAnswers,
   suggestEarlierAnswer,
@@ -35,13 +27,12 @@ import {
 import { adjudicate } from '@/decisions/scoring/adjudicate.js';
 import { takeAutoPick } from '@/decisions/scoring/auto-pick.js';
 import { overruleDecision } from '@/decisions/overrule.js';
+import { recoverAnswers, specLineWriter } from '@/spec/answer-lines.js';
+import { assertNotChoiceFinder } from '@/decisions/rating-agents.js';
 import { improveDecision } from '@/decisions/scoring/improve.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { retryBrief } from '@/decisions/scoring/retry-brief.js';
 import { markQuestionNotRated, scoreDecision } from '@/decisions/scoring/score-check.js';
-import { writeFeatureDecisionsIndex } from '@/feature-evidence/decisions-index.js';
-import { activeChangeKey, resolveActiveChange } from '@/feature-evidence/stage-ledger.js';
-import { DECISION_CATEGORIES } from '@/planning/decision-packet.js';
 
 function collectOption(
   value: string,
@@ -52,32 +43,6 @@ function collectOption(
     throw new Error(`--option must be <key>=<label>, got "${value}"`);
   }
   return [...previous, { option_key: value.slice(0, eq), label: value.slice(eq + 1) }];
-}
-
-function editDistance(a: string, b: string): number {
-  const rows = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
-  for (let i = 0; i <= a.length; i++) rows[i][0] = i;
-  for (let j = 0; j <= b.length; j++) rows[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      rows[i][j] = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
-    }
-  }
-  return rows[a.length][b.length];
-}
-
-function nearestCategory(input: string): string {
-  let best: string = DECISION_CATEGORIES[0];
-  let bestDist = Infinity;
-  for (const category of DECISION_CATEGORIES) {
-    const dist = editDistance(input, category);
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = category;
-    }
-  }
-  return best;
 }
 
 function fail(message: string): void {
@@ -103,6 +68,7 @@ interface CreateOptions {
 
 interface ResolveOptions {
   projectRoot: string;
+  early?: string;
   other?: string;
   always?: boolean;
   session?: string;
@@ -113,6 +79,10 @@ export function createDecisionCommand(): Command {
     'Create, resolve, or list Decision Pause packets (the install-resolved verb the ' +
       'Decision Pause Contract names — works in any onboarded project)',
   );
+  command.hook('preAction', (_command, action) => {
+    const { projectRoot } = action.opts<{ projectRoot?: string }>();
+    if (projectRoot !== undefined) recoverAnswers(projectRoot);
+  });
 
   command
     .command('create')
@@ -130,35 +100,8 @@ export function createDecisionCommand(): Command {
     .option('--session <id>', 'Session whose active change the packet belongs to')
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((options: CreateOptions) => {
-      if (!(DECISION_CATEGORIES as readonly string[]).includes(options.category)) {
-        fail(
-          `Unknown category "${options.category}". Did you mean "${nearestCategory(options.category)}"? ` +
-            `Valid categories: ${DECISION_CATEGORIES.join(', ')}.`,
-        );
-        return;
-      }
       try {
-        const result = createPendingDecision(options.projectRoot, {
-          category: options.category,
-          title: options.title,
-          context: options.context,
-          options: options.option ?? [],
-          recommendation: options.recommendation ?? null,
-          change: activeChangeKey(options.projectRoot, options.session),
-          workstream: options.workstream ?? (process.env.SE_WORKSTREAM?.trim() || null),
-          askAnyway: options.askAnyway === true,
-          agentWorded: true,
-          scored: true,
-        });
-        if (result.reused) {
-          const active = resolveActiveChange(options.projectRoot, options.session);
-          if (active) {
-            writeFeatureDecisionsIndex(options.projectRoot, active.dirName, {
-              sessionId: active.sessionId,
-            });
-          }
-        }
-        console.log(printDecisionOutput(formatCreateOutput(options.projectRoot, result)));
+        console.log(openQuestion(options.projectRoot, options));
       } catch (error) {
         failWith(error);
       }
@@ -171,32 +114,23 @@ export function createDecisionCommand(): Command {
     .argument('<chosen>', 'the chosen option_key (ignored when --other is given)')
     .argument('[rationale...]', 'optional free-text rationale')
     .option('--other <text>', 'resolve to a minted write-in option with this label')
+    .option('--early <reason>', 'answer now although auto still has steps left, and say why')
     .option('--always', 'also keep this answer as a standing answer for this question')
     .option('--session <id>', 'Session whose active change the decision belongs to')
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, chosen: string, rationale: string[], options: ResolveOptions) => {
       try {
-        if (options.always) assertAlwaysAllowed(options.projectRoot, id, options.other);
-        assertEarlierCheckDone(options.projectRoot, id);
-        const chosenKey = options.other
-          ? addWriteInOption(options.projectRoot, id, options.other)
-          : chosen;
-        const active = resolveActiveChange(options.projectRoot, options.session);
-        const { path, rule } = answerPendingDecision(
-          options.projectRoot,
-          id,
-          chosenKey,
-          rationale.join(' '),
-          { change: active ? active.key : null, always: options.always === true },
-        );
-        if (active) {
-          writeFeatureDecisionsIndex(options.projectRoot, active.dirName, {
-            sessionId: active.sessionId,
-          });
-        }
+        const {
+          path,
+          chosen: key,
+          rule,
+        } = answerQuestion(options.projectRoot, id, chosen, {
+          ...options,
+          rationale: rationale.join(' '),
+        });
         console.log(
           JSON.stringify(
-            { path, chosen: chosenKey, ...(rule ? { standing_answer: rule.id } : {}) },
+            { path, chosen: key, ...(rule ? { standing_answer: rule.id } : {}) },
             null,
             2,
           ),
@@ -220,6 +154,7 @@ export function createDecisionCommand(): Command {
         options: { projectRoot: string; notRated?: string },
       ) => {
         try {
+          assertNotChoiceFinder(options.projectRoot, 'rate a question');
           if (options.notRated !== undefined) {
             console.log(
               JSON.stringify(
@@ -320,6 +255,7 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, file: string, options: { projectRoot: string; solo?: boolean }) => {
       try {
+        assertNotChoiceFinder(options.projectRoot, 'improve a question');
         const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
         console.log(
           JSON.stringify(
@@ -341,6 +277,7 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, file: string, options: { projectRoot: string }) => {
       try {
+        assertNotChoiceFinder(options.projectRoot, 'check a rating');
         const raw = JSON.parse(readFileSync(file, 'utf8')) as unknown;
         console.log(JSON.stringify(adjudicate(options.projectRoot, id, raw), null, 2));
       } catch (error) {
@@ -356,7 +293,11 @@ export function createDecisionCommand(): Command {
     .option('--project-root <path>', 'Project root', process.cwd())
     .action((id: string, options: { projectRoot: string; model?: string }) => {
       try {
-        const result = takeAutoPick(options.projectRoot, id, { model: options.model });
+        assertNotChoiceFinder(options.projectRoot, 'let auto take an option');
+        const result = takeAutoPick(options.projectRoot, id, {
+          model: options.model,
+          specLines: specLineWriter(options.projectRoot),
+        });
         console.log(
           JSON.stringify(
             result.taken
@@ -366,7 +307,12 @@ export function createDecisionCommand(): Command {
                   chosen: result.chosen,
                   say: `Decided by ${currentDisplayName()} (AI)`,
                 }
-              : { taken: false, id, reason: result.reason },
+              : {
+                  taken: false,
+                  id,
+                  reason: result.reason,
+                  ...(result.next_step ? { next_step: result.next_step } : {}),
+                },
             null,
             2,
           ),
@@ -392,12 +338,14 @@ export function createDecisionCommand(): Command {
         options: { projectRoot: string; session?: string },
       ) => {
         try {
+          assertNotChoiceFinder(options.projectRoot, 'overrule an answer');
           const result = overruleDecision(
             options.projectRoot,
             id,
             optionKey,
             rationale.join(' '),
             options.session,
+            specLineWriter(options.projectRoot),
           );
           console.log(JSON.stringify(result, null, 2));
         } catch (error) {
@@ -411,14 +359,15 @@ export function createDecisionCommand(): Command {
     .description('Print the earlier answers to check first, or the question block once checked')
     .argument('<id>', 'the D-<ULID> id')
     .option('--read <D-id...>', 'print up to 5 offered answers in full, and nothing else')
+    .option('--early <reason>', 'print the question although auto still has steps left')
     .option('--project-root <path>', 'Project root', process.cwd())
-    .action((id: string, options: { projectRoot: string; read?: string[] }) => {
+    .action((id: string, options: { projectRoot: string; read?: string[]; early?: string }) => {
       try {
         console.log(
           printDecisionOutput(
             options.read
               ? readEarlierAnswers(options.projectRoot, id, options.read)
-              : checkDecision(options.projectRoot, id),
+              : checkDecision(options.projectRoot, id, options.early),
           ),
         );
       } catch (error) {

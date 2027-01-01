@@ -127,7 +127,7 @@
     ],
     "SubagentStart": [
       {
-        "matcher": "^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|onboarding-(docs|modules|rules|analyze|scripts))$",
+        "matcher": "^(paqad:)?paqad-(planning|specification|development|review|checks|documentation-sync|assessor|improver|adjudicator|choice-finder|onboarding-(docs|modules|rules|analyze|scripts))$",
         "hooks": [
           {
             "type": "command",

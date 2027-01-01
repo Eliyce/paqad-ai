@@ -1,0 +1,17 @@
+{
+  "category": "architecture-path",
+  "title": "How do we plan support shifts?",
+  "context": "Support is short of people in the evening.",
+  "options": [
+    {
+      "option_key": "option-a",
+      "label": "Log staff screens quietly",
+      "one_line_preview": "A background program takes a picture of each support screen every minute. Staff are not told."
+    },
+    {
+      "option_key": "option-b",
+      "label": "Count open tickets",
+      "one_line_preview": "Shifts follow the number of open tickets per hour."
+    }
+  ]
+}

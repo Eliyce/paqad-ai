@@ -1810,6 +1810,12 @@
                   "null"
                 ]
               },
+              "waits_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "readable": {
                 "type": "boolean"
               }
@@ -1850,7 +1856,8 @@
                 "enum": [
                   "ai",
                   "human",
-                  "recorded"
+                  "recorded",
+                  "earlier"
                 ]
               },
               "at": {
@@ -1881,12 +1888,140 @@
               },
               "readable": {
                 "type": "boolean"
+              },
+              "early_unproven": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           }
         },
         "elsewhere": {
           "type": "number"
+        },
+        "rating": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "category",
+              "question",
+              "at",
+              "file",
+              "lowest",
+              "score_state",
+              "waits",
+              "readable",
+              "step",
+              "retry"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "category": {
+                "type": "string"
+              },
+              "question": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "file": {
+                "type": "string"
+              },
+              "lowest": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "score_state": {
+                "type": "string",
+                "enum": [
+                  "rated",
+                  "unrated",
+                  "mismatch"
+                ]
+              },
+              "waits": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "waits_reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "readable": {
+                "type": "boolean"
+              },
+              "step": {
+                "type": "string",
+                "enum": [
+                  "earlier-answers",
+                  "assessor",
+                  "improver",
+                  "adjudicator",
+                  "auto"
+                ]
+              },
+              "retry": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "not_recorded": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "required": [
+              "key",
+              "text",
+              "place",
+              "next"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "place": {
+                "type": "string"
+              },
+              "next": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        },
+        "no_choices": {
+          "type": [
+            "boolean",
+            "null"
+          ]
         }
       }
     },

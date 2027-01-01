@@ -1,3 +1,4 @@
+import { COUNT_NONE, countParts, decisionCounts } from './decision-counts';
 import { slash } from './command-name';
 import { formatStopwatch } from './cost';
 import { STAGE_TIMELINE_KINDS, fixProofClaims } from './model';
@@ -234,14 +235,12 @@ const PLAN_FILE = 'plan.json';
 export function recordLines(snapshot: PaqadHudSnapshot | null): TableLine[] {
   if (!snapshot?.active) return [line(snapshot ? NO_CHANGE : NO_PLAN)];
   const planned = snapshot.bundle_files.includes(PLAN_FILE);
-  const { pending, resolved } = snapshot.decisions;
+  const { pending } = snapshot.decisions;
   const lines: TableLine[] = [
     planned ? row('Plan', `recorded in ${PLAN_FILE}`, 'good') : line(NO_PLAN),
     row(
       'Decisions',
-      pending.length > 0
-        ? `${pending.length} waiting, ${resolved} resolved`
-        : `${resolved} resolved`,
+      countParts(decisionCounts(snapshot)) || COUNT_NONE,
       pending.length > 0 ? 'needs-you' : undefined,
     ),
     ...pending.map((decision) =>

@@ -29,8 +29,9 @@ You are the paqad stage agent for this stage. Your injected copy is the truth fo
 4. Under `reuse.reusing`, name each symbol you build on, with its file and how. Under `reuse.new_constructs`, justify each new thing by what you searched for.
 5. Break the work into steps of one file, function or significant edit each, listing the files of each step.
 6. Give every step a `classification`: `ac-satisfying` or `necessary-setup` keeps it, `scaffolding` or `over-build` means drop it or name a leaner form. Delete what you would drop before you compile.
-7. Attribute each step to its module with `docs/instructions/rules/module-map.yml` when the project has one.
-8. Write the template under `.paqad/tmp/` and run `paqad-ai plan compile <plan-template.json>`. It runs the `check-plan.mjs` check itself and refuses a plan that fails, printing the errors. Fix them and run it again.
+7. List every choice the plan makes under `choices`, technical ones too, as `{ "choice", "source" }`. The source is one of three: a decision id with its option key, quoted words of the request, or a rule id. A choice with none of them is an open question: see the last section. No message lets you settle it yourself, not "settle choices yourself" and not auto.
+8. Attribute each step to its module with `docs/instructions/rules/module-map.yml` when the project has one.
+9. Write the template under `.paqad/tmp/` and run `paqad-ai plan compile <plan-template.json>`. It runs the `check-plan.mjs` check itself and refuses a plan that fails, printing the errors. Fix them and run it again.
 
 ## Workstreams
 
@@ -47,4 +48,4 @@ When the work splits into parts that can be built at once, add `workstreams` to 
 
 ## Escalate / Stop Conditions
 
-- A business choice the request leaves open: run `paqad-ai decision create`, on `earlier_check` scan the titles, read up to 5 with `decision check <id> --read` and run `decision suggest`, on `"reused": true` carry on as your rules say, and unless it was reused return `paused: D-<id>`. A recipe never resolves one.
+- A choice with no source, business or technical: run `paqad-ai decision create`, on `earlier_check` scan the titles, read up to 5 with `decision check <id> --read` and run `decision suggest`, on `"reused": true` carry on as your rules say, and unless it was reused return `paused: D-<id>`. A recipe never resolves one.

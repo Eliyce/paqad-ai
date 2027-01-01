@@ -35,7 +35,14 @@ export interface DashboardReport {
   sections: SectionData[];
 }
 
+export interface ApprovalsSpecEdit {
+  heading: string;
+  before: string | null;
+  after: string | null;
+}
+
 export interface ApprovalsPauseOption {
+  spec_edits?: ApprovalsSpecEdit[];
   option_key: string;
   label: string;
   one_line_preview: string;

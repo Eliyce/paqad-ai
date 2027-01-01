@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { compareCell, optionNote, starLabel, starText } from './approvals-stars';
+import { compareCell, optionNote, specLineTexts, starLabel, starText } from './approvals-stars';
 
 describe('approvals stars', () => {
   it('draws filled and empty stars and says them in words', () => {
@@ -23,6 +23,26 @@ describe('approvals stars', () => {
     expect(
       optionNote({ ...base, stars: 5, weakest: null, recommended_by: null, note: null }),
     ).toBeNull();
+  });
+
+  it('shows the exact spec lines an option removes and writes', () => {
+    const option = {
+      option_key: 'a',
+      label: 'A',
+      one_line_preview: '',
+      trade_off: '',
+      stars: null,
+      weakest: null,
+      recommended_by: null,
+      note: null,
+    };
+    expect(specLineTexts(option)).toEqual([]);
+    expect(
+      specLineTexts({
+        ...option,
+        spec_edits: [{ heading: '## Rules', before: 'FR-1:  a', after: '**FR-1**: b' }],
+      }),
+    ).toEqual(['Removes from the spec: FR-1:  a', 'Writes into the spec: **FR-1**: b']);
   });
 
   it('reads one cell of the comparison or says n/a', () => {

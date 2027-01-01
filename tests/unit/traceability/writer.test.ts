@@ -1,8 +1,9 @@
 import { mkdtempSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { rename } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { PATHS } from '@/core/constants/paths.js';
 import {
@@ -12,6 +13,11 @@ import {
 } from '@/traceability/writer.js';
 import { buildTraceabilityMap } from '@/traceability/map-builder.js';
 import { rmSync } from 'node:fs';
+
+vi.mock('node:fs/promises', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs/promises')>();
+  return { ...actual, rename: vi.fn(actual.rename) };
+});
 
 describe('traceability writer', () => {
   let root: string;
@@ -73,5 +79,31 @@ describe('traceability writer', () => {
     writeFileSync(join(target, 'keep'), 'x');
     await expect(writeTraceabilityMap(root, map)).rejects.toThrow();
     expect(readdirSync(dir)).toEqual(['map.json']);
+  });
+
+  it('writes the map when Windows refuses the first rename', async () => {
+    const map = buildTraceabilityMap({
+      lane: 'graduated',
+      now: () => '2026-06-08T00:00:00.000Z',
+      promises: [],
+      delivery: [],
+      proofs: [],
+      edges: [],
+      codeUniverse: [],
+    });
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
+    vi.mocked(rename).mockClear();
+    vi.mocked(rename).mockRejectedValueOnce(
+      Object.assign(new Error('operation not permitted'), { code: 'EPERM' }),
+    );
+    Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
+    try {
+      await writeTraceabilityMap(root, map);
+    } finally {
+      Object.defineProperty(process, 'platform', platform);
+    }
+    expect(rename).toHaveBeenCalledTimes(2);
+    expect(await readTraceabilityMap(root)).toEqual(map);
+    expect(readdirSync(join(root, PATHS.TRACEABILITY_DIR))).toEqual(['map.json']);
   });
 });

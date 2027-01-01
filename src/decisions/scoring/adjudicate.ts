@@ -5,6 +5,9 @@ import {
   type PendingContractDecision,
 } from '@/decisions/authoring.js';
 
+import { provenAgentId } from '@/decisions/rating-agents.js';
+
+import { agentRoles, withIndependence } from './agent-roles.js';
 import { checkEvidence, sanitizeAgentText } from './evidence.js';
 import { assertNoEffortArgument } from './effort-language.js';
 import { STAR_BAR, SCRIPT_ANSWERED_CHECK, lensByNumber } from './lenses.js';
@@ -90,14 +93,8 @@ function parseFile(raw: unknown): AdjudicationFile {
 function assertNotTheRater(packet: PendingContractDecision, agentId: string | undefined): void {
   const id = agentId?.trim();
   if (!id) return;
-  const earlier = [
-    packet.opened_by,
-    packet.score_check?.rated_by,
-    ...(packet.retries?.improvers ?? []),
-    ...(packet.retries?.raters ?? []),
-    packet.improvement?.agent,
-  ];
-  if (earlier.includes(id)) {
+  const { raised, improved, rated } = agentRoles(packet);
+  if ([...raised, ...improved, ...rated].includes(id)) {
     throw new ScoringRefusal(
       'The Adjudicator raised, improved or rated this question itself. A different agent has to check it.',
     );
@@ -185,9 +182,8 @@ function adjudicateLocked(
   }
   assertNoForbidden(raw, 'file');
   const file = parseFile(raw);
-  const adjudicatorId = (options.agentId ?? process.env.SE_AGENT_ID)?.trim();
-  assertNotTheRater(packet, adjudicatorId);
-  const adjudicatorUnproven = !adjudicatorId;
+  const adjudicatorId = (options.agentId ?? provenAgentId(projectRoot, 'adjudicator'))?.trim();
+  assertNotTheRater(packet, options.agentId ?? process.env.SE_AGENT_ID);
   const { scores, flips } = lowered(packet, packet.scores, file, projectRoot);
 
   const rankable: RankableOption[] = Object.keys(scores).map((key) => ({
@@ -229,17 +225,11 @@ function adjudicateLocked(
       const existing = packet.options.find((item) => item.option_key === entry.option_key)!;
       return { ...existing, trade_off: weakestPointText(entry.score) };
     }),
-    ...(adjudicatorUnproven
+    ...(adjudicatorId
       ? {
           retries: {
             ...(packet.retries ?? { count: 0, rounds: [], replaced: [] }),
-            independence: {
-              independent: false,
-              reasons: [
-                ...(packet.retries?.independence?.reasons ?? []),
-                'The Adjudicator had no agent id, so it could not be proven to be a different agent.',
-              ],
-            },
+            adjudicators: [...(packet.retries?.adjudicators ?? []), adjudicatorId],
           },
         }
       : {}),
@@ -255,11 +245,12 @@ function adjudicateLocked(
     adjudication: {
       status: 'done',
       agent: file.adjudicator.agent.trim(),
+      ...(adjudicatorId ? { agent_id: adjudicatorId } : {}),
       ...(file.adjudicator.model ? { model: file.adjudicator.model } : {}),
       flips,
       at: (options.now ?? (() => new Date()))().toISOString(),
     },
   };
-  writePendingContractPacket(projectRoot, updated);
+  writePendingContractPacket(projectRoot, withIndependence(updated));
   return { id, flips: flips.length, recommendation: best.option_key, stars, next, retry };
 }

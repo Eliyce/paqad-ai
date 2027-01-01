@@ -85,12 +85,15 @@ wrappers.
 ## Decision-authoring consumer
 
 Consumed via `import 'paqad-ai'` (the root barrel) by the Decision Pause
-`decision` skill's `create.mjs` / `resolve.mjs` wrappers (`resolve.mjs` calls `answerPendingDecision`). Exempt
-from the orphan check because the only call sites are those runtime skill
-scripts, not `src/`.
+`decision` skill's `create.mjs` / `resolve.mjs` wrappers. `create.mjs` calls `openQuestion` and
+`resolve.mjs` calls `answerQuestion`, the same functions the `paqad-ai decision`
+commands use. The rows below them are still exported, but the scripts no longer
+call them directly. All are exempt from the orphan check.
 
 | Consumer | Engine module | Symbol | Signature | Stability | Since | Exempt |
 | --- | --- | --- | --- | --- | --- | --- |
+| decisions | src/decisions/question-verbs.ts | `openQuestion` | `openQuestion(projectRoot: string, input: OpenQuestionInput): string` | beta | 1.138.0 | consumed by runtime skill scripts |
+| decisions | src/decisions/question-verbs.ts | `answerQuestion` | `answerQuestion(projectRoot: string, id: string, chosen: string, input?: AnswerQuestionInput): { path; chosen; rule? }` | beta | 1.138.0 | consumed by runtime skill scripts |
 | decisions | src/decisions/authoring.ts | `createPendingDecision` | `createPendingDecision(projectRoot: string, input: CreateDecisionInput): DecisionCreateResult` | beta | 1.1.0 | consumed by runtime skill scripts |
 | decisions | src/decisions/authoring.ts | `resolvePendingDecision` | `resolvePendingDecision(projectRoot: string, id: string, chosen: string, rationale?: string, options?: { change? }): { path; packet }` | beta | 1.1.0 | consumed by runtime skill scripts |
 | decisions | src/decisions/authoring.ts | `answerPendingDecision` | `answerPendingDecision(projectRoot: string, id: string, chosen: string, ...)` | beta | 1.123.0 | consumed by runtime skill scripts |
