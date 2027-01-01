@@ -5,7 +5,7 @@ import { Command } from 'commander';
 
 import { explicitSessionHint, resolveSessionId } from '@/rag-ledger/session.js';
 import { currentFeature } from '@/feature-evidence/stage-ledger.js';
-import { recoverAnswers } from '@/spec/answer-lines.js';
+import { askLostChoices, recoverAnswers } from '@/spec/answer-lines.js';
 import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
 
@@ -50,13 +50,16 @@ export function createSpecChoicesCommand(): Command {
     .option(...projectRoot)
     .option(...session)
     .action((specFile: string | undefined, options: ChoicesOptions) => {
-      run(options, (dirName) =>
-        choicesBrief(
-          options.projectRoot,
-          dirName,
-          specFile && normalizeArtifactPath(options.projectRoot, specFile),
-        ),
-      );
+      run(options, (dirName) => {
+        const again = askLostChoices(options.projectRoot, dirName);
+        return again.length > 0
+          ? { asked_again: again }
+          : choicesBrief(
+              options.projectRoot,
+              dirName,
+              specFile && normalizeArtifactPath(options.projectRoot, specFile),
+            );
+      });
     });
 
   command

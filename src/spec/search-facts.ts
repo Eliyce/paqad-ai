@@ -1,5 +1,5 @@
 import type { FeatureSpec } from '@/core/types/feature-spec.js';
-import { readPendingContractPacket } from '@/decisions/authoring.js';
+import { readContractDecisions } from '@/decisions/authoring.js';
 import { shellArg } from '@/decisions/earlier-answers.js';
 import { unsavedFinderRuns } from '@/decisions/rating-agents.js';
 import { hostStartsAgents } from '@/decisions/scoring/host-agents.js';
@@ -9,10 +9,11 @@ import {
   STAGE_AGENT_MISSING_MESSAGE,
 } from '@/stage-isolation/agent-availability.js';
 
-import { answeredChoices } from './choice-answers.js';
+import { answeredChoices, SEARCH_ORIGIN } from './choice-answers.js';
+import { foundState } from './choice-facts.js';
 import { readChoiceRecord, requestHash, type ChoiceRecord } from './choice-record.js';
 import { RECORD_COMMAND, specState } from './choice-search.js';
-import type { SearchFacts } from './search-blockers.js';
+import type { SearchFacts, UnansweredChoice } from './search-blockers.js';
 
 const MAX_FAILED_RUNS = 2;
 
@@ -38,6 +39,36 @@ function runSearch(
     return `paqad-choice-finder ran ${failed} times and ended with no saved result, so the spec stays open. Tell the person this reason. Nobody else does the search.`;
   }
   return `The spec needs a search for choices that nobody decided. Hand back and name paqad-choice-finder: the main session starts it with SE_SESSION and ${specFile}. It runs ${brief}, then ${RECORD_COMMAND}. If this session does not know that agent, start a new session and resume this change. Nobody else does this search.`;
+}
+
+function unansweredChoices(
+  projectRoot: string,
+  dirName: string,
+  record: ChoiceRecord | null,
+): UnansweredChoice[] {
+  const found = record?.found ?? [];
+  const known = new Set(found.map((choice) => choice.decision_id));
+  const listed = found.flatMap(({ question, decision_id, waits_for, settled }) => {
+    const state = foundState(projectRoot, { decision_id, waits_for, settled });
+    return state === 'settled' ? [] : [{ question, decision_id, waits_for, state }];
+  });
+  const change = featureChangeKey(dirName);
+  const unlisted = readContractDecisions(projectRoot).filter(
+    ({ packet, status }) =>
+      status === 'pending' &&
+      packet.origin === SEARCH_ORIGIN &&
+      packet.change === change &&
+      !known.has(packet.id),
+  );
+  return [
+    ...listed,
+    ...unlisted.map(({ packet }) => ({
+      question: packet.title,
+      decision_id: packet.id,
+      waits_for: null,
+      state: 'open' as const,
+    })),
+  ];
 }
 
 export function readSearchFacts(input: {
@@ -66,11 +97,7 @@ export function readSearchFacts(input: {
     record,
     request_changed: record !== null && record.request_hash !== requestHash(request ?? ''),
     state: record === null ? null : specState(markdown, record, answers, overruled),
-    unanswered: (record?.found ?? []).filter((found) =>
-      found.decision_id === null
-        ? found.waits_for !== null
-        : readPendingContractPacket(projectRoot, found.decision_id) !== null,
-    ),
+    unanswered: unansweredChoices(projectRoot, dirName, record),
     run_search: runSearch(projectRoot, dirName, spec.spec_file, record),
     signed_by: signedBy,
   };

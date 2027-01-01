@@ -6,7 +6,7 @@ import type { SearchFacts } from './search-blockers.js';
 import { CHOICE_LINE_FORMS, NO_CHOICES_FORM } from './spec-choices.js';
 
 export interface DecisionFact {
-  state: 'open' | 'answered' | 'overruled';
+  state: 'open' | 'answered' | 'overruled' | 'unreadable';
   chosen: string | null;
   overruled_by: string | null;
 }
@@ -35,6 +35,9 @@ function decisionBlocker(
   fact: DecisionFact | undefined,
 ): string | null {
   if (fact === undefined) return `${choiceId} names ${id}, but there is no such decision.`;
+  if (fact.state === 'unreadable') {
+    return `${choiceId} names ${id}, but its decision file cannot be read. Put the file back first.`;
+  }
   if (fact.state === 'open') {
     return `${choiceId} names ${id}, which is not answered yet. Answer it first.`;
   }

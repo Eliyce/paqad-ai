@@ -217,6 +217,7 @@ describe('the snapshot puts each choice of a change in exactly one group', () =>
       ['A choice with no words', 'The plan'],
       ['How long are drafts kept?', 'The spec'],
     ]);
+    expect(decisions().not_recorded![3]!.next).toContain('paqad-ai spec choices brief');
     write('plan', { decisions: 'none' });
     expect(decisions().not_recorded).toHaveLength(1);
     writeFileSync(join(root, featureFilePath(dir, 'plan')), '{ not json');

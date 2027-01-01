@@ -33,7 +33,14 @@ import {
   writeChoiceLine,
   type AnsweredChoice,
 } from './answer-text.js';
-import { readChoiceRecord, specLines, writeChoiceRecord } from './choice-record.js';
+import { foundState } from './choice-facts.js';
+import {
+  lineKey,
+  readChoiceRecord,
+  specLines,
+  writeChoiceRecord,
+  type FoundChoice,
+} from './choice-record.js';
 import { openFoundDecision } from './choice-search.js';
 import { buildSpecChangePacket } from './spec-decisions.js';
 
@@ -155,23 +162,42 @@ function askSpecChange(projectRoot: string, dirName: string, answer: AnsweredCho
   );
 }
 
-function releaseWaiting(projectRoot: string, dirName: string, answered: string): void {
+function askFound(
+  projectRoot: string,
+  dirName: string,
+  isDue: (choice: FoundChoice) => boolean,
+): string[] {
   const record = readChoiceRecord(projectRoot, dirName);
-  if (!record?.found.some((choice) => choice.waits_for === answered)) return;
-  const lines = specLines(readFileSync(join(projectRoot, record.spec_file), 'utf8'));
+  if (!record?.found.some(isDue)) return [];
+  const lines = new Set(
+    specLines(readFileSync(join(projectRoot, record.spec_file), 'utf8')).map(lineKey),
+  );
   const separate = record.runs.at(-1)!.separate;
-  let next: string | null = null;
+  const asked = new Map<string, string>();
   const found = record.found.map((choice) => {
-    if (choice.waits_for !== answered) return choice;
-    if (next !== null) return { ...choice, waits_for: next };
-    const still = lines.some(
-      (line) => line.heading === choice.heading && line.text === choice.line,
-    );
-    if (!still) return { ...choice, waits_for: null, settled: true as const };
-    next = openFoundDecision(projectRoot, dirName, choice, separate);
-    return { ...choice, waits_for: null, decision_id: next };
+    if (!isDue(choice)) return choice;
+    const { settled: _, ...open } = { ...choice, decision_id: null, waits_for: null };
+    const line = lineKey({ heading: choice.heading, text: choice.line });
+    if (!lines.has(line)) return { ...open, settled: true as const };
+    const first = asked.get(line);
+    if (first !== undefined) return { ...open, waits_for: first };
+    const id = openFoundDecision(projectRoot, dirName, open, separate);
+    asked.set(line, id);
+    return { ...open, decision_id: id };
   });
   writeChoiceRecord(projectRoot, dirName, { ...record, found });
+  return [...asked.values()];
+}
+
+export function askLostChoices(projectRoot: string, dirName: string): string[] {
+  const found = readChoiceRecord(projectRoot, dirName)?.found ?? [];
+  const isLost = (choice: FoundChoice) => foundState(projectRoot, choice) === 'lost';
+  const lost = new Set(found.filter(isLost).map((choice) => choice.decision_id));
+  return askFound(
+    projectRoot,
+    dirName,
+    (choice) => isLost(choice) || (choice.waits_for !== null && lost.has(choice.waits_for)),
+  );
 }
 
 export function specLineWriter(projectRoot: string): SpecLineWriter {
@@ -204,7 +230,7 @@ export function specLineWriter(projectRoot: string): SpecLineWriter {
         settleJournal(projectRoot, journal);
       }
     });
-    releaseWaiting(projectRoot, dirName, answer.decision_id);
+    askFound(projectRoot, dirName, (choice) => choice.waits_for === answer.decision_id);
     return saved;
   };
 }

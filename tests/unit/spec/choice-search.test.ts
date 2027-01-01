@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   createPendingDecision,
   readContractDecisions,
+  readPendingContractPacket,
   resolvePendingDecision,
+  writePendingContractPacket,
 } from '@/decisions/authoring.js';
 import { autoEligibility } from '@/decisions/scoring/auto.js';
 import { recordRatingAgentStart } from '@/decisions/rating-agents.js';
@@ -17,7 +19,8 @@ import {
   currentFeature,
   openFeatureChange,
 } from '@/feature-evidence/stage-ledger.js';
-import { readChoiceRecord } from '@/spec/choice-record.js';
+import { askLostChoices, specLineWriter } from '@/spec/answer-lines.js';
+import { readChoiceRecord, writeChoiceRecord } from '@/spec/choice-record.js';
 import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { searchBlockers } from '@/spec/search-blockers.js';
@@ -104,6 +107,16 @@ describe('the choice search', () => {
   const pending = () => readContractDecisions(root).filter(({ status }) => status === 'pending');
   const brief = () => asFinder(root, SES, () => choicesBrief(root, dir, 'spec.md'));
   const record = (result: unknown) => asFinder(root, SES, () => recordChoices(root, dir, result));
+  const resolveFound = (id: string) => {
+    const packet = readPendingContractPacket(root, id)!;
+    writePendingContractPacket(root, {
+      ...packet,
+      score_check: { ...packet.score_check!, status: 'done', not_rated: 'a test' },
+    });
+    resolvePendingDecision(root, id, packet.options[0]!.option_key, '', {
+      specLines: specLineWriter(root),
+    });
+  };
   const quote = { choice_id: 'CH-1', verdict: 'yes', spec_words: 'The page lists drafts.' };
 
   it('AC-41: the brief holds the request, the spec, the choices and what counts as a choice', () => {
@@ -189,6 +202,70 @@ describe('the choice search', () => {
     });
     expect(packet.options[0]!.spec_edits).toEqual([]);
     expect(blockers()[0]).toContain(`Answer ${questions[0]} first`);
+  });
+
+  it.each([
+    ['is gone', null],
+    ['cannot be read', '{ not json'],
+    ['holds no answer', '{}'],
+  ])('INV-1: a found choice still stops the freeze when its decision file %s', (_name, text) => {
+    const [id] = search({ found: [FOUND] }).questions;
+    const pendingFile = join(root, '.paqad/decisions/pending', `${id}.json`);
+    rmSync(pendingFile);
+    if (text !== null) {
+      mkdirSync(join(root, '.paqad/decisions/resolved'), { recursive: true });
+      writeFileSync(join(root, '.paqad/decisions/resolved', `${id}.json`), text);
+    }
+    expect(blockers()).toEqual([expect.stringContaining(`The decision file of ${id} is missing`)]);
+    expect(blockers()[0]).toContain(FOUND.question);
+  });
+
+  it('INV-1: an unreadable open decision still stops the freeze', () => {
+    const [id] = search({ found: [FOUND] }).questions;
+    writeFileSync(join(root, '.paqad/decisions/pending', `${id}.json`), '{ not json');
+    expect(blockers()[0]).toContain(`The decision file of ${id} is missing or cannot be read`);
+  });
+
+  it('INV-1: an open question of the search stops the freeze when the search record is lost', () => {
+    const [id] = search({ found: [FOUND] }).questions;
+    rmSync(join(root, featureFilePath(dir, 'choices')));
+    search();
+    expect(blockers()).toEqual([expect.stringContaining(`Answer ${id} first`)]);
+  });
+
+  it('AC-59: a lost question and the ones that wait for it are asked again', () => {
+    const second = { ...FOUND, question: 'Who may delete a draft?' };
+    const [id] = search({ found: [FOUND, second] }).questions;
+    rmSync(join(root, '.paqad/decisions/pending', `${id}.json`));
+    const [again, ...rest] = askLostChoices(root, dir);
+    expect(rest).toEqual([]);
+    expect(again).not.toBe(id);
+    expect(pending().map(({ packet }) => [packet.id, packet.title])).toEqual([
+      [again, FOUND.question],
+    ]);
+    expect(blockers()).toEqual([
+      expect.stringContaining(`Answer ${again} first`),
+      expect.stringContaining(`waits until ${again}`),
+    ]);
+    expect(askLostChoices(root, dir)).toEqual([]);
+
+    rmSync(join(root, '.paqad/decisions/pending', `${again}.json`));
+    write(SPEC.replace(`${EXPIRE}\n`, ''));
+    expect(askLostChoices(root, dir)).toEqual([]);
+    expect(blockers()).toEqual([expect.stringContaining('The spec changed after the search')]);
+  });
+
+  it('INV-1: a found choice with no decision at all stops the freeze', () => {
+    search({ found: [FOUND] });
+    const record = readChoiceRecord(root, dir)!;
+    writeChoiceRecord(root, dir, {
+      ...record,
+      found: [{ ...record.found[0]!, decision_id: null }],
+    });
+    for (const { packet } of pending()) {
+      rmSync(join(root, '.paqad/decisions/pending', `${packet.id}.json`));
+    }
+    expect(blockers()).toEqual([expect.stringContaining('It has no decision')]);
   });
 
   it('AC-45: masks an email address and a key and keeps the finding', () => {
@@ -356,7 +433,7 @@ describe('the choice search', () => {
 
     vi.stubEnv('SE_AGENT_ID', '');
     write(SPEC);
-    rmSync(join(root, '.paqad/decisions/pending', `${questions[0]}.json`));
+    resolveFound(questions[0]!);
     const [list] = blockers();
     for (const text of [
       'CH-1:',

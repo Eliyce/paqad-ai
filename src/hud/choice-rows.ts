@@ -6,6 +6,7 @@ import { isContractDecisionId } from '@/decisions/authoring.js';
 import { featureFilePath } from '@/feature-evidence/paths.js';
 import { createDecisionCommand, isKnownDecision } from '@/feature-evidence/plan-choices.js';
 import { readChoiceRecord, type FoundChoice } from '@/spec/choice-record.js';
+import { ASK_AGAIN_COMMAND } from '@/spec/search-blockers.js';
 
 export interface HudNotRecordedChoice {
   key: string;
@@ -66,7 +67,7 @@ function foundRow(found: FoundChoice, index: number): HudNotRecordedChoice {
     place: heading === '' ? 'The spec' : `The spec, under "${heading}"`,
     next:
       found.waits_for === null
-        ? `Record it as a decision: ${createDecisionCommand(found)}`
+        ? `Its question is missing. To ask it again, run: ${ASK_AGAIN_COMMAND}`
         : `It waits for ${found.waits_for}, which is about the same spec line. After that answer it is asked or closed.`,
   };
 }

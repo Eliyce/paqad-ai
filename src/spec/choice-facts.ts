@@ -9,22 +9,51 @@ import { readRequest, REQUEST_NOT_SAVED, savedRequest } from '@/spec-pipeline/ru
 
 import type { ChoiceFacts, DecisionFact } from './choice-blockers.js';
 import { chosenOption, type AnsweredPacket } from './choice-answers.js';
+import type { FoundChoice } from './choice-record.js';
 import type { SearchFacts } from './search-blockers.js';
+
+const UNREADABLE: DecisionFact = { state: 'unreadable', chosen: null, overruled_by: null };
+
+function readDecisionFile(path: string): AnsweredPacket | null {
+  try {
+    const packet: unknown = JSON.parse(readFileSync(path, 'utf8'));
+    return typeof packet === 'object' ? packet : null;
+  } catch {
+    return null;
+  }
+}
 
 export function decisionFact(projectRoot: string, id: string): DecisionFact | null {
   const answered = join(projectRoot, PATHS.DECISIONS_RESOLVED_DIR, `${id}.json`);
   if (existsSync(answered)) {
-    const packet = JSON.parse(readFileSync(answered, 'utf8')) as AnsweredPacket;
+    const packet = readDecisionFile(answered);
+    const chosen = packet === null ? null : chosenOption(packet);
+    if (chosen === null) return UNREADABLE;
     const overruled = overruledBy(projectRoot, id);
     return {
       state: overruled === null ? 'answered' : 'overruled',
-      chosen: chosenOption(packet),
+      chosen,
       overruled_by: overruled,
     };
   }
-  return existsSync(join(projectRoot, PATHS.DECISIONS_PENDING_DIR, `${id}.json`))
-    ? { state: 'open', chosen: null, overruled_by: null }
-    : null;
+  const open = join(projectRoot, PATHS.DECISIONS_PENDING_DIR, `${id}.json`);
+  if (!existsSync(open)) return null;
+  return readDecisionFile(open) === null
+    ? UNREADABLE
+    : { state: 'open', chosen: null, overruled_by: null };
+}
+
+export type FoundState = 'settled' | 'open' | 'waiting' | 'lost';
+
+export function foundState(
+  projectRoot: string,
+  found: Pick<FoundChoice, 'decision_id' | 'waits_for' | 'settled'>,
+): FoundState {
+  if (found.settled) return 'settled';
+  if (found.decision_id === null) return found.waits_for === null ? 'lost' : 'waiting';
+  const state = decisionFact(projectRoot, found.decision_id)?.state ?? 'unreadable';
+  if (state === 'open') return 'open';
+  return state === 'unreadable' ? 'lost' : 'settled';
 }
 
 export function readChoiceFacts(

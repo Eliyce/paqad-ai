@@ -6,18 +6,28 @@ import type {
 } from '@/core/types/feature-spec.js';
 import type { RequestAddition } from '@/spec-pipeline/run-store.js';
 
-import { MAX_FOLLOW_UPS, type ChoiceRecord, type FoundChoice } from './choice-record.js';
+import type { FoundState } from './choice-facts.js';
+import { MAX_FOLLOW_UPS, type ChoiceRecord } from './choice-record.js';
 import { followUpsUsed, lineQuotes, usedUpMessage, type SpecState } from './choice-search.js';
 import { requestHolds } from './choice-blockers.js';
+
+export interface UnansweredChoice {
+  question: string;
+  decision_id: string | null;
+  waits_for: string | null;
+  state: Exclude<FoundState, 'settled'>;
+}
 
 export interface SearchFacts {
   record: ChoiceRecord | null;
   request_changed: boolean;
   state: SpecState | null;
-  unanswered: FoundChoice[];
+  unanswered: UnansweredChoice[];
   run_search: string;
   signed_by: string | null;
 }
+
+export const ASK_AGAIN_COMMAND = 'paqad-ai spec choices brief';
 
 const words = (text: string): string => (text === '' ? '' : ` The spec says "${text}".`);
 
@@ -51,6 +61,19 @@ export function confirmList(spec: FeatureSpec, record: ChoiceRecord): string {
   ].join('\n');
 }
 
+function unansweredLine(found: UnansweredChoice): string {
+  const start = `The search found "${found.question}".`;
+  if (found.state === 'waiting') return `${start} It waits until ${found.waits_for} is answered.`;
+  if (found.state === 'open') {
+    return `${start} Answer ${found.decision_id} first; its answer writes the spec lines.`;
+  }
+  const lost =
+    found.decision_id === null
+      ? 'It has no decision.'
+      : `The decision file of ${found.decision_id} is missing or cannot be read. Put the file back, or ask the question again.`;
+  return `${start} ${lost} To ask it again, run: ${ASK_AGAIN_COMMAND}`;
+}
+
 export function searchBlockers(spec: FeatureSpec, facts: SearchFacts): string[] {
   const { record, state } = facts;
   if (record === null || state === null) return [facts.run_search];
@@ -58,11 +81,7 @@ export function searchBlockers(spec: FeatureSpec, facts: SearchFacts): string[] 
     return [`The saved request changed, so the whole spec is searched again. ${facts.run_search}`];
   }
   if (facts.unanswered.length > 0) {
-    return facts.unanswered.map((found) =>
-      found.decision_id === null
-        ? `The search found "${found.question}". It waits until ${found.waits_for} is answered.`
-        : `The search found "${found.question}". Answer ${found.decision_id} first; its answer writes the spec lines.`,
-    );
+    return facts.unanswered.map(unansweredLine);
   }
   const changed = [...state.unread, ...state.removed];
   const due = [...state.quotes_due.map((entry) => entry.choice_id), ...state.decisions_due];
