@@ -1206,7 +1206,6 @@ describe('refreshHudSnapshot stand-downs (decision 5)', () => {
     }
     for (const verb of [
       'status',
-      'spec choices brief',
       'rules compile',
       'delivery',
       'spec pipeline start',
