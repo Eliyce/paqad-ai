@@ -1,11 +1,17 @@
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { readinessLine } from '@/cli/commands/plan.js';
-import { createPendingDecision, resolvePendingDecision } from '@/decisions/authoring.js';
+import {
+  createPendingDecision,
+  readPendingContractPacket,
+  resolvePendingDecision,
+  writePendingContractPacket,
+} from '@/decisions/authoring.js';
+import { recordAutoAtStart } from '@/decisions/scoring/auto.js';
 import { suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { openFeatureChange, recordChangeConstants } from '@/feature-evidence/stage-ledger.js';
@@ -164,6 +170,39 @@ describe('one question round per change', () => {
     const entry = buildQuestionRound(root, dir).packets[0];
     expect(entry).not.toHaveProperty('earlier_check_required');
     expect(entry?.question?.options[0]?.label).toBe(`Same as last time: a (from ${earlier})`);
+  });
+
+  it('AC-10, AC-17: with auto on, a question with steps left is not shown in full', () => {
+    const root = tempRoot();
+    const dir = openFix(root, 'ses_auto', 'auto', '01JABCDEFGHJKMNPQRSTVWXYZ8');
+    const change = featureChangeKey(dir);
+    const earlier = packet(root, 'architecture-path', 'where should reports live', null);
+    resolvePendingDecision(root, earlier, 'a', 'reports stay local');
+    mkdirSync(join(root, '.paqad/configs'), { recursive: true });
+    writeFileSync(join(root, '.paqad/configs/decisions.yaml'), 'schema_version: 1\nauto: true\n');
+    recordAutoAtStart(root, change);
+    const { id } = createPendingDecision(root, {
+      category: 'workflow-or-tool',
+      title: 'where should reports live',
+      context: 'x',
+      options: [
+        { option_key: 'a', label: 'a' },
+        { option_key: 'b', label: 'b' },
+      ],
+      change,
+      scored: true,
+    });
+    suggestEarlierAnswer(root, id, { earlier, option: 'a', reason: 'Same storage rule' });
+    const waiting = () => buildQuestionRound(root, dir).packets[0]!;
+    expect(waiting().next_step?.step).toBe('assessor');
+    expect(waiting()).not.toHaveProperty('question');
+
+    writePendingContractPacket(root, {
+      ...readPendingContractPacket(root, id)!,
+      score_check: { status: 'done', not_rated: 'no agent could start' },
+    });
+    expect(waiting().next_step?.step).toBe('person');
+    expect(waiting()).toHaveProperty('question');
   });
 
   it('a partly answered round asks only what is still pending', () => {

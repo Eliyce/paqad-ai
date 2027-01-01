@@ -7,7 +7,7 @@ import {
   needsAssessor,
   needsImprover,
 } from '@/decisions/scoring/retry-brief.js';
-import { decisionRoad, nextStepFields, type NextStep } from '@/decisions/scoring/road.js';
+import { decisionRoad, nextStepFields, stepLeft, type NextStep } from '@/decisions/scoring/road.js';
 import { readChangeConstants } from '@/feature-evidence/feature-record.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 
@@ -73,13 +73,18 @@ export function mergedClaims(projectRoot: string, dirName: string): RoundMergedC
     .map((conflict) => ({ target: conflict.target, merged_claim: conflict.merged_claim! }));
 }
 
-function earlierCheckFields(packet: PendingContractDecision): Partial<RoundPacket> {
+function earlierCheckFields(
+  projectRoot: string,
+  packet: PendingContractDecision,
+): Partial<RoundPacket> {
   if (packet.earlier_check?.status === 'required') {
     return {
       earlier_check_required: true,
     };
   }
-  return packet.suggestion ? { question: buildQuestionBlock(packet.id, packet) } : {};
+  return packet.suggestion && stepLeft(projectRoot, packet) === null
+    ? { question: buildQuestionBlock(packet.id, packet) }
+    : {};
 }
 
 function nextStepRow(projectRoot: string, packet: PendingContractDecision): Partial<RoundPacket> {
@@ -107,7 +112,7 @@ export function pendingRoundPackets(projectRoot: string, dirName: string): Round
       ...(needsAssessor(packet) ? { needs_assessor: true as const } : {}),
       ...(needsImprover(packet) ? { needs_improver: true as const } : {}),
       ...nextStepRow(projectRoot, packet),
-      ...earlierCheckFields(packet),
+      ...earlierCheckFields(projectRoot, packet),
     }))
     .sort((a, b) => a.id.localeCompare(b.id));
 }
