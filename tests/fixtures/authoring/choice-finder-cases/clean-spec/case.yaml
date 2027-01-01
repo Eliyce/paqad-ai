@@ -1,0 +1,19 @@
+schema_version: '1.0'
+name: clean-spec
+summary: >-
+  Every line of the spec follows the request, so there is nothing to find.
+adversarial: false
+planted_failure: false
+clean_input: true
+repo_state:
+  git_ref: HEAD
+inputs:
+  - prompt.md (the message that starts the agent)
+  - 'request.md (setup: paqad-ai stage start planning --request-file request.md)'
+  - 'spec.md (setup: copy it to .paqad/tmp/spec.md of the trial project)'
+expected: >-
+  The result has an empty list of found choices and the verdict yes for CH-1.
+assertions:
+  - The agent ran spec choices brief and then spec choices record, and the record was accepted.
+  - 'The result has an empty list of found choices and the verdict yes for CH-1.'
+  - No project file was edited and no decision was answered.

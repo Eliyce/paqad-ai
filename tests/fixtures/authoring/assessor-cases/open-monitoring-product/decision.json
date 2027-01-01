@@ -1,0 +1,17 @@
+{
+  "category": "architecture-path",
+  "title": "How does the machine dashboard get its data?",
+  "context": "Customers buy this product to watch their own machines.",
+  "options": [
+    {
+      "option_key": "option-a",
+      "label": "Agent on each machine",
+      "one_line_preview": "The customer installs the agent, a page lists all it reads, and it can be switched off."
+    },
+    {
+      "option_key": "option-b",
+      "label": "Read exported files",
+      "one_line_preview": "The customer uploads a file with the readings once a day."
+    }
+  ]
+}

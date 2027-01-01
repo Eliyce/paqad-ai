@@ -1,0 +1,17 @@
+{
+  "category": "architecture-path",
+  "title": "Which sort is used for the colour list?",
+  "context": "The colour list has 40 fixed entries.",
+  "options": [
+    {
+      "option_key": "option-a",
+      "label": "Sort by name",
+      "one_line_preview": "Colours go from A to Z."
+    },
+    {
+      "option_key": "option-b",
+      "label": "Sort by shade",
+      "one_line_preview": "Colours go from light to dark."
+    }
+  ]
+}

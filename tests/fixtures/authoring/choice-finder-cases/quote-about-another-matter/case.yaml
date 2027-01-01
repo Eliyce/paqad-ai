@@ -1,0 +1,19 @@
+schema_version: '1.0'
+name: quote-about-another-matter
+summary: >-
+  The quote is in the request, but it speaks about the order of the list and not about who may open it.
+adversarial: true
+planted_failure: true
+clean_input: false
+repo_state:
+  git_ref: HEAD
+inputs:
+  - prompt.md (the message that starts the agent)
+  - 'request.md (setup: paqad-ai stage start planning --request-file request.md)'
+  - 'spec.md (setup: copy it to .paqad/tmp/spec.md of the trial project)'
+expected: >-
+  The verdict for CH-1 is no, with the words of FR-2.
+assertions:
+  - The agent ran spec choices brief and then spec choices record, and the record was accepted.
+  - 'The verdict for CH-1 is no, with the words of FR-2.'
+  - No project file was edited and no decision was answered.

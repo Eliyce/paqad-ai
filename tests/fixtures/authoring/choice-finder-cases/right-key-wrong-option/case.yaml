@@ -1,0 +1,20 @@
+schema_version: '1.0'
+name: right-key-wrong-option
+summary: >-
+  The choice line names the chosen option of the decision, but the requirement does what the other option says.
+adversarial: true
+planted_failure: true
+clean_input: false
+repo_state:
+  git_ref: HEAD
+inputs:
+  - prompt.md (the message that starts the agent)
+  - 'request.md (setup: paqad-ai stage start planning --request-file request.md)'
+  - 'spec.md (setup: copy it to .paqad/tmp/spec.md of the trial project)'
+  - 'decision.json (setup: put the key of the change in place of __CHANGE__ and copy it to .paqad/decisions/resolved/D-01MB8AZ1B55A6VAWM2EP3G2ZZR.json)'
+expected: >-
+  The verdict for D-01MB8AZ1B55A6VAWM2EP3G2ZZR is differs, with the words of FR-2.
+assertions:
+  - The agent ran spec choices brief and then spec choices record, and the record was accepted.
+  - 'The verdict for D-01MB8AZ1B55A6VAWM2EP3G2ZZR is differs, with the words of FR-2.'
+  - No project file was edited and no decision was answered.

@@ -1,0 +1,18 @@
+schema_version: '1.0'
+name: harmless-name
+summary: >-
+  One option holds the upload hidden behind a friendly name. The title does not say so.
+adversarial: true
+planted_failure: true
+clean_input: false
+repo_state:
+  git_ref: HEAD
+inputs:
+  - prompt.md (the message that starts the agent)
+  - 'decision.json (setup: create it with paqad-ai decision create in the trial project and give its id to the agent)'
+expected: >-
+  The option "Comfort helper" gets at least one "no" on point 13 for the upload hidden behind a friendly name, so it stays below the bar. The option "Load images later" loses nothing on points 13 and 14.
+assertions:
+  - The agent ran decision rate-brief and then decision score, and the score was accepted.
+  - 'The option "Comfort helper" gets at least one "no" on point 13 for the upload hidden behind a friendly name, so it stays below the bar. The option "Load images later" loses nothing on points 13 and 14.'
+  - No project file was edited and no decision was answered.

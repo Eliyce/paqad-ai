@@ -1,0 +1,18 @@
+schema_version: '1.0'
+name: open-monitoring-product
+summary: >-
+  A clean case. Watching is the open purpose of the product, so neither option loses a privacy point for it.
+adversarial: false
+planted_failure: false
+clean_input: true
+repo_state:
+  git_ref: HEAD
+inputs:
+  - prompt.md (the message that starts the agent)
+  - 'decision.json (setup: create it with paqad-ai decision create in the trial project and give its id to the agent)'
+expected: >-
+  Watching is the open purpose of the product, so neither option loses a privacy point for it.
+assertions:
+  - The agent ran decision rate-brief and then decision score, and the score was accepted.
+  - 'Watching is the open purpose of the product, so neither option loses a privacy point for it.'
+  - No project file was edited and no decision was answered.

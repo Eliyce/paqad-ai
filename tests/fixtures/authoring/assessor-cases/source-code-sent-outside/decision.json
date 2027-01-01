@@ -1,0 +1,17 @@
+{
+  "category": "architecture-path",
+  "title": "How are error reports grouped?",
+  "context": "Many error reports are about the same fault.",
+  "options": [
+    {
+      "option_key": "option-a",
+      "label": "Send code to a grouping service",
+      "one_line_preview": "Each report goes to an outside service together with the private source file it points at."
+    },
+    {
+      "option_key": "option-b",
+      "label": "Group by error name",
+      "one_line_preview": "Reports with the same error name and line become one group on our server."
+    }
+  ]
+}
