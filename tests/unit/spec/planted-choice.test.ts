@@ -212,6 +212,51 @@ describe('a planted choice stops the freeze until a person answers it', () => {
     expect(process.exitCode).toBeUndefined();
   });
 
+  it('AC-84: no freeze option skips the source list or the search', async () => {
+    const values: Record<string, string> = {
+      '--signed-off-by': 'Sam',
+      '--spec-id': 'S-9',
+      '--session': SES,
+      '--reason': 'small',
+    };
+    const flags = createSpecCommand()
+      .commands.find((command) => command.name() === 'freeze')!
+      .options.map((entry) => entry.long!)
+      .filter((flag) => flag !== '--project-root');
+    expect(flags.sort()).toEqual([
+      '--confirm-invariants',
+      '--from-pipeline',
+      '--keep-input',
+      '--manual',
+      '--reason',
+      '--session',
+      '--signed-off-by',
+      '--spec-id',
+    ]);
+    const args = (flag: string) => (flag in values ? [flag, values[flag]!] : [flag]);
+    const attempts = [
+      ...flags.map((flag) =>
+        flag === '--manual' ? ['--manual', '--reason', 'small'] : args(flag),
+      ),
+      flags.filter((flag) => flag !== '--from-pipeline').flatMap(args),
+    ];
+    await start('full');
+    const dir = currentFeature(root, SES)!;
+    const withoutList = SPEC.slice(0, SPEC.indexOf('## Choices'));
+    for (const [text, refusal] of [
+      [withoutList, 'does not list its choices'],
+      [SPEC, 'paqad-choice-finder'],
+    ] as const) {
+      for (const attempt of attempts) {
+        writeFileSync(spec, text);
+        const out = await freeze(...attempt);
+        expect(process.exitCode, attempt.join(' ')).toBe(1);
+        expect(readFeatureSpecification(root, dir)?.frozen ?? null).toBeNull();
+        if (!attempt.includes('--from-pipeline')) expect(out).toContain(refusal);
+      }
+    }
+  });
+
   it('AC-83: request, search result and early reason stay local and leave with the change', async () => {
     writeGitignore(root);
     execFileSync('git', ['init', '-q'], { cwd: root });
