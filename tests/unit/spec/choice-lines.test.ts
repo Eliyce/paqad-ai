@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { SpecChoices } from '@/core/types/feature-spec.js';
 import { choiceLines } from '@/spec/choice-lines.js';
+import { sharedSpecLine } from '@/spec/request-words.js';
 import { frozenChoices } from '@/spec/search-blockers.js';
 
 import { searchFacts } from '../../shared/choice-list.js';
@@ -127,8 +128,25 @@ describe('the choices of a frozen spec in words', () => {
     );
   });
 
-  it('AC-62: shows the "No choices:" line, and nothing for an older spec', () => {
+  it('AC-62, AC-83: a shared file hides the longest quote, whatever the order of the list', () => {
+    const long = 'the saved drafts stay visible to Example Person';
+    const listed: SpecChoices['listed'] = ['saved drafts', long].map((quote, index) => ({
+      choice_id: `CH-${index + 1}`,
+      text: `So ${long}.`,
+      source: { kind: 'request', quote },
+    }));
+    for (const order of [listed, [...listed].reverse()]) {
+      for (const line of choiceLines({ none: null, listed: order }, { local: false })) {
+        expect(line).toMatch(/^CH-\d: So \[request words\]\. Source: request\.$/u);
+      }
+    }
+  });
+
+  it('AC-62, AC-83: shows the "No choices:" line, and nothing for an older spec', () => {
     const none = { none: 'the request says it all.', listed: [] };
+    const shared = 'No choices. The reason is in the local record.';
+    expect(choiceLines(none, { local: false })).toEqual([shared]);
+    expect(sharedSpecLine('- No choices: the request says it all.')).toBe(shared);
     expect(choiceLines(none, { local: true })).toEqual(['No choices: the request says it all.']);
     expect(choiceLines(undefined, { local: true })).toEqual([]);
   });

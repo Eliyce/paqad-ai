@@ -122,7 +122,8 @@ describe('writeHudReceipt', () => {
       change: dir,
     })!;
     const receipt = readFileSync(receiptPath, 'utf8');
-    expect(receipt).toContain('- No choices: nothing is open');
+    expect(receipt).toContain('- No choices. The reason is in the local record.');
+    expect(receipt).not.toContain('nothing is open');
     expect(receipt).toContain('- Not recorded as a decision: Use the small list');
     expect(receipt).toContain(`- ${DECISION_ID}\n`);
     expect(readFileSync(join(folder, 'plan.json'), 'utf8')).toBe(plan);

@@ -1,6 +1,6 @@
 import type { SpecChoice, SpecChoices } from '@/core/types/feature-spec.js';
 
-import { hideQuotes } from './request-words.js';
+import { hideQuotes, NO_CHOICES_SHARED } from './request-words.js';
 
 const day = (at: string): string => at.slice(0, 10);
 
@@ -32,7 +32,7 @@ export function choiceLines(
   if (choices === undefined) return [];
   const { search } = choices;
   return [
-    ...(choices.none === null ? [] : [`No choices: ${choices.none}`]),
+    ...(choices.none === null ? [] : [local ? `No choices: ${choices.none}` : NO_CHOICES_SHARED]),
     ...choices.listed.map((choice) => choiceLine(choice, local, choices.listed)),
     ...(search
       ? [

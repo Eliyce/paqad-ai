@@ -1,4 +1,4 @@
-import { isChoiceLine, sharedLineText } from '@/core/text/choice-line.js';
+import { isChoiceLine, NO_CHOICES_LINE, sharedLineText } from '@/core/text/choice-line.js';
 import type { SpecChoice } from '@/core/types/feature-spec.js';
 
 import { extractChoices } from './spec-choices.js';
@@ -6,6 +6,8 @@ import { extractChoices } from './spec-choices.js';
 const LONG_QUOTE_WORDS = 4;
 const TELLING_WORDS = 2;
 const HIDDEN = '[request words]';
+
+export const NO_CHOICES_SHARED = 'No choices. The reason is in the local record.';
 
 const wordsOf = (text: string): string[] => text.match(/[\p{L}\p{N}]+/gu) ?? [];
 
@@ -39,9 +41,12 @@ export function repeatedQuotes(text: string, markdown: string): string[] {
 }
 
 export function hideQuotes(text: string, listed: readonly SpecChoice[]): string {
-  return quotesIn(listed).reduce((shown, quote) => shown.replace(pattern(quote), HIDDEN), text);
+  return quotesIn(listed)
+    .sort((a, b) => wordsOf(b).length - wordsOf(a).length)
+    .reduce((shown, quote) => shown.replace(pattern(quote), HIDDEN), text);
 }
 
 export function sharedSpecLine(line: string): string {
+  if (NO_CHOICES_LINE.test(line)) return NO_CHOICES_SHARED;
   return hideQuotes(sharedLineText(line), extractChoices(line).listed);
 }
