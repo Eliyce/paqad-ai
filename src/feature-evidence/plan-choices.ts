@@ -64,6 +64,11 @@ export function isKnownDecision(projectRoot: string, id: unknown): id is string 
   );
 }
 
+export const planDecisionLine = (entry: unknown): string =>
+  typeof entry === 'string' && isContractDecisionId(entry)
+    ? entry
+    : `Not recorded as a decision: ${plainText(entry)}`;
+
 export function planChoiceErrors(choices: unknown, decisions: readonly unknown[]): string[] {
   if (choices === undefined) return [];
   if (!Array.isArray(choices)) return ['"choices" must be a list of { "choice", "source" }.'];

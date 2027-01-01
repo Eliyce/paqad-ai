@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -35,6 +35,8 @@ describe('HUD files', () => {
     expect(readdirSync(blocked)).toEqual(['x.json']);
   });
 });
+
+const DECISION_ID = 'D-01MB8AZ1B55A6VAWM2EP3G2ZZR';
 
 describe('writeHudReceipt', () => {
   let root: string;
@@ -93,6 +95,29 @@ describe('writeHudReceipt', () => {
       change: 'judged-change',
     });
     expect(written!.verdict.change).toBe('judged-change');
+  });
+
+  it('AC-62, AC-76: lists the choices of the spec and the decisions of an old plan', () => {
+    const dir = 'a-change-01MB8AM73JP9BFXGCTS4BVXRKC';
+    const folder = join(root, '.paqad/ledger/feature-evidence', dir);
+    const plan = JSON.stringify({ decisions: ['Use the small list', DECISION_ID] });
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, 'plan.json'), plan);
+    writeFileSync(
+      join(folder, 'specification.json'),
+      JSON.stringify({ choices: { none: 'nothing is open', listed: [] } }),
+    );
+    const { receiptPath } = writeHudReceipt(root, 'ses-choices', {
+      summary: 's',
+      gates: [],
+      kind: 'pass',
+      change: dir,
+    })!;
+    const receipt = readFileSync(receiptPath, 'utf8');
+    expect(receipt).toContain('- No choices: nothing is open');
+    expect(receipt).toContain('- Not recorded as a decision: Use the small list');
+    expect(receipt).toContain(`- ${DECISION_ID}\n`);
+    expect(readFileSync(join(folder, 'plan.json'), 'utf8')).toBe(plan);
   });
 
   describe('a skipped check', () => {

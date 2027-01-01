@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 
 import { PAQAD_VERDICT } from '@/core/constants/paqad-voice.js';
+import { readFeaturePlan, readFeatureSpecification } from '@/feature-evidence/artifacts.js';
+import { planDecisionLine } from '@/feature-evidence/plan-choices.js';
 import { currentFeature } from '@/feature-evidence/stage-ledger.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
+import { choiceLines } from '@/spec/choice-lines.js';
 import type { RepositoryVerificationVerdict } from '@/verification/repository/verdict.js';
 import {
   verdictKindFor,
@@ -144,9 +147,21 @@ export function writeHudReceipt(
   };
   const receiptPath = hudReceiptPath(projectRoot, sessionId);
   const verdictPath = hudVerdictPath(projectRoot, sessionId);
-  writeFileAtomic(receiptPath, `${verdict.receipt ?? verdict.summary}\n`);
+  const choices = record.change === null ? [] : changeChoiceLines(projectRoot, record.change);
+  writeFileAtomic(receiptPath, `${[verdict.receipt ?? verdict.summary, ...choices].join('\n')}\n`);
   writeFileAtomic(verdictPath, `${JSON.stringify(record, null, 2)}\n`);
   return { receiptPath, verdictPath, verdict: record };
+}
+
+function changeChoiceLines(projectRoot: string, change: string): string[] {
+  const spec = choiceLines(readFeatureSpecification(projectRoot, change)?.choices, {
+    local: true,
+  });
+  const plan = (readFeaturePlan(projectRoot, change)?.decisions ?? []).map(planDecisionLine);
+  return [
+    ...(spec.length > 0 ? ['', 'Choices in the spec:', ...spec.map((line) => `- ${line}`)] : []),
+    ...(plan.length > 0 ? ['', 'Decisions in the plan:', ...plan.map((line) => `- ${line}`)] : []),
+  ];
 }
 
 function recordParts(

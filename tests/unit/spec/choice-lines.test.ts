@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import type { SpecChoices } from '@/core/types/feature-spec.js';
+import { choiceLines } from '@/spec/choice-lines.js';
+import { frozenChoices } from '@/spec/search-blockers.js';
+
+import { searchFacts } from '../../shared/choice-list.js';
+
+const LISTED: SpecChoices['listed'] = [
+  {
+    choice_id: 'CH-1',
+    text: 'Small files stay.',
+    source: { kind: 'request', quote: 'keep small files' },
+  },
+  {
+    choice_id: 'CH-2',
+    text: 'Kept in a file.',
+    source: { kind: 'decision', decision_id: 'D-1', option_key: 'file' },
+  },
+  { choice_id: 'CH-3', text: 'Words are plain.', source: { kind: 'rule', rule_id: 'RL-12' } },
+];
+
+function frozen(separate: boolean): SpecChoices {
+  const record = searchFacts().record!;
+  return frozenChoices(
+    { none: null, listed: LISTED },
+    {
+      ...record,
+      runs: [{ ...record.runs[0]!, separate, writer_known: !separate }],
+      quotes: { 'CH-1': { verdict: 'yes', spec_words: 'x' } } as never,
+      decisions: { 'D-1': { verdict: 'same', spec_words: 'x' } } as never,
+      added: [{ heading: '## More', text: '- FR-9: A new line. ' }],
+      read_as_settled: [{ text: 'Names are short', why: 'Nobody said so' }],
+    },
+    {
+      first: 'Show a list.',
+      additions: [
+        { text: 'Also keep small files.', at: '2026-12-03T10:00:00.000Z', agent_id: 'agent-7' },
+      ],
+    },
+    'alice',
+  );
+}
+
+describe('the choices of a frozen spec in words', () => {
+  it('AC-33, AC-62: each choice shows its source, quote, verdict and later addition', () => {
+    expect(choiceLines(frozen(true), { local: true })).toEqual([
+      'CH-1: Small files stay. Source: request, "keep small files". Search verdict: yes. Quotes words added to the request on 2026-12-03 by agent-7.',
+      'CH-2: Kept in a file. Source: D-1, file. Search verdict: same.',
+      'CH-3: Words are plain. Source: RL-12.',
+      'Search: a separate agent searched the spec for choices nobody decided.',
+      'The agent that wrote the spec had no id.',
+      'Added after the full search: - FR-9: A new line.',
+      'Read as settled: Names are short (Nobody said so)',
+    ]);
+  });
+
+  it('AC-62: says who confirmed a search that was not separate', () => {
+    expect(choiceLines(frozen(false), { local: true })).toContain(
+      'Search: not separate, the spec writer searched. Confirmed by alice.',
+    );
+  });
+
+  it('AC-83: text for a tracked file holds no request quote and no search result', () => {
+    const text = choiceLines(frozen(true), { local: false }).join('\n');
+    expect(text).not.toContain('keep small files');
+    expect(text).not.toContain('Names are short');
+    expect(text).toContain('Read as settled: 1 (listed in the local record)');
+    expect(text).toContain('Quotes words added to the request on 2026-12-03');
+  });
+
+  it('AC-62: shows the "No choices:" line, and nothing for an older spec', () => {
+    const none = { none: 'the request says it all.', listed: [] };
+    expect(choiceLines(none, { local: true })).toEqual(['No choices: the request says it all.']);
+    expect(choiceLines(undefined, { local: true })).toEqual([]);
+  });
+});

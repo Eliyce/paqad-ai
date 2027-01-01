@@ -159,6 +159,18 @@ describe('AC-22 the AI sign-off is a decision file that lists every invariant', 
     expect(values(file)).not.toContain('human');
   });
 
+  it('AC-62: lists the choices of the spec beside the invariants', () => {
+    const { path } = writeAiSignoff(root, {
+      change: 'chg-1',
+      specId: 'spec-1',
+      invariants: [],
+      choices: ['CH-1: Small. Source: request.'],
+    });
+    expect((JSON.parse(readFileSync(path, 'utf8')) as { context: string }).context).toContain(
+      '- CH-1: Small. Source: request.',
+    );
+  });
+
   it('says so when the spec has no invariants', () => {
     const { path } = writeAiSignoff(root, { change: 'chg-1', specId: 'spec-1', invariants: [] });
     expect((JSON.parse(readFileSync(path, 'utf8')) as { context: string }).context).toContain(

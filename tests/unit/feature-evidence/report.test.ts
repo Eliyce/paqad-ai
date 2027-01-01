@@ -940,6 +940,28 @@ describe('renderFeatureReportHtml — decisions', () => {
       ...(decisions ? { decisions } : {}),
     });
 
+  it('AC-62, AC-76: shows the choices of the spec and marks free text in an old plan', () => {
+    const html = render({
+      plan: { decisions: ['Use the <small> list', 'D-01MB8AZ1B55A6VAWM2EP3G2ZZR'] },
+      specification: {
+        choices: {
+          none: null,
+          listed: [
+            {
+              choice_id: 'CH-1',
+              text: 'Small.',
+              source: { kind: 'request', quote: 'keep it small' },
+              verdict: 'yes',
+            },
+          ],
+        },
+      },
+    } as never);
+    expect(html).toContain('<li>Not recorded as a decision: Use the &lt;small&gt; list</li>');
+    expect(html).toContain('<li>D-01MB8AZ1B55A6VAWM2EP3G2ZZR</li>');
+    expect(html).toContain('Source: request, &quot;keep it small&quot;. Search verdict: yes.');
+  });
+
   it('says so when the change resolved no decision', () => {
     expect(render({})).toContain('No decisions were resolved for this change');
     expect(render({ decisions: { decisions: [] } })).toContain('No decisions were resolved');

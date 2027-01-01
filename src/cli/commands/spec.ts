@@ -39,6 +39,8 @@ import {
   readStagedText,
 } from '@/spec-pipeline/run-store.js';
 
+import { choiceLines } from '@/spec/choice-lines.js';
+
 import { createSpecChoicesCommand } from './spec-choices.js';
 import { createSpecPipelineCommand } from './spec-pipeline.js';
 import { currentDisplayName } from '@/bundle/current.js';
@@ -307,6 +309,7 @@ export function createSpecCommand(): Command {
             change: changeKey,
             specId,
             invariants: frozen.invariants,
+            choices: choiceLines(frozen.choices, { local: false }),
           });
           console.log(
             `**▸ ${currentDisplayName()}** · signed as ${AI_SIGNER}; the decision file ${signoff.id} lists every invariant`,
@@ -316,6 +319,7 @@ export function createSpecCommand(): Command {
         console.log(
           `**▸ ${currentDisplayName()}** · spec ${specId} frozen and signed off — sign-off recorded`,
         );
+        for (const line of choiceLines(frozen.choices, { local: true })) console.log(`  ${line}`);
         const nudge =
           bundleDir === null ? null : freezeNudge(options.projectRoot, sessionId, bundleDir);
         if (nudge !== null) console.log(nudge);

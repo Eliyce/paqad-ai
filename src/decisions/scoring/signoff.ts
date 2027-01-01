@@ -16,6 +16,7 @@ export interface AiSignoffInput {
   change: string;
   specId: string;
   invariants: readonly SignoffInvariant[];
+  choices?: readonly string[];
   model?: string;
   now?: () => Date;
 }
@@ -38,6 +39,12 @@ export function writeAiSignoff(
       `Spec ${input.specId} was frozen with auto decisions on, so it is signed as ${AI_SIGNER}, never in a person's name.`,
       `Invariants signed (${input.invariants.length}):`,
       ...listed,
+      ...(input.choices?.length
+        ? [
+            "Choices in the spec, with request quotes and search results kept in this change's local record:",
+            ...input.choices.map((line) => `- ${line}`),
+          ]
+        : []),
     ].join('\n'),
     options: [
       { option_key: 'sign', label: `Sign as ${AI_SIGNER}` },

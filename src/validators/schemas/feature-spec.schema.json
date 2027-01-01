@@ -46,11 +46,33 @@
             "properties": {
               "choice_id": { "type": "string", "pattern": "^CH-[0-9]+$" },
               "text": { "type": "string" },
-              "source": { "type": ["object", "null"] }
+              "source": { "type": ["object", "null"] },
+              "verdict": { "type": "string" },
+              "added_later": {
+                "type": "object",
+                "required": ["at", "agent_id"],
+                "properties": {
+                  "at": { "type": "string" },
+                  "agent_id": { "type": ["string", "null"] }
+                }
+              }
             }
           }
         },
-        "none": { "type": ["string", "null"] }
+        "none": { "type": ["string", "null"] },
+        "search": {
+          "type": "object",
+          "required": ["separate", "runs", "searched_at", "confirmed_by", "read_as_settled"],
+          "properties": {
+            "separate": { "type": "boolean" },
+            "writer_known": { "type": "boolean" },
+            "runs": { "type": "integer", "minimum": 1 },
+            "searched_at": { "type": "string" },
+            "confirmed_by": { "type": ["string", "null"] },
+            "lines_added_later": { "type": "array", "items": { "type": "string" } },
+            "read_as_settled": { "type": "array", "items": { "type": "object" } }
+          }
+        }
       }
     },
     "frozen": {
