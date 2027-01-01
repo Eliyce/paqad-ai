@@ -30,6 +30,7 @@ import { writeVisualEvidenceManifest } from '@/visual-evidence/manifest.js';
 import { createVerificationContext } from '../verification/shared.fixture.js';
 import { seedGitChangedFiles } from '../pipeline/changed-files.fixture.js';
 import { withSpecPipelineOff } from '../../shared/spec-pipeline-off.js';
+import { NO_CHOICES_LINE } from '../../shared/choice-list.js';
 
 export type OracleCase = 'M0' | 'M1' | 'M2' | 'M3' | 'M4' | 'M5';
 
@@ -106,6 +107,8 @@ const SPEC = [
   '',
   '## Invariants',
   '- INV-1: The order total is never shown twice.',
+  '',
+  NO_CHOICES_LINE,
   '',
 ].join('\n');
 

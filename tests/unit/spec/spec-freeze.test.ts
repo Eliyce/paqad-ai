@@ -4,6 +4,8 @@ import type { FeatureSpec } from '@/core/types/feature-spec.js';
 import type { SpecReviewReport } from '@/compliance/types.js';
 import { evaluateSpecFreeze, freezeSpec, isFrozenSpecStale } from '@/spec/spec-freeze.js';
 
+import { choiceFacts } from '../../shared/choice-list.js';
+
 function frozenReadySpec(overrides: Partial<FeatureSpec> = {}): FeatureSpec {
   return {
     schema_version: '1',
@@ -27,10 +29,13 @@ function frozenReadySpec(overrides: Partial<FeatureSpec> = {}): FeatureSpec {
       { invariant_id: 'INV-1', statement: 'never break', source: 'authored', confirmed: true },
     ],
     open_questions: [],
+    choices: { listed: [], none: 'nothing was left open' },
     frozen: null,
     ...overrides,
   };
 }
+
+const CHECKS = { choices: choiceFacts() };
 
 function reviewWith(severity: 'critical' | 'major', status: 'new' | 'resolved'): SpecReviewReport {
   return {
@@ -59,12 +64,17 @@ function reviewWith(severity: 'critical' | 'major', status: 'new' | 'resolved'):
 
 describe('evaluateSpecFreeze', () => {
   it('allows freeze when all three sections are present and clean', () => {
-    expect(evaluateSpecFreeze(frozenReadySpec())).toEqual({ can_freeze: true, blockers: [] });
+    expect(evaluateSpecFreeze(frozenReadySpec(), null, CHECKS)).toEqual({
+      can_freeze: true,
+      blockers: [],
+    });
   });
 
   it('blocks when any of behaviour / acceptance / invariants is empty', () => {
     const result = evaluateSpecFreeze(
       frozenReadySpec({ behaviour: [], acceptance_criteria: [], invariants: [] }),
+      null,
+      CHECKS,
     );
     expect(result.can_freeze).toBe(false);
     expect(result.blockers).toEqual([
@@ -81,37 +91,46 @@ describe('evaluateSpecFreeze', () => {
           { invariant_id: 'INV-1', statement: 'x', source: 'compiled-rule', confirmed: false },
         ],
       }),
+      null,
+      CHECKS,
     );
     expect(result.can_freeze).toBe(false);
     expect(result.blockers).toContain('Invariant INV-1 is not human-confirmed.');
   });
 
   it('blocks on an open question', () => {
-    const result = evaluateSpecFreeze(frozenReadySpec({ open_questions: ['Q1: unresolved?'] }));
+    const result = evaluateSpecFreeze(
+      frozenReadySpec({ open_questions: ['Q1: unresolved?'] }),
+      null,
+      CHECKS,
+    );
     expect(result.blockers).toContain('Open question unresolved: Q1: unresolved?');
   });
 
   it('blocks on a missing proof_type', () => {
     const spec = frozenReadySpec();
     spec.acceptance_criteria[0]!.proof_type = '' as never;
-    const result = evaluateSpecFreeze(spec);
+    const result = evaluateSpecFreeze(spec, null, CHECKS);
     expect(result.blockers).toContain('Acceptance criterion AC-1 has no proof_type.');
   });
 
   it('blocks on an open critical spec-review defect but ignores resolved or non-critical ones', () => {
-    expect(evaluateSpecFreeze(frozenReadySpec(), reviewWith('critical', 'new')).can_freeze).toBe(
-      false,
-    );
     expect(
-      evaluateSpecFreeze(frozenReadySpec(), reviewWith('critical', 'resolved')).can_freeze,
+      evaluateSpecFreeze(frozenReadySpec(), reviewWith('critical', 'new'), CHECKS).can_freeze,
+    ).toBe(false);
+    expect(
+      evaluateSpecFreeze(frozenReadySpec(), reviewWith('critical', 'resolved'), CHECKS).can_freeze,
     ).toBe(true);
-    expect(evaluateSpecFreeze(frozenReadySpec(), reviewWith('major', 'new')).can_freeze).toBe(true);
+    expect(
+      evaluateSpecFreeze(frozenReadySpec(), reviewWith('major', 'new'), CHECKS).can_freeze,
+    ).toBe(true);
   });
 });
 
 describe('freezeSpec', () => {
   it('stamps frozen metadata when the spec is freezable', () => {
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'haider',
       frozen_at: '2026-06-07T12:00:00Z',
     });
@@ -125,6 +144,7 @@ describe('freezeSpec', () => {
   it('throws when the spec has blockers', () => {
     expect(() =>
       freezeSpec(frozenReadySpec({ open_questions: ['Q1: nope'] }), {
+        checks: CHECKS,
         signed_off_by: 'haider',
         frozen_at: '2026-06-07T12:00:00Z',
       }),
@@ -133,6 +153,7 @@ describe('freezeSpec', () => {
 
   it('folds the review defect summary into the frozen record (AC-2)', () => {
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'haider',
       frozen_at: '2026-06-07T12:00:00Z',
       spec_review: reviewWith('major', 'new'),
@@ -146,6 +167,7 @@ describe('freezeSpec', () => {
 
   it('excludes resolved defects from the summary (EC-1)', () => {
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'haider',
       frozen_at: '2026-06-07T12:00:00Z',
       spec_review: reviewWith('critical', 'resolved'),
@@ -159,6 +181,7 @@ describe('freezeSpec', () => {
 
   it('omits the summary entirely when no review was run', () => {
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'haider',
       frozen_at: '2026-06-07T12:00:00Z',
     });
@@ -173,6 +196,7 @@ describe('isFrozenSpecStale', () => {
 
   it('detects a changed source hash after freeze', () => {
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'haider',
       frozen_at: '2026-06-07T12:00:00Z',
     });
@@ -190,6 +214,7 @@ describe('freezeSpec pipeline sections', () => {
       trace: { 'FR-1': 'ticket:summary' },
     };
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'h',
       frozen_at: '2026-09-10T00:00:00.000Z',
       sections,
@@ -200,6 +225,7 @@ describe('freezeSpec pipeline sections', () => {
 
   it('copies only the sections given', () => {
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'h',
       frozen_at: '2026-09-10T00:00:00.000Z',
       sections: { pipeline: { produced: false } },
@@ -210,6 +236,7 @@ describe('freezeSpec pipeline sections', () => {
 
   it('writes no pipeline section when none is given (unchanged record)', () => {
     const frozen = freezeSpec(frozenReadySpec(), {
+      checks: CHECKS,
       signed_off_by: 'h',
       frozen_at: '2026-09-10T00:00:00.000Z',
     });
@@ -220,7 +247,10 @@ describe('freezeSpec pipeline sections', () => {
 });
 
 describe('evaluateSpecFreeze — visual acceptance criterion', () => {
-  const required = { requireVisualAc: { files: ['src/pages/Goals.tsx', 'src/goal.css'] } };
+  const required = {
+    ...CHECKS,
+    requireVisualAc: { files: ['src/pages/Goals.tsx', 'src/goal.css'] },
+  };
   const blocker =
     'Visual evidence is on and this change touches frontend files (src/pages/Goals.tsx, src/goal.css), so at least one acceptance criterion needs (proof: visual).';
 
@@ -246,6 +276,6 @@ describe('evaluateSpecFreeze — visual acceptance criterion', () => {
   });
 
   it('adds nothing when the change is not frontend', () => {
-    expect(evaluateSpecFreeze(frozenReadySpec(), null, {}).can_freeze).toBe(true);
+    expect(evaluateSpecFreeze(frozenReadySpec(), null, CHECKS).can_freeze).toBe(true);
   });
 });

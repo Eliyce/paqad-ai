@@ -26,6 +26,7 @@ import { splitFrontMatter } from '@/feature-evidence/envelope.js';
 import { sha256Hex } from '@/compliance/markdown.js';
 import { writeStagedJson, writeStagedText } from '@/spec-pipeline/run-store.js';
 import { buildHighTableView } from '@/hud/high-table-view.js';
+import { NO_CHOICES_LINE } from '../../shared/choice-list.js';
 import { pinSpecPipelineOff } from '../../shared/spec-pipeline-off.js';
 
 describe('paqad-ai spec command', () => {
@@ -42,6 +43,8 @@ describe('paqad-ai spec command', () => {
     '',
     '## Invariants',
     '- INV-1: The widget never throws on empty input.',
+    '',
+    NO_CHOICES_LINE,
     '',
   ].join('\n');
 
@@ -106,6 +109,22 @@ describe('paqad-ai spec command', () => {
     expect(process.exitCode).toBe(1);
     expect(err.join('\n')).toMatch(/INV-1 is not human-confirmed/);
   });
+
+  it.each([[], ['--manual', '--reason', 'small']])(
+    'AC-36, AC-38: a spec without its choice list is refused and stays as it was %j',
+    async (...flags) => {
+      const ses = 'ses_spec_choices';
+      openFeatureChange(root, ses, { adapter: 'claude-code', ulidSeed: 3 });
+      const body = COMPLETE_SPEC.replace(NO_CHOICES_LINE, 'CH-1: The greeting is in English.');
+      const path = writeSpec('S-9-choices.md', body);
+      const args = ['freeze', path, '--confirm-invariants', '--session', ses, ...flags];
+      const { err } = await run(...args);
+      expect(process.exitCode).toBe(1);
+      expect(err.join('\n')).toContain('CH-1 has no source');
+      expect(readFileSync(path, 'utf8')).toBe(body);
+      expect(readFeatureSpecification(root, currentFeature(root, ses)!)).toBeNull();
+    },
+  );
 
   it('freezes a complete, confirmed spec and writes NO legacy sidecar', async () => {
     const path = writeSpec('S-3-widget.md', COMPLETE_SPEC);
@@ -225,6 +244,7 @@ describe('paqad-ai spec command', () => {
           '## Invariants',
           '- INV-1: Rendering is side-effect free.',
           '',
+          NO_CHOICES_LINE,
         ].join('\n'),
       );
       await run('freeze', path, '--confirm-invariants', '--session', SES);

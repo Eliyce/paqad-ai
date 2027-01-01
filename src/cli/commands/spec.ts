@@ -8,6 +8,7 @@ import { reviewSpecification } from '@/compliance/spec-review.js';
 import { sha256Hex } from '@/compliance/markdown.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
+import { readChoiceFacts } from '@/spec/choice-facts.js';
 import { autoAppliesToChange } from '@/decisions/scoring/auto.js';
 import { AI_SIGNER, writeAiSignoff } from '@/decisions/scoring/signoff.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
@@ -26,7 +27,7 @@ import { laneRunsSpecPipeline } from '@/feature-evidence/manifest.js';
 import { normalizeArtifactPath } from '@/stage-evidence/artifact-path.js';
 import { resolveSessionId } from '@/rag-ledger/session.js';
 import type { FeatureSpec } from '@/core/types/feature-spec.js';
-import type { FreezeSpecInput } from '@/spec/spec-freeze.js';
+import type { FreezeSpecInput, SpecFreezeChecks } from '@/spec/spec-freeze.js';
 import { readPipelineConfig } from '@/spec-pipeline/config.js';
 import { clearFrozenRun, readFreezeSections, readStagedText } from '@/spec-pipeline/run-store.js';
 
@@ -204,11 +205,11 @@ export function createSpecCommand(): Command {
           ...planFiles,
           ...(await loadChangeEvidence(options.projectRoot)).files,
         ]);
-        const evaluation = evaluateSpecFreeze(
-          spec,
-          specReview,
-          visualFiles.length > 0 ? { requireVisualAc: { files: visualFiles } } : {},
-        );
+        const checks: SpecFreezeChecks = {
+          choices: readChoiceFacts(options.projectRoot, freezeFeature, spec.choices!),
+          ...(visualFiles.length > 0 ? { requireVisualAc: { files: visualFiles } } : {}),
+        };
+        const evaluation = evaluateSpecFreeze(spec, specReview, checks);
         if (!evaluation.can_freeze) {
           console.error(
             `**▸ ${currentDisplayName()}** · can't freeze this spec yet — ${evaluation.blockers.length} ` +
@@ -230,6 +231,7 @@ export function createSpecCommand(): Command {
           signed_off_by: aiSigns ? AI_SIGNER : options.signedOffBy,
           frozen_at: new Date().toISOString(),
           spec_review: specReview,
+          checks,
           ...(sections ? { sections } : {}),
         });
 
