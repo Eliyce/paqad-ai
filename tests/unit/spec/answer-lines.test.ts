@@ -4,6 +4,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -60,6 +61,11 @@ const finding = (question = 'How long are drafts kept?') => ({
     { label: 'Delete after 30 days', now: true },
     { label: 'Keep for ever', spec_edits: [{ heading: HEADING, before: EXPIRE, after: KEEP }] },
   ],
+});
+
+vi.mock('node:fs', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('node:fs')>();
+  return { ...actual, renameSync: vi.fn(actual.renameSync) };
 });
 
 describe('an answer writes its spec lines', () => {
@@ -212,6 +218,33 @@ describe('an answer writes its spec lines', () => {
     expect(journals()).toEqual([]);
     answer(id!, 'Keep for ever');
     expect(text()).toContain(KEEP);
+  });
+
+  it('AC-52: an answer is saved when Windows refuses the first rename of the spec', () => {
+    const [id] = search({ found: [finding()] }).questions;
+    const spec = join(root, 'spec.md');
+    const rename = vi.mocked(renameSync).getMockImplementation()!;
+    const platform = Object.getOwnPropertyDescriptor(process, 'platform')!;
+    let refused = false;
+    vi.mocked(renameSync).mockImplementation((from, to) => {
+      if (to === spec && !refused) {
+        refused = true;
+        throw Object.assign(new Error('operation not permitted'), { code: 'EPERM' });
+      }
+      rename(from, to);
+    });
+    Object.defineProperty(process, 'platform', { ...platform, value: 'win32' });
+    try {
+      answer(id!, 'Keep for ever');
+    } finally {
+      Object.defineProperty(process, 'platform', platform);
+      vi.mocked(renameSync).mockImplementation(rename);
+    }
+    expect(refused).toBe(true);
+    expect(text()).toContain(KEEP);
+    expect(isPending(id!)).toBe(false);
+    expect(journals()).toEqual([]);
+    expect(readdirSync(root).filter((name) => name.endsWith('.tmp'))).toEqual([]);
   });
 
   it.each([true, false])('AC-53: a stop in the middle is settled, answer saved: %s', (saved) => {

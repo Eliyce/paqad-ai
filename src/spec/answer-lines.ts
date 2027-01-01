@@ -3,7 +3,6 @@ import {
   mkdirSync,
   readdirSync,
   readFileSync,
-  renameSync,
   rmSync,
   unlinkSync,
   writeFileSync,
@@ -11,6 +10,7 @@ import {
 import { basename, dirname, join, relative } from 'node:path';
 
 import { PATHS } from '@/core/constants/paths.js';
+import { renameWithRetrySync } from '@/core/fs/atomic-rename.js';
 import { withFileLockSync } from '@/core/fs/file-lock.js';
 import { toPosixPath } from '@/core/path-utils.js';
 import type { SpecLineChange, SpecLineWriter } from '@/decisions/spec-line-writer.js';
@@ -65,7 +65,7 @@ function writeWhole(path: string, text: string): void {
   mkdirSync(dirname(path), { recursive: true });
   const temporary = `${path}.${process.pid}.tmp`;
   writeFileSync(temporary, text);
-  renameSync(temporary, path);
+  renameWithRetrySync(temporary, path);
 }
 
 const journalPath = (projectRoot: string, id: string): string =>
