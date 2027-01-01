@@ -55,7 +55,10 @@ export function foundState(
   found: Pick<FoundChoice, 'decision_id' | 'waits_for' | 'settled'>,
 ): FoundState {
   if (found.settled) return 'settled';
-  if (found.decision_id === null) return found.waits_for === null ? 'lost' : 'waiting';
+  if (found.decision_id === null) {
+    const waits = found.waits_for === null ? null : decisionFact(projectRoot, found.waits_for);
+    return waits?.state === 'open' ? 'waiting' : 'lost';
+  }
   const state = decisionFact(projectRoot, found.decision_id)?.state ?? 'unreadable';
   if (state === 'open') return 'open';
   return state === 'unreadable' ? 'lost' : 'settled';

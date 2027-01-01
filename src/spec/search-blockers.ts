@@ -69,7 +69,9 @@ function unansweredLine(found: UnansweredChoice): string {
   }
   const lost =
     found.decision_id === null
-      ? 'It has no decision.'
+      ? found.waits_for === null
+        ? 'It has no decision.'
+        : `It waited for ${found.waits_for}, which is not open any more, so it is due now.`
       : `The decision file of ${found.decision_id} is missing or cannot be read. Put the file back, or ask the question again.`;
   return `${start} ${lost} To ask it again, run: ${ASK_AGAIN_COMMAND}`;
 }

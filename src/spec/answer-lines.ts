@@ -33,7 +33,7 @@ import {
   writeChoiceLine,
   type AnsweredChoice,
 } from './answer-text.js';
-import { foundState } from './choice-facts.js';
+import { decisionFact, foundState } from './choice-facts.js';
 import {
   lineKey,
   readChoiceRecord,
@@ -55,6 +55,8 @@ interface FileChange {
 interface Journal {
   decision_id: string;
   files: FileChange[];
+  dir_name?: string;
+  reopens?: boolean;
 }
 
 function writeWhole(path: string, text: string): void {
@@ -76,6 +78,14 @@ function settleJournal(projectRoot: string, path: string): void {
   }
   const pending = join(projectRoot, PATHS.DECISIONS_PENDING_DIR, name);
   if (saved && existsSync(pending)) unlinkSync(pending);
+  if (saved && journal.dir_name !== undefined) {
+    const { decision_id: id, dir_name: dirName, reopens } = journal;
+    askFound(
+      projectRoot,
+      dirName,
+      (choice) => choice.waits_for === id || (reopens === true && choice.settled === true),
+    );
+  }
   rmSync(path);
 }
 
@@ -87,12 +97,24 @@ function withSpecLock<T>(projectRoot: string, action: () => T): T {
 
 export function recoverAnswers(projectRoot: string): void {
   const dir = join(projectRoot, JOURNAL_DIR);
-  if (!existsSync(dir)) return;
-  withSpecLock(projectRoot, () => {
-    for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json'))) {
-      settleJournal(projectRoot, join(dir, name));
-    }
-  });
+  if (existsSync(dir)) {
+    withSpecLock(projectRoot, () => {
+      for (const name of readdirSync(dir).filter((entry) => entry.endsWith('.json'))) {
+        settleJournal(projectRoot, join(dir, name));
+      }
+    });
+  }
+  for (const dirName of listFeatureDirs(projectRoot)) releaseWaiting(projectRoot, dirName);
+}
+
+function releaseWaiting(projectRoot: string, dirName: string): void {
+  const isReleased = ({ waits_for: id }: FoundChoice): boolean => {
+    const state = id === null ? undefined : decisionFact(projectRoot, id)?.state;
+    return state === 'answered' || state === 'overruled';
+  };
+  if (!readChoiceRecord(projectRoot, dirName)?.found.some(isReleased)) return;
+  if (readFeatureSpecification(projectRoot, dirName)?.frozen) return;
+  askFound(projectRoot, dirName, isReleased);
 }
 
 function specAfter(markdown: string, change: SpecLineChange): string {
@@ -168,7 +190,7 @@ function askFound(
   isDue: (choice: FoundChoice) => boolean,
 ): string[] {
   const record = readChoiceRecord(projectRoot, dirName);
-  if (!record?.found.some(isDue)) return [];
+  if (!record?.found.some(isDue) || !existsSync(join(projectRoot, record.spec_file))) return [];
   const lines = new Set(
     specLines(readFileSync(join(projectRoot, record.spec_file), 'utf8')).map(lineKey),
   );
@@ -191,14 +213,7 @@ function askFound(
 }
 
 export function askLostChoices(projectRoot: string, dirName: string): string[] {
-  const found = readChoiceRecord(projectRoot, dirName)?.found ?? [];
-  const isLost = (choice: FoundChoice) => foundState(projectRoot, choice) === 'lost';
-  const lost = new Set(found.filter(isLost).map((choice) => choice.decision_id));
-  return askFound(
-    projectRoot,
-    dirName,
-    (choice) => isLost(choice) || (choice.waits_for !== null && lost.has(choice.waits_for)),
-  );
+  return askFound(projectRoot, dirName, (choice) => foundState(projectRoot, choice) === 'lost');
 }
 
 export function specLineWriter(projectRoot: string): SpecLineWriter {
@@ -220,10 +235,18 @@ export function specLineWriter(projectRoot: string): SpecLineWriter {
       askSpecChange(projectRoot, dirName, answer);
       return saved;
     }
-    const saved = withSpecLock(projectRoot, () => {
+    return withSpecLock(projectRoot, () => {
       const files = fileChanges(projectRoot, dirName, change);
       const journal = journalPath(projectRoot, answer.decision_id);
-      writeWhole(journal, JSON.stringify({ decision_id: answer.decision_id, files }));
+      writeWhole(
+        journal,
+        JSON.stringify({
+          decision_id: answer.decision_id,
+          files,
+          dir_name: dirName,
+          reopens: change.overrules !== undefined,
+        } satisfies Journal),
+      );
       try {
         for (const file of files) writeWhole(join(projectRoot, file.path), file.after);
         return save();
@@ -231,13 +254,5 @@ export function specLineWriter(projectRoot: string): SpecLineWriter {
         settleJournal(projectRoot, journal);
       }
     });
-    askFound(
-      projectRoot,
-      dirName,
-      (choice) =>
-        choice.waits_for === answer.decision_id ||
-        (change.overrules !== undefined && choice.settled === true),
-    );
-    return saved;
   };
 }

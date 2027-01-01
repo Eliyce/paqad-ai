@@ -5,6 +5,7 @@ import type { SpecChoice, SpecChoices } from '@/core/types/feature-spec.js';
 import { isContractDecisionId } from '@/decisions/authoring.js';
 import { featureFilePath } from '@/feature-evidence/paths.js';
 import { createDecisionCommand, isKnownDecision } from '@/feature-evidence/plan-choices.js';
+import { foundState } from '@/spec/choice-facts.js';
 import { readChoiceRecord, type FoundChoice } from '@/spec/choice-record.js';
 import { ASK_AGAIN_COMMAND } from '@/spec/search-blockers.js';
 
@@ -59,14 +60,14 @@ function planRow(entry: unknown, index: number): HudNotRecordedChoice {
   };
 }
 
-function foundRow(found: FoundChoice, index: number): HudNotRecordedChoice {
+function foundRow(projectRoot: string, found: FoundChoice, index: number): HudNotRecordedChoice {
   const heading = oneLine(found.heading.replace(/^#+/u, ''));
   return {
     key: `search-${index + 1}`,
     text: oneLine(found.question),
     place: heading === '' ? 'The spec' : `The spec, under "${heading}"`,
     next:
-      found.waits_for === null
+      foundState(projectRoot, found) !== 'waiting'
         ? `Its question is missing. To ask it again, run: ${ASK_AGAIN_COMMAND}`
         : `It waits for ${found.waits_for}, which is about the same spec line. After that answer it is asked or closed.`,
   };
@@ -119,7 +120,7 @@ export function buildChoiceRows(
     ...found.flatMap((choice, index) =>
       choice.settled || isKnownDecision(projectRoot, choice.decision_id)
         ? []
-        : [foundRow(choice, index)],
+        : [foundRow(projectRoot, choice, index)],
     ),
     ...specRows(
       projectRoot,

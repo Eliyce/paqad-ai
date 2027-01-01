@@ -525,24 +525,48 @@ function searcher(projectRoot: string, dirName: string, judged: readonly string[
   return { agent_id: proven, separate: true, writer_known };
 }
 
+function unsavedQuestion(
+  projectRoot: string,
+  dirName: string,
+  found: FoundChoice,
+): string | undefined {
+  const saved = new Set(
+    readChoiceRecord(projectRoot, dirName)?.found.map((choice) => choice.decision_id),
+  );
+  const written = (options: readonly Pick<FoundOption, 'label' | 'spec_edits'>[]): string =>
+    JSON.stringify(options.map(({ label, spec_edits }) => [label, spec_edits]));
+  return readContractDecisions(projectRoot).find(
+    ({ packet, status }) =>
+      status === 'pending' &&
+      packet.origin === SEARCH_ORIGIN &&
+      packet.change === featureChangeKey(dirName) &&
+      packet.title === found.question &&
+      !saved.has(packet.id) &&
+      written(packet.options as FoundOption[]) === written(found.options),
+  )?.packet.id;
+}
+
 export function openFoundDecision(
   projectRoot: string,
   dirName: string,
   found: FoundChoice,
   separate: boolean,
 ): string {
-  return createPendingDecision(projectRoot, {
-    category: 'intake.requirement',
-    title: found.question,
-    context: `The spec settles this, but nobody decided it. It says: ${maskPrivateText(sharedLineText(found.line))}`,
-    options: found.options,
-    origin: SEARCH_ORIGIN,
-    change: featureChangeKey(dirName),
-    agentWorded: true,
-    askAnyway: true,
-    scored: true,
-    ...(separate ? {} : { searchNotSeparate: true }),
-  }).id;
+  return (
+    unsavedQuestion(projectRoot, dirName, found) ??
+    createPendingDecision(projectRoot, {
+      category: 'intake.requirement',
+      title: found.question,
+      context: `The spec settles this, but nobody decided it. It says: ${maskPrivateText(sharedLineText(found.line))}`,
+      options: found.options,
+      origin: SEARCH_ORIGIN,
+      change: featureChangeKey(dirName),
+      agentWorded: true,
+      askAnyway: true,
+      scored: true,
+      ...(separate ? {} : { searchNotSeparate: true }),
+    }).id
+  );
 }
 
 const sameLine = (a: FoundChoice, b: FoundChoice): boolean =>

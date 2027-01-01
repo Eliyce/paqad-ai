@@ -18,13 +18,14 @@ import {
   readPendingContractPacket,
   resolvePendingDecision,
 } from '@/decisions/authoring.js';
+import { suggestEarlierAnswer } from '@/decisions/earlier-answers.js';
 import { overruleDecision } from '@/decisions/overrule.js';
 import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { markQuestionNotRated } from '@/decisions/scoring/score-check.js';
 import { currentFeature, openFeatureChange } from '@/feature-evidence/stage-ledger.js';
 import { recoverAnswers, specLineWriter } from '@/spec/answer-lines.js';
 import { choicesBrief, recordChoices } from '@/spec/choice-search.js';
-import { readChoiceRecord } from '@/spec/choice-record.js';
+import { readChoiceRecord, writeChoiceRecord } from '@/spec/choice-record.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { searchBlockers } from '@/spec/search-blockers.js';
 import { readSearchFacts } from '@/spec/search-facts.js';
@@ -339,6 +340,60 @@ describe('an answer writes its spec lines', () => {
     expect(readPendingContractPacket(root, waited.decision_id!)!.title).toBe(
       'Who may delete a draft?',
     );
+  });
+
+  const record = () => readChoiceRecord(root, dir)!;
+  const journal = (body: object) =>
+    writeFileSync(join(root, '.paqad/tmp/answer-lines/D-1.json'), JSON.stringify(body));
+
+  it.each([
+    ['is asked', 'Delete after 30 days'],
+    ['is closed', 'Keep for ever'],
+  ])('AC-53, AC-59: after a stop before the last write the second finding %s', (end, label) => {
+    const second = finding('Who may delete a draft?');
+    const [id] = search({ found: [finding(), second] }).questions;
+    const waiting = record();
+    answer(id!, label);
+    const opened = record().found[1]!.decision_id;
+    writeChoiceRecord(root, dir, waiting);
+    expect(blockers()).toContainEqual(expect.stringContaining(`It waited for ${id}`));
+
+    recoverAnswers(root);
+    recoverAnswers(root);
+    const after = record().found[1]!;
+    expect(after).toMatchObject({ waits_for: null, decision_id: opened });
+    if (end === 'is closed') {
+      expect(after.settled).toBe(true);
+      expect(blockers()).toEqual([]);
+      return;
+    }
+    expect(readdirSync(join(root, '.paqad/decisions/pending'))).toEqual([`${opened}.json`]);
+    expect(blockers()).toEqual([expect.stringContaining(`Answer ${opened} first`)]);
+    suggestEarlierAnswer(root, opened!, { none: true, reason: 'another matter' });
+    markQuestionNotRated(root, opened!, 'No agent could start.');
+    answer(opened!, 'Delete after 30 days');
+    expect(blockers()).toEqual([]);
+  });
+
+  it('AC-53, AC-59: a stop after an overrule still asks the closed second finding', () => {
+    const second = finding('Who may delete a draft?');
+    const [id] = search({ found: [finding(), second] }).questions;
+    const keep = keyOf(id!, 'Delete after 30 days');
+    answer(id!, 'Keep for ever', { decidedBy: { kind: 'ai', agent: 'paqad-auto' } });
+    const closed = record();
+    const next = overruleDecision(root, id!, keep, 'Too much space', SES, specLineWriter(root));
+    const opened = record().found[1]!.decision_id;
+    writeChoiceRecord(root, dir, closed);
+    journal({ decision_id: next.id, files: [], dir_name: dir, reopens: true });
+    recoverAnswers(root);
+    expect(record().found[1]).toMatchObject({ decision_id: opened, waits_for: null });
+    expect(journals()).toEqual([]);
+  });
+
+  it('AC-59: a stop while questions are opened does not ask one of them twice', () => {
+    const [id] = search({ found: [finding()] }).questions;
+    rmSync(join(root, '.paqad/ledger/feature-evidence', dir, 'choices.json'));
+    expect(search({ found: [finding()] }).questions).toEqual([id]);
   });
 
   it('AC-59: the second finding is closed when the first answer changed the line', () => {
