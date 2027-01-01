@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { Ajv } from 'ajv';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { resolvePauseDecision } from '@/dashboard/approvals.js';
 import {
   createPendingDecision,
   readPendingContractPacket,
@@ -271,6 +272,20 @@ describe('the snapshot puts each choice of a change in exactly one group', () =>
       JSON.stringify({ id: 'D-STANDING', change, chosen: 'a', responded_by: 'standing-answer' }),
     );
     expect(decisions().resolved_rows.find((row) => row.id === 'D-STANDING')?.who).toBe('earlier');
+  });
+
+  it('AC-15: only an early answer outside Approvals is marked, and its reason is not in the snapshot', () => {
+    const typed = open('Where do stops live?');
+    resolvePendingDecision(root, typed, 'inline', '', { early: 'the kingfisher cannot wait' });
+    const pressed = open('Where do maps live?');
+    resolvePauseDecision(root, { decisionId: pressed, chosenOptionKey: 'inline' });
+    const rows = decisions().resolved_rows;
+    expect(rows.find((row) => row.id === typed)).toMatchObject({
+      who: 'human',
+      early_unproven: true,
+    });
+    expect(rows.find((row) => row.id === pressed)).not.toHaveProperty('early_unproven');
+    expect(JSON.stringify(buildHudSnapshot(root, SES))).not.toContain('kingfisher');
   });
 
   it('AC-69: the snapshot says when the spec made no choice', () => {

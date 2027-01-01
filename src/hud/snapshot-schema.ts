@@ -365,6 +365,7 @@ const resolvedDecision: JSONSchemaType<HudResolvedRow> = {
     review: nullableText,
     file: text,
     readable: flag,
+    early_unproven: optionalFlag,
   },
 };
 

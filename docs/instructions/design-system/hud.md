@@ -516,7 +516,8 @@ on Trust; the brand text and the strip image are not pressable (R16).
     its stars, the recommended one is first and marked `Recommended`, and with auto on one line says
     why auto did not take it. A decision file that cannot be read or rated stays in this group.
   - **Decided**: newest first, 10 rows and then `Show all <n>`. The right word says who decided:
-    `AI`, `A person`, `Earlier answer` or `Recorded as human`.
+    `AI`, `A person`, `Earlier answer` or `Recorded as human`. An early answer given outside
+    Approvals adds `(early answer, person not proven)` after the option and never reads `A person`.
 
   At the docked width the question is cut to one line; the state word and the `›` are never cut. A dim
   line `Waiting in other changes: <n>` shows only when there are some. With all four groups empty the

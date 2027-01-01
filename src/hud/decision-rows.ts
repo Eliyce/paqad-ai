@@ -49,6 +49,7 @@ export interface HudResolvedRow {
   review: string | null;
   file: string;
   readable: boolean;
+  early_unproven?: boolean;
 }
 
 export interface HudDecisions {
@@ -270,6 +271,7 @@ export function buildDecisionRows(projectRoot: string, options: DecisionRowOptio
       review: who === 'ai' ? (str(raw.review) ?? 'not reviewed') : null,
       file,
       readable: true,
+      ...(rec(raw.early_answer)?.person_proven === false ? { early_unproven: true } : {}),
     });
   }
   resolvedRows.sort((a, b) => b.at.localeCompare(a.at));

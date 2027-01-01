@@ -1888,6 +1888,12 @@
               },
               "readable": {
                 "type": "boolean"
+              },
+              "early_unproven": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           }

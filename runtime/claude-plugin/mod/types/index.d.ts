@@ -223,6 +223,7 @@ export type PaqadDecidedRow = {
   review: string | null;
   file: string;
   readable: boolean;
+  early_unproven?: boolean;
 };
 
 export type TableSitting = {

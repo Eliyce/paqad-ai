@@ -1994,7 +1994,12 @@ function openedFor(
   if (done) {
     return openedDecisionOf(
       opened.text,
-      { id: done.id, who: done.who, review: done.review },
+      {
+        id: done.id,
+        who: done.who,
+        review: done.review,
+        early_unproven: done.early_unproven,
+      },
       done.score_state,
     );
   }

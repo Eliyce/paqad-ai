@@ -779,6 +779,7 @@ function readDecidedRow(entry: unknown): PaqadDecidedRow {
     review: str(row?.review),
     file: str(row?.file) ?? '',
     readable: row?.readable !== false,
+    ...(row?.early_unproven === true ? { early_unproven: true } : {}),
   };
 }
 

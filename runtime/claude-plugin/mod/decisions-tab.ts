@@ -19,6 +19,7 @@ export const CANNOT_READ = 'Cannot be read';
 export const NO_REASON = 'No reason recorded';
 export const NO_SCORES = 'Not rated. This decision has no scores.';
 export const NOT_RATED_YET = 'Not rated yet.';
+export const EARLY_WORDS = 'early answer, person not proven';
 export const WAITING_WORD = 'Waiting';
 export const NOT_RECORDED_WORD = 'Not recorded';
 export const RECOMMENDED_WORD = 'Recommended';
@@ -36,6 +37,16 @@ export function decidedWords(who: PaqadDecidedRow['who'], narrow = false): strin
   if (who === 'earlier') return 'Earlier answer';
   return 'Recorded as human';
 }
+
+function provenWho(row: {
+  who: PaqadDecidedRow['who'];
+  early_unproven?: boolean;
+}): PaqadDecidedRow['who'] {
+  return row.early_unproven && row.who === 'human' ? 'recorded' : row.who;
+}
+
+const withEarly = (words: string, early: boolean | undefined): string =>
+  early ? `${words} (${EARLY_WORDS})` : words;
 
 export function reviewWords(review: string | null): string | null {
   if (review === null) return null;
@@ -157,8 +168,10 @@ function decidedRow(row: PaqadDecidedRow): DecisionRowView {
     dir: 'resolved',
     question: row.question,
     stars: score.stars,
-    note: [row.chosen, score.note, review].filter(Boolean).join('. ') || null,
-    right: decidedWords(row.who, true),
+    note:
+      [withEarly(row.chosen, row.early_unproven), score.note, review].filter(Boolean).join('. ') ||
+      null,
+    right: decidedWords(provenWho(row), true),
     readable: true,
   };
 }
@@ -327,6 +340,7 @@ export interface OpenedRow {
   review: string | null;
   step?: string;
   reason?: string | null;
+  early_unproven?: boolean;
 }
 
 export function evidenceWords(pointer: unknown): string | null {
@@ -393,7 +407,9 @@ function parsePacket(text: string | null): unknown {
 
 function openedWho(row: OpenedRow): string {
   if (row.who === 'pending') return 'Waiting for an answer';
-  return row.who === 'rating' ? (row.step ?? 'Rating') : decidedWords(row.who);
+  if (row.who === 'rating') return row.step ?? 'Rating';
+  const who = provenWho({ who: row.who, early_unproven: row.early_unproven });
+  return withEarly(decidedWords(who), row.early_unproven);
 }
 
 function guideWords(row: OpenedRow): string[] {

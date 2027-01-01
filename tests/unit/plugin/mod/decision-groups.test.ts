@@ -293,6 +293,19 @@ describe('the four groups of the Decisions tab', () => {
     ]);
   });
 
+  it('AC-15: an early answer outside Approvals says that no person is proven', () => {
+    const early = { ...decided('D-Q', 'human'), early_unproven: true };
+    const snapshot = snapshotOf({ resolved: 1, resolved_rows: [early] });
+    const words = 'early answer, person not proven';
+    const lines = texts(byKey(drawTab(snapshot), 'paqad-decision-row-D-Q'));
+    expect(lines).toContain(`In the route file (${words})`);
+    expect(lines).toContain('Recorded as human');
+    expect(lines).not.toContain('A person');
+    expect(linesText(decisionLines(snapshot))).toContain(words);
+    const opened = texts(drawTab(snapshot, 'D-Q', PACKET));
+    expect(opened).toContain(`Recorded as human (${words})`);
+  });
+
   it('AC-69: says that nothing is recorded, or that the spec made no choice', () => {
     expect(texts(drawTab(snapshotOf({})))).toContain('No choices recorded for this change yet.');
     const none = snapshotOf({ no_choices: true, elsewhere: 1 });
