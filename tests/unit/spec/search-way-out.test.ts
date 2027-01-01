@@ -711,4 +711,27 @@ describe('every refusal of the freeze names a way out that works', () => {
       /It replaces D-\w+, which .+ \(AI\) answered with "Keep for ever"/u,
     );
   });
+
+  it.each([
+    ['a changed line', '- FR-3: A draft has a name.'],
+    ['a removed line', null],
+  ])('AC-58: gives an older line with request words back after %s', async (_name, after) => {
+    const older = '- FR-3: A draft has a title.';
+    write(text().replace(EXPIRE, `${EXPIRE}\n${older}`));
+    search();
+    useFollowUps();
+    write(text().replace(`${older}\n`, after === null ? '' : `${after}\n`));
+    const back = (line: string) => ({
+      spec_words: after ?? older,
+      question: 'What is a draft called?',
+      options: [
+        { label: 'As it is', now: true },
+        { label: 'As before', spec_edits: [{ heading: HEADING, before: after, after: line }] },
+      ],
+    });
+    expect(await askRaw(back(`${older} It is short.`))).toContain('Say it in your own words');
+    answer(await ask(back(older)), 'As before');
+    expect(text()).toContain(older);
+    expect(blockers()).toEqual([]);
+  });
 });

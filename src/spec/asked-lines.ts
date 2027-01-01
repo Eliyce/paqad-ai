@@ -153,7 +153,7 @@ export function askChoice(projectRoot: string, dirName: string, raw: unknown): {
         (choice_id !== null && found.asked?.choice_id === choice_id)),
   );
   if (open) throw new Error(`${open.decision_id} already asks about this line. Answer it first.`);
-  const options = foundOptions('question', item.options, markdown);
+  const options = foundOptions('question', item.options, markdown, state.removed);
   const edits = options.flatMap((option) => option.spec_edits);
   const linesOf = (side: 'before' | 'after') =>
     new Set([

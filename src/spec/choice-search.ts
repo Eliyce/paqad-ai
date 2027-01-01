@@ -449,11 +449,19 @@ function assertNoQuote(field: string, text: string, markdown: string): void {
   }
 }
 
-function assertNoQuoteInLines(field: string, edits: readonly SpecEdit[], markdown: string): void {
+function assertNoQuoteInLines(
+  field: string,
+  edits: readonly SpecEdit[],
+  markdown: string,
+  searched: readonly SearchLine[],
+): void {
+  const removed = new Set(searched.map(maskedKey));
   edits.forEach(({ heading, before, after }, index) => {
     const known = new Set(repeatedQuotes(before ?? '', markdown));
     const added = repeatedQuotes(after ?? '', markdown).filter((quote) => !known.has(quote));
-    if (added.length > 0) assertNoQuote(`${field}[${index}].after`, after!, markdown);
+    const isOlderLine = after !== null && removed.has(maskedKey({ heading, text: after }));
+    if (added.length > 0 && !isOlderLine)
+      assertNoQuote(`${field}[${index}].after`, after!, markdown);
     if (!markdown.includes(heading)) assertNoQuote(`${field}[${index}].heading`, heading, markdown);
   });
 }
@@ -475,7 +483,12 @@ const maskEdit = (edit: SpecEdit): SpecEdit => ({
   after: edit.after === null ? null : maskPrivateText(edit.after),
 });
 
-export function foundOptions(field: string, value: unknown, markdown: string): FoundOption[] {
+export function foundOptions(
+  field: string,
+  value: unknown,
+  markdown: string,
+  removed: readonly SearchLine[] = [],
+): FoundOption[] {
   if (!Array.isArray(value) || value.length < 2 || value.length > 4) {
     throw new Error(`${field}.options must hold two to four options.`);
   }
@@ -486,7 +499,7 @@ export function foundOptions(field: string, value: unknown, markdown: string): F
     const edits = item.now === true ? [] : readSpecEdits(`${at}.spec_edits`, item.spec_edits);
     if (item.now !== true && edits.length === 0) throw new Error(`${at}.spec_edits is empty.`);
     applySpecEdits(markdown, edits);
-    assertNoQuoteInLines(`${at}.spec_edits`, edits, markdown);
+    assertNoQuoteInLines(`${at}.spec_edits`, edits, markdown, removed);
     return {
       option_key: slugifyAscii(label) || `option-${index + 1}`,
       label,
