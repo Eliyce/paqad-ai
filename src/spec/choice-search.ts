@@ -14,6 +14,7 @@ import { featureChangeKey } from '@/feature-evidence/paths.js';
 import { readFeatureStageUnit } from '@/feature-evidence/stage-ledger.js';
 import type { SpecEdit } from '@/planning/decision-packet.js';
 import {
+  clearStaged,
   readRequest,
   readStagedJson,
   REQUEST_NOT_SAVED,
@@ -493,7 +494,9 @@ export function recordChoices(
 ): RecordedSearch {
   const brief = readStagedJson<BriefState>(projectRoot, dirName, 'choiceBrief');
   if (brief === null) {
-    throw new Error('Read the brief first: paqad-ai spec choices brief <spec-file>');
+    throw new Error(
+      'Read the brief first, and hand in one result for each brief: paqad-ai spec choices brief <spec-file>',
+    );
   }
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     throw new Error('The search result must be one object.');
@@ -550,6 +553,7 @@ export function recordChoices(
     read_as_settled: [...(before?.read_as_settled ?? []), ...settled],
   };
   writeChoiceRecord(projectRoot, dirName, record);
+  clearStaged(projectRoot, dirName, 'choiceBrief');
   return {
     search: brief.kind,
     found: found.length,

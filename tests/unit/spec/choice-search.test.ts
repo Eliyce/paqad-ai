@@ -335,6 +335,24 @@ describe('the choice search', () => {
     });
   });
 
+  it('AC-48: one brief is recorded once, so a second result never hides the first', () => {
+    brief();
+    record({ quotes: [{ ...quote, verdict: 'no' }] });
+    expect(blockers()).toEqual([expect.stringContaining('it does not settle')]);
+    expect(() =>
+      asFinder(root, SES, () => recordChoices(root, dir, { quotes: [quote] }), 'finder-2'),
+    ).toThrow(/Read the brief first/);
+    expect(() => brief()).toThrow(/Nothing in the spec changed/);
+    expect(blockers()).toEqual([expect.stringContaining('it does not settle')]);
+    expect(readChoiceRecord(root, dir)!.runs).toHaveLength(1);
+  });
+
+  it('AC-43: a refused result keeps its brief, so the same finder can correct it', () => {
+    brief();
+    expect(() => record({ quotes: [] })).toThrow(/no verdict/);
+    expect(record({ quotes: [quote] })).toMatchObject({ search: 'full', quotes: 1 });
+  });
+
   it('AC-48: names a quote that does not settle and a decision the spec does not follow', () => {
     const { id } = createPendingDecision(root, {
       category: 'architecture-path',
