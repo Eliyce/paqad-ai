@@ -505,8 +505,10 @@ on Trust; the brand text and the strip image are not pressable (R16).
 - **Decisions tab**: last in the order, always shown, with the short label `Dec` in the terminal. It
   holds every choice of the change in exactly one of four groups, in this order. Each heading has its
   count (`WAITING FOR YOU (2)`), and an empty group has no heading.
-  - **Not recorded**: a choice with no decision yet, from a sentence in the plan or found by the
-    search of the spec. The row shows the text as plain data, where it was found, and `Not recorded`
+  - **Not recorded**: a choice with no decision file. There are four sources: a plan entry that is a
+    sentence or an unknown id, a found or asked choice that still waits for another answer, a found or
+    asked choice whose decision file is lost, and a `CH-` line of the frozen spec with no source or an
+    unknown decision. The row shows the text as plain data, where it was found, and `Not recorded`
     in the caution hue, with no stars. Opened, it shows the full text and, before the freeze, the next
     step. Two equal texts stay two rows.
   - **Being rated**: a question whose road has steps left. The row shows the step as a dim word:

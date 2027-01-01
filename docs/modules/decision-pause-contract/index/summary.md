@@ -12,13 +12,15 @@ available.
 
 ### One packet shape
 
-`paqad-ai decision create` (`createPendingDecision` in `src/decisions/authoring.ts`) writes a
+`paqad-ai decision create` and the skill's `create.mjs` (`openQuestion` in
+`src/decisions/question-verbs.ts`, then `createPendingDecision` in `src/decisions/authoring.ts`) write a
 packet that keeps every contract field (`id`, `title`, `options`, `chosen` once resolved) and
 also carries the rich `DecisionPacket` fields (`decision_id`, `question`, `fingerprint`,
 `human_response` once resolved). So Approvals, the completion gate, decision precedents and
 the spec pipeline's auto-answer all see the same packet the edit gate counts. A packet that
 cannot be a `DecisionPacket` (a category outside the canonical list, or more than five
-options) is stored in contract shape alone.
+options) is stored in contract shape alone. The command and the script refuse an unknown category, so
+only other callers can store one.
 
 `readAnyDecisionPacket` (`src/decisions/packet-shape.ts`) is the one tolerant reader:
 `DecisionStore` and the precedent scan read through it, so a contract-only packet written
@@ -49,7 +51,8 @@ separate agent, `paqad-choice-finder`, searches the spec for choices nobody deci
 freeze. Each one it finds becomes a rated question with the origin `choice-search`. An option can hold `spec_edits`, the exact
 spec lines it writes. The answer saves those lines and the decision together, or neither: a
 journal under `.paqad/tmp/answer-lines/` lets the next `paqad-ai decision`, `spec choices` or `spec freeze` command
-finish or undo a write that was cut off. The freeze side is on the
+finish or undo a write that was cut off. It also asks a finding that waited for that answer.
+After the last search, `paqad-ai spec choices ask` asks about a changed line, so its answer settles it. The freeze side is on the
 [spec and done bar](../../feature-development-workflow/features/spec-and-done-bar/technical.md#a-source-for-every-choice) page.
 
 ### Earlier answers and standing answers

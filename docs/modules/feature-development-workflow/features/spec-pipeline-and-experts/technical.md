@@ -23,7 +23,7 @@ The pipeline writes straight into the change's evidence bundle. There is no sepa
 | Bundle file | Written by | Contents |
 |---|---|---|
 | `request.md` | `stage start`, `stage begin` or `stage request` with `--request-file`, or the pipeline's `start` | The request text, with the bundle header in YAML front matter. See [The saved request](#the-saved-request). |
-| `choices.json` | `spec choices record` | The search for choices nobody decided: each run, the lines read, the found choices and the verdicts. |
+| `choices.json` | `spec choices record`, `spec choices ask` | The search for choices nobody decided: each run, the lines read, the found choices and the verdicts. |
 | `clarification.json` | `start` (label), `record questions` | A `label` section (value, signals, question budget) and a `questions` section (asked, auto-answered, deferred, counts). |
 | `experts.json` | `experts record`, `experts notes`, `experts synthesis` | A `roster` section (role, reason, lens, budget, `brief_hash`, tokens used), a `findings` section holding each `EX-*` finding once, and a `synthesis` section that refers to findings by id only. |
 | `high-table.jsonl` | `experts record`, `experts brief`, `experts context`, `experts notes`, `experts synthesis`, the SubagentStop hook | One row per High Table event (`seated`, `writing`, `done`, `usage`), see [The High Table](#the-high-table-issue-639-part-13). Optional: a change that never seats the table has none. |

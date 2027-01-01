@@ -14,9 +14,11 @@
 | Freeze CLI verb | `src/cli/commands/spec.ts` (`paqad-ai spec freeze`) |
 | Choice list and sources | `src/spec/spec-choices.ts`, `src/spec/choice-blockers.ts` |
 | Choice search | `src/spec/choice-search.ts`, `src/spec/choice-record.ts`, `src/spec/search-facts.ts`, `src/spec/search-blockers.ts` |
+| Question about a line after the search | `src/spec/asked-lines.ts` |
+| Copied request words in shared files | `src/spec/request-words.ts` |
 | Spec lines an answer writes | `src/spec/answer-lines.ts`, `src/spec/answer-text.ts`, `src/spec/choice-answers.ts` |
 | Choice lines in the report, receipt and sign-off | `src/spec/choice-lines.ts` |
-| Search CLI verbs | `src/cli/commands/spec-choices.ts` (`paqad-ai spec choices brief` and `record`) |
+| Search CLI verbs | `src/cli/commands/spec-choices.ts` (`paqad-ai spec choices brief`, `record` and `ask`) |
 | "Done" bar | `src/spec/definition-of-done.ts` |
 | Spec decision packets | `src/spec/spec-decisions.ts` |
 | Decision categories | `src/planning/decision-packet.ts` (`spec.change`, `spec.contradiction`) |
@@ -94,15 +96,16 @@ did not write the spec. The specification agent hands back and the main session 
    Each brief takes one saved result. A second result needs a new brief.
 4. Each found choice becomes a rated question, masked for email addresses and keys. Two findings on
    the same spec line wait for each other. All questions are asked in one second round.
-   A decision file is shared, so a question, an option name or its description is refused when it
-   repeats a listed request quote of four words or more. The finder says it in its own words.
+   A question that repeats words of the request is refused (see
+   [request words in shared files](#request-words-in-shared-files)).
 5. Each answer writes its exact spec lines and a `CH-` line that names the decision. The same freeze
    command then passes, with no new search for those lines. A line that an answer replaced and
    someone puts back by hand is searched again. So is a line the answer wrote and someone changed.
 
 The freeze stays refused while a found choice is open, a quote has no `yes`, or a decision has no
 `same`. Any other edit after the search needs a follow-up search of just the changed lines. There are two of
-those at most, and then the refusal quotes the changed line: put it back, or ask it as a question.
+those at most. After that, a change is settled by a question (see
+[the way out after the last search](#the-way-out-after-the-last-search)).
 Changes in blank lines, spaces at line ends and line breaks do not count. A changed request starts a
 new full search.
 
@@ -118,6 +121,11 @@ It then opens a new question and prints only `asked_again` with the new ids. No 
 run. When the spec line is gone, the choice is closed and no question is asked. A decision file that
 the spec names itself and that cannot be read must be put back.
 
+A finding that waits is asked once the question it waits for is answered. When the work stopped
+between the two, the next `paqad-ai decision`, `spec choices` or `spec freeze` command on an open
+spec asks it, or closes it when its spec line is gone. When the question it waits for is itself lost,
+`paqad-ai spec choices brief` asks the waiting one too.
+
 The finder needs an id the start hook saved, and it must not have worked on the spec or raised a
 decision it judges. After two runs with no saved result the spec stays open and the person is told.
 Nobody else does the search. On a host without separate agents the spec writer searches. That search is saved as not
@@ -126,9 +134,52 @@ takes those questions.
 
 The frozen spec, the receipt, the report and the sign-off show every choice with its source, and
 whether the search was separate. When the AI signs, its sign-off is a decision file that git tracks.
-That file leaves out the request quotes, the search verdicts, the text of lines added after the full
-search and the text of what was read as settled. For the last two it gives only the number. All of
-it stays in the local record.
+That file, and the receipt file the HUD shows, leave out the request quotes, the search verdicts, the text of lines added after the full
+search and the text of what was read as settled. For the last two they give only the number. All of
+it stays in the local record and the report.
+
+### The way out after the last search
+
+`paqad-ai spec choices ask [file]` asks about one spec line or one choice. The answer settles it with
+no new search. Every refusal that needs it names the command.
+
+1. Without a file it prints the changed lines, the removed lines, the listed choices and what to write.
+2. The file holds one question. Give `choice_id` for a `CH-` line, `spec_words` for a changed or
+   removed line, or both. Exactly one option is what the spec does now. Every other option gives the
+   spec lines it writes.
+3. `paqad-ai spec choices ask <file>` opens a rated question and prints its id as `asked`. A file
+   under `.paqad/tmp/` is deleted once the question is open.
+4. The answer writes its lines. With a `choice_id` it replaces that `CH-` line, so the decision becomes
+   its source. Without one it adds a new `CH-` line. Then run the same freeze again.
+
+It works for a changed or removed line, for a quote or a decision with no good verdict, and for a
+`CH-` line whose source does not hold. A line that is not a `CH-` line can also be put back as it was.
+An open question must still be answered, and a lost decision file must still be put back.
+
+For a `CH-` line the command also works while searches are left. It is refused when:
+
+- the spec was not searched yet, or it is frozen;
+- the saved request changed;
+- the spec changed and a search is left for it;
+- an open question already asks about that line;
+- the choice finder runs it.
+
+### Request words in shared files
+
+Git tracks decision files, so a question must not copy the request. The check looks at each request
+quote the spec lists. Capital letters and punctuation between the words do not matter.
+
+- A quote of four words or more is refused in a question, an option name or its description.
+- A shorter quote is refused when at least two of its words have four letters or more, and the spec
+  does not use the same words outside its choice list.
+- A spec line that an option writes may keep a quote the old line already had. It may not add one.
+
+The question is then written again in other words. In the AI sign-off and the receipt file, a listed
+choice that repeats such a quote shows `[request words]` in its place. There a short quote is hidden
+also when the spec uses it elsewhere. The context of a found question hides the quote of its own line
+the same way.
+
+### Overruled answers
 
 An answer that is overruled before the freeze takes its lines out and puts the new ones in. When that
 brings back the line of a found choice that was closed, its question is asked. After

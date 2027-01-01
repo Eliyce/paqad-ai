@@ -45,7 +45,12 @@ Commit the resolved packet with the change it justifies, and
 
 ### The two kinds of check
 
-A question an agent opens with `decision create` or `create.mjs` prints one line of JSON:
+`decision create` and `create.mjs` open a question the same way, through `openQuestion`. Both tie it to
+the active change, ask for a rating with `score_check` unless the category is never rated, take `--session` and `--workstream`, and refuse
+an unknown category with the nearest valid one. `decision resolve` and `resolve.mjs` both answer
+through `answerQuestion`. `resolve.mjs` takes `--always` and `--early`, but not `--session` or `--other`.
+
+When earlier answers are eligible, the output is one line of JSON:
 
 ```json
 { "id": "D-...", "path": "...", "earlier_check": {
@@ -63,8 +68,8 @@ id first on a tie. A title over 140 characters prints cut at 140 with `…`, and
 whole. The output stays under 24,000 characters, so it holds at most 200 rows and stops adding rows
 before the limit. `older_omitted` counts the older answers left out. Only printed rows are offered,
 so `--read` and `suggest --earlier` refuse any other id. `suggest` accepts any offered id, read or
-not, and `--none` needs no read. With no eligible earlier answer the output is exactly
-`{ "id", "path" }`.
+not, and `--none` needs no read. With no eligible earlier answer there is no `earlier_check`. A
+question that must be rated also prints `score_check`.
 
 A packet from an automated caller or `DecisionStore.writePending` keeps the word match. Its check
 exists only on a match at 0.5 or more, and `decision check` prints full `candidates` with `id`,

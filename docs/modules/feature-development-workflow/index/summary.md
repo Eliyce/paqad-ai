@@ -161,6 +161,7 @@ owning session stops between steps with the next step not started, it nudges onc
 
 Before the freeze, the specification stage can hand back naming `paqad-choice-finder`. The main
 session starts it, asks what it found in one second round, and the same freeze command runs again.
+When the searches are used up, `paqad-ai spec choices ask` asks about a line that changed again.
 See [the search before the freeze](../features/spec-and-done-bar/technical.md#the-search-before-the-freeze).
 
 ## Features

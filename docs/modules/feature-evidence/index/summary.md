@@ -84,7 +84,7 @@ change, so the live feature-development stage spine is untouched:
 | `request.md` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai stage start`, `stage begin` or `stage request` with `--request-file` (on any lane), and `paqad-ai spec pipeline start`. Later text is added and marked, never written over. A file changed by hand is refused. Saving the request again replaces it, and all of it is marked as added later |
 | `clarification.json` | `spec_pipeline_enabled` (on by default), graduated or full lane | `paqad-ai spec pipeline` (label + questions) |
 | `experts.json` | `spec_pipeline_enabled` + `spec_pipeline_experts_enabled` (both on by default), graduated or full lane; the standing experts are seated only on the lanes in `spec_pipeline_experts_lanes` (default `full`), so a graduated roster may be empty | `paqad-ai spec pipeline experts` |
-| `choices.json` | checked-when-present | `paqad-ai spec choices record` (the search for choices nobody decided) |
+| `choices.json` | checked-when-present | `paqad-ai spec choices record` (the search for choices nobody decided). `spec choices ask` adds the questions asked after it |
 | `high-table.jsonl` | checked-when-present | `paqad-ai spec pipeline experts` (record, brief, context, notes, synthesis) + SubagentStop hook |
 | `cost.json` | checked-when-present | Stop and SubagentStop hooks (record-only) |
 | `decisions.json` | checked-when-present | `paqad-ai decision resolve` (decisions index) |
@@ -1081,7 +1081,8 @@ obvious from its code, grouped by file.
   the backstop writes it to the session's HUD files for the HUD and `/paqad receipt`. A turn that
   was not checked (a skip verdict, or no gates and no decided kind, which would otherwise derive
   to Safe to merge) writes nothing, so the last real verdict stays on screen. Below the receipt it
-  lists the choices of the spec with their sources, and the decisions of the plan.
+  lists the choices of the spec with their sources, and the decisions of the plan. It leaves out request
+  quotes and search verdicts, and shows `[request words]` where a spec choice repeats a quote.
 - **`hud/refresh.ts`.** A verb path refreshes when it equals a listed path or starts with one
   followed by a space, so `spec pipeline experts` covers its subcommands.
 - **`stage-isolation/agent-writer.ts`.** Stage agents are written only at user scope

@@ -32,6 +32,8 @@ the change a packet names.
   and `suggest`.
 - `src/decisions/standing-answers.ts`: the standing-answer file.
 - `src/decision-reuse/`: the `paqad.decision-reuse` ledger rows and the receipt line.
+- `src/decisions/question-verbs.ts`: `openQuestion` and `answerQuestion`, the one way to open and answer
+  a question. The commands and the skill's scripts both call them.
 - `src/cli/commands/decision.ts`: the `decision` verbs, listed in [`api.md`](./api.md).
 - `runtime/base/skills/decision/`: the skill method.
 
@@ -110,8 +112,8 @@ packet of a round carries `next_step`, the one thing to do next
 1. **Find.** A packet opens with one of two kinds of check, and one open runs only one of them.
    - **Title list, for a question an agent opens.** Agents word questions themselves: on real
      history, reworded titles scored 0.00 to 0.31 against the 0.5 floor, and the check never ran in
-     26 of 60 eval runs. So `createPendingDecision` gets `agentWorded` from the CLI create action and
-     `create.mjs`, and from nothing else, and `titleCheckFor` offers every eligible answer whatever
+     26 of 60 eval runs. So `createPendingDecision` gets `agentWorded` from `openQuestion`, which
+     the CLI create action and `create.mjs` call, and from the questions of the choice search, and `titleCheckFor` offers every eligible answer whatever
      its wording. The offer is fixed when the packet opens, as `earlier_check.candidates` with
      `listed_by: "titles"`.
    - **Word match, for automated callers.** `findEarlierQuestions` scores wording and keeps up to 5

@@ -1,6 +1,6 @@
 ---
 id: "TD-01M6S054YFFWH3E2A305XF0TDN"
-title: "An agent-opened question over 5 options or with an unknown category skips the earlier check"
+title: "An agent-opened question over 5 options skips the earlier check"
 kind: "gap"
 severity: "low"
 status: "open"
@@ -20,8 +20,10 @@ closed_reason: null
 
 ## What
 
-An agent-opened question with more than 5 options, or with a category outside the list, gets no earlier check. `paqad-ai decision create` with 6 options and `create.mjs` with a made-up category both opened a pending packet with no `earlier_check`, and `decision resolve` closed each at once. The CLI refuses an unknown category and `create.mjs` does not, so the two doors differ.
+An agent-opened question with more than 5 options gets no earlier check. `paqad-ai decision create` and `create.mjs` with 6 options both open a pending packet with no `earlier_check`, because a packet over 5 options has no fingerprint. In most categories the question must still be rated before it is answered, so it no longer closes at once. A category that is never rated still can.
 
-The spec allows this in FR-11. None of the 160 resolved packets in this repository has either shape, so it has not happened here yet. It needs an unusual packet, and an agent can already pass the check with `suggest --none --reason`, so the check forces a step and not a judgement.
+The spec allows this in FR-11. When this was found, none of the 160 resolved packets in this repository had this shape. It needs an unusual packet, and an agent can already pass the check with `suggest --none --reason`, so the check forces a step and not a judgement.
 
-To fix: make `create.mjs` refuse an unknown category as the CLI does, and decide whether a question over 5 options should list titles too.
+Fixed since: a category outside the list. `create.mjs` now opens a question through the same function as the CLI, `openQuestion` in `src/decisions/question-verbs.ts`, and both refuse an unknown category.
+
+Still to do: decide whether a question over 5 options should list titles too.
