@@ -29,7 +29,10 @@ function frozen(separate: boolean): SpecChoices {
       runs: [{ ...record.runs[0]!, separate, writer_known: !separate }],
       quotes: { 'CH-1': { verdict: 'yes', spec_words: 'x' } } as never,
       decisions: { 'D-1': { verdict: 'same', spec_words: 'x' } } as never,
-      added: [{ heading: '## More', text: '- FR-9: A new line. ' }],
+      added: [
+        { heading: '## More', text: '- FR-9: A new line. ' },
+        { heading: '## Choices', text: '- CH-4: Old ones too. Source: request, "keep old files".' },
+      ],
       read_as_settled: [{ text: 'Names are short', why: 'Nobody said so' }],
     },
     {
@@ -51,6 +54,7 @@ describe('the choices of a frozen spec in words', () => {
       'Search: a separate agent searched the spec for choices nobody decided.',
       'The agent that wrote the spec had no id.',
       'Added after the full search: - FR-9: A new line.',
+      'Added after the full search: - CH-4: Old ones too. Source: request, "keep old files".',
       'Read as settled: Names are short (Nobody said so)',
     ]);
   });
@@ -64,7 +68,10 @@ describe('the choices of a frozen spec in words', () => {
   it('AC-83: text for a tracked file holds no request quote and no search result', () => {
     const text = choiceLines(frozen(true), { local: false }).join('\n');
     expect(text).not.toContain('keep small files');
+    expect(text).not.toContain('keep old files');
     expect(text).not.toContain('Names are short');
+    expect(text).not.toContain('Search verdict');
+    expect(text).toContain('Added after the full search: 2 (listed in the local record)');
     expect(text).toContain('Read as settled: 1 (listed in the local record)');
     expect(text).toContain('Quotes words added to the request on 2026-12-03');
   });

@@ -14,7 +14,7 @@ function choiceLine(choice: SpecChoice, local: boolean): string {
   return [
     `${choice.choice_id}: ${choice.text}`,
     `Source: ${sourceWords(choice, local)}.`,
-    ...(choice.verdict ? [`Search verdict: ${choice.verdict}.`] : []),
+    ...(local && choice.verdict ? [`Search verdict: ${choice.verdict}.`] : []),
     ...(added
       ? [
           `Quotes words added to the request on ${day(added.at)} by ${added.agent_id ?? 'an unknown writer'}.`,
@@ -38,10 +38,17 @@ export function choiceLines(
             ? 'Search: a separate agent searched the spec for choices nobody decided.'
             : `Search: not separate, the spec writer searched. Confirmed by ${search.confirmed_by}.`,
           ...(search.writer_known ? [] : ['The agent that wrote the spec had no id.']),
-          ...search.lines_added_later.map((line) => `Added after the full search: ${line}`),
           ...(local
-            ? search.read_as_settled.map(({ text, why }) => `Read as settled: ${text} (${why})`)
-            : [`Read as settled: ${search.read_as_settled.length} (listed in the local record)`]),
+            ? [
+                ...search.lines_added_later.map((line) => `Added after the full search: ${line}`),
+                ...search.read_as_settled.map(
+                  ({ text, why }) => `Read as settled: ${text} (${why})`,
+                ),
+              ]
+            : [
+                `Added after the full search: ${search.lines_added_later.length} (listed in the local record)`,
+                `Read as settled: ${search.read_as_settled.length} (listed in the local record)`,
+              ]),
         ]
       : []),
   ];
