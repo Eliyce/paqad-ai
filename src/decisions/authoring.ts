@@ -662,7 +662,9 @@ export function assertAiMayAnswer(
 ): void {
   if (decidedBy.kind !== 'ai') return;
   if (packet.search_not_separate === true) {
-    throw new Error(`${NOT_SEPARATE_REASON} Hand it back, and the main session asks the person.`);
+    throw new Error(
+      `${NOT_SEPARATE_REASON} Hand it back, and the main session asks the person. If a stopped agent still counts as running, a person can answer in Approvals.`,
+    );
   }
   if (packet.sensitive?.sensitive === true) {
     throw new Error(

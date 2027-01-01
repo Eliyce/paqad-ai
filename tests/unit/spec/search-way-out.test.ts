@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createSpecChoicesCommand } from '@/cli/commands/spec-choices.js';
+import { resolvePauseDecision } from '@/dashboard/approvals.js';
 import {
   addWriteInOption,
   createPendingDecision,
@@ -29,6 +30,7 @@ import { extractChoices } from '@/spec/spec-choices.js';
 import { buildFeatureSpec } from '@/spec/feature-spec-builder.js';
 import { evaluateSpecFreeze, freezeSpec } from '@/spec/spec-freeze.js';
 import { readSearchFacts } from '@/spec/search-facts.js';
+import { recordStageAgentStart } from '@/stage-isolation/subagent-completion.js';
 import { buildQuestionRound } from '@/spec-pipeline/round.js';
 import { writeRequest } from '@/spec-pipeline/run-store.js';
 
@@ -701,6 +703,19 @@ describe('every refusal of the freeze names a way out that works', () => {
     expect(() => answerAsAi(id)).toThrow(/only a person answers/);
     answer(id, 'A week');
     expect(blockers()).toEqual([]);
+  });
+
+  it('AC-61, INV-7: a refusal while a stage agent counts as running names Approvals, which works', async () => {
+    await thirdEdit();
+    const id = await ask(weekQuestion);
+    markQuestionNotRated(root, id, 'a test');
+    const payload = { session_id: SES, agent_id: 'writer-1', agent_type: 'paqad-specification' };
+    expect(recordStageAgentStart({ projectRoot: root, payload })).toBe(true);
+    expect(() => answer(id, 'A week')).toThrow(
+      'If a stopped agent still counts as running, a person can answer in Approvals.',
+    );
+    resolvePauseDecision(root, { decisionId: id, chosenOptionKey: 'a-week' });
+    expect(pending()).toEqual([]);
   });
 
   it('AC-61, INV-7: a question asked again after it was lost still waits for a person', async () => {
