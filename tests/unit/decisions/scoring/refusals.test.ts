@@ -15,7 +15,7 @@ import { evidenceProblem } from '@/decisions/scoring/evidence.js';
 import { assertShownTextFits } from '@/decisions/scoring/limits.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 
-import { improveThenRate, option, scoreFile } from './fixtures.js';
+import { asAgent, improveThenRate, option, scoreFile } from './fixtures.js';
 
 const WEAK = { 5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] as const, short: 'Adds a call' } };
 const CHANGE = 'change-refusals';
@@ -162,9 +162,7 @@ describe('AC-25 the thirteen refusals each stop one thing', () => {
 
   it('refusal 11: the Adjudicator raised or rated it, or adds a yes', () => {
     const id = open('Where do results live eleven?');
-    process.env.SE_AGENT_ID = 'rater';
-    rate(id, scoreFile(option('inline'), option('ledger')));
-    delete process.env.SE_AGENT_ID;
+    asAgent(root, 'rater', () => rate(id, scoreFile(option('inline'), option('ledger'))));
     expect(() => adjudicate(root, id, none, { agentId: 'rater' })).toThrow(
       /raised, improved or rated this question itself/,
     );

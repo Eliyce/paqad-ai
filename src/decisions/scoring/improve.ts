@@ -4,6 +4,9 @@ import {
   type PendingContractDecision,
 } from '@/decisions/authoring.js';
 
+import { provenAgentId } from '@/decisions/rating-agents.js';
+
+import { agentRoles } from './agent-roles.js';
 import { OPTION_NAME_MAX, assertWithin } from './limits.js';
 import { resultingOptions } from './improvement.js';
 import { withPacketLock } from './packet-lock.js';
@@ -145,6 +148,17 @@ function build(
   return improvement;
 }
 
+function assertNotAnotherRole(packet: PendingContractDecision, options: ImproveOptions): void {
+  const claimed = (options.agentId ?? process.env.SE_AGENT_ID)?.trim();
+  if (!claimed || options.solo === true) return;
+  const { raised, rated, checked } = agentRoles(packet);
+  if ([...raised, ...rated, ...checked].includes(claimed)) {
+    throw new NotYetRefusal(
+      'This agent raised, rated or checked this question. A different agent has to improve it.',
+    );
+  }
+}
+
 export function improveDecision(
   projectRoot: string,
   id: string,
@@ -178,7 +192,8 @@ export function improveDecision(
       );
     }
     assertNoAnswers(raw, 'file');
-    const agentId = options.agentId ?? process.env.SE_AGENT_ID;
+    const agentId = options.agentId ?? provenAgentId(projectRoot, 'improver');
+    assertNotAnotherRole(packet, options);
     const improvement = build(packet, raw, { ...options, agentId });
     writePendingContractPacket(projectRoot, { ...packet, improvement });
     return {

@@ -16,7 +16,14 @@ import { withPacketLock } from '@/decisions/scoring/packet-lock.js';
 import { rateBrief } from '@/decisions/scoring/rate-brief.js';
 import { scoreDecision } from '@/decisions/scoring/score-check.js';
 
-import { improveThenRate, improvementFor, option, rateFirst, scoreFile } from './fixtures.js';
+import {
+  asAgent as asRecordedAgent,
+  improveThenRate,
+  improvementFor,
+  option,
+  rateFirst,
+  scoreFile,
+} from './fixtures.js';
 
 const WEAK = {
   5: { answers: ['no', 'no', 'yes', 'yes', 'yes'] as const, short: 'Adds a model call' },
@@ -92,14 +99,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
   const strong = () => scoreFile(option('inline'), option('ledger'));
   const packetOf = (id: string) => readPendingContractPacket(root, id)!;
 
-  function asAgent<T>(id: string, action: () => T): T {
-    process.env.SE_AGENT_ID = id;
-    try {
-      return action();
-    } finally {
-      delete process.env.SE_AGENT_ID;
-    }
-  }
+  const asAgent = <T>(id: string, action: () => T): T => asRecordedAgent(root, id, action);
 
   it('FR-90 the rate brief hides stars, scores, history, retries, changes and the bar, in one shape every time', () => {
     const id = open('Where do results live a?');
@@ -169,7 +169,7 @@ describe('AC-7 AC-8 AC-9 a retry is an improver, then a different fresh rater', 
     expect(after.improvement).toBeUndefined();
     expect(after.retries!.independence).toEqual({ independent: true, reasons: [] });
     expect(after.retries!.improvers).toEqual(['improver-1']);
-    expect(after.retries!.raters).toEqual(['rater-1']);
+    expect(after.retries!.raters).toEqual(['first-rater', 'rater-1']);
     expect(after.options.find((entry) => entry.option_key === 'inline')!.one_line_preview).toBe(
       'Variant v1',
     );

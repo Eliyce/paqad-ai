@@ -142,6 +142,8 @@ export interface PacketRetries {
   independence?: PacketIndependence;
   improvers?: string[];
   raters?: string[];
+  adjudicators?: string[];
+  solo?: true;
 }
 
 export interface PacketSensitive {
@@ -160,6 +162,7 @@ export interface AdjudicationFlip {
 export interface PacketAdjudication {
   status: 'done';
   agent: string;
+  agent_id?: string;
   model?: string;
   flips: AdjudicationFlip[];
   at: string;
