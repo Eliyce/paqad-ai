@@ -26,6 +26,7 @@ Open items captured during the foundation documentation pass. Promote to issues 
 Each open `TD-<ULID>` item recorded with `paqad-ai debt add` is listed here, newest first. paqad rewrites the lines between the markers; edit the item files, not this list.
 
 <!-- paqad:tech-debt:start -->
+- [TD-01MB9VZ90XBCYDWZQVD9FTTRG8](TD-01MB9VZ90XBCYDWZQVD9FTTRG8.md) (bug, medium): A build lock left behind makes every later end-to-end run hang
 - [TD-01MB9NW9TDATY0GHVEXR6WS2B5](TD-01MB9NW9TDATY0GHVEXR6WS2B5.md) (bug, medium): skill improve picks the generated copy of a shipped recipe, so the gate rejects its record
 - [TD-01MB9NRZY7F3G2ACX61WXBQ5K7](TD-01MB9NRZY7F3G2ACX61WXBQ5K7.md) (bug, low): A release under an exception shows an older version's score as its own
 - [TD-01MB9NRZFD48SWKBVY9JMSE988](TD-01MB9NRZFD48SWKBVY9JMSE988.md) (follow-up, medium): The planning agent scored 0.33 against 0.95 and was never measured again
