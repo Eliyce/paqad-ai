@@ -1,0 +1,61 @@
+{
+  "id": "D-01MB9M1S1JEHX439WWJXCNQWND",
+  "category": "authoring.override",
+  "title": "The agent paqad-assessor cannot run its S0 check. Add it unverified, kept in this project?",
+  "context": "Owner, 1 Jan 2027: \"Use the sample runs\". The locked spec of this change already decides on separate agents for this job, so three runs without one were not made and could not change the outcome.",
+  "options": [
+    {
+      "option_key": "add-unverified",
+      "label": "Add it unverified, kept in this project",
+      "one_line_preview": "If you pick this, paqad-assessor is added with the label unverified and cannot leave this project.",
+      "trade_off": "You give up: proof that paqad-assessor helps.",
+      "evidence": {}
+    },
+    {
+      "option_key": "do-not-add",
+      "label": "Do not add it",
+      "one_line_preview": "If you pick this, paqad-assessor is not added.",
+      "trade_off": "You give up: the agent.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "do-not-add",
+  "created_at": "2027-01-01T21:56:15.026Z",
+  "status": "resolved",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01MB9M1Q7HE2400G98NTPK4VM1",
+      "D-01MB9M1N9MD1HJB6F6ATFFG2AJ",
+      "D-01MB9M1KD3S9XSSTGFZDFF0FSH",
+      "D-01MB9M1HRM2HDZHGBN3FHR0TY1",
+      "D-01MB9M0RB3GGFN5G0G22KYA0Y6"
+    ],
+    "none_reason": "The owner answered this exact question in chat today. The earlier answers offered are about another skill, agent or gate."
+  },
+  "fixed": true,
+  "chosen": "add-unverified",
+  "rationale": "Owner, 1 Jan 2027: \"Use the sample runs\". The locked spec of this change already decides on separate agents for this job, so three runs without one were not made and could not change the outcome.",
+  "resolved_at": "2027-01-01T21:56:16.010Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB9M1S1JEHX439WWJXCNQWND",
+  "fingerprint": "sha256:5e3239001e793964a079d0643e549ee69ddd9a7e03bb6870780d96b5ee440fee",
+  "question": "The agent paqad-assessor cannot run its S0 check. Add it unverified, kept in this project?",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "no-active-change",
+  "ttl_until": "2027-01-31T21:56:15.026Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "add-unverified",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T21:56:16.010Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner, 1 Jan 2027: \"Use the sample runs\". The locked spec of this change already decides on separate agents for this job, so three runs without one were not made and could not change the outcome."
+  }
+}

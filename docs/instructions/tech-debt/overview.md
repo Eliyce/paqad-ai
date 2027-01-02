@@ -26,6 +26,10 @@ Open items captured during the foundation documentation pass. Promote to issues 
 Each open `TD-<ULID>` item recorded with `paqad-ai debt add` is listed here, newest first. paqad rewrites the lines between the markers; edit the item files, not this list.
 
 <!-- paqad:tech-debt:start -->
+- [TD-01MB9VZ90XBCYDWZQVD9FTTRG8](TD-01MB9VZ90XBCYDWZQVD9FTTRG8.md) (bug, medium): A build lock left behind makes every later end-to-end run hang
+- [TD-01MB9NW9TDATY0GHVEXR6WS2B5](TD-01MB9NW9TDATY0GHVEXR6WS2B5.md) (bug, medium): skill improve picks the generated copy of a shipped recipe, so the gate rejects its record
+- [TD-01MB9NRZY7F3G2ACX61WXBQ5K7](TD-01MB9NRZY7F3G2ACX61WXBQ5K7.md) (bug, low): A release under an exception shows an older version's score as its own
+- [TD-01MB9NRZFD48SWKBVY9JMSE988](TD-01MB9NRZFD48SWKBVY9JMSE988.md) (follow-up, medium): The planning agent scored 0.33 against 0.95 and was never measured again
 - [TD-01MB3QKEQAGB7TK33KZ9ZX1CQ6](TD-01MB3QKEQAGB7TK33KZ9ZX1CQ6.md) (bug, medium): checks run says tests fail alone when it never reran them
 - [TD-01MB3J3W84N6VZ7W02EH5FVYZ1](TD-01MB3J3W84N6VZ7W02EH5FVYZ1.md) (bug, low): An interrupt during a running continue can leave no trace
 - [TD-01MB3HE4DWT11S36BBB4V6J2GY](TD-01MB3HE4DWT11S36BBB4V6J2GY.md) (bug, low): The terminal and the Ledger can still show live work during a stop
@@ -76,7 +80,7 @@ Each open `TD-<ULID>` item recorded with `paqad-ai debt add` is listed here, new
 - [TD-01M6SHPJX2FYBBGYD6ZN7XE8PA](TD-01M6SHPJX2FYBBGYD6ZN7XE8PA.md) (gap, medium): A change opened on the default branch and then branched is still judged on other files
 - [TD-01M6S056GMRR3STN1VWPE4060W](TD-01M6S056GMRR3STN1VWPE4060W.md) (gap, low): The warning that stored text is data is missing from the fallback method and comes late on the word-match path
 - [TD-01M6S055R6KVGPAF3D9WSR5J1G](TD-01M6S055R6KVGPAF3D9WSR5J1G.md) (bug, low): decision resolve warns on unknown flags and can lose the reason or the standing answer
-- [TD-01M6S054YFFWH3E2A305XF0TDN](TD-01M6S054YFFWH3E2A305XF0TDN.md) (gap, low): An agent-opened question over 5 options or with an unknown category skips the earlier check
+- [TD-01M6S054YFFWH3E2A305XF0TDN](TD-01M6S054YFFWH3E2A305XF0TDN.md) (gap, low): An agent-opened question over 5 options skips the earlier check
 - [TD-01M6RRS43NB1X6F3HVPN69GZX2](TD-01M6RRS43NB1X6F3HVPN69GZX2.md) (gap, low): A write-in answer does not stop the older answer to the same question being offered
 - [TD-01M6RRS3C9SWWNK95C9NZR4NMD](TD-01M6RRS3C9SWWNK95C9NZR4NMD.md) (bug, medium): A stage agent that opens the change gets no recipe-injected row, so the gate reports no proof
 - [TD-01M6RQ1TZDWKKG5ZF9F3ZXY7PX](TD-01M6RQ1TZDWKKG5ZF9F3ZXY7PX.md) (gap, medium): A pipeline-made spec can't be corrected after freeze without a manual re-freeze that marks it hand-written

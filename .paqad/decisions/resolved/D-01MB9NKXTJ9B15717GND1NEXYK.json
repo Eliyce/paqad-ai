@@ -1,0 +1,58 @@
+{
+  "id": "D-01MB9NKXTJ9B15717GND1NEXYK",
+  "category": "authoring.agent_permission",
+  "title": "The agent paqad-assessor asks for these powers: Bash. Allow these powers?",
+  "context": "Powers: Bash. File hash: sha256:00c4b5af51769ac833741607cbba3f7e0d8ed19833bdd60d0a7007c1f646540e.",
+  "options": [
+    {
+      "option_key": "allow",
+      "label": "Allow these powers",
+      "one_line_preview": "If you pick this, paqad-assessor keeps Bash; adding a power or editing the agent asks again.",
+      "trade_off": "You give up: an agent limited to the minimum tools.",
+      "evidence": {}
+    },
+    {
+      "option_key": "remove",
+      "label": "Remove them",
+      "one_line_preview": "If you pick this, Bash is taken out of paqad-assessor before its checks run.",
+      "trade_off": "You give up: whatever those powers let the agent do.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "remove",
+  "created_at": "2027-01-01T22:23:38.322Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01MB9NKHGY05SRG83NPMZ18QRF"
+    ],
+    "none_reason": "The owner answered this exact question today. The earlier answers offered are about another agent, skill or gate."
+  },
+  "fixed": true,
+  "chosen": "allow",
+  "rationale": "Owner, 1 Jan 2027: allow all four. This agent can only do its job through paqad commands.",
+  "resolved_at": "2027-01-01T22:23:39.266Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB9NKXTJ9B15717GND1NEXYK",
+  "fingerprint": "sha256:b4008b5511e28ca0fdc4214f3b4240894a2efe0f66b59e319715da08c679de59",
+  "question": "The agent paqad-assessor asks for these powers: Bash. Allow these powers?",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T22:23:38.322Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "allow",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T22:23:39.266Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner, 1 Jan 2027: allow all four. This agent can only do its job through paqad commands."
+  }
+}

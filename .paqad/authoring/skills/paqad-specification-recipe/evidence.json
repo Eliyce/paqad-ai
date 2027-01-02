@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "paqad-specification-recipe",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "host": "claude-code",
-  "folder_hash": "sha256:0702ec8863734a2ca54a11190153e8418a0b40d0496756fa5882ad1914f46efa",
+  "folder_hash": "sha256:b3839caee3f7512e9006bbd55f9bbec5500b1be4e6243352328d630272b01b0c",
   "baseline": {
     "runs": 3,
     "passed": null,
-    "verdict": "overridden"
+    "verdict": "needed"
   },
   "sources": {
-    "count": 11,
-    "non_model": 11,
+    "count": 14,
+    "non_model": 14,
     "kind": "repo"
   },
   "lint": {
@@ -37,28 +37,21 @@
   },
   "overrides": [
     {
-      "gate": "S0",
-      "reason": "Owner, 4 Nov 2026: skip. One recipe per stage is already decided, so a no-skill baseline cannot change the outcome.",
-      "by": "human",
-      "at": "2026-11-04T21:33:16.244Z"
-    },
-    {
       "gate": "S5",
-      "reason": "Owner, 4 Nov 2026: the 12 approved sample runs are the measure for now; full measurement later.",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 2 sample runs, both good. One of them stopped before it wrote the spec, so it does not show that the choice list comes out right. Too few to prove a gain.",
       "by": "human",
-      "at": "2026-11-04T21:33:16.878Z"
+      "at": "2027-01-01T21:56:10.393Z"
     },
     {
       "gate": "S6",
-      "reason": "Owner, 4 Nov 2026: skip. paqad loads the recipe itself and it has no triggers, so a trigger test measures nothing.",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". paqad loads the recipe itself and it has no triggers, so a trigger test measures nothing.",
       "by": "human",
-      "at": "2026-11-04T21:33:17.507Z"
+      "at": "2027-01-01T21:56:12.410Z"
     }
   ],
   "decisions": [
-    "D-01M6M72QAF97J8G6E1YVMK0RDB",
-    "D-01M6M72QM5Y3MM70QYCEG955PH",
-    "D-01M6M72QZV3J4BG9E6ZYM10YAR"
+    "D-01MB9M1KD3S9XSSTGFZDFF0FSH",
+    "D-01MB9M1N9MD1HJB6F6ATFFG2AJ"
   ],
   "labels": [
     "unverified"

@@ -1,0 +1,62 @@
+{
+  "id": "D-01MB9NM35373Q9XKWVZRTAX130",
+  "category": "authoring.override",
+  "title": "The agent paqad-choice-finder cannot run its S5 check. Add it unverified, kept in this project?",
+  "context": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 5 trials, run as general agents with this agent file as their role, not in a real plugin session: 5 of 5 as expected, both planted choices found, none missed and none needless.",
+  "options": [
+    {
+      "option_key": "add-unverified",
+      "label": "Add it unverified, kept in this project",
+      "one_line_preview": "If you pick this, paqad-choice-finder is added with the label unverified and cannot leave this project.",
+      "trade_off": "You give up: proof that paqad-choice-finder helps.",
+      "evidence": {}
+    },
+    {
+      "option_key": "do-not-add",
+      "label": "Do not add it",
+      "one_line_preview": "If you pick this, paqad-choice-finder is not added.",
+      "trade_off": "You give up: the agent.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "do-not-add",
+  "created_at": "2027-01-01T22:23:43.779Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01MB9M1TNYPR5N0TM1ST023BTQ",
+      "D-01MB9NKZF5EEXY3FZ2A5WK1W4D",
+      "D-01MB9NKJXKGNJMHHXXYSWBRRD8",
+      "D-01MB9NKVYZ8PQSWKYZGQJDZJDH",
+      "D-01MB9NKFDXV1CGY740RQ9FD9ZH"
+    ],
+    "none_reason": "The owner answered this exact question today. The earlier answers offered are about another agent, skill or gate."
+  },
+  "fixed": true,
+  "chosen": "add-unverified",
+  "rationale": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 5 trials, run as general agents with this agent file as their role, not in a real plugin session: 5 of 5 as expected, both planted choices found, none missed and none needless.",
+  "resolved_at": "2027-01-01T22:23:44.717Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB9NM35373Q9XKWVZRTAX130",
+  "fingerprint": "sha256:f0d813ddf701eaa25bff4bb321af97f032f102b4528181e26591b3d81d38aa8c",
+  "question": "The agent paqad-choice-finder cannot run its S5 check. Add it unverified, kept in this project?",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T22:23:43.779Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "add-unverified",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T22:23:44.717Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 5 trials, run as general agents with this agent file as their role, not in a real plugin session: 5 of 5 as expected, both planted choices found, none missed and none needless."
+  }
+}

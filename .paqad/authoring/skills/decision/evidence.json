@@ -1,17 +1,17 @@
 {
   "schema_version": "1",
   "skill": "decision",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "host": "claude-code",
-  "folder_hash": "sha256:297eb7027955b261e4216ebef2cb2c48e2b21e06c9d40dd7d193bccc967649e2",
+  "folder_hash": "sha256:b10966c267746b3c86671ac5e0e18eded001f57678a3c59ae61e4c1df604ede0",
   "baseline": {
     "runs": 3,
     "passed": null,
     "verdict": "needed"
   },
   "sources": {
-    "count": 9,
-    "non_model": 9,
+    "count": 14,
+    "non_model": 14,
     "kind": "repo"
   },
   "lint": {
@@ -52,7 +52,25 @@
     "S6": 1.6619585999999995,
     "source": "host-usage"
   },
-  "overrides": [],
-  "decisions": [],
-  "labels": []
+  "overrides": [
+    {
+      "gate": "S5",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 10 sample runs on a mid-size model: 8 good, 1 opened a question the request had already settled, 1 gave the right answer with the wrong label. Two small script fixes came after these runs. The older score of 0.8796 was measured on version 1.2.0, not on this text.",
+      "by": "human",
+      "at": "2027-01-01T21:55:40.830Z"
+    },
+    {
+      "gate": "S6",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The description that decides when the skill is picked is unchanged since version 1.2.0, where the trigger test scored 1 on unseen questions, so it was not run again.",
+      "by": "human",
+      "at": "2027-01-01T21:57:48.625Z"
+    }
+  ],
+  "decisions": [
+    "D-01MB9M0Q7NYMPEW0SP5KBZZCHC",
+    "D-01MB9M4JA49MTKHN4KNW90Z1XZ"
+  ],
+  "labels": [
+    "unverified"
+  ]
 }

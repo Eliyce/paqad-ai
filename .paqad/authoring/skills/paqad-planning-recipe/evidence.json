@@ -1,22 +1,22 @@
 {
   "schema_version": "1",
   "skill": "paqad-planning-recipe",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "host": "claude-code",
-  "folder_hash": "sha256:3456eb552a3e7a3b8aff56d77e641b843925f5dd9963c6ad4058e533aba6142d",
+  "folder_hash": "sha256:88e914e2bc09e02ca2cb517c8ade30e3330bb0a5008cc446e8ea65aee4b518b7",
   "baseline": {
     "runs": 3,
     "passed": null,
-    "verdict": "overridden"
+    "verdict": "needed"
   },
   "sources": {
-    "count": 11,
-    "non_model": 11,
+    "count": 13,
+    "non_model": 13,
     "kind": "repo"
   },
   "lint": {
     "blocking": 0,
-    "warnings": 0
+    "warnings": 1
   },
   "script_tests": {
     "command": "pnpm test --reporter=tap tests/unit/skills/paqad-planning-recipe",
@@ -37,28 +37,21 @@
   },
   "overrides": [
     {
-      "gate": "S0",
-      "reason": "Owner, 4 Nov 2026: skip. One recipe per stage is already decided, so a no-skill baseline cannot change the outcome.",
-      "by": "human",
-      "at": "2026-11-04T21:33:14.336Z"
-    },
-    {
       "gate": "S5",
-      "reason": "Owner, 4 Nov 2026: the 12 approved sample runs are the measure for now; full measurement later.",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". The measure is 2 sample runs: 1 good, 1 stopped on two extra questions, partly because the test project was too bare. Too few to prove a gain.",
       "by": "human",
-      "at": "2026-11-04T21:33:14.973Z"
+      "at": "2027-01-01T21:56:06.837Z"
     },
     {
       "gate": "S6",
-      "reason": "Owner, 4 Nov 2026: skip. paqad loads the recipe itself and it has no triggers, so a trigger test measures nothing.",
+      "reason": "Owner, 1 Jan 2027: \"Use the sample runs\". paqad loads the recipe itself and it has no triggers, so a trigger test measures nothing.",
       "by": "human",
-      "at": "2026-11-04T21:33:15.610Z"
+      "at": "2027-01-01T21:56:08.552Z"
     }
   ],
   "decisions": [
-    "D-01M6M72PG65VD9BQBXPQMB05QH",
-    "D-01M6M72PRY77WT89EG0PJK8KA4",
-    "D-01M6M72Q1SBSWWVSW30GT63CS8"
+    "D-01MB9M0RB3GGFN5G0G22KYA0Y6",
+    "D-01MB9M1HRM2HDZHGBN3FHR0TY1"
   ],
   "labels": [
     "unverified"

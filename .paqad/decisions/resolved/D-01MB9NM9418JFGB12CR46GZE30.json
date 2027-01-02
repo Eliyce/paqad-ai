@@ -1,0 +1,60 @@
+{
+  "id": "D-01MB9NM9418JFGB12CR46GZE30",
+  "category": "authoring.agent_permission",
+  "title": "The agent paqad-improver asks for these powers: Bash. Allow these powers?",
+  "context": "Powers: Bash. File hash: sha256:55aede0556d423acf492e3119adef52913adf790b7b242a120431cb98725540f.",
+  "options": [
+    {
+      "option_key": "allow",
+      "label": "Allow these powers",
+      "one_line_preview": "If you pick this, paqad-improver keeps Bash; adding a power or editing the agent asks again.",
+      "trade_off": "You give up: an agent limited to the minimum tools.",
+      "evidence": {}
+    },
+    {
+      "option_key": "remove",
+      "label": "Remove them",
+      "one_line_preview": "If you pick this, Bash is taken out of paqad-improver before its checks run.",
+      "trade_off": "You give up: whatever those powers let the agent do.",
+      "evidence": {}
+    }
+  ],
+  "recommendation": "remove",
+  "created_at": "2027-01-01T22:23:49.889Z",
+  "status": "resolved",
+  "change": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "earlier_check": {
+    "status": "done",
+    "candidates": [
+      "D-01MB9NKXTJ9B15717GND1NEXYK",
+      "D-01MB9NKHGY05SRG83NPMZ18QRF",
+      "D-01MB9M35S5G7095P1S7CK27587"
+    ],
+    "none_reason": "The owner answered this exact question today. The earlier answers offered are about another agent, skill or gate."
+  },
+  "fixed": true,
+  "chosen": "allow",
+  "rationale": "Owner, 1 Jan 2027: allow all four. This agent can only do its job through paqad commands.",
+  "resolved_at": "2027-01-01T22:23:51.024Z",
+  "decided_by": {
+    "kind": "human"
+  },
+  "decision_id": "D-01MB9NM9418JFGB12CR46GZE30",
+  "fingerprint": "sha256:67988cc6e8089e9dfa923be67b70e19bb34788a60edc3d443498626c854fad54",
+  "question": "The agent paqad-improver asks for these powers: Bash. Allow these powers?",
+  "recommendation_reason": "Recommended by the agent that opened this decision.",
+  "confidence": 1,
+  "requested_by": "paqad-decision-cli",
+  "task_session_id": "01MB8AM73JP9BFXGCTS4BVXRKC",
+  "ttl_until": "2027-01-31T22:23:49.889Z",
+  "invalidation_watch": [],
+  "human_response": {
+    "chosen_option_key": "allow",
+    "intent": "explicit",
+    "explanation_rounds_used": 0,
+    "responded_at": "2027-01-01T22:23:51.024Z",
+    "responded_by": "human",
+    "carry_over_scope": "task",
+    "note": "Owner, 1 Jan 2027: allow all four. This agent can only do its job through paqad commands."
+  }
+}
